@@ -717,7 +717,8 @@ public static class QuestSetup
         else
             Log("Teleportation Provider present.");
 
-        foreach (var ray in origin.GetComponentsInChildren<XRRayInteractor>(true))
+        // The gaze interactor is also a ray interactor, but it must not be able to teleport.
+        foreach (var ray in origin.GetComponentsInChildren<XRRayInteractor>(true).Where(r => !(r is XRGazeInteractor)))
         {
             if ((ray.interactionLayers.value & (1 << k_TeleportLayer)) != 0)
                 continue;
@@ -1063,7 +1064,7 @@ public static class QuestSetup
             Report(hand.enableUIInteraction, $"'{hand.transform.parent.name}/{hand.name}' ray can press UI");
         }
 
-        var rays = interactors.OfType<XRRayInteractor>().ToList();
+        var rays = interactors.OfType<XRRayInteractor>().Where(r => !(r is XRGazeInteractor)).ToList();
         var areas = All<TeleportationArea>();
         Report(areas.Length > 0, $"scene has a Teleportation Area (found {areas.Length})");
         foreach (var area in areas)
