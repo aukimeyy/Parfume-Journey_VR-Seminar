@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 942a815a6547b4bdb8c68cf6167ca9b6, type: 3}
+  m_Name: amber_accord
+  m_EditorClassIdentifier: Essence.Runtime::Essence.PerfumeNoteDefinition
+  id: amber_accord
+  displayName: Amber Accord
+  layer: 2
+  family: 6
+  description: warm, enveloping, resinous
+  impression: Warm
+  storyClause: glowing amber gives it an enveloping finish
+  primaryColor: {r: 0.9, g: 0.55, b: 0.15, a: 1}
+  accentColor: {r: 1, g: 0.75, b: 0.4, a: 1}
+  lightTint: {r: 1, g: 0.74, b: 0.45, a: 1}
+  lightTintStrength: 0.35
+  accentTag: Amber
+  icon: {fileID: 0}
+  selectCue: {fileID: 8300000, guid: 2c90c2363419e4862907614fe58c3143, type: 3}
+  environmentInfluences:
+  - profile: {fileID: 11400000, guid: 3f00ca9c5fd0e46088eea6200d439767, type: 2}
+    weight: 3

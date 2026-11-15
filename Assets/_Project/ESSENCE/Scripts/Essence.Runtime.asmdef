@@ -1,0 +1,12 @@
+{
+    "name": "Essence.Runtime",
+    "rootNamespace": "Essence",
+    "references": [
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.XR.CoreUtils",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "autoReferenced": true
+}

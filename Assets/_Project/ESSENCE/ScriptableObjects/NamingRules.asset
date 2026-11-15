@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3354a2e0d8a8f4d8c8e4b433533c0033, type: 3}
+  m_Name: NamingRules
+  m_EditorClassIdentifier: Essence.Runtime::Essence.PerfumeNamingRules
+  firstWords:
+  - topNoteId: bergamot
+    heartNoteId: jasmine
+    word: Golden
+  - topNoteId: bergamot
+    heartNoteId: lavender
+    word: Sunlit
+  - topNoteId: bergamot
+    heartNoteId: rose
+    word: Blushing
+  - topNoteId: marine_accord
+    heartNoteId: jasmine
+    word: Pearl
+  - topNoteId: marine_accord
+    heartNoteId: lavender
+    word: Coastal
+  - topNoteId: marine_accord
+    heartNoteId: rose
+    word: Tidal
+  - topNoteId: pink_pepper
+    heartNoteId: jasmine
+    word: Radiant
+  - topNoteId: pink_pepper
+    heartNoteId: lavender
+    word: Wild
+  - topNoteId: pink_pepper
+    heartNoteId: rose
+    word: Velvet
+  secondWords:
+  - baseNoteId: cedarwood
+    word: Grove
+  - baseNoteId: amber_accord
+    word: Ember
+  - baseNoteId: vanilla
+    word: Hush
+  overrides:
+  - topNoteId: marine_accord
+    heartNoteId: lavender
+    baseNoteId: cedarwood
+    name: Coastal Reverie
+  fallbackName: Signature Blend

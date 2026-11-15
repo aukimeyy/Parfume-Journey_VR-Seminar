@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 942a815a6547b4bdb8c68cf6167ca9b6, type: 3}
+  m_Name: marine_accord
+  m_EditorClassIdentifier: Essence.Runtime::Essence.PerfumeNoteDefinition
+  id: marine_accord
+  displayName: Marine Accord
+  layer: 0
+  family: 1
+  description: aquatic, airy, clean
+  impression: Airy
+  storyClause: a clean sea breeze opens the journey
+  primaryColor: {r: 0.35, g: 0.72, b: 0.8, a: 1}
+  accentColor: {r: 0.7, g: 0.9, b: 0.92, a: 1}
+  lightTint: {r: 0.7, g: 0.9, b: 1, a: 1}
+  lightTintStrength: 0.3
+  accentTag: Marine
+  icon: {fileID: 0}
+  selectCue: {fileID: 8300000, guid: 2c90c2363419e4862907614fe58c3143, type: 3}
+  environmentInfluences:
+  - profile: {fileID: 11400000, guid: 9a1afe79963204ed09b2eb399942ec2a, type: 2}
+    weight: 4

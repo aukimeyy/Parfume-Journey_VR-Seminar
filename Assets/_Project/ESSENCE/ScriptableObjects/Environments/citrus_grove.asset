@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c26b2c827841449c39dbf4611224ff9d, type: 3}
+  m_Name: citrus_grove
+  m_EditorClassIdentifier: Essence.Runtime::Essence.EnvironmentProfile
+  id: citrus_grove
+  displayName: Sunlit Citrus Grove
+  mood: "Fresh \xB7 Energetic \xB7 Uplifting"
+  storyOpening: Golden sunlight falls through a quiet grove.
+  isNeutral: 0
+  skybox: {fileID: 2100000, guid: 60ea6b43850c3433fa8a84314e9f0363, type: 2}
+  sunColor: {r: 1, g: 0.95, b: 0.82, a: 1}
+  sunIntensity: 1.25
+  sunEuler: {x: 48, y: -35, z: 0}
+  ambientSky: {r: 0.62, g: 0.72, b: 0.86, a: 1}
+  ambientEquator: {r: 0.78, g: 0.72, b: 0.58, a: 1}
+  ambientGround: {r: 0.45, g: 0.38, b: 0.28, a: 1}
+  fog: 1
+  fogColor: {r: 0.93, g: 0.88, b: 0.74, a: 1}
+  fogDensity: 0.008
+  ambience: {fileID: 8300000, guid: 1f449f873f94043ebbd9bb00c426e4bf, type: 3}
+  ambienceVolume: 0.5
