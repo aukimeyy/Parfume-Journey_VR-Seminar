@@ -150,6 +150,9 @@ namespace Essence
 
             Mode = ExperienceMode.Demo;
             SetState(ExperienceState.Onboarding);
+            // The last tutorial step is choosing a vial, so the stations open now.
+            if (m_Composer != null)
+                m_Composer.SetLocked(false);
             if (m_Onboarding != null)
                 m_Onboarding.Begin(true);
             else
