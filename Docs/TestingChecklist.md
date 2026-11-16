@@ -18,7 +18,7 @@ which raises the same events as a controller grab. It does not exercise controll
 | `Tools/ESSENCE/Validate Scene` | 1363 of 1363 checks passed |
 | `Tools/Quest Setup/4 Verify Scene` on `Showroom.unity` (Stage 3) | 50 of 50 checks passed |
 | Headless Android build of the course showroom, `Builds/Showroom.apk` | Succeeded (52 MB, arm64-v8a, OpenXR loader) |
-| Headless Android build of ESSENCE, `Builds/Essence.apk` | BUILD_RESULT_PLACEHOLDER |
+| Headless Android build of ESSENCE, `Builds/Essence.apk` | Succeeded (55 MB, `com.tum.mgthn0183.essence`, arm64-v8a, OpenXR loader, 0 errors) |
 
 ## Required test cases
 
@@ -49,7 +49,7 @@ which raises the same events as a controller grab. It does not exercise controll
 | 23 | Research sessions produce correctly formatted data | PASS (auto) | CSV column count and values, JSONL line format checked |
 | 24 | Logs contain no unwanted identifying information | PASS (auto) | `Summary_HasNoIdentifyingColumns`; only ids listed in `DataDictionary.md` are written. Human review of a real file recommended |
 | 25 | Missing references do not crash | PARTIAL | All components null-check their references and the validator finds unassigned fields; not fuzz-tested |
-| 26 | Project can be built for Android | BUILD_CASE_PLACEHOLDER | See the suite table |
+| 26 | Project can be built for Android | PASS (build) | See the suite table |
 | 27 | Device performance | DEVICE | Not measured. Target 72 fps; procedure in `QuestBuildGuide.md` |
 
 ## Device-only checks still open

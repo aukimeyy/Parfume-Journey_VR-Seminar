@@ -21,7 +21,7 @@ The worlds are artistic interpretations of a fragrance's character. Nothing here
 | Atelier, bottle, 5 fragrance worlds + neutral studio | Built by editor tools, 1363 wiring checks pass |
 | Full journey (demo and research) | 4 PlayMode tests pass in the Editor without a headset |
 | Research logging (CSV + JSONL, consent gate, alternating conditions) | Implemented, 7 EditMode tests + 1 PlayMode test pass |
-| Android APK | See `Docs/TestingChecklist.md` for the last build result |
+| Android APK | `Builds/Essence.apk` builds headless (55 MB, arm64, OpenXR) |
 | On a real Quest 3: controls, comfort, readability, 72 fps, data retrieval | **Not tested yet. Requires Real Quest 3 Verification** |
 
 ## Quick start
