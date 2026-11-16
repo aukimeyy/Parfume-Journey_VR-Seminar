@@ -55,7 +55,7 @@ namespace Essence.EditorTools
         /// <summary>
         /// Revolves a profile of (radius, height) points around the Y axis. Repeat a point to get a hard edge.
         /// </summary>
-        public static Mesh Lathe(string name, IList<Vector2> profile, int segments = 24)
+        public static Mesh Lathe(string name, IList<Vector2> profile, int segments = 24, bool planarUv = false)
         {
             var vertices = new List<Vector3>();
             var uvs = new List<Vector2>();
@@ -68,7 +68,9 @@ namespace Essence.EditorTools
                 {
                     var angle = j * Mathf.PI * 2f / segments;
                     vertices.Add(new Vector3(Mathf.Cos(angle) * profile[i].x, profile[i].y, Mathf.Sin(angle) * profile[i].x));
-                    uvs.Add(new Vector2((float)j / segments, (float)i / (profile.Count - 1)));
+                    uvs.Add(planarUv
+                        ? new Vector2(Mathf.Cos(angle) * profile[i].x * 0.5f + 0.5f, Mathf.Sin(angle) * profile[i].x * 0.5f + 0.5f)
+                        : new Vector2((float)j / segments, (float)i / (profile.Count - 1)));
                 }
             }
 
@@ -160,20 +162,22 @@ namespace Essence.EditorTools
                 }
             }
 
+            // The index format must be chosen before combining: changing it afterwards discards the triangles.
+            var vertexCount = byMaterial.Values.Sum(list => list.Sum(instance => instance.mesh.vertexCount));
+            var format = vertexCount < 65000 ? IndexFormat.UInt16 : IndexFormat.UInt32;
+
             var parts = new List<CombineInstance>();
             var materials = new List<Material>();
             foreach (var pair in byMaterial)
             {
-                var part = new Mesh { indexFormat = IndexFormat.UInt32 };
+                var part = new Mesh { indexFormat = format };
                 part.CombineMeshes(pair.Value.ToArray(), true, true);
                 parts.Add(new CombineInstance { mesh = part, transform = Matrix4x4.identity });
                 materials.Add(pair.Key);
             }
 
-            var combined = new Mesh { name = meshName, indexFormat = IndexFormat.UInt32 };
+            var combined = new Mesh { name = meshName, indexFormat = format };
             combined.CombineMeshes(parts.ToArray(), false, false);
-            if (combined.vertexCount < 65000)
-                combined.indexFormat = IndexFormat.UInt16;
             combined.RecalculateBounds();
             foreach (var part in parts)
                 Object.DestroyImmediate(part.mesh);

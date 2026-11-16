@@ -26,7 +26,7 @@ namespace Essence.EditorTools
                 new Color(0.52f, 0.48f, 0.44f), new Color(0.44f, 0.4f, 0.36f), new Color(0.26f, 0.23f, 0.21f),
                 new Color(0.1f, 0.09f, 0.08f), 0f, "amb_atelier", 0.35f, true);
             CreateSpace("neutral_studio", "Neutral Studio", string.Empty, string.Empty,
-                MaterialKit.Sky("Sky_NeutralStudio", new Color(0.5f, 0.5f, 0.5f), new Color(0.66f, 0.66f, 0.66f), 0.35f, 1.0f, 0f),
+                MaterialKit.Sky("Sky_NeutralStudio", new Color(0.5f, 0.5f, 0.5f), new Color(0.72f, 0.72f, 0.72f), 0.3f, 1.0f, 0f),
                 Color.white, 0.9f, new Vector3(55f, -25f, 0f),
                 new Color(0.64f, 0.64f, 0.64f), new Color(0.58f, 0.58f, 0.58f), new Color(0.42f, 0.42f, 0.42f),
                 new Color(0.72f, 0.72f, 0.72f), 0.01f, null, 0f, true);
@@ -114,35 +114,35 @@ namespace Essence.EditorTools
 
             worlds["citrus_grove"] = CreateSpace("citrus_grove", "Sunlit Citrus Grove", "Fresh · Energetic · Uplifting",
                 "Golden sunlight falls through a quiet grove.",
-                MaterialKit.Sky("Sky_CitrusGrove", new Color(0.52f, 0.62f, 0.8f), new Color(0.86f, 0.78f, 0.6f), 1.0f, 1.25f, 0.035f),
+                MaterialKit.Sky("Sky_CitrusGrove", new Color(0.5f, 0.5f, 0.5f), new Color(0.93f, 0.88f, 0.74f), 0.9f, 1.15f, 0.035f),
                 new Color(1f, 0.95f, 0.82f), 1.25f, new Vector3(48f, -35f, 0f),
                 new Color(0.62f, 0.72f, 0.86f), new Color(0.78f, 0.72f, 0.58f), new Color(0.45f, 0.38f, 0.28f),
                 new Color(0.93f, 0.88f, 0.74f), 0.008f, "amb_citrus_grove", 0.5f, false);
 
             worlds["botanical_garden"] = CreateSpace("botanical_garden", "Botanical Dream Garden", "Elegant · Soft · Expressive",
                 "Petals drift through a garden in soft morning light.",
-                MaterialKit.Sky("Sky_BotanicalGarden", new Color(0.72f, 0.6f, 0.7f), new Color(0.82f, 0.76f, 0.8f), 1.3f, 1.15f, 0.03f),
+                MaterialKit.Sky("Sky_BotanicalGarden", new Color(0.56f, 0.5f, 0.54f), new Color(0.9f, 0.83f, 0.88f), 1.15f, 1.1f, 0.03f),
                 new Color(1f, 0.9f, 0.88f), 1.0f, new Vector3(38f, 25f, 0f),
                 new Color(0.78f, 0.7f, 0.82f), new Color(0.82f, 0.72f, 0.76f), new Color(0.42f, 0.4f, 0.36f),
                 new Color(0.9f, 0.83f, 0.88f), 0.014f, "amb_botanical_garden", 0.45f, false);
 
             worlds["cedar_forest"] = CreateSpace("cedar_forest", "Misty Cedar Forest", "Woody · Peaceful · Sophisticated",
                 "Mist settles between tall cedars as warm light breaks through.",
-                MaterialKit.Sky("Sky_CedarForest", new Color(0.5f, 0.56f, 0.5f), new Color(0.4f, 0.44f, 0.4f), 1.6f, 0.8f, 0.03f),
+                MaterialKit.Sky("Sky_CedarForest", new Color(0.48f, 0.52f, 0.5f), new Color(0.62f, 0.7f, 0.66f), 1.5f, 0.8f, 0.03f),
                 new Color(1f, 0.86f, 0.66f), 0.95f, new Vector3(32f, -60f, 0f),
                 new Color(0.4f, 0.5f, 0.46f), new Color(0.36f, 0.42f, 0.36f), new Color(0.16f, 0.17f, 0.13f),
                 new Color(0.62f, 0.7f, 0.66f), 0.035f, "amb_cedar_forest", 0.5f, false);
 
             worlds["amber_twilight"] = CreateSpace("amber_twilight", "Golden Amber Twilight", "Warm · Intimate · Luxurious",
                 "The last light of day turns stone and air to gold.",
-                MaterialKit.Sky("Sky_AmberTwilight", new Color(0.9f, 0.6f, 0.35f), new Color(0.32f, 0.2f, 0.14f), 2.6f, 0.9f, 0.05f),
+                MaterialKit.Sky("Sky_AmberTwilight", new Color(0.52f, 0.48f, 0.46f), new Color(0.86f, 0.55f, 0.32f), 2.2f, 0.95f, 0.05f),
                 new Color(1f, 0.62f, 0.3f), 1.1f, new Vector3(9f, -20f, 0f),
                 new Color(0.55f, 0.4f, 0.42f), new Color(0.75f, 0.48f, 0.28f), new Color(0.2f, 0.13f, 0.1f),
                 new Color(0.86f, 0.55f, 0.32f), 0.016f, "amb_amber_twilight", 0.5f, false);
 
             worlds["coastal_haze"] = CreateSpace("coastal_haze", "Coastal Haze", "Clean · Airy · Open",
                 "Sea air moves over pale stone and slow water.",
-                MaterialKit.Sky("Sky_CoastalHaze", new Color(0.45f, 0.62f, 0.72f), new Color(0.6f, 0.72f, 0.74f), 0.9f, 1.2f, 0.03f),
+                MaterialKit.Sky("Sky_CoastalHaze", new Color(0.46f, 0.52f, 0.56f), new Color(0.78f, 0.88f, 0.9f), 0.85f, 1.15f, 0.03f),
                 new Color(0.9f, 0.97f, 1f), 1.05f, new Vector3(55f, 40f, 0f),
                 new Color(0.6f, 0.76f, 0.82f), new Color(0.62f, 0.74f, 0.76f), new Color(0.32f, 0.4f, 0.42f),
                 new Color(0.78f, 0.88f, 0.9f), 0.02f, "amb_coastal_haze", 0.5f, false);
