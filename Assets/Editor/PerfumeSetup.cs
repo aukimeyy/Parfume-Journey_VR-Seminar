@@ -99,6 +99,21 @@ public static partial class PerfumeSetup
         Summary("Build profile");
     }
 
+    /// <summary>
+    /// Deactivates the perfume profile so Build And Run uses the shared scene list again (course
+    /// showroom first). Run 1a to switch back to the perfume room.
+    /// </summary>
+    [MenuItem(k_Menu + "Use Course Build (deactivate perfume profile)", priority = 3)]
+    public static void UseCourseBuild()
+    {
+        var before = BuildProfile.GetActiveBuildProfile();
+        if (before != null)
+            BuildProfile.SetActiveBuildProfile(null);
+        var first = EditorBuildSettings.scenes.FirstOrDefault(s => s.enabled)?.path ?? "(none)";
+        Note("Active build profile", before == null ? "already set" : "set", $"{before?.name ?? "none"} -> {BuildProfile.GetActiveBuildProfile()?.name ?? "none (classic Android)"}; first build scene {first}");
+        Summary("Course build");
+    }
+
     [MenuItem(k_Menu + "1b Quest Settings (XR, OpenXR, Player, URP)", priority = 2)]
     public static void QuestSetup()
     {
