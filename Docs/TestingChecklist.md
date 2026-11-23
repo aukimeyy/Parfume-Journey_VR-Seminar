@@ -53,6 +53,19 @@ which raises the same events as a controller grab. It does not exercise controll
 | 26 | Project can be built for Android | PASS (build) | See the suite table |
 | 27 | Device performance | DEVICE | Not measured. Target 72 fps; procedure in `QuestBuildGuide.md` |
 
+## Course showroom on a Quest 3 (2026-11-23)
+
+Session 3 finish line, measured with the headset connected over USB:
+
+| Check | Result |
+|---|---|
+| Build in the open Editor (`Showroom.unity` only) | Succeeded, 0 errors |
+| Install and launch on Quest 3 (Horizon OS, Android 14) | Installed; app process started; OpenXR runtime loaded |
+| Frame rate, standing in the showroom, 20 s of VrApi log | 72-73 / 72 fps, 0 stale frames, app time about 3.9 ms, GPU about 36 % |
+| Frame rate while holding a product | Not measured yet (needs someone in the headset) |
+| A teammate grabs, teleports, presses the button, sockets a product | Not done yet |
+| 20 s cast recording for the report | Not recorded yet: Horizon OS refuses to record while the headset is not worn |
+
 ## Device-only checks still open
 
 - [ ] Install `Builds/Essence.apk`, launch from Unknown Sources
