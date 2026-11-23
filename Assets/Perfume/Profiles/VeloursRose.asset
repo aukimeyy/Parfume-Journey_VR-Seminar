@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd858e7127103428c88cfe19c657e662, type: 3}
+  m_Name: VeloursRose
+  m_EditorClassIdentifier: Perfume.Runtime::Perfume.PerfumeProfile
+  displayName: Velours Rose
+  tagline: A velvet hush of roses at dusk.
+  topNotes:
+  - pink pepper
+  - pear
+  heartNotes:
+  - rose
+  - peony
+  baseNotes:
+  - soft vanilla
+  layerTimes:
+    heartAfter: 8
+    baseAfter: 20
+  top:
+    label: Top
+    primaryColor: {r: 0.98, g: 0.73, b: 0.72, a: 1}
+    secondaryColor: {r: 0.85, g: 0.6, b: 0.62, a: 1}
+    ambientColor: {r: 0.9, g: 0.73, b: 0.74, a: 1}
+    lightColor: {r: 1, g: 0.9, b: 0.88, a: 1}
+    lightIntensity: 1
+    fogColor: {r: 0.95, g: 0.8, b: 0.82, a: 1}
+    fogDensity: 0.018
+    wallEmission: {r: 0.11, g: 0.06, b: 0.06, a: 1}
+    surfaceSmoothness: 0.2
+    particles:
+      shape: 1
+      color: {r: 1, g: 0.76, b: 0.8, a: 1}
+      speed: 0.25
+      size: 0.04
+      rate: 14
+      lifetime: 10
+      direction: {x: 0, y: -1, z: 0}
+      spread: 0.06
+      emitHeight: 3
+      spin: 60
+    ambientClip: {fileID: 8300000, guid: 3682fe64063424ba89d9fc38e8b2293f, type: 3}
+    ambientVolume: 0.4
+    sparkleClip: {fileID: 0}
+    sparkleVolume: 0.2
+  heart:
+    label: Heart
+    primaryColor: {r: 0.92, g: 0.56, b: 0.7, a: 1}
+    secondaryColor: {r: 0.7, g: 0.42, b: 0.58, a: 1}
+    ambientColor: {r: 0.82, g: 0.6, b: 0.75, a: 1}
+    lightColor: {r: 1, g: 0.85, b: 0.9, a: 1}
+    lightIntensity: 0.9
+    fogColor: {r: 0.88, g: 0.7, b: 0.82, a: 1}
+    fogDensity: 0.022
+    wallEmission: {r: 0.11, g: 0.05, b: 0.08, a: 1}
+    surfaceSmoothness: 0.1
+    particles:
+      shape: 1
+      color: {r: 0.96, g: 0.56, b: 0.72, a: 1}
+      speed: 0.18
+      size: 0.06
+      rate: 12
+      lifetime: 14
+      direction: {x: 0, y: -1, z: 0}
+      spread: 0.05
+      emitHeight: 3
+      spin: 45
+    ambientClip: {fileID: 8300000, guid: c01a34bee1e03474d99faae6392d267f, type: 3}
+    ambientVolume: 0.42
+    sparkleClip: {fileID: 0}
+    sparkleVolume: 0.2
+  base:
+    label: Base
+    primaryColor: {r: 0.76, g: 0.63, b: 0.86, a: 1}
+    secondaryColor: {r: 0.6, g: 0.5, b: 0.7, a: 1}
+    ambientColor: {r: 0.76, g: 0.69, b: 0.86, a: 1}
+    lightColor: {r: 1, g: 0.92, b: 0.85, a: 1}
+    lightIntensity: 0.8
+    fogColor: {r: 0.82, g: 0.75, b: 0.88, a: 1}
+    fogDensity: 0.025
+    wallEmission: {r: 0.08, g: 0.06, b: 0.1, a: 1}
+    surfaceSmoothness: 0.12
+    particles:
+      shape: 0
+      color: {r: 1, g: 0.9, b: 0.76, a: 0.8}
+      speed: 0.05
+      size: 0.035
+      rate: 12
+      lifetime: 12
+      direction: {x: 0.2, y: 1, z: -0.1}
+      spread: 0.03
+      emitHeight: 1.5
+      spin: 0
+    ambientClip: {fileID: 8300000, guid: 04c124864f09643c385665fe7111ed01, type: 3}
+    ambientVolume: 0.42
+    sparkleClip: {fileID: 0}
+    sparkleVolume: 0.2
