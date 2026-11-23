@@ -58,6 +58,7 @@ namespace Perfume
             m_Grab.selectEntered.RemoveListener(OnSelectEntered);
             m_Grab.selectExited.RemoveListener(OnSelectExited);
             m_Grab.activated.RemoveListener(OnActivated);
+            m_PendingRelease = null;
         }
 
         static bool IsSocket(object interactor) => interactor is XRSocketInteractor;
@@ -108,8 +109,15 @@ namespace Perfume
                 return;
 
             m_Holds = Mathf.Max(0, m_Holds - 1);
-            if (m_Holds == 0 && isActiveAndEnabled)
+            if (m_Holds > 0)
+                return;
+
+            // Wait a frame so a hand-to-hand pass does not count as a release; a bottle being switched
+            // off (scene unload) cannot run a coroutine, so it releases at once.
+            if (gameObject.activeInHierarchy && enabled)
                 m_PendingRelease = StartCoroutine(ReleaseNextFrame());
+            else if (m_Session != null)
+                m_Session.OnReleased(this);
         }
 
         IEnumerator ReleaseNextFrame()

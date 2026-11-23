@@ -134,7 +134,10 @@ public static partial class PerfumeSetup
         var systems = All<ParticleSystem>();
         foreach (var system in systems)
             Report(system.main.maxParticles <= 300, $"particles '{system.name}': max {system.main.maxParticles} (limit 300)");
-        Report(systems.Sum(s => s.main.maxParticles) <= 800, $"particles in total: max {systems.Sum(s => s.main.maxParticles)} (limit 800)");
+        // Only the bottle in hand sprays, so the worst case is both mood systems plus one mist burst.
+        var mists = All<PerfumeBottle>().Select(b => b.GetComponentInChildren<ParticleSystem>(true)).Where(m => m != null).ToList();
+        var worst = systems.Except(mists).Sum(s => s.main.maxParticles) + (mists.Count > 0 ? mists.Max(m => m.main.maxParticles) : 0);
+        Report(worst <= 800, $"particles on screen, worst case: {worst} (limit 800; mood systems + one mist)");
         foreach (var bottle in All<PerfumeBottle>())
         {
             var mist = bottle.GetComponentInChildren<ParticleSystem>(true);

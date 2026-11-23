@@ -643,11 +643,11 @@ public static partial class PerfumeSetup
 
     static Mesh SaveMesh(Mesh mesh) => SaveAsset(mesh, $"{k_Meshes}/{mesh.name}.asset");
 
-    static GameObject Part(string name, Transform parent, Mesh mesh, Material material, Vector3 position, bool isStatic = true)
+    static GameObject Part(string name, Transform parent, Mesh mesh, Material material, Vector3 localPosition, bool isStatic = true)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
-        go.transform.position = position;
+        go.transform.localPosition = localPosition;
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var renderer = go.AddComponent<MeshRenderer>();
         renderer.sharedMaterial = material;

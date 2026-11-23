@@ -125,9 +125,19 @@ public static partial class PerfumeSetup
 
     public static BuildProfile LoadQuestProfile() => AssetDatabase.LoadAssetAtPath<BuildProfile>(ProfilePath);
 
+    /// <summary>A profile Unity can activate has platform settings; one without them is rejected.</summary>
+    static bool IsUsable(BuildProfile profile) => typeof(BuildProfile).GetProperty("platformBuildProfile", k_Any)?.GetValue(profile) != null;
+
     static BuildProfile EnsureQuestProfile(bool activate)
     {
         var profile = LoadQuestProfile();
+        if (profile != null && !IsUsable(profile))
+        {
+            AssetDatabase.DeleteAsset(ProfilePath);
+            Note("Build profile", "set", "removed a profile without platform settings (Unity cannot activate it)");
+            profile = null;
+        }
+
         if (profile == null)
         {
             var util = FindType("UnityEditor.Build.Profile.BuildProfileModuleUtil");
@@ -135,49 +145,57 @@ public static partial class PerfumeSetup
             var ids = find?.Invoke(null, null) as IEnumerable;
             var idType = find?.ReturnType.IsGenericType == true ? find.ReturnType.GetGenericArguments()[0] : null;
             var displayName = idType == null ? null : util.GetMethod("GetClassicPlatformDisplayName", k_Any, null, new[] { idType }, null);
+            var extension = idType == null ? null : util.GetMethod("GetBuildProfileExtension", k_Any, null, new[] { idType }, null);
+            var platformId = util?.GetMethod("GetPlatformId", k_Any, null, new[] { typeof(BuildTarget), typeof(StandaloneBuildSubtarget) }, null);
             var create = idType == null ? null : typeof(BuildProfile).GetMethod("CreateInstance", k_Any, null, new[] { idType, typeof(string) }, null);
-            if (ids == null || displayName == null || create == null)
+            if (ids == null || displayName == null || extension == null || platformId == null || create == null)
             {
-                Note("Build profile (Meta Quest)", "not available in this version", "internal Build Profile API not found; staying on the Android build target");
+                Note("Build profile", "not available in this version", "internal Build Profile API not found; staying on the Android build target");
                 SwitchToAndroidFallback();
                 return null;
             }
 
             object questId = null;
-            var names = new List<string>();
-            foreach (var id in ids)
+            foreach (var candidate in ids)
             {
-                var name = displayName.Invoke(null, new[] { id }) as string;
-                names.Add(name);
-                if (name == "Meta Quest")
-                    questId = id;
+                if (displayName.Invoke(null, new[] { candidate }) as string == "Meta Quest")
+                    questId = candidate;
             }
 
-            if (questId == null)
+            // The Meta Quest platform registers no build-profile extension in batch mode, so a profile made
+            // from it has no platform settings and Unity refuses to activate it. Android works the same way
+            // for this project (OpenXR, IL2CPP, ARM64 and the rest are global settings).
+            var useQuest = questId != null && extension.Invoke(null, new[] { questId }) != null;
+            if (!useQuest)
+                Note("Build profile (Meta Quest platform)", "not available in this version",
+                    questId == null ? "no Meta Quest platform listed" : "no build-profile extension for Meta Quest in batch mode; using a custom Android profile instead");
+
+            var id = useQuest ? questId : platformId.Invoke(null, new object[] { BuildTarget.Android, StandaloneBuildSubtarget.Default });
+            EnsureFolder(ProfileFolder);
+            create.Invoke(null, new[] { id, ProfilePath });
+            AssetDatabase.Refresh();
+            profile = LoadQuestProfile();
+            if (profile == null || !IsUsable(profile))
             {
-                Note("Build profile (Meta Quest)", "not available in this version", "platforms offered: " + string.Join(", ", names));
+                Note("Build profile", "not available in this version", "the created profile has no platform settings; staying on the Android build target");
                 SwitchToAndroidFallback();
                 return null;
             }
 
-            EnsureFolder(ProfileFolder);
-            create.Invoke(null, new[] { questId, ProfilePath });
-            AssetDatabase.Refresh();
-            profile = LoadQuestProfile();
-            Note("Build profile", "set", $"created {ProfilePath} from the Meta Quest platform");
+            Note("Build profile", "set", $"created {ProfilePath} from the {(useQuest ? "Meta Quest" : "Android")} platform");
+            if (System.IO.File.Exists(ScenePath))
+                SetProfileScenes(profile, ScenePath);
         }
         else
         {
             Note("Build profile", "already set", ProfilePath);
         }
 
-        if (profile == null)
-            return null;
-
         if (activate)
         {
             Apply("Active build profile", BuildProfile.GetActiveBuildProfile() == profile ? profile.name : "(other)", profile.name,
                 _ => BuildProfile.SetActiveBuildProfile(profile));
+            Note("Active build profile check", BuildProfile.GetActiveBuildProfile() == profile ? "already set" : "FAILED", BuildProfile.GetActiveBuildProfile()?.name ?? "null");
         }
 
         return profile;
