@@ -1,0 +1,12 @@
+{
+    "name": "Perfume.Runtime",
+    "rootNamespace": "Perfume",
+    "references": [
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.XR.CoreUtils",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}
