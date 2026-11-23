@@ -37,7 +37,13 @@ namespace Essence.Tests
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
+            // By path, because the course showroom is the only ticked build scene.
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/_Project/ESSENCE/Scenes/Essence.unity", new LoadSceneParameters(LoadSceneMode.Single));
+#else
             yield return SceneManager.LoadSceneAsync("Essence", LoadSceneMode.Single);
+#endif
             yield return null;
             yield return null;
 

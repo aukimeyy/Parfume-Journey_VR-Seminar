@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Essence.EditorTools;
 using Unity.XR.CoreUtils;
 using Unity.XR.CoreUtils.Editor;
 using UnityEditor;
@@ -523,6 +524,9 @@ public static class QuestSetup
             Log("Instantiated XR Origin (XR Rig) from Starter Assets.");
         }
 
+        // Session 3 deck, slides 10-11: the rig carries Left and Right Hand (XR Hands) next to the controllers.
+        origin = EssenceHands.EnsureHandRig(origin);
+
         origin.transform.SetPositionAndRotation(new Vector3(k_CustomerStartXZ.x, 0f, k_CustomerStartXZ.y), Quaternion.identity);
         Dirty(origin.transform);
         SetSerialized(origin, "m_RequestedTrackingOriginMode", p => p.intValue = (int)XROrigin.TrackingOriginMode.Floor);
@@ -682,10 +686,15 @@ public static class QuestSetup
 
     static void SetupRig(XROrigin origin)
     {
+        var handInteractors = new HashSet<NearFarInteractor>(EssenceHands.HandNearFarInteractors(origin));
         foreach (var interactor in origin.GetComponentsInChildren<NearFarInteractor>(true))
         {
             interactor.interactionLayers = interactor.interactionLayers.value | (1 << k_DefaultLayer);
             Dirty(interactor);
+
+            // Tracked hands have no haptics; their feedback is the hover colour and the sounds.
+            if (handInteractors.Contains(interactor))
+                continue;
 
             var haptics = GetOrAdd<SimpleHapticFeedback>(interactor.gameObject);
             if (haptics.hapticImpulsePlayer == null)
@@ -1057,8 +1066,14 @@ public static class QuestSetup
             }
         }
 
+        var trackedHands = new HashSet<NearFarInteractor>(EssenceHands.HandNearFarInteractors(origins.FirstOrDefault()));
+        Report(trackedHands.Count == 2, $"rig has Left and Right Hand Near-Far interactors (found {trackedHands.Count})");
+        Report(EssenceHands.AllFeaturesEnabled(), "OpenXR Hand Tracking, Meta Hand Tracking Aim and Hand Interaction Profile are enabled for Android");
         foreach (var hand in hands)
         {
+            if (trackedHands.Contains(hand))
+                continue;
+
             var haptics = hand.GetComponent<SimpleHapticFeedback>();
             Report(haptics != null && haptics.playHoverEntered && haptics.playSelectEntered, $"'{hand.transform.parent.name}/{hand.name}' has hover and select haptics");
             Report(hand.enableUIInteraction, $"'{hand.transform.parent.name}/{hand.name}' ray can press UI");

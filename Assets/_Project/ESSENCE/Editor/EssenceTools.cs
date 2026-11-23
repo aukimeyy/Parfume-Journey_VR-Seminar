@@ -241,8 +241,7 @@ namespace Essence.EditorTools
             foreach (var simulator in All<XRDeviceSimulator>())
                 Check(simulator.CompareTag("EditorOnly"), $"'{simulator.name}' is tagged EditorOnly (stripped from device builds)");
 
-            var first = EditorBuildSettings.scenes.FirstOrDefault(scene => scene.enabled);
-            Check(first != null && first.path == EssencePaths.Scene, "the ESSENCE scene is the first enabled build scene");
+            Check(EditorBuildSettings.scenes.Any(scene => scene.path == EssencePaths.Scene), "the ESSENCE scene is in the build list");
 
             var config = AssetDatabase.LoadAssetAtPath<StudyConfiguration>($"{EssencePaths.Data}/StudyConfiguration.asset");
             Check(config != null && catalog != null && catalog.Find(config.topNoteId) != null && catalog.Find(config.heartNoteId) != null && catalog.Find(config.baseNoteId) != null,
@@ -286,7 +285,7 @@ namespace Essence.EditorTools
             EditorUserBuildSettings.buildAppBundle = false;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
+                scenes = new[] { EssencePaths.Scene },
                 locationPathName = k_ApkPath,
                 targetGroup = BuildTargetGroup.Android,
                 target = BuildTarget.Android,

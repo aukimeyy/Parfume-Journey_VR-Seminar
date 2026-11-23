@@ -26,8 +26,10 @@ Headless, with the Editor closed:
 /Applications/Unity/Hub/6000.3.26f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath . -buildTarget Android -executeMethod Essence.EditorTools.EssenceBuild.BuildApk -logFile build.log
 ```
 
-The build list contains `Essence.unity` only; `Showroom.unity` and `SampleScene.unity` stay in the list but disabled.
-To build the course showroom instead, use **Tools > Quest Setup > 5 Build APK (no install)** after re-enabling it.
+As the Session 3 setup deck asks, `Showroom.unity` is the first and only ticked build scene, so **File > Build Profiles >
+Build And Run** and **Tools > Quest Setup > 5 Build APK (no install)** build the course showroom (`Builds/Showroom.apk`).
+`Essence.unity` stays in the list unticked; the ESSENCE menu item above builds it by path. Both APKs share the
+application id `com.tum.mgthn0183.essence`, so installing one replaces the other on the headset.
 
 ## Install over USB-C (device)
 
@@ -46,7 +48,7 @@ To build the course showroom instead, use **Tools > Quest Setup > 5 Build APK (n
 
 4. In the headset open **Library > Unknown Sources > ESSENCE**.
 
-Alternatively use **File > Build Profiles > Build And Run** in Unity, or drag the APK into Meta Quest Developer Hub.
+Alternatively drag the APK into Meta Quest Developer Hub. **Build And Run** in Unity installs the course showroom, not ESSENCE.
 
 ## Controls
 

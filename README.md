@@ -44,6 +44,7 @@ The worlds are artistic interpretations of a fragrance's character. Nothing here
 | Build Android APK (no install) | Validates, then builds `Builds/Essence.apk` |
 
 `Tools/Quest Setup` (from the Stage 2/3 course work) configures the project for Quest and built the course showroom.
+Build And Run builds the showroom; ESSENCE is built only through the ESSENCE menu item above.
 
 ## Where things are
 
@@ -55,7 +56,7 @@ Assets/_Project/ESSENCE/
   Scenes/Essence.unity
   Audio/ Materials/ Models/Generated/ Art/Textures/   generated assets
   Tests/EditMode  Tests/PlayMode
-Assets/Scenes/Showroom.unity     the course Stage 1-3 scene (untouched, disabled in the build list)
+Assets/Scenes/Showroom.unity     the course Stage 1-3 scene (first ticked build scene, as Session 3 asks)
 Assets/Editor/QuestSetup.cs      Quest project/rig/interaction setup from Stages 2-3
 Docs/                            concept, architecture, research protocol, guides
 Tools/generate_audio.py          synthesises every sound in the project

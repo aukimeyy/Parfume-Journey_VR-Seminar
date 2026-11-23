@@ -192,12 +192,12 @@ namespace Essence.EditorTools
                 Object.DestroyImmediate(fader.gameObject);
         }
 
+        // The course showroom stays the first ticked build scene (Session 3, Stage 2); ESSENCE is listed but
+        // unticked and builds through Tools/ESSENCE/Build Android APK, which names its scene explicitly.
         static void RegisterScene()
         {
             var scenes = EditorBuildSettings.scenes.Where(s => s.path != EssencePaths.Scene).ToList();
-            foreach (var other in scenes)
-                other.enabled = false;
-            scenes.Insert(0, new EditorBuildSettingsScene(EssencePaths.Scene, true));
+            scenes.Add(new EditorBuildSettingsScene(EssencePaths.Scene, false));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 

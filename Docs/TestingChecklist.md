@@ -16,8 +16,9 @@ which raises the same events as a controller grab. It does not exercise controll
 | EditMode: `StudyDataTests` (7) | 7 passed |
 | PlayMode: `JourneyTests` (4) | 4 passed |
 | `Tools/ESSENCE/Validate Scene` | 1391 of 1391 checks passed (includes the hand-tracking checks) |
-| `Tools/Quest Setup/4 Verify Scene` on `Showroom.unity` (Stage 3) | 50 of 50 checks passed |
-| Headless Android build of the course showroom, `Builds/Showroom.apk` | Succeeded (52 MB, arm64-v8a, OpenXR loader) |
+| `Tools/Quest Setup/4 Verify Scene` on `Showroom.unity` (Stage 2 and 3, Session 3 decks) | 52 of 52 checks passed (rig has hands; showroom is the first ticked build scene) |
+| OpenXR Project Validation, Android | 0 errors; 1 warning (SSAO on the desktop `PC_Renderer`, which Android's Mobile quality level does not use) |
+| Headless Android build of the course showroom, `Builds/Showroom.apk` | Succeeded (55 MB, arm64-v8a, OpenXR loader, declares hand tracking) |
 | Headless Android build of ESSENCE, `Builds/Essence.apk` | Succeeded (57 MB, `com.tum.mgthn0183.essence`, arm64-v8a, OpenXR loader, 0 errors); manifest declares `oculus.software.handtracking` (not required) and `com.oculus.permission.HAND_TRACKING` |
 
 ## Required test cases
