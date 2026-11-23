@@ -62,9 +62,9 @@ Session 3 finish line, measured with the headset connected over USB:
 | Build in the open Editor (`Showroom.unity` only) | Succeeded, 0 errors |
 | Install and launch on Quest 3 (Horizon OS, Android 14) | Installed; app process started; OpenXR runtime loaded |
 | Frame rate, standing in the showroom, 20 s of VrApi log | 72-73 / 72 fps, 0 stale frames, app time about 3.9 ms, GPU about 36 % |
-| Frame rate while holding a product | Not measured yet (needs someone in the headset) |
-| A teammate grabs, teleports, presses the button, sockets a product | Not done yet |
-| 20 s cast recording for the report | Not recorded yet: Horizon OS refuses to record while the headset is not worn |
+| Frame rate while the tester interacted (20 s) | 72-73 / 72 fps, 2 stale frames, app time 4.9-6.7 ms, GPU about 50 %. Whether a product was held the whole time is not confirmed |
+| A teammate grabs, teleports, presses the button, sockets a product | Partly seen: the ray hover highlight works on device; teleport, button and socket are not visible in the recording |
+| 20 s cast recording for the report | `Builds/Recordings/Stage3_cast_2026-11-23.mp4` (git-ignored), recorded with `adb screenrecord`: raw two-eye lens view, and the image stops changing after about 7 s. Remote recording through MetaCam is refused on this headset. For the report, record a cast in MQDH or with the headset's Camera app |
 
 ## Device-only checks still open
 
