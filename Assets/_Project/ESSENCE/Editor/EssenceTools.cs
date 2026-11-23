@@ -194,6 +194,24 @@ namespace Essence.EditorTools
             foreach (var area in areas)
                 Check(area.GetComponentsInChildren<Collider>(true).Any(collider => !collider.isTrigger) && (area.interactionLayers.value & (1 << 31)) != 0, $"teleport area '{area.name}' has a collider and the Teleport layer");
 
+            // Hands: OpenXR features, the hands rig and floor spots a hand ray can land on.
+            Check(EssenceHands.AllFeaturesEnabled(), "Android OpenXR Hand Tracking, Meta Hand Tracking Aim and Hand Interaction Profile are enabled");
+            var origin = All<XROrigin>().FirstOrDefault();
+            var handsRig = AssetDatabase.LoadAssetAtPath<GameObject>(EssenceHands.HandsRigPath);
+            var rigRoot = origin != null ? PrefabUtility.GetOutermostPrefabInstanceRoot(origin.gameObject) : null;
+            Check(handsRig != null && rigRoot != null && PrefabUtility.GetCorrespondingObjectFromSource(rigRoot) == handsRig, "XR rig is XRI's hands rig (hands and controllers)");
+            var handInteractors = EssenceHands.HandNearFarInteractors(origin).ToList();
+            Check(handInteractors.Count == 2 && handInteractors.All(i => (i.interactionLayers.value & (1 << EssenceHands.HandTeleportLayer)) != 0 && (i.interactionLayers.value & 1) != 0),
+                $"both hands have a Near-Far interactor on the Default and Hand Teleport layers (found {handInteractors.Count})");
+            var spots = All<TeleportSpot>();
+            Check(spots.Length >= 3, $"atelier has hand teleport spots (found {spots.Length})");
+            foreach (var spot in spots)
+            {
+                var anchor = spot.GetComponent<TeleportationAnchor>();
+                Check(anchor != null && anchor.teleportationProvider != null && anchor.teleportAnchorTransform != null && (anchor.interactionLayers.value & (1 << EssenceHands.HandTeleportLayer)) != 0 && spot.GetComponent<Collider>() != null,
+                    $"teleport spot '{spot.name}' is an anchor a hand can select");
+            }
+
             foreach (var controller in All<FragranceEnvironmentController>())
             {
                 var worlds = new SerializedObject(controller).FindProperty("m_Worlds");
@@ -246,6 +264,9 @@ namespace Essence.EditorTools
         {
             EssenceDataBuilder.CreateDemoData();
             EssenceResearch.ConfigureProjectIdentity();
+            // The manifest only declares hands once the rig can be driven by them.
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(EssenceHands.HandsRigPath) != null)
+                EssenceHands.EnableOpenXRFeatures();
             EssenceSceneBuilder.BuildScene();
             EssenceResearch.PrepareResearchMode();
             EssenceValidator.Validate();

@@ -8,6 +8,12 @@ Android, IL2CPP, ARM64 only, Vulkan, minimum API level 32, ASTC, Input System, U
 and 4x MSAA, OpenXR as the only XR loader with Meta Quest Support, Meta Quest Touch Plus Controller Profile and Hand
 Interaction Profile. The Meta XR SDK / Oculus XR plug-in is deliberately not installed.
 
+Hand tracking (`Tools/ESSENCE/Enable Hand Tracking`, then *Run All*): XR Hands' Hand Tracking Subsystem and Meta Hand
+Tracking Aim are enabled for Android, and the rig is XRI's *XR Origin Hands (XR Rig)* (a variant of the Starter rig,
+from the Hands Interaction Demo and XR Hands HandVisualizer samples). The APK declares `oculus.software.handtracking`
+as not required plus `com.oculus.permission.HAND_TRACKING`, which tells Horizon OS the app supports both controllers
+and hands, so it no longer asks for controllers at launch.
+
 Application id: `com.tum.mgthn0183.essence`, product name `ESSENCE`.
 
 ## Build
@@ -44,14 +50,16 @@ Alternatively use **File > Build Profiles > Build And Run** in Unity, or drag th
 
 ## Controls
 
-| Action | Controller |
-|---|---|
-| Press a UI button | Aim the ray, press the trigger |
-| Pick up a vial, the bottle, a practice object | Reach or aim, hold the grip |
-| Teleport | Push a thumbstick forward, aim, release |
-| Snap turn (45 degrees) | Thumbstick left / right |
+| Action | Hands | Controller |
+|---|---|---|
+| Press a UI button | Point so the ray touches it, pinch thumb and index; or touch it with a fingertip | Aim the ray, press the trigger |
+| Pick up a vial, the bottle, a practice object | Reach or point, pinch and hold (or make a fist) | Reach or aim, hold the grip |
+| Teleport | Point at a glowing ring on the floor, pinch and release | Push a thumbstick forward, aim, release |
+| Snap turn (45 degrees) | Turn your body | Thumbstick left / right |
 
-There is no continuous movement. Hand tracking is not configured.
+There is no continuous movement. Hands can only teleport to the rings (atelier start, the middle of the stations and
+the doorway), because XRI's teleport areas need the hit point of a controller's teleport arc; the controller arc can
+land anywhere on the floor. The rig switches between hands and controllers automatically.
 
 ## Performance check (device)
 

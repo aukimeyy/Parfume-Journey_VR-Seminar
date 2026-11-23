@@ -1,6 +1,6 @@
 # Testing checklist
 
-Last run: 2026-11-16, Unity 6000.3.26f1, macOS, **no headset connected**.
+Last run: 2026-11-23, Unity 6000.3.26f1, macOS. A Quest 3 was connected for installing only; nothing below was verified on it.
 
 Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (build)** = verified by a headless build.
 **DEVICE** = Requires Real Quest 3 Verification; not tested.
@@ -15,10 +15,10 @@ which raises the same events as a controller grab. It does not exercise controll
 | EditMode: `PerfumeLogicTests` (11) | 11 passed |
 | EditMode: `StudyDataTests` (7) | 7 passed |
 | PlayMode: `JourneyTests` (4) | 4 passed |
-| `Tools/ESSENCE/Validate Scene` | 1363 of 1363 checks passed |
+| `Tools/ESSENCE/Validate Scene` | 1391 of 1391 checks passed (includes the hand-tracking checks) |
 | `Tools/Quest Setup/4 Verify Scene` on `Showroom.unity` (Stage 3) | 50 of 50 checks passed |
 | Headless Android build of the course showroom, `Builds/Showroom.apk` | Succeeded (52 MB, arm64-v8a, OpenXR loader) |
-| Headless Android build of ESSENCE, `Builds/Essence.apk` | Succeeded (55 MB, `com.tum.mgthn0183.essence`, arm64-v8a, OpenXR loader, 0 errors) |
+| Headless Android build of ESSENCE, `Builds/Essence.apk` | Succeeded (57 MB, `com.tum.mgthn0183.essence`, arm64-v8a, OpenXR loader, 0 errors); manifest declares `oculus.software.handtracking` (not required) and `com.oculus.permission.HAND_TRACKING` |
 
 ## Required test cases
 
@@ -72,7 +72,7 @@ which raises the same events as a controller grab. It does not exercise controll
 - All audio is synthesised and has not been listened to. Levels may need adjusting; replace with licensed recordings for a final version.
 - The only font is LiberationSans.
 - The Starter Assets rig still has its Jump, Gravity and Climb providers. Continuous move is disabled.
-- Hand tracking is not configured; controllers only.
+- Hands: pinch-to-select, pinch-grab, poke and teleporting to the three floor rings are configured but untested on a headset; hands cannot snap turn.
 - A bottle left anywhere but its display returns there after 3 seconds, so it cannot be set down elsewhere.
 - In Research Mode an app kill while paused leaves an event file without a summary row.
 - `Create Demo Data` overwrites Inspector edits to notes, worlds and naming rules (not the study configuration).

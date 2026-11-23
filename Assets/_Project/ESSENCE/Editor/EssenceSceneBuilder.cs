@@ -117,6 +117,7 @@ namespace Essence.EditorTools
                 return;
             }
 
+            context.origin = EssenceHands.EnsureHandRig(context.origin);
             context.head = context.origin.Camera;
             context.teleport = context.origin.GetComponentInChildren<TeleportationProvider>(true);
             context.sun = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
@@ -132,6 +133,7 @@ namespace Essence.EditorTools
 
             RemoveGenerated(context.scene);
             EnsureInteractionLayer(k_BottleLayer, "Bottle");
+            EnsureInteractionLayer(EssenceHands.HandTeleportLayer, "Hand Teleport");
 
             context.palette = new Palette();
             context.atelier = new GameObject(k_AtelierRoot).transform;

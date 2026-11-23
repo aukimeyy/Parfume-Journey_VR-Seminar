@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 
 namespace Essence.EditorTools
 {
@@ -165,6 +166,11 @@ namespace Essence.EditorTools
 
             c.atelierStartAnchor = Node("Anchor Start", c.atelier, k_AtelierStart).transform;
             c.atelierReturn = Node("Anchor Return", c.atelier, new Vector3(0f, 0f, 3.4f), Quaternion.Euler(0f, 180f, 0f)).transform;
+
+            // Where hands can move to: start, the middle of the stations (the tutorial's target) and the doorway.
+            TeleportSpotAt(c, "Teleport Spot Start", k_AtelierStart);
+            TeleportSpotAt(c, "Teleport Spot Stations", Vector3.zero);
+            TeleportSpotAt(c, "Teleport Spot Doorway", new Vector3(0f, 0f, 3.4f));
 
             Lamp("Spot Stations Left", c.atelier, new Vector3(-1.1f, 3.35f, 0.7f), LightType.Spot, new Color(1f, 0.9f, 0.76f), 9f, 6f, 78f);
             Lamp("Spot Stations Right", c.atelier, new Vector3(1.1f, 3.35f, 0.7f), LightType.Spot, new Color(1f, 0.9f, 0.76f), 9f, 6f, 78f);
@@ -437,6 +443,29 @@ namespace Essence.EditorTools
             Set(c.consent, "m_Body", consentBody);
             Set(c.consent, "m_SessionLabel", sessionLabel);
             consentPanel.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// A floor ring with a Teleportation Anchor: a hand's Near-Far ray only lands on anchors, because
+        /// teleport areas need a ray hit point that only the controllers' teleport arc provides.
+        /// </summary>
+        static void TeleportSpotAt(Context c, string name, Vector3 position)
+        {
+            var spot = Node(name, c.atelier, position);
+            var ring = Shape("Ring", spot.transform, c.palette.disc, c.palette.warmGlow, new Vector3(0f, 0.008f, 0f), new Vector3(0.5f, 0.004f, 0.5f), false, false);
+            var collider = spot.AddComponent<BoxCollider>();
+            collider.center = new Vector3(0f, 0.02f, 0f);
+            collider.size = new Vector3(0.6f, 0.04f, 0.6f);
+
+            var anchor = spot.AddComponent<TeleportationAnchor>();
+            anchor.interactionLayers = (1 << k_TeleportLayer) | (1 << EssenceHands.HandTeleportLayer);
+            anchor.teleportationProvider = c.teleport;
+            anchor.teleportAnchorTransform = spot.transform;
+            anchor.matchOrientation = MatchOrientation.TargetUpAndForward;
+
+            var view = spot.AddComponent<TeleportSpot>();
+            Set(view, "m_Ring", ring.GetComponent<Renderer>());
+            Set(view, "m_Head", c.head.transform);
         }
 
         static void BuildPortal(Context c)

@@ -97,7 +97,7 @@ namespace Essence
         {
             Current = Step.Idle;
             WasSkipped = false;
-            SetPanel("ESSENCE", message ?? "Create a fragrance. Enter its world.\n\nPoint at a button and press the trigger to begin.", string.Empty, true, false, false);
+            SetPanel("ESSENCE", message ?? "Create a fragrance. Enter its world.\n\nPoint at a button and pinch your thumb and index finger (or press the trigger) to begin.", string.Empty, true, false, false);
             SetMarker(false);
             SetStationHint(string.Empty);
         }
@@ -141,21 +141,21 @@ namespace Essence
             switch (step)
             {
                 case Step.Point:
-                    SetPanel("Point and select", "Aim a controller at a button so the ray touches it, then press the trigger.\n\nTry it on Continue.", "Step 1 of 4", false, true, m_AllowSkip);
+                    SetPanel("Point and select", "Point your hand or a controller at a button so the ray touches it, then pinch (or press the trigger).\n\nTry it on Continue.", "Step 1 of 4", false, true, m_AllowSkip);
                     break;
                 case Step.Grab:
                     m_GrabSeen = false;
-                    SetPanel("Grab and release", "Go to the table beside you. Reach for an object or point at it, hold the grip button to pick it up, then let go.", "Step 2 of 4", false, false, m_AllowSkip);
+                    SetPanel("Grab and release", "Go to the table beside you. Reach for an object or point at it, pinch and hold (or hold the grip button) to pick it up, then let go.", "Step 2 of 4", false, false, m_AllowSkip);
                     break;
                 case Step.Teleport:
                     m_RigStart = m_Rig != null ? m_Rig.position : Vector3.zero;
                     SetMarker(true);
-                    SetPanel("Teleport", "Push a thumbstick forward, aim the arc at the glowing circle on the floor, and release to move there.", "Step 3 of 4", false, false, m_AllowSkip);
+                    SetPanel("Teleport", "Point at the glowing circle on the floor and pinch to move there. With a controller, push the thumbstick forward, aim the arc at it and release.", "Step 3 of 4", false, false, m_AllowSkip);
                     break;
                 case Step.Ingredient:
                     SetMarker(false);
                     SetPanel("Choose an ingredient", "Pick up any vial at the stations to choose that note.", "Step 4 of 4", false, false, m_AllowSkip);
-                    SetStationHint("Pick up any vial with the grip button to choose that note. You can change your mind at any time.");
+                    SetStationHint("Pick up any vial (pinch and hold, or hold the grip button) to choose that note. You can change your mind at any time.");
                     break;
             }
 
