@@ -154,13 +154,29 @@ This feature supports:
 - a more immersive brand experience
 - a smoother transition between virtual exploration and physical scent sampling
 
-### Required Meta Building Blocks
-- Hand Tracking
-- Interaction Rig
-- Hand Grab Interaction
 
-### Meta Documentation
-The final implementation should be checked against the Meta documentation and the installed SDK version.
+### Required Building Block and XR Rig
+
+- Primary Meta Building Block: Hand Tracking
+- Supporting interaction: Grab Interaction
+- Required SDK: Meta XR Core SDK
+- Planned XR Rig: Existing XR Origin (XRI + OpenXR)
+- Additional package: XR Hands
+
+The existing XR Origin will be retained to avoid
+conflicting camera rigs, subject to compatibility testing.
+
+The minimum functional implementation allows users
+to grab and inspect at least one BYREDO perfume
+bottle using their hands without controllers.
+
+Hand tracking loss and recovery events will be logged.
+
+### Official Meta Documentation
+
+- [Hand Tracking Overview](https://developers.meta.com/vr/documentation/unity/unity-handtracking-overview/)
+- [Building Blocks Overview](https://developers.meta.com/vr/documentation/unity/unity-building-blocks-overview/)
+- [Hand Grab Interactions](https://developers.meta.com/vr/documentation/unity/unity-isdk-hand-grab-interaction/)
 
 ---
 
