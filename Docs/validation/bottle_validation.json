@@ -1,0 +1,35 @@
+{
+  "triangles": 2752,
+  "render_height_mm": 90.21,
+  "photo_height_mm": 90.65,
+  "height_error_pct": -0.48,
+  "render_top_px": 591,
+  "render_bottom_px": 1423,
+  "photo_top_px": 589,
+  "photo_bottom_px": 1425,
+  "label_lines": [
+    {
+      "text": "BYREDO",
+      "cap_height_mm": 2.98,
+      "arc_width_mm": 18.7,
+      "spacing": 1.271
+    },
+    {
+      "text": "MOJAVE GHOST",
+      "cap_height_mm": 6.0,
+      "arc_width_mm": 50.6,
+      "spacing": 1.105
+    },
+    {
+      "text": "EAU DE PARFUM",
+      "cap_height_mm": 1.6,
+      "arc_width_mm": 17.7,
+      "spacing": 1.122
+    }
+  ],
+  "label_texture_px": [
+    2048,
+    1225
+  ],
+  "cap_height_ratio_of_font": 0.5072
+}
