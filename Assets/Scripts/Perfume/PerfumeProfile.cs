@@ -69,6 +69,70 @@ namespace Perfume
         public static LayerTimes Default => new LayerTimes { heartAfter = 8f, baseAfter = 20f };
     }
 
+    /// <summary>One time of day in a perfume's world: sky, sun, air, particles, sound and what appears.</summary>
+    [Serializable]
+    public class WorldLayer
+    {
+        public string label = "Top";
+
+        [Header("Sky")]
+        public Color skyTop = new Color(0.81f, 0.88f, 0.94f);
+        public Color skyHorizon = new Color(0.93f, 0.92f, 0.9f);
+        public Color skyGround = new Color(0.8f, 0.74f, 0.66f);
+        [Range(0f, 1f)] public float stars;
+
+        [Header("Sun")]
+        public Color sunColor = Color.white;
+        [Range(0f, 2f)] public float sunIntensity = 1f;
+        [Tooltip("Degrees above the horizon.")] public float sunPitch = 45f;
+        [Tooltip("Degrees around; 0 = in front of the start point.")] public float sunYaw;
+
+        [Header("Air")]
+        public Color ambientColor = new Color(0.6f, 0.62f, 0.66f);
+        public Color fogColor = new Color(0.85f, 0.85f, 0.85f);
+        [Tooltip("Linear fog: metres where it starts and where it is full.")] public float fogStart = 20f;
+        public float fogEnd = 200f;
+
+        [Header("Particles and sound")]
+        public ParticlePreset particles = new ParticlePreset { rate = 0f };
+        public AudioClip ambientClip;
+        [Range(0f, 1f)] public float ambientVolume = 0.4f;
+        public AudioClip sparkleClip;
+        [Range(0f, 1f)] public float sparkleVolume = 0.2f;
+
+        [Tooltip("Spawn group in the world scene revealed when this layer starts (Top, Heart or Base).")]
+        public string spawnGroup = "Top";
+    }
+
+    [Serializable]
+    public class SpecRow
+    {
+        public string label;
+        [TextArea] public string value;
+    }
+
+    /// <summary>Everything on the store-style spec card; the card is generated from this data.</summary>
+    [Serializable]
+    public class SpecCardData
+    {
+        public string brand = "";
+        public string name = "";
+        public string subtitle = "";
+        public SpecRow[] rows = Array.Empty<SpecRow>();
+        [TextArea(2, 6)] public string ingredients = "";
+        public string footer = "";
+    }
+
+    /// <summary>A real-size ingredient on a coaster in front of the bottle, with its engraved label.</summary>
+    [Serializable]
+    public class IngredientDisplay
+    {
+        public GameObject prefab;
+        public string name = "";
+        [Tooltip("TOP, HEART or BASE.")] public string layer = "TOP";
+        [Tooltip("Three or four words.")] public string description = "";
+    }
+
     /// <summary>A fictional perfume: its notes, how long each layer lasts and the room mood of each layer.</summary>
     [CreateAssetMenu(menuName = "Perfume Tryout/Perfume Profile", fileName = "PerfumeProfile")]
     public class PerfumeProfile : ScriptableObject
@@ -86,6 +150,21 @@ namespace Perfume
         public MoodLayer top = new MoodLayer { label = "Top" };
         public MoodLayer heart = new MoodLayer { label = "Heart" };
         public MoodLayer @base = new MoodLayer { label = "Base" };
+
+        [Header("World (leave the scene empty for a colour-only mood)")]
+        [Tooltip("Scene path of this perfume's world, loaded additively when its bottle is picked up.")]
+        public string worldScenePath = "";
+        public WorldLayer[] worldLayers = { new WorldLayer { label = "Top" }, new WorldLayer { label = "Heart", spawnGroup = "Heart" }, new WorldLayer { label = "Base", spawnGroup = "Base" } };
+
+        [Header("Display")]
+        public GameObject bottlePrefab;
+        public IngredientDisplay[] ingredients = Array.Empty<IngredientDisplay>();
+        public SpecCardData specCard = new SpecCardData();
+        [Tooltip("Show the white box behind the bottle on the table.")] public bool showBox;
+
+        public bool HasWorld => !string.IsNullOrEmpty(worldScenePath);
+
+        public WorldLayer World(int index) => worldLayers != null && worldLayers.Length > 0 ? worldLayers[Mathf.Clamp(index, 0, worldLayers.Length - 1)] : null;
 
         public MoodLayer Layer(int index) => index switch { 0 => top, 1 => heart, _ => @base };
 

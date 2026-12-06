@@ -3,8 +3,8 @@
 
 Run from the project root:  python3 Tools/generate_perfume_audio.py
 Output: Assets/Audio/Perfume/*.wav, mono, 22.05 kHz, 16 bit. Loops crossfade their tail into their head.
-Register follows the scent: fresh = high and airy, floral = mid and soft, woody/amber = low and warm;
-within a perfume the top layer is the brightest and the base the lowest.
+Mojave Ghost world: dawn wind and distant birds, a midday breeze with faint bees, dusk crickets over
+a warm low pad. Shared: room tone, glass clink, spray hiss, cap click.
 """
 import math, os, random, struct, wave
 
@@ -143,6 +143,77 @@ def hiss(rng):
     return out
 
 
+def wind(seconds, rng, cutoff, gust=0.25):
+    """Soft wind: low-passed noise with slow gusts."""
+    n = int(seconds * RATE)
+    air = noise(n, rng, cutoff)
+    out = []
+    for i, a in enumerate(air):
+        g = 0.6 + gust * math.sin(TAU * 0.07 * i / RATE + 1.3) + 0.15 * math.sin(TAU * 0.19 * i / RATE)
+        out.append(a * 3.0 * g)
+    return out
+
+
+def birds(seconds, rng, density):
+    """Distant short chirps: rising and falling sine sweeps with a soft envelope."""
+    n = int(seconds * RATE)
+    out = [0.0] * n
+    t = rng.uniform(0.5, 1.5)
+    while t < seconds - 1.5:
+        f0 = rng.uniform(2400, 3600)
+        for c in range(rng.randint(2, 4)):
+            start = int((t + c * 0.16) * RATE)
+            length = int(rng.uniform(0.06, 0.11) * RATE)
+            for k in range(length):
+                if start + k >= n:
+                    break
+                x = k / length
+                env = math.sin(math.pi * x) ** 2
+                f = f0 * (1 + 0.25 * math.sin(math.pi * x))
+                out[start + k] += 0.35 * env * math.sin(TAU * f * k / RATE)
+        t += rng.uniform(1.2, 3.5) / density
+    return lowpass(out, 5000)
+
+
+def bees(seconds, rng):
+    """Faint passing bee buzz: a 200-240 Hz tone with harmonics that swells and fades."""
+    n = int(seconds * RATE)
+    out = [0.0] * n
+    for _ in range(3):
+        start = rng.randrange(0, n - int(4 * RATE))
+        length = int(rng.uniform(2.5, 4.0) * RATE)
+        f = rng.uniform(200, 240)
+        for k in range(length):
+            x = k / length
+            env = math.sin(math.pi * x) ** 2
+            ph = TAU * (f + 6 * math.sin(TAU * 7 * k / RATE)) * k / RATE
+            out[start + k] += 0.25 * env * (math.sin(ph) + 0.4 * math.sin(2 * ph) + 0.2 * math.sin(3 * ph))
+    return lowpass(out, 1500)
+
+
+def crickets(seconds, rng):
+    """Cricket chorus: pulsed 4.2-4.8 kHz tones in groups."""
+    n = int(seconds * RATE)
+    out = [0.0] * n
+    for voice in range(4):
+        f = rng.uniform(4200, 4800)
+        rate = rng.uniform(1.6, 2.4)
+        phase = rng.uniform(0, 1)
+        amp = rng.uniform(0.12, 0.22)
+        for i in range(n):
+            tt = i / RATE
+            chirp = (tt * rate + phase) % 1.0
+            if chirp < 0.18:
+                pulse = 0.5 + 0.5 * math.sin(TAU * 30 * tt)
+                out[i] += amp * pulse * math.sin(TAU * f * tt) * math.sin(math.pi * chirp / 0.18)
+    return out
+
+
+def click(rng):
+    n = int(0.12 * RATE)
+    return [math.exp(-i / (0.006 * RATE)) * (math.sin(TAU * 1800 * i / RATE) + 0.5 * math.sin(TAU * 4200 * i / RATE)) for i in range(n)]
+
+
 def room_tone(rng):
     n = LOOP_SECONDS * RATE
     air = noise(n, rng, 400)
@@ -154,25 +225,18 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     rng = random.Random(7)
     S = LOOP_SECONDS
+    # Shared sounds and the Mojave Ghost world. The earlier perfumes' clips live in Assets/Perfume/_Archive/Audio.
     clips = {
-        "RoomTone": (room_tone(rng), 0.35),
-        # Aurelia Citrine: bright, airy, high.
-        "Citrine_Top": (loop(pad(["A5", "C#6", "E6", "A6"], S, 1.0, rng, breath=0.05)), 0.6),
-        "Citrine_Heart": (loop(pad(["D5", "F#5", "A5", "E6"], S, 0.7, rng, breath=0.04)), 0.6),
-        "Citrine_Base": (loop(pad(["A3", "E4", "C#5"], S, 0.35, rng, breath=0.06)), 0.6),
-        "Citrine_Chimes": (loop(chimes(S, rng, ["A6", "C#7", "E7", "B6"], 1.4, water=0.08)), 0.5),
-        # Velours Rose: soft, round, mid-range.
-        "Rose_Top": (loop(pad(["E4", "G#4", "B4", "E5"], S, 0.55, rng)), 0.6),
-        "Rose_Heart": (loop(pad(["C4", "E4", "G4", "A4"], S, 0.35, rng, drift=0.08)), 0.6),
-        "Rose_Base": (loop(pad(["F3", "A3", "C4"], S, 0.2, rng, drift=0.06)), 0.6),
-        # Noir Ambre: dark, warm, low.
-        "Ambre_Top": (loop(pad(["D3", "A3", "F4"], S, 0.4, rng, breath=0.03)), 0.6),
-        "Ambre_Heart": (loop(pad(["A2", "E3", "A3"], S, 0.22, rng, breath=0.05, drift=0.06)), 0.6),
-        "Ambre_Base": (loop(pad(["D2", "A2", "D3"], S, 0.12, rng, drift=0.05)), 0.65),
-        "Ambre_Crackle": (loop(crackle(S, rng, 14, 1.0)), 0.5),
-        # One-shots.
+        "RoomTone": (room_tone(rng), 0.3),
+        "Mojave_Dawn": (loop(mix(wind(S, rng, 500, 0.2), pad(["A3", "E4"], S, 0.15, rng, drift=0.05))), 0.5),
+        "Mojave_Birds": (loop(birds(S, rng, 1.0)), 0.4),
+        "Mojave_Midday": (loop(wind(S, rng, 900, 0.3)), 0.5),
+        "Mojave_Bees": (loop(bees(S, rng)), 0.35),
+        "Mojave_Dusk": (loop(mix(pad(["D2", "A2", "F3"], S, 0.1, rng, drift=0.04), wind(S, rng, 300, 0.15))), 0.55),
+        "Mojave_Crickets": (loop(crickets(S, rng)), 0.35),
         "Glass_Clink": (clink(rng), 0.6),
         "Spray_Hiss": (hiss(rng), 0.5),
+        "Cap_Click": (click(rng), 0.5),
     }
     for name, (samples, peak) in clips.items():
         write(name, samples, peak)

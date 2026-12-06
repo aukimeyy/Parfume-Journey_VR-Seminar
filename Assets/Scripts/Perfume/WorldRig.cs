@@ -1,0 +1,186 @@
+using UnityEngine;
+
+namespace Perfume
+{
+    /// <summary>
+    /// The root of a perfume world scene. Blends sky, sun, ambient light, linear fog, particles and sound
+    /// between the profile's three times of day. The scene is authored with its origin at the
+    /// entrance's start point and the floor at y = 0, so nothing moves when it loads.
+    /// </summary>
+    public class WorldRig : MonoBehaviour
+    {
+        static readonly int s_Top = Shader.PropertyToID("_TopColor");
+        static readonly int s_Horizon = Shader.PropertyToID("_HorizonColor");
+        static readonly int s_Ground = Shader.PropertyToID("_GroundColor");
+        static readonly int s_Stars = Shader.PropertyToID("_Stars");
+
+        [SerializeField] Light m_Sun;
+        [SerializeField] Renderer m_Sky;
+        [SerializeField] Transform[] m_SpawnGroups = new Transform[3];
+        [SerializeField] Transform m_ReturnRock;
+        [SerializeField] Transform m_PlayerBlob;
+
+        [Header("Particles and sound")]
+        [SerializeField] ParticleSystem m_ParticlesA;
+        [SerializeField] ParticleSystem m_ParticlesB;
+        [SerializeField] Material m_DotMaterial;
+        [SerializeField] Material m_PetalMaterial;
+        [SerializeField] Vector3 m_ParticleArea = new Vector3(9f, 0.8f, 9f);
+        [SerializeField] AudioSource m_AmbientA;
+        [SerializeField] AudioSource m_AmbientB;
+        [SerializeField] AudioSource m_SparkleA;
+        [SerializeField] AudioSource m_SparkleB;
+
+        struct Look
+        {
+            public Color top, horizon, ground, sun, ambient, fog;
+            public float stars, intensity, fogStart, fogEnd;
+            public Quaternion sunRotation;
+
+            public static Look From(WorldLayer l) => new Look
+            {
+                top = l.skyTop, horizon = l.skyHorizon, ground = l.skyGround, stars = l.stars, sun = l.sunColor, intensity = l.sunIntensity,
+                sunRotation = Quaternion.Euler(l.sunPitch, l.sunYaw + 180f, 0f), ambient = l.ambientColor, fog = l.fogColor, fogStart = l.fogStart, fogEnd = l.fogEnd,
+            };
+
+            public static Look Lerp(in Look a, in Look b, float t) => new Look
+            {
+                top = Color.Lerp(a.top, b.top, t), horizon = Color.Lerp(a.horizon, b.horizon, t), ground = Color.Lerp(a.ground, b.ground, t),
+                stars = Mathf.Lerp(a.stars, b.stars, t), sun = Color.Lerp(a.sun, b.sun, t), intensity = Mathf.Lerp(a.intensity, b.intensity, t),
+                sunRotation = Quaternion.Slerp(a.sunRotation, b.sunRotation, t), ambient = Color.Lerp(a.ambient, b.ambient, t), fog = Color.Lerp(a.fog, b.fog, t),
+                fogStart = Mathf.Lerp(a.fogStart, b.fogStart, t), fogEnd = Mathf.Lerp(a.fogEnd, b.fogEnd, t),
+            };
+        }
+
+        Material m_SkyMaterial;
+        ParticleCrossfade m_Particles;
+        AudioCrossfade m_Ambient, m_Sparkle;
+        Look m_From, m_To, m_Now;
+        float m_Blend = 1f, m_Duration = 1f;
+        bool m_HasLook;
+        Transform m_Head;
+
+        public Transform ReturnRock => m_ReturnRock;
+        public Light Sun => m_Sun;
+        public bool IsBlending => m_Blend < 1f;
+
+        public Transform SpawnGroup(int index) => m_SpawnGroups != null && index >= 0 && index < m_SpawnGroups.Length ? m_SpawnGroups[index] : null;
+
+        void Awake()
+        {
+            if (m_Sky != null)
+            {
+                m_SkyMaterial = new Material(m_Sky.sharedMaterial) { name = m_Sky.sharedMaterial.name + " (runtime)" };
+                m_Sky.sharedMaterial = m_SkyMaterial;
+            }
+
+            m_Particles = new ParticleCrossfade(m_ParticlesA, m_ParticlesB, m_DotMaterial, m_PetalMaterial, m_ParticleArea);
+            m_Ambient = new AudioCrossfade(m_AmbientA, m_AmbientB);
+            m_Sparkle = new AudioCrossfade(m_SparkleA, m_SparkleB);
+            m_Sources = new[] { m_AmbientA, m_AmbientB, m_SparkleA, m_SparkleB };
+            var camera = Camera.main;
+            m_Head = camera != null ? camera.transform : null;
+        }
+
+        void OnDestroy()
+        {
+            if (m_SkyMaterial != null)
+                Destroy(m_SkyMaterial);
+        }
+
+        /// <summary>
+        /// Blends to <paramref name="layer"/> over <paramref name="seconds"/>. The first call starts from the
+        /// current fog and ambient light (the entrance), so the transition into the world is one blend.
+        /// </summary>
+        public void SetLayer(WorldLayer layer, float seconds)
+        {
+            if (layer == null)
+                return;
+
+            if (!m_HasLook)
+            {
+                m_Now = Look.From(layer);
+                m_Now.ambient = RenderSettings.ambientLight;
+                m_Now.fog = RenderSettings.fogColor;
+                m_HasLook = true;
+            }
+
+            m_From = m_Now;
+            m_To = Look.From(layer);
+            m_Duration = Mathf.Max(0.05f, seconds);
+            m_Blend = 0f;
+            m_Particles.Retarget(layer.particles);
+            m_Ambient.Retarget(layer.ambientClip, layer.ambientVolume);
+            m_Sparkle.Retarget(layer.sparkleClip, layer.sparkleVolume);
+        }
+
+        float[] m_FadeFrom;
+        AudioSource[] m_Sources;
+
+        /// <summary>Fades the world's sound out and stops its particles (while it dissolves away).</summary>
+        public void FadeOut(float t)
+        {
+            var sources = m_Sources;
+            if (m_FadeFrom == null)
+            {
+                m_FadeFrom = new float[sources.Length];
+                for (var i = 0; i < sources.Length; i++)
+                    m_FadeFrom[i] = sources[i] != null ? sources[i].volume : 0f;
+                m_Particles.Stop();
+            }
+
+            var keep = 1f - Mathf.Clamp01(t);
+            for (var i = 0; i < sources.Length; i++)
+            {
+                if (sources[i] != null)
+                    sources[i].volume = m_FadeFrom[i] * keep;
+            }
+        }
+
+        /// <summary>A short puff of the current layer's particles (spray in the world).</summary>
+        public void Puff(Vector3 position, Vector3 direction) => m_Particles.Puff(position, direction * 0.4f, 40);
+
+        void Update()
+        {
+            if (m_PlayerBlob != null && m_Head != null)
+            {
+                var p = m_Head.position;
+                m_PlayerBlob.position = new Vector3(p.x, 0.012f, p.z);
+            }
+
+            if (!m_HasLook || m_Blend >= 1f)
+                return;
+
+            m_Blend = Mathf.Min(1f, m_Blend + Time.deltaTime / m_Duration);
+            var eased = Mathf.SmoothStep(0f, 1f, m_Blend);
+            m_Now = Look.Lerp(m_From, m_To, eased);
+            m_Particles.Step(eased);
+            m_Ambient.Step(eased);
+            m_Sparkle.Step(eased);
+            Apply(m_Now);
+        }
+
+        void Apply(in Look look)
+        {
+            if (m_SkyMaterial != null)
+            {
+                m_SkyMaterial.SetColor(s_Top, look.top);
+                m_SkyMaterial.SetColor(s_Horizon, look.horizon);
+                m_SkyMaterial.SetColor(s_Ground, look.ground);
+                m_SkyMaterial.SetFloat(s_Stars, look.stars);
+            }
+
+            if (m_Sun != null)
+            {
+                m_Sun.color = look.sun;
+                m_Sun.intensity = look.intensity;
+                m_Sun.transform.rotation = look.sunRotation;
+            }
+
+            RenderSettings.ambientLight = look.ambient;
+            RenderSettings.fogColor = look.fog;
+            RenderSettings.fogStartDistance = look.fogStart;
+            RenderSettings.fogEndDistance = look.fogEnd;
+        }
+    }
+}

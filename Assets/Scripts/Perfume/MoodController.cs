@@ -64,66 +64,14 @@ namespace Perfume
             };
         }
 
-        /// <summary>Two audio sources: one fading in to a target volume, the other fading out.</summary>
-        sealed class AudioChannel
-        {
-            AudioSource m_In, m_Out;
-            float m_InFrom, m_InTo, m_OutFrom;
-
-            public AudioChannel(AudioSource a, AudioSource b)
-            {
-                m_In = a;
-                m_Out = b;
-            }
-
-            public void Retarget(AudioClip clip, float volume)
-            {
-                if (m_In == null || m_Out == null)
-                    return;
-
-                if (clip != null && m_In.clip == clip)
-                {
-                    m_InFrom = m_In.volume;
-                    m_InTo = volume;
-                    m_OutFrom = m_Out.volume;
-                    return;
-                }
-
-                (m_In, m_Out) = (m_Out, m_In);
-                m_OutFrom = m_Out.volume;
-                m_In.Stop();
-                m_In.clip = clip;
-                m_In.volume = 0f;
-                m_InFrom = 0f;
-                m_InTo = clip != null ? volume : 0f;
-                if (clip != null)
-                {
-                    m_In.time = m_Out.clip == clip ? m_Out.time : 0f;
-                    m_In.Play();
-                }
-            }
-
-            public void Step(float t)
-            {
-                if (m_In == null || m_Out == null)
-                    return;
-                m_In.volume = Mathf.Lerp(m_InFrom, m_InTo, t);
-                m_Out.volume = Mathf.Lerp(m_OutFrom, 0f, t);
-                if (t >= 1f && m_Out.isPlaying)
-                    m_Out.Stop();
-            }
-        }
-
         Look m_From, m_To, m_Now;
         float m_Blend = 1f;
         float m_BlendDuration = 1f;
         float m_Pulse = 1f;
         Color m_PulseColor;
 
-        ParticleSystem m_PartIn, m_PartOut;
-        float m_PartInRate, m_PartOutRate;
-
-        AudioChannel m_Ambient, m_Sparkle;
+        ParticleCrossfade m_Particles;
+        AudioCrossfade m_Ambient, m_Sparkle;
 
         void Awake()
         {
@@ -131,18 +79,15 @@ namespace Perfume
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
 
-            m_Ambient = new AudioChannel(m_AmbientA, m_AmbientB);
-            m_Sparkle = new AudioChannel(m_SparkleA, m_SparkleB);
-            m_PartIn = m_ParticlesA;
-            m_PartOut = m_ParticlesB;
-            SetRate(m_PartOut, 0f);
+            m_Ambient = new AudioCrossfade(m_AmbientA, m_AmbientB);
+            m_Sparkle = new AudioCrossfade(m_SparkleA, m_SparkleB);
+            m_Particles = new ParticleCrossfade(m_ParticlesA, m_ParticlesB, m_DotMaterial, m_PetalMaterial, m_ParticleArea);
 
             Current = m_Neutral;
             m_Now = m_From = m_To = Look.From(m_Neutral);
             ApplyLook(m_Now);
-            ConfigureParticles(m_PartIn, m_Neutral.particles);
-            m_PartInRate = m_Neutral.particles.rate;
-            SetRate(m_PartIn, m_PartInRate);
+            m_Particles.Retarget(m_Neutral.particles);
+            m_Particles.Step(1f);
             m_Ambient.Retarget(m_Neutral.ambientClip, m_Neutral.ambientVolume);
             m_Sparkle.Retarget(m_Neutral.sparkleClip, m_Neutral.sparkleVolume);
             m_Ambient.Step(1f);
@@ -160,13 +105,7 @@ namespace Perfume
             m_BlendDuration = Mathf.Max(0.05f, seconds < 0f ? m_BlendSeconds : seconds);
             m_Blend = 0f;
 
-            // The system that was fading in now fades out from its current rate; the other takes the new preset.
-            var outgoingRate = CurrentRate(m_PartIn);
-            (m_PartIn, m_PartOut) = (m_PartOut, m_PartIn);
-            m_PartOutRate = outgoingRate;
-            m_PartInRate = layer.particles.rate;
-            ConfigureParticles(m_PartIn, layer.particles);
-            SetRate(m_PartIn, 0f);
+            m_Particles.Retarget(layer.particles);
 
             m_Ambient.Retarget(layer.ambientClip, layer.ambientVolume);
             m_Sparkle.Retarget(layer.sparkleClip, layer.sparkleVolume);
@@ -190,8 +129,7 @@ namespace Perfume
                 m_Blend = Mathf.Min(1f, m_Blend + Time.deltaTime / m_BlendDuration);
                 var eased = Mathf.SmoothStep(0f, 1f, m_Blend);
                 m_Now = Look.Lerp(m_From, m_To, eased);
-                SetRate(m_PartIn, m_PartInRate * eased);
-                SetRate(m_PartOut, m_PartOutRate * (1f - eased));
+                m_Particles.Step(eased);
                 m_Ambient.Step(eased);
                 m_Sparkle.Step(eased);
                 changed = true;
@@ -220,6 +158,36 @@ namespace Perfume
             ApplyLook(look);
         }
 
+        /// <summary>Writes the entrance's fog, ambient and light again (after a world changed them).</summary>
+        public void ApplyNow()
+        {
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            ApplyLook(m_Now);
+        }
+
+        /// <summary>Stops the entrance's own particles and sounds while a world is shown.</summary>
+        public void Quiet(bool quiet)
+        {
+            enabled = !quiet;
+            if (quiet)
+            {
+                m_Particles.Stop();
+                m_Ambient.Silence();
+                m_Sparkle.Silence();
+            }
+            else
+            {
+                m_Particles.Retarget(Current.particles);
+                m_Particles.Step(1f);
+                m_Ambient.Retarget(Current.ambientClip, Current.ambientVolume);
+                m_Sparkle.Retarget(Current.sparkleClip, Current.sparkleVolume);
+                m_Ambient.Step(1f);
+                m_Sparkle.Step(1f);
+            }
+        }
+
         void ApplyLook(in Look look)
         {
             if (m_Materials != null)
@@ -233,52 +201,6 @@ namespace Perfume
             RenderSettings.fogColor = look.fog;
             RenderSettings.fogDensity = look.fogDensity;
             RenderSettings.ambientLight = look.ambient;
-        }
-
-        static float CurrentRate(ParticleSystem system) => system == null ? 0f : system.emission.rateOverTimeMultiplier;
-
-        static void SetRate(ParticleSystem system, float rate)
-        {
-            if (system == null)
-                return;
-            var emission = system.emission;
-            emission.rateOverTimeMultiplier = rate;
-        }
-
-        void ConfigureParticles(ParticleSystem system, ParticlePreset preset)
-        {
-            if (system == null || preset == null)
-                return;
-
-            var main = system.main;
-            main.startLifetime = preset.lifetime;
-            main.startSize = new ParticleSystem.MinMaxCurve(preset.size * 0.7f, preset.size * 1.3f);
-            main.startColor = preset.color;
-            main.startSpeed = 0f;
-            main.startRotation = preset.shape == ParticleShape.Petal ? new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f) : new ParticleSystem.MinMaxCurve(0f);
-
-            var shape = system.shape;
-            shape.position = new Vector3(0f, preset.emitHeight, 0f);
-            shape.scale = m_ParticleArea;
-
-            var velocity = system.velocityOverLifetime;
-            var v = preset.direction.normalized * preset.speed;
-            var s = preset.spread;
-            velocity.x = new ParticleSystem.MinMaxCurve(v.x - s, v.x + s);
-            velocity.y = new ParticleSystem.MinMaxCurve(v.y - s, v.y + s);
-            velocity.z = new ParticleSystem.MinMaxCurve(v.z - s, v.z + s);
-
-            var rotation = system.rotationOverLifetime;
-            rotation.enabled = preset.spin > 0f;
-            rotation.z = new ParticleSystem.MinMaxCurve(-preset.spin * Mathf.Deg2Rad, preset.spin * Mathf.Deg2Rad);
-
-            var renderer = system.GetComponent<ParticleSystemRenderer>();
-            var material = preset.shape == ParticleShape.Petal ? m_PetalMaterial : m_DotMaterial;
-            if (renderer != null && renderer.sharedMaterial != material)
-                renderer.sharedMaterial = material;
-
-            if (!system.isPlaying)
-                system.Play();
         }
     }
 }
