@@ -71,3 +71,47 @@ Tools/generate_audio.py          synthesises every sound in the project
 - `Docs/ResearchProtocol.md`, `Docs/Questionnaire.md`, `Docs/DataDictionary.md`: the pilot study
 - `Docs/TestingChecklist.md`: what was tested, how, and what still needs a headset
 - `Docs/AssetAttributions.md`, `Docs/AI_Usage_Log.md`
+
+## Perfume tryout: Mojave Ghost (branch `perfume-mojave-ghost`)
+
+A separate tryout in the same project: a boutique entrance with one display table and a Byredo
+Mojave Ghost bottle. Holding the bottle dissolves the room into a Mojave desert bloom whose time of
+day follows the scent's notes. Byredo Mojave Ghost is reproduced only as an academic study stimulus.
+The reference photos live in `Assets/Perfume/Reference~/` (Unity ignores `~` folders, so they are never
+built). Menu: **Tools > Perfume Tryout** (Build All, New Perfume…, Scan, Build APK). Status, codes and
+stills: [Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md). Credits: [Assets/Perfume/CREDITS.md](Assets/Perfume/CREDITS.md).
+
+### Bottle trace: differences above 3 % from the brief
+
+`Tools/Blender/trace_reference.py` repeats the brief's trace on the front photo
+(`Docs/validation/trace.json`). The script uses Blender's bundled Python and numpy because Pillow and
+OpenCV are not installed. Scale: 0.1083 mm per pixel (brief: 0.110, −1.5 %, inside the brief's ±4 %).
+One pixel is 0.11 mm, so small parts move by several percent with a single pixel.
+
+| Measurement (mm) | Brief | Trace | Difference | Used in the model |
+|---|---|---|---|---|
+| Label bottom above the glass bottom | 6.2 | 8.4 | +35 % | trace (8.4) |
+| Label height | 41.5 | 39.9 | −3.9 % | trace (39.9) |
+| Collar visible gap | 1.8 | 1.7 | −5.6 % (1 px) | trace |
+| `BYREDO` top from label top | 6.3 | 5.7 | −9.5 % | trace |
+| `MOJAVE GHOST` top from label top | 19.5 | 18.8 | −3.6 % | trace |
+| `EAU DE PARFUM` cap height | 1.4 | 1.5 | +7 % (1 px) | trace |
+
+All other values agree within 3 %:
+
+| Measurement | Brief | Trace |
+|---|---|---|
+| Total height | 90.8 | 90.7 |
+| Body | 61.4 × 55.5 | 60.7 × 56.0 |
+| Cap | 33.4 × 38.6 | 32.6 × 38.0 |
+| Cap straight part, dome | 15.8, 17.6 | 15.5, 17.1 |
+| Collar width | 30.4 | 31.2 |
+| Label arc width | 67.7 | 66.7 |
+| Line widths | — | match to 0.7 mm |
+
+The model follows the trace, so the overlay
+(`Docs/validation/bottle_overlay.png`) lines up with the photo: height error −0.48 %.
+
+In `bottle_validation.json`, `cap_height_mm` is the full ink height of each line. That includes the J's
+descender and the round letters' overshoot, so it reads 6.0 for `MOJAVE GHOST`, whose letters are
+set at 4.4 mm cap height.
