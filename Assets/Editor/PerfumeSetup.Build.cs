@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Perfume;
+using Unity.XR.CoreUtils;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Profile;
@@ -24,7 +25,7 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ Build
 
-    [MenuItem(k_Menu + "6 Build Quest APK (development)", priority = 60)]
+    [MenuItem(k_Menu + "8 Build Quest APK (development)", priority = 80)]
     public static void BuildQuest()
     {
         var profile = LoadQuestProfile();
@@ -77,7 +78,7 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ Silent-bug scan
 
-    [MenuItem(k_Menu + "7 Scan for Silent Bugs", priority = 61)]
+    [MenuItem(k_Menu + "7 Scan for Silent Bugs", priority = 70)]
     public static void ScanMenu()
     {
         OpenOrCreateScene();
@@ -107,9 +108,33 @@ public static partial class PerfumeSetup
             Report(colliders.OfType<MeshCollider>().All(m => m.convex), $"'{grab.name}' mesh colliders are convex");
             var body = grab.GetComponent<Rigidbody>();
             Report(body != null && !(body.isKinematic && grab.movementType == XRBaseInteractable.MovementType.VelocityTracking), $"'{grab.name}' is not Is Kinematic + Velocity Tracking");
-            Report(body != null && body.useGravity && !grab.throwOnDetach, $"'{grab.name}' uses gravity and does not throw");
             Report(nearFar.Length > 0 && nearFar.All(i => (i.interactionLayers.value & grab.interactionLayers.value) != 0), $"'{grab.name}' interaction layer is reachable by every Near-Far interactor");
+            if (grab.GetComponent<PerfumeCap>() != null)
+            {
+                // The cap is kinematic while seated and does not fall: it snaps or floats back.
+                Report(body != null && body.isKinematic && !grab.retainTransformParent && !grab.throwOnDetach, $"'{grab.name}' (cap) is kinematic, keeps no parent on release and does not throw");
+                Report(All<XRSocketInteractor>().All(s => (s.interactionLayers.value & grab.interactionLayers.value) == 0), $"'{grab.name}' (cap) is on no socket's interaction layer, so lifting the bottle never leaves the cap behind");
+                continue;
+            }
+
+            Report(body != null && body.useGravity && !grab.throwOnDetach, $"'{grab.name}' uses gravity and does not throw");
             Report(All<XRSocketInteractor>().Any(s => s.startingSelectedInteractable == grab && (s.interactionLayers.value & grab.interactionLayers.value) != 0), $"'{grab.name}' starts in a socket that accepts it");
+            Report(!grab.colliders.Any(c => c != null && c.GetComponent<PerfumeCap>() != null), $"'{grab.name}' grabs by the body only (cap collider excluded)");
+        }
+
+        foreach (var bottle in All<PerfumeBottle>())
+        {
+            Report(bottle.Profile != null && bottle.HomeSocket != null, $"'{bottle.name}' has a profile and a home socket");
+            Report(bottle.Profile == null || !bottle.Profile.HasWorld || profileScenesList().Contains(bottle.Profile.worldScenePath), $"'{bottle.name}' world scene is in the build profile's scene list");
+            Report(bottle.GetComponentsInChildren<MeshFilter>(true).Sum(f => f.sharedMesh != null ? f.sharedMesh.triangles.Length / 3 : 0) <= 3000, $"'{bottle.name}' has at most 3,000 triangles");
+        }
+
+        var worldManagers = All<PerfumeWorldManager>();
+        Report(worldManagers.Length == 1, $"exactly one PerfumeWorldManager (found {worldManagers.Length})");
+        foreach (var r in All<Renderer>().Where(r => r.GetComponentInParent<PerfumeBottle>() == null && r.GetComponentInParent<XROrigin>() == null && !(r is ParticleSystemRenderer)))
+        {
+            var perfumeShader = r.sharedMaterials.All(m => m != null && m.shader.name.StartsWith("Perfume/"));
+            Report(perfumeShader, $"'{r.name}' uses Perfume shaders, so it dissolves with the entrance");
         }
 
         foreach (var area in All<TeleportationArea>())
@@ -189,7 +214,10 @@ public static partial class PerfumeSetup
             // Renderer.material / .materials silently clone materials; sharedMaterial does not.
             var instanceAccess = Regex.Matches(text, @"\.materials?\b").Count;
             var news = Regex.Matches(text, @"new Material\(").Count;
-            var ok = instanceAccess == 0 && (news == 0 || Path.GetFileName(file) == "MoodMaterials.cs");
+            // Copies made inside Awake (once per object) are fine; anywhere else they may run every frame.
+            var awake = Regex.Match(text, @"void Awake\(\)\s*\{.*?\n        \}", RegexOptions.Singleline);
+            var inAwake = awake.Success ? Regex.Matches(awake.Value, @"new Material\(").Count : 0;
+            var ok = instanceAccess == 0 && (news == inAwake || Path.GetFileName(file) == "MoodMaterials.cs");
             Report(ok, $"{Path.GetFileName(file)} creates no material instances per frame{(news > 0 ? " (copies its materials once, in Awake)" : "")}");
         }
 
@@ -198,11 +226,78 @@ public static partial class PerfumeSetup
         var openxr = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
         Report(openxr != null && openxr.renderMode == OpenXRSettings.RenderMode.SinglePassInstanced, "Render Mode is Multi-view");
 
-        var profileScenes = LoadQuestProfile()?.scenes.Where(s => s.enabled).Select(s => s.path).ToArray() ?? new string[0];
+        var profileScenes = profileScenesList();
         Report(profileScenes.FirstOrDefault() == ScenePath, $"build profile builds {ScenePath} first ({string.Join(", ", profileScenes)})");
 
+        ScanWorlds(Report);
         Debug.Log(failures == 0 ? "[Perfume] SCAN RESULT: all checks passed." : $"[Perfume] SCAN RESULT: {failures} failure(s).");
         return failures == 0;
+    }
+
+    static string[] profileScenesList() => LoadQuestProfile()?.scenes.Where(s => s.enabled).Select(s => s.path).ToArray() ?? new string[0];
+
+    /// <summary>Opens each perfume's world additively, checks it, estimates its cost, and closes it again.</summary>
+    static void ScanWorlds(System.Action<bool, string> report)
+    {
+        foreach (var path in LoadProfiles().Where(p => p.HasWorld).Select(p => p.worldScenePath).Distinct())
+        {
+            if (!System.IO.File.Exists(path))
+            {
+                report(false, $"world scene exists: {path}");
+                continue;
+            }
+
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            var roots = scene.GetRootGameObjects();
+            var rig = roots.Select(r => r.GetComponentInChildren<WorldRig>(true)).FirstOrDefault(r => r != null);
+            var name = System.IO.Path.GetFileNameWithoutExtension(path);
+            report(rig != null, $"{name}: has a WorldRig");
+            var lights = roots.SelectMany(r => r.GetComponentsInChildren<Light>(true)).ToList();
+            report(lights.Count == 1 && lights[0].type == LightType.Directional && lights[0].shadows == LightShadows.None, $"{name}: one directional sun without shadows ({lights.Count} lights)");
+            report(roots.SelectMany(r => r.GetComponentsInChildren<Camera>(true)).Count() == 0, $"{name}: no camera of its own");
+            report(roots.SelectMany(r => r.GetComponentsInChildren<TeleportationArea>(true)).Any(), $"{name}: has a teleport floor");
+            var renderers = roots.SelectMany(r => r.GetComponentsInChildren<Renderer>(true)).Where(r => !(r is ParticleSystemRenderer)).ToList();
+            report(renderers.All(r => r.sharedMaterials.All(m => m != null && m.shader.name.StartsWith("Perfume/") && m.GetFloat("_Group") >= 1f)), $"{name}: every renderer dissolves with the world");
+            if (rig != null)
+            {
+                for (var g = 0; g < 3; g++)
+                {
+                    var group = rig.SpawnGroup(g);
+                    var rs = group != null ? group.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+                    var want = GroupTop + g;
+                    // A world fresh from the template has empty groups; that is allowed but worth a note.
+                    if (rs.Length == 0)
+                        Debug.LogWarning($"[Perfume] {name}: spawn group {g} is empty (fill it in the world scene).");
+                    report(rs.All(r => r.sharedMaterials.All(m => Mathf.Approximately(m.GetFloat("_Group"), want))), $"{name}: spawn group {g} content uses its own reveal group");
+                }
+            }
+
+            var ps = roots.SelectMany(r => r.GetComponentsInChildren<ParticleSystem>(true)).ToList();
+            report(ps.Sum(p => p.main.maxParticles) <= 800, $"{name}: particles at most 800 ({ps.Sum(p => p.main.maxParticles)})");
+            long tris = 0;
+            var draws = 0;
+            foreach (var r in renderers)
+            {
+                var lod = r.GetComponentInParent<LODGroup>();
+                if (lod != null && !r.name.EndsWith("_LOD0"))
+                    continue;
+                var mesh = r.GetComponent<MeshFilter>()?.sharedMesh;
+                if (mesh == null)
+                    continue;
+                tris += mesh.triangles.Length / 3;
+                draws += r.sharedMaterials.Length;
+            }
+
+            // Static batching merges same-material static renderers into one draw where it can.
+            var staticGroups = renderers.Where(r => GameObjectUtility.AreStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic)).SelectMany(r => r.sharedMaterials).Distinct().Count();
+            var dynamicDraws = renderers.Where(r => !GameObjectUtility.AreStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic)).Sum(r => r.sharedMaterials.Length);
+            var estimate = staticGroups + dynamicDraws + ps.Count;
+            var memory = roots.SelectMany(r => r.GetComponentsInChildren<MeshFilter>(true)).Select(f => f.sharedMesh).Where(m => m != null).Distinct().Sum(m => UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m));
+            report(estimate <= 150, $"{name}: about {estimate} draw calls after static batching (limit 150; {draws} before)");
+            report(tris <= 150000, $"{name}: {tris:N0} triangles in the scene, nearest LOD (limit 150k)");
+            Debug.Log($"[Perfume] BUDGET {name}: ~{estimate} draws, {tris:N0} triangles, {ps.Sum(p => p.main.maxParticles)} max particles, meshes ~{memory / (1024f * 1024f):0.0} MB in the editor (limit 250 MB for the scene)");
+            UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+        }
     }
 
     static IEnumerable<UniversalRendererData> RendererData(UniversalRenderPipelineAsset asset)

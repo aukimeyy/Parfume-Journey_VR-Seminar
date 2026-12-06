@@ -1,0 +1,299 @@
+using System.Collections.Generic;
+using System.Linq;
+using Perfume;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+/// <summary>
+/// Bottle and ingredient prefabs from the Blender models. Materials are assigned by the Blender slot
+/// name. The bottle never dissolves; entrance ingredients dissolve with the entrance.
+/// </summary>
+public static partial class PerfumeSetup
+{
+    const string k_Prefabs = Root + "/Prefabs";
+    const string k_ModelBottle = Root + "/Models/MojaveGhost/MojaveGhost.fbx";
+    const string k_ModelIngredients = Root + "/Models/Ingredients";
+    const string k_ModelWorld = Root + "/Models/World";
+    public const string MojaveBottlePrefab = k_Prefabs + "/MojaveGhost_Bottle.prefab";
+
+    static readonly Dictionary<string, Material> s_SlotMaterials = new Dictionary<string, Material>();
+
+    [MenuItem(k_Menu + "4 Build Bottle and Ingredient Prefabs", priority = 40)]
+    public static void BuildPrefabs()
+    {
+        var profile = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath);
+        if (profile == null)
+        {
+            Debug.LogError("[Perfume] Run '3 Create Perfume Profiles' first.");
+            return;
+        }
+
+        EnsureFolder(k_Prefabs);
+        s_SlotMaterials.Clear();
+        profile.bottlePrefab = BuildMojaveBottle();
+        var files = new[] { "Ingredient_Nesberry", "Ingredient_Violet", "Ingredient_Magnolia", "Ingredient_Cedar" };
+        for (var i = 0; i < profile.ingredients.Length && i < files.Length; i++)
+            profile.ingredients[i].prefab = BuildModelPrefab($"{k_ModelIngredients}/{files[i]}.fbx", $"{k_Prefabs}/{files[i]}.prefab", GroupEntrance);
+        EditorUtility.SetDirty(profile);
+        AssetDatabase.SaveAssets();
+        Summary("Prefabs");
+    }
+
+    // ------------------------------------------------------------------ Material slots
+
+    /// <summary>The Perfume material for a Blender slot name in a dissolve group.</summary>
+    static Material SlotMaterial(string slot, int group)
+    {
+        slot = slot.Replace(" (Instance)", "");
+        var key = slot + "_" + group;
+        if (s_SlotMaterials.TryGetValue(key, out var cached) && cached != null)
+            return cached;
+
+        var baseMat = BaseSlotMaterial(slot);
+        var mat = WithGroup(baseMat, group);
+        s_SlotMaterials[key] = mat;
+        return mat;
+    }
+
+    static Material BaseSlotMaterial(string slot)
+    {
+        Texture2D Tex(string path) => AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        var w = GroupWorld;
+        switch (slot)
+        {
+            case "Nesberry_Skin": return DissolveMaterial("M_Nesberry_Skin", Hex("#7A5A3C"), 0.15f, w, specular: 0.1f);
+            case "Nesberry_Scar": return DissolveMaterial("M_Nesberry_Scar", Hex("#3A2A1C"), 0.1f, w);
+            case "Nesberry_Flesh": return DissolveMaterial("M_Nesberry_Flesh", Hex("#A8642C"), 0.75f, w, specular: 0.6f);
+            case "Nesberry_Centre": return DissolveMaterial("M_Nesberry_Centre", Hex("#E8D2A8"), 0.4f, w);
+            case "Nesberry_Seed": return DissolveMaterial("M_Nesberry_Seed", Hex("#121110"), 0.9f, w, specular: 0.8f);
+            case "Violet_Petal": return DissolveMaterial("M_Violet_Petal", Hex("#4B2A7A"), 0.3f, w, twoSided: true);
+            case "Violet_Throat": return DissolveMaterial("M_Violet_Throat", Hex("#EFE6F4"), 0.3f, w, twoSided: true);
+            case "Violet_Stem": return DissolveMaterial("M_Violet_Stem", Hex("#5C7A3A"), 0.3f, w);
+            case "Violet_Leaf": return DissolveMaterial("M_Violet_Leaf", Hex("#2F5A26"), 0.45f, w, twoSided: true);
+            case "Violet_Thread": return DissolveMaterial("M_Violet_Thread", Hex("#D8C8A8"), 0.2f, w);
+            case "Magnolia_Petal": return DissolveMaterial("M_Magnolia_Petal", Hex("#F4EFE4"), 0.55f, w, twoSided: true, specular: 0.4f);
+            case "Magnolia_Blush": return DissolveMaterial("M_Magnolia_Blush", Hex("#E8B4B8"), 0.5f, w, twoSided: true);
+            case "Magnolia_Cone": return DissolveMaterial("M_Magnolia_Cone", Hex("#B8C87A"), 0.3f, w);
+            case "Magnolia_Stamen": return DissolveMaterial("M_Magnolia_Stamen", Hex("#E8C040"), 0.3f, w);
+            case "Magnolia_Leaf": return DissolveMaterial("M_Magnolia_Leaf", Hex("#244A22"), 0.75f, w, twoSided: true, specular: 0.5f);
+            case "Magnolia_Branch": return DissolveMaterial("M_Magnolia_Branch", Hex("#5A4632"), 0.2f, w);
+            case "Cedar_Side": return DissolveMaterial("M_Cedar_Side", Hex("#B7774A"), 0.25f, w, twoSided: true);
+            case "Cedar_End": return DissolveMaterial("M_Cedar_End", Color.white, 0.2f, w, map: Tex($"{k_ModelIngredients}/T_CedarEnd.png"));
+            case "Cedar_Bark": return DissolveMaterial("M_Cedar_Bark", Color.white, 0.1f, w, map: Tex($"{k_ModelIngredients}/T_Bark.png"));
+            case "Ghost_Stem": return DissolveMaterial("M_Ghost_Stem", Hex("#8E9C78"), 0.2f, w);
+            case "Ghost_Leaf": return DissolveMaterial("M_Ghost_Leaf", Hex("#A8B890"), 0.2f, w, twoSided: true);
+            case "Ghost_Petal": return PetalMaterial("M_Ghost_Petal", Color.white, w, Tex($"{k_ModelWorld}/T_GhostPetal.png"), 0.75f, bloom: true);
+            case "Ghost_PetalLower": return PetalMaterial("M_Ghost_PetalLower", Color.white, w, Tex($"{k_ModelWorld}/T_GhostPetalLower.png"), 0.75f, bloom: true);
+            case "Ghost_Stamen": return PetalMaterial("M_Ghost_Stamen", Hex("#E8C040"), w, null, 0.3f, bloom: true);
+            case "Joshua_Bark": return DissolveMaterial("M_Joshua_Bark", Hex("#9A8A76"), 0.1f, w, map: Tex($"{k_ModelIngredients}/T_Bark.png"), tiling: new Vector2(2f, 6f));
+            case "Joshua_Leaf": return DissolveMaterial("M_Joshua_Leaf", Hex("#6A7A48"), 0.3f, w, twoSided: true);
+            case "Creosote_Stem": return DissolveMaterial("M_Creosote_Stem", Hex("#5A4A3A"), 0.1f, w);
+            case "Creosote_Leaf": return DissolveMaterial("M_Creosote_Leaf", Hex("#5E6E3A"), 0.25f, w);
+            case "Cedar_Needles": return DissolveMaterial("M_Cedar_Needles", Hex("#3A5A3A"), 0.2f, w);
+            case "Sandal_Wood": return DissolveMaterial("M_Sandal_Wood", Hex("#A08060"), 0.15f, w, map: Tex($"{k_ModelIngredients}/T_Bark.png"));
+            case "Sandal_End": return DissolveMaterial("M_Sandal_End", Hex("#D8B080"), 0.2f, w, map: Tex($"{k_ModelIngredients}/T_CedarEnd.png"));
+            case "Cedar_LogBark": return DissolveMaterial("M_Cedar_LogBark", Hex("#8A6A50"), 0.1f, w, map: Tex($"{k_ModelIngredients}/T_Bark.png"));
+            case "Ambrette_Stem": return DissolveMaterial("M_Ambrette_Stem", Hex("#8A7A5A"), 0.1f, w);
+            case "Ambrette_Pod": return DissolveMaterial("M_Ambrette_Pod", Hex("#7A6040"), 0.2f, w);
+            default:
+                Debug.LogWarning($"[Perfume] No material defined for slot '{slot}'; using grey.");
+                return DissolveMaterial("M_Slot_" + slot, Color.grey, 0.2f, w);
+        }
+    }
+
+    static void ApplySlotMaterials(GameObject root, int group)
+    {
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+        {
+            var mats = r.sharedMaterials;
+            for (var i = 0; i < mats.Length; i++)
+                mats[i] = SlotMaterial(mats[i] != null ? mats[i].name : "Default", group);
+            r.sharedMaterials = mats;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+    }
+
+    /// <summary>An instance of an FBX with Perfume materials for a group (not linked to the model asset).</summary>
+    static GameObject ModelInstance(string fbxPath, int group, Transform parent = null)
+    {
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+        if (model == null)
+            throw new System.InvalidOperationException($"Model missing: {fbxPath} (run the Blender scripts in Tools/Blender).");
+        var go = Object.Instantiate(model, parent);
+        go.name = model.name;
+        ApplySlotMaterials(go, group);
+        return go;
+    }
+
+    static GameObject BuildModelPrefab(string fbxPath, string prefabPath, int group)
+    {
+        var go = ModelInstance(fbxPath, group);
+        var prefab = PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
+        Object.DestroyImmediate(go);
+        Note($"Prefab {System.IO.Path.GetFileNameWithoutExtension(prefabPath)}", "set", prefabPath);
+        return prefab;
+    }
+
+    // ------------------------------------------------------------------ Mojave Ghost bottle
+
+    static GameObject BuildMojaveBottle()
+    {
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>(k_ModelBottle);
+        if (model == null)
+            throw new System.InvalidOperationException($"Bottle model missing: {k_ModelBottle} (run Tools/Blender/build_mojave_ghost_bottle.py).");
+
+        var root = new GameObject("MojaveGhost_Bottle");
+        var modelGo = Object.Instantiate(model, root.transform);
+        modelGo.name = "Model";
+        Transform Part(string n) => modelGo.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
+
+        // The label must face the visitor, who stands on the -Z side of the table.
+        var label = Part("Label").GetComponent<Renderer>();
+        if (label.bounds.center.z > 0f)
+            modelGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+        var cube = ReflectionCube();
+        var glass = new Material(Shader.Find("Perfume/Glass"));
+        glass.SetColor("_Tint", new Color(0.93f, 0.95f, 0.91f, 0.07f));
+        glass.SetColor("_EdgeTint", new Color(0x87 / 255f, 0x90 / 255f, 0x5F / 255f, 0.55f));
+        glass.SetTexture("_ReflCube", cube);
+        glass.renderQueue = 3010;
+        glass = SaveAsset(glass, $"{k_Materials}/MG_Glass.mat");
+        var liquid = PetalMaterial("MG_Liquid", new Color(0xF3 / 255f, 0xEF / 255f, 0xD6 / 255f, 0.25f), GroupNever, null, 0.2f, queueOffset: 0);
+        var cap = DissolveMaterial("MG_Cap", new Color(0.039f, 0.039f, 0.039f), 0.95f, GroupNever, specular: 1f, reflectivity: 0.35f);
+        var metal = DissolveMaterial("MG_Metal", new Color(0.35f, 0.36f, 0.37f), 0.85f, GroupNever, specular: 0.9f, reflectivity: 0.95f);
+        var labelMat = DissolveMaterial("MG_Label", Color.white, 0.1f, GroupNever, map: AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Models/MojaveGhost/MG_Label.png"),
+            specular: 0.05f, twoSided: true, backPlain: true);
+
+        Part("GlassBody").GetComponent<Renderer>().sharedMaterial = glass;
+        Part("Liquid").GetComponent<Renderer>().sharedMaterial = liquid;
+        Part("Collar").GetComponent<Renderer>().sharedMaterial = metal;
+        Part("Sprayer").GetComponent<Renderer>().sharedMaterial = metal;
+        Part("SprayHole").GetComponent<Renderer>().sharedMaterial = cap;
+        Part("Cap").GetComponent<Renderer>().sharedMaterial = cap;
+        label.sharedMaterial = labelMat;
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+        {
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+
+        // Physics: convex body collider (cap excluded), gravity on, not kinematic.
+        var bodyCollider = Part("GlassBody").gameObject.AddComponent<MeshCollider>();
+        bodyCollider.sharedMesh = Part("GlassBody").GetComponent<MeshFilter>().sharedMesh;
+        bodyCollider.convex = true;
+        var body = root.AddComponent<Rigidbody>();
+        body.mass = 0.34f;
+        body.useGravity = true;
+        body.isKinematic = false;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+
+        var attach = new GameObject("Attach").transform;
+        attach.SetParent(root.transform, false);
+        attach.localPosition = new Vector3(0f, 0.028f, 0f);
+
+        var grab = root.AddComponent<XRGrabInteractable>();
+        grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+        grab.throwOnDetach = false;
+        grab.smoothPosition = true;
+        grab.attachTransform = attach;
+        grab.interactionLayers = (1 << k_DefaultLayer) | (1 << k_BottleLayer);
+        grab.colliders.Clear();
+        grab.colliders.Add(bodyCollider);
+
+        var audio = root.AddComponent<AudioSource>();
+        audio.playOnAwake = false;
+        audio.spatialBlend = 1f;
+        audio.minDistance = 0.3f;
+        audio.maxDistance = 6f;
+
+        // Cap: separate grab (only while the bottle is held), magnetic seat, kinematic while on.
+        var capTf = Part("Cap");
+        var seat = new GameObject("CapSeat").transform;
+        seat.SetParent(root.transform, false);
+        seat.SetPositionAndRotation(capTf.position, capTf.rotation);
+        capTf.SetParent(root.transform, true);
+        var capCollider = capTf.gameObject.AddComponent<MeshCollider>();
+        capCollider.sharedMesh = capTf.GetComponent<MeshFilter>().sharedMesh;
+        capCollider.convex = true;
+        var capBody = capTf.gameObject.AddComponent<Rigidbody>();
+        capBody.isKinematic = true;
+        capBody.useGravity = false;
+        var capGrab = capTf.gameObject.AddComponent<XRGrabInteractable>();
+        capGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+        capGrab.throwOnDetach = false;
+        capGrab.retainTransformParent = false;
+        capGrab.interactionLayers = 1 << k_DefaultLayer;
+        capGrab.colliders.Clear();
+        capGrab.colliders.Add(capCollider);
+        var capAudio = capTf.gameObject.AddComponent<AudioSource>();
+        capAudio.playOnAwake = false;
+        capAudio.spatialBlend = 1f;
+        capAudio.minDistance = 0.3f;
+        var capComp = capTf.gameObject.AddComponent<PerfumeCap>();
+        Set(capComp, "m_Seat", seat);
+        Set(capComp, "m_Audio", capAudio);
+        Set(capComp, "m_Click", Clip("Cap_Click"));
+
+        // Mist from the actuator's hole, towards the label side (the visitor).
+        var hole = Part("SprayHole");
+        var front = new Vector3(label.bounds.center.x, 0f, label.bounds.center.z).normalized;
+        var mist = BuildMist(root.transform, hole.position + front * 0.004f, front);
+
+        var bottle = root.AddComponent<PerfumeBottle>();
+        Set(bottle, "m_Cap", capComp);
+        Set(bottle, "m_GlowRenderers", new Object[] { capTf.GetComponent<Renderer>(), label });
+        Set(bottle, "m_Audio", audio);
+        Set(bottle, "m_Clink", Clip("Glass_Clink"));
+        Set(bottle, "m_Hiss", Clip("Spray_Hiss"));
+        Set(bottle, "m_Mist", mist);
+        Set(capComp, "m_Bottle", bottle);
+
+        var prefab = PrefabUtility.SaveAsPrefabAsset(root, MojaveBottlePrefab);
+        Object.DestroyImmediate(root);
+        var tris = prefab.GetComponentsInChildren<MeshFilter>(true).Sum(f => f.sharedMesh.triangles.Length / 3);
+        Note("Bottle prefab", "set", $"{MojaveBottlePrefab}, {tris} triangles, materials: glass, liquid, cap, metal + label");
+        return prefab;
+    }
+
+    /// <summary>A burst-only mist: at most 150 particles, at most 1.2 s each.</summary>
+    static ParticleSystem BuildMist(Transform parent, Vector3 worldPosition, Vector3 direction)
+    {
+        var go = new GameObject("Mist");
+        go.transform.SetParent(parent, false);
+        go.transform.position = worldPosition;
+        go.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+        var system = go.AddComponent<ParticleSystem>();
+        system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = system.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.duration = 1f;
+        main.maxParticles = 150;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1.2f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.1f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.008f, 0.022f);
+        main.startColor = new Color(1f, 1f, 0.97f, 0.55f);
+        main.gravityModifier = -0.02f;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        var emission = system.emission;
+        emission.rateOverTime = 0f;
+        var shape = system.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 14f;
+        shape.radius = 0.001f;
+        var drag = system.limitVelocityOverLifetime;
+        drag.enabled = true;
+        drag.drag = 2.5f;
+        var fade = system.colorOverLifetime;
+        fade.enabled = true;
+        fade.color = FadeInOut(0.05f, 0.5f);
+        var renderer = go.GetComponent<ParticleSystemRenderer>();
+        renderer.sharedMaterial = ParticleMaterial("M_Particle_Dot", SoftDot());
+        renderer.maxParticleSize = 0.05f;
+        return system;
+    }
+}
