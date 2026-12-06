@@ -14,69 +14,79 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace Perfume.Tests
 {
     /// <summary>
-    /// Drives the real PerfumeRoom scene. "Grab" is a select through the scene's Interaction Manager
-    /// with a stand-in direct interactor, which raises the same events as a hand or controller grab.
-    /// Layer times are shortened for the test and restored afterwards.
+    /// Drives the real PerfumeRoom entrance and the Mojave Ghost world. "Grab" is a select through the
+    /// scene's Interaction Manager with a stand-in direct interactor, which raises the same events as a
+    /// hand or controller grab. Long waits run at 4x time scale; the layer times themselves are the real
+    /// ones (heart at 8 s, base at 20 s).
     /// </summary>
-    public class MoodRoomTests
+    public class MojaveGhostTests
     {
         const string k_ScenePath = "Assets/Scenes/PerfumeRoom.unity";
+        const string k_TemplateWorld = "Assets/Scenes/Worlds/PerfumeWorld_Template.unity";
+        static readonly int s_Reveal = Shader.PropertyToID("_PerfumeReveal");
 
-        MoodController m_Mood;
         PerfumeSession m_Session;
-        PerfumeBottle[] m_Bottles;
+        PerfumeWorldManager m_Worlds;
+        PerfumeBottle m_Bottle;
         XRInteractionManager m_Manager;
-        TMP_Text m_PanelTitle, m_PanelLayer;
         XRDirectInteractor m_HandA, m_HandB;
-        LayerTimes[] m_SavedTimes;
+        Renderer m_TableTop;
 
         [UnitySetUp]
         public IEnumerator Load()
         {
+            Time.timeScale = 1f;
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(k_ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
 #else
             yield return SceneManager.LoadSceneAsync("PerfumeRoom");
 #endif
             yield return null;
-            m_Mood = Object.FindFirstObjectByType<MoodController>();
             m_Session = Object.FindFirstObjectByType<PerfumeSession>();
-            m_Bottles = Object.FindObjectsByType<PerfumeBottle>(FindObjectsSortMode.InstanceID).OrderBy(b => b.transform.position.x).ToArray();
+            m_Worlds = Object.FindFirstObjectByType<PerfumeWorldManager>();
+            m_Bottle = Object.FindObjectsByType<PerfumeBottle>(FindObjectsSortMode.InstanceID).OrderBy(b => b.transform.position.x).FirstOrDefault();
             m_Manager = Object.FindFirstObjectByType<XRInteractionManager>();
-            var panel = Object.FindFirstObjectByType<MoodInfoPanel>();
-            Assert.IsNotNull(m_Mood, "MoodController missing");
             Assert.IsNotNull(m_Session, "PerfumeSession missing");
-            Assert.AreEqual(3, m_Bottles.Length, "three bottles");
-            Assert.IsNotNull(panel, "info panel missing");
-            m_PanelTitle = panel.transform.Find("Title").GetComponent<TMP_Text>();
-            m_PanelLayer = panel.transform.Find("Layer").GetComponent<TMP_Text>();
+            Assert.IsNotNull(m_Worlds, "PerfumeWorldManager missing");
+            Assert.IsNotNull(m_Bottle, "no bottle on the table");
+            Assert.AreEqual("Mojave Ghost", m_Bottle.Profile.displayName);
+            m_TableTop = GameObject.Find("Perfume Table/Top").GetComponent<Renderer>();
 
-            m_SavedTimes = m_Bottles.Select(b => b.Profile.layerTimes).ToArray();
-            foreach (var bottle in m_Bottles)
-                bottle.Profile.layerTimes = new LayerTimes { heartAfter = 0.6f, baseAfter = 1.2f };
-
-            m_HandA = StandIn("Test Hand A");
-            m_HandB = StandIn("Test Hand B");
+            m_HandA = StandIn("Test Hand A", new Vector3(0.12f, 1.3f, 0.3f));
+            m_HandB = StandIn("Test Hand B", new Vector3(-0.3f, 1.4f, 0.2f));
             yield return null;
         }
 
         [UnityTearDown]
         public IEnumerator Restore()
         {
-            for (var i = 0; m_SavedTimes != null && i < m_Bottles.Length; i++)
-                m_Bottles[i].Profile.layerTimes = m_SavedTimes[i];
+            Time.timeScale = 1f;
             yield return null;
         }
 
-        XRDirectInteractor StandIn(string name)
+        static XRDirectInteractor StandIn(string name, Vector3 position)
         {
             var go = new GameObject(name);
-            go.transform.position = new Vector3(0f, 1.6f, -1.5f);
+            go.transform.position = position;
             go.AddComponent<SphereCollider>().isTrigger = true;
             return go.AddComponent<XRDirectInteractor>();
         }
 
         XRGrabInteractable Grab(PerfumeBottle bottle) => bottle.GetComponent<XRGrabInteractable>();
+
+        IEnumerator Hold()
+        {
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandA, Grab(m_Bottle));
+            yield return null;
+            Assert.IsTrue(m_Bottle.IsHeld);
+        }
+
+        IEnumerator Let(XRDirectInteractor hand, IXRSelectInteractable what)
+        {
+            m_Manager.SelectExit((IXRSelectInteractor)hand, what);
+            yield return null;
+            yield return null;
+        }
 
         static IEnumerator Wait(float seconds)
         {
@@ -85,87 +95,209 @@ namespace Perfume.Tests
                 yield return null;
         }
 
-        [UnityTest]
-        public IEnumerator StartsNeutral_WithIdlePanel()
+        IEnumerator WaitFor(System.Func<bool> condition, float timeout, string what)
         {
-            Assert.AreSame(m_Mood.Neutral, m_Mood.Current);
-            Assert.AreEqual("Pick up a bottle", m_PanelTitle.text);
-            Assert.IsTrue(m_Bottles.All(b => Grab(b).isSelected && Grab(b).firstInteractorSelecting is XRSocketInteractor), "every bottle starts in its socket");
+            var end = Time.time + timeout;
+            while (!condition() && Time.time < end)
+                yield return null;
+            Assert.IsTrue(condition(), what);
+        }
+
+        // ------------------------------------------------------------------ R, C: entrance at rest
+
+        [UnityTest]
+        public IEnumerator StartsInEntrance_BottleInSocket_CardFilled()
+        {
+            Assert.AreEqual(PerfumeWorldManager.State.Entrance, m_Worlds.Current);
+            Assert.AreEqual(0, PerfumeWorldManager.CountLoadedWorlds(), "no world loaded at start");
+            Assert.IsTrue(m_Bottle.IsHome, "the bottle starts in its socket");
+            Assert.IsTrue(m_Bottle.Cap != null && m_Bottle.Cap.IsOn, "cap on");
+            var card = Object.FindFirstObjectByType<SpecCardView>();
+            Assert.IsNotNull(card, "spec card missing");
+            var text = string.Join("\n", card.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text));
+            StringAssert.Contains("MOJAVE GHOST", text);
+            StringAssert.Contains("Jérôme Epinette", text);
+            StringAssert.Contains("Chantilly Musk", text);
+            Assert.AreEqual(4, Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t => t.name.StartsWith("Coaster ")), "four ingredient coasters");
             yield return null;
         }
 
-        [UnityTest]
-        public IEnumerator Holding_MovesTopHeartBase_AndReleaseReturnsToNeutral()
-        {
-            var bottle = m_Bottles[0];
-            m_Manager.SelectEnter((IXRSelectInteractor)m_HandA, Grab(bottle));
-            yield return null;
-            Assert.IsTrue(bottle.IsHeld);
-            Assert.AreSame(bottle.Profile.top, m_Mood.Current, "grab starts the top notes");
-            StringAssert.StartsWith("Top notes:", m_PanelLayer.text);
-            Assert.AreEqual(bottle.Profile.displayName, m_PanelTitle.text);
+        // ------------------------------------------------------------------ W, T1: grab enters the world
 
+        [UnityTest]
+        public IEnumerator Grab_LoadsWorldAdditively_AndHidesEntranceAfterT1()
+        {
+            yield return Hold();
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entering || m_Worlds.Current == PerfumeWorldManager.State.InWorld, 5f, "world starts loading");
+            Assert.AreEqual(1, PerfumeWorldManager.CountLoadedWorlds(), "the world is loaded additively");
+            Assert.IsTrue(SceneManager.GetSceneByPath(k_ScenePath).isLoaded, "the entrance stays loaded");
+            Assert.IsTrue(m_TableTop.enabled, "entrance still visible while dissolving");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, m_Worlds.EnterSeconds + 1f, "in the world after T1");
+            Assert.IsFalse(m_TableTop.enabled, "entrance hidden after T1");
+            Assert.IsTrue(m_Bottle.IsHeld, "the bottle stays in hand");
+            Assert.IsNotNull(m_Worlds.Rig, "world rig found");
+            Assert.IsTrue(m_Bottle.HomeSocket.gameObject.activeInHierarchy, "the return rock's socket is live in the world");
+        }
+
+        // ------------------------------------------------------------------ M, B: layers drive spawn groups
+
+        [UnityTest]
+        public IEnumerator SpawnGroups_AppearAt_0_8_20_Seconds()
+        {
+            Time.timeScale = 4f;
+            yield return Hold();
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, 10f, "in the world");
+            yield return Wait(1.6f);
+            Assert.Less(m_Session.HoldSeconds, 7.5f, "checked well before the heart time");
+            var reveal = Shader.GetGlobalVector(s_Reveal);
+            Assert.Greater(reveal.x, 0.5f, "top group revealed right after the grab");
+            Assert.AreEqual(0f, reveal.y, 0.001f, "heart group hidden before 8 s");
+
+            yield return WaitFor(() => m_Session.HoldSeconds >= 7.5f, 10f, "held 7.5 s");
+            Assert.AreEqual(0, m_Session.Layer, "still top at 7.5 s");
+            yield return WaitFor(() => m_Session.HoldSeconds >= 8.1f, 2f, "held 8 s");
+            Assert.AreEqual(1, m_Session.Layer, "heart at 8 s");
+            yield return Wait(1.6f);
+            Assert.Greater(Shader.GetGlobalVector(s_Reveal).y, 0.99f, "heart group revealed");
+            Assert.AreEqual(0f, Shader.GetGlobalVector(s_Reveal).z, 0.001f, "base hidden before 20 s");
+
+            yield return WaitFor(() => m_Session.HoldSeconds >= 19.5f, 15f, "held 19.5 s");
+            Assert.AreEqual(1, m_Session.Layer, "still heart at 19.5 s");
+            yield return WaitFor(() => m_Session.HoldSeconds >= 20.1f, 2f, "held 20 s");
+            Assert.AreEqual(2, m_Session.Layer, "base at 20 s");
+            yield return Wait(1.6f);
+            var all = Shader.GetGlobalVector(s_Reveal);
+            Assert.Greater(Mathf.Min(all.x, all.y, all.z), 0.99f, "groups stay once shown (cumulative)");
+        }
+
+        // ------------------------------------------------------------------ T2: return and drop
+
+        [UnityTest]
+        public IEnumerator PutBackOnRock_UnloadsWorld_AndShowsEntrance()
+        {
+            yield return Hold();
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, 6f, "in the world");
+            m_Manager.SelectExit((IXRSelectInteractor)m_HandA, Grab(m_Bottle));
+            m_Manager.SelectEnter((IXRSelectInteractor)m_Bottle.HomeSocket, Grab(m_Bottle));
+            yield return null;
+            yield return null;
+            Assert.IsTrue(m_Bottle.IsHome);
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Exiting, 0.5f, "putting it back starts T2");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 2f, "back in the entrance");
+            Assert.AreEqual(0, PerfumeWorldManager.CountLoadedWorlds(), "world unloaded");
+            Assert.IsTrue(m_TableTop.enabled, "entrance visible again");
+            Assert.IsNull(m_Session.Active);
+        }
+
+        [UnityTest]
+        public IEnumerator Drop_FloatsBackAfterOneSecond_ThenUnloads()
+        {
+            yield return Hold();
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, 6f, "in the world");
+            yield return Let(m_HandA, Grab(m_Bottle));
+            Assert.IsFalse(m_Bottle.IsHeld);
+            Assert.IsTrue(m_Bottle.IsReturning, "a dropped bottle starts its return");
             yield return Wait(0.8f);
-            Assert.AreSame(bottle.Profile.heart, m_Mood.Current, "heart after the heart time");
-            StringAssert.StartsWith("Heart notes:", m_PanelLayer.text);
+            Assert.AreEqual(PerfumeWorldManager.State.InWorld, m_Worlds.Current, "the world waits for the bottle");
+            yield return WaitFor(() => m_Bottle.IsHome, 2f, "floated back onto its rock");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 2f, "back in the entrance");
+            Assert.AreEqual(0, PerfumeWorldManager.CountLoadedWorlds(), "world unloaded");
+        }
 
-            yield return Wait(0.7f);
-            Assert.AreSame(bottle.Profile.@base, m_Mood.Current, "base after the base time");
-            StringAssert.StartsWith("Base notes:", m_PanelLayer.text);
+        // ------------------------------------------------------------------ Scaling: one world at a time
 
-            m_Manager.SelectExit((IXRSelectInteractor)m_HandA, Grab(bottle));
+        [UnityTest]
+        public IEnumerator TwoProfiles_NeverLoadTwoWorlds()
+        {
+            var a = Dummy("Dummy A", m_Bottle.Profile.worldScenePath);
+            var b = Dummy("Dummy B", k_TemplateWorld);
+            var peak = 0;
+            IEnumerator Watch(float seconds)
+            {
+                var end = Time.time + seconds;
+                while (Time.time < end)
+                {
+                    peak = Mathf.Max(peak, PerfumeWorldManager.CountLoadedWorlds());
+                    yield return null;
+                }
+            }
+
+            m_Worlds.Preload(a);
+            yield return Watch(0.5f);
+            m_Worlds.Enter(b);
+            yield return Watch(0.4f);
+            m_Worlds.Enter(a);
+            yield return Watch(m_Worlds.EnterSeconds * 2f + 3f);
+            Assert.AreEqual(PerfumeWorldManager.State.InWorld, m_Worlds.Current);
+            Assert.AreSame(a, m_Worlds.ActiveProfile, "the last perfume asked for wins");
+            Assert.AreEqual(a.worldScenePath, m_Worlds.LoadedWorld.path);
+            m_Worlds.Exit();
+            yield return Watch(m_Worlds.ExitSeconds + 2f);
+            Assert.LessOrEqual(peak, 1, "never two worlds at once");
+            Assert.LessOrEqual(m_Worlds.MaxWorldsLoaded, 1);
+            Assert.AreEqual(0, PerfumeWorldManager.CountLoadedWorlds());
+            Object.Destroy(a);
+            Object.Destroy(b);
+        }
+
+        PerfumeProfile Dummy(string name, string world)
+        {
+            var p = Object.Instantiate(m_Bottle.Profile);
+            p.name = name;
+            p.displayName = name;
+            p.worldScenePath = world;
+            return p;
+        }
+
+        // ------------------------------------------------------------------ Cap and spray
+
+        [UnityTest]
+        public IEnumerator Cap_ComesOff_AndSnapsBackWithin2cm()
+        {
+            var cap = m_Bottle.Cap;
+            var capGrab = cap.GetComponent<XRGrabInteractable>();
+            yield return Hold();
+            yield return Wait(0.2f);
+
+            // Second hand right at the seat: released within 2 cm it snaps straight back on.
+            m_HandB.transform.position = cap.Seat.position + Vector3.up * 0.01f;
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, capGrab);
             yield return null;
+            Assert.IsFalse(cap.IsOn, "cap off while held");
+            cap.transform.position = cap.Seat.position + Vector3.up * 0.015f;
+            yield return Let(m_HandB, capGrab);
+            Assert.IsTrue(cap.IsOn, "snaps on within 2 cm");
+            Assert.Less(Vector3.Distance(cap.transform.position, cap.Seat.position), 0.001f);
+
+            // Released far away it floats back on its own.
+            m_HandB.transform.position = cap.Seat.position + new Vector3(-0.3f, 0.1f, 0f);
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, capGrab);
             yield return null;
-            Assert.IsFalse(bottle.IsHeld);
-            Assert.AreSame(m_Mood.Neutral, m_Mood.Current, "release blends back to neutral");
-            Assert.AreEqual("Pick up a bottle", m_PanelTitle.text);
+            cap.transform.position = m_HandB.transform.position;
+            yield return Let(m_HandB, capGrab);
+            Assert.IsFalse(cap.IsOn, "far away it stays off at first");
+            yield return WaitFor(() => cap.IsOn, 3f, "floats back onto the bottle");
+            Assert.Less(Vector3.Distance(cap.transform.position, cap.Seat.position), 0.001f);
         }
 
         [UnityTest]
-        public IEnumerator SecondBottle_SwitchesToItsTop_AndBackWhenReleased()
+        public IEnumerator Spray_WorksWithCapOn_WhenFlagIsFalse()
         {
-            var first = m_Bottles[0];
-            var second = m_Bottles[1];
-            m_Manager.SelectEnter((IXRSelectInteractor)m_HandA, Grab(first));
-            yield return Wait(0.8f);
-            Assert.AreSame(first.Profile.heart, m_Mood.Current);
-
-            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, Grab(second));
+            var mist = m_Bottle.GetComponentInChildren<ParticleSystem>();
+            Assert.IsFalse(m_Bottle.SprayRequiresCapOff, "default: spray does not need the cap off");
+            yield return Hold();
+            Assert.IsTrue(m_Bottle.Cap.IsOn);
+            Grab(m_Bottle).activated.Invoke(new ActivateEventArgs { interactorObject = m_HandA, interactableObject = Grab(m_Bottle) });
             yield return null;
-            Assert.AreSame(second.Profile.top, m_Mood.Current, "the newly grabbed perfume's top notes, straight from the current mood");
-
-            m_Manager.SelectExit((IXRSelectInteractor)m_HandB, Grab(second));
-            yield return null;
-            yield return null;
-            Assert.AreSame(first, m_Session.Active, "the bottle still in hand takes over");
-            Assert.AreSame(first.Profile.top, m_Mood.Current);
-        }
-
-        [UnityTest]
-        public IEnumerator HandToHand_KeepsTheLayer()
-        {
-            var bottle = m_Bottles[2];
-            m_Manager.SelectEnter((IXRSelectInteractor)m_HandA, Grab(bottle));
-            yield return Wait(0.8f);
-            Assert.AreSame(bottle.Profile.heart, m_Mood.Current);
-            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, Grab(bottle));
-            yield return null;
-            yield return null;
-            Assert.IsTrue(bottle.IsHeld);
-            Assert.AreSame(bottle.Profile.heart, m_Mood.Current, "passing the bottle does not restart it");
-        }
-
-        [UnityTest]
-        public IEnumerator Spray_EmitsMist_WithinBudget()
-        {
-            var bottle = m_Bottles[1];
-            var mist = bottle.GetComponentInChildren<ParticleSystem>();
-            m_Manager.SelectEnter((IXRSelectInteractor)m_HandA, Grab(bottle));
-            yield return null;
-            Grab(bottle).activated.Invoke(new ActivateEventArgs { interactorObject = m_HandA, interactableObject = Grab(bottle) });
-            yield return null;
-            Assert.Greater(mist.particleCount, 0, "mist burst");
+            Assert.Greater(mist.particleCount, 0, "mist burst with the cap on");
             Assert.LessOrEqual(mist.particleCount, 150);
+
+            m_Bottle.SprayRequiresCapOff = true;
+            Assert.IsFalse(m_Bottle.Spray(), "with the flag set, no spray while the cap is on");
+            m_Bottle.Cap.TakeOff(new Vector3(-0.2f, 0f, 0f));
+            Assert.IsTrue(m_Bottle.Spray(), "with the flag set, sprays once the cap is off");
+            m_Bottle.Cap.SnapOn();
+            m_Bottle.SprayRequiresCapOff = false;
             yield return Wait(1.6f);
             Assert.AreEqual(0, mist.particleCount, "mist gone within 1.5 s");
         }
@@ -173,68 +305,70 @@ namespace Perfume.Tests
         [UnityTest]
         public IEnumerator Particles_StayWithinBudget_ThroughEveryLayer()
         {
+            Time.timeScale = 4f;
             var peak = 0;
-            foreach (var bottle in m_Bottles)
+            yield return Hold();
+            var end = Time.time + 24f;
+            while (Time.time < end)
             {
-                m_Manager.SelectEnter((IXRSelectInteractor)m_HandA, Grab(bottle));
-                var end = Time.time + 1.6f;
-                while (Time.time < end)
-                {
-                    peak = Mathf.Max(peak, Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Sum(p => p.particleCount));
-                    yield return null;
-                }
-
-                m_Manager.SelectExit((IXRSelectInteractor)m_HandA, Grab(bottle));
-                yield return null;
+                if (Time.frameCount % 30 == 0)
+                    m_Bottle.Spray();
+                peak = Mathf.Max(peak, Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Sum(p => p.particleCount));
                 yield return null;
             }
 
+            Assert.AreEqual(2, m_Session.Layer);
             Debug.Log($"[Perfume] Peak particles on screen during the test: {peak}");
             Assert.LessOrEqual(peak, 800);
         }
 
-        /// <summary>Renders stills from the start point (neutral and each perfume's top and base) to Builds/Previews.</summary>
+        // ------------------------------------------------------------------ Stills for the status page
+
+        /// <summary>Renders stills of the entrance, the table, the dissolve and each time of day to Docs/stills.</summary>
         [UnityTest]
-        public IEnumerator CapturePreviews()
+        public IEnumerator CaptureStills()
         {
             var camera = Object.FindFirstObjectByType<XROrigin>().Camera;
-            Directory.CreateDirectory("Builds/Previews");
+            Directory.CreateDirectory("Docs/stills");
             yield return Wait(1f);
-            s_ShotPosition = new Vector3(0f, 1.6f, -0.3f);
-            s_ShotPitch = 18f;
-            Shoot(camera, "warmup");
-            File.Delete("Builds/Previews/Perfume_warmup.jpg");
-            yield return Wait(0.5f);
-            Shoot(camera, "0_Neutral");
-            s_ShotPosition = new Vector3(0f, 1.3f, 0.35f);
-            s_ShotPitch = 32f;
-            Shoot(camera, "0_Bottles");
-            s_ShotPosition = new Vector3(0f, 1.6f, -0.3f);
-            s_ShotPitch = 18f;
+            Shoot(camera, "warmup", new Vector3(0f, 1.6f, -0.2f), 14f, 0f);
+            File.Delete("Docs/stills/warmup.jpg");
+            yield return Wait(0.3f);
+            Shoot(camera, "1_entrance", new Vector3(0f, 1.6f, -0.45f), 14f, 0f);
+            Shoot(camera, "2_table", new Vector3(0.12f, 1.22f, 0.32f), 34f, 0f);
+            Shoot(camera, "2b_bottle", new Vector3(0f, 1.06f, 0.6f), 8f, 0f, 30f);
 
-            var times = new LayerTimes { heartAfter = 100f, baseAfter = 100f };
-            foreach (var bottle in m_Bottles)
-            {
-                bottle.Profile.layerTimes = times;
-                m_Manager.SelectEnter((IXRSelectInteractor)m_HandA, Grab(bottle));
-                yield return Wait(3.2f);
-                Shoot(camera, $"{bottle.Profile.name}_Top");
-                bottle.Profile.layerTimes = new LayerTimes { heartAfter = 0f, baseAfter = 0f };
-                yield return Wait(3.2f);
-                Shoot(camera, $"{bottle.Profile.name}_Base");
-                m_Manager.SelectExit((IXRSelectInteractor)m_HandA, Grab(bottle));
-                yield return Wait(0.2f);
-            }
+            yield return Hold();
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entering, 5f, "entering");
+            yield return Wait(m_Worlds.EnterSeconds * 0.45f);
+            Shoot(camera, "3_dissolve", new Vector3(0f, 1.6f, -0.2f), 10f, 0f);
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, 4f, "in the world");
+            yield return Wait(3f);
+            Shoot(camera, "4_top_dawn", new Vector3(0f, 1.6f, -0.2f), 6f, 0f);
+            Shoot(camera, "4b_top_flowers", new Vector3(0f, 1.6f, -0.2f), 22f, 40f);
+
+            Time.timeScale = 4f;
+            yield return WaitFor(() => m_Session.Layer == 1, 12f, "heart");
+            yield return Wait(4f);
+            Time.timeScale = 1f;
+            Shoot(camera, "5_heart_midday", new Vector3(0f, 1.6f, -0.2f), 6f, 0f);
+            Shoot(camera, "5b_heart_side", new Vector3(0f, 1.6f, -0.2f), 14f, -50f);
+
+            Time.timeScale = 4f;
+            yield return WaitFor(() => m_Session.Layer == 2, 12f, "base");
+            yield return Wait(4f);
+            Time.timeScale = 1f;
+            Shoot(camera, "6_base_sunset", new Vector3(0f, 1.6f, -0.2f), 6f, 0f);
+            Shoot(camera, "6b_base_west", new Vector3(0f, 1.6f, -0.2f), 4f, -100f);
         }
 
-        static Vector3 s_ShotPosition = new Vector3(0f, 1.6f, -0.3f);
-        static float s_ShotPitch = 18f;
-
-        static void Shoot(Camera camera, string name)
+        static void Shoot(Camera camera, string name, Vector3 position, float pitch, float yaw, float fov = 0f)
         {
-            // Without a headset the tracked pose driver does not move the camera; place it at eye height.
-            // World space: without XR the rig adds the Starter Assets' default height offset.
-            camera.transform.SetPositionAndRotation(s_ShotPosition, Quaternion.Euler(s_ShotPitch, 0f, 0f));
+            // Without a headset the tracked pose driver does not move the camera; place it by hand.
+            camera.transform.SetPositionAndRotation(position, Quaternion.Euler(pitch, yaw, 0f));
+            var previousFov = camera.fieldOfView;
+            if (fov > 0f)
+                camera.fieldOfView = fov;
             var target = new RenderTexture(1280, 960, 24);
             var previous = camera.targetTexture;
             camera.targetTexture = target;
@@ -243,9 +377,10 @@ namespace Perfume.Tests
             var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
             image.Apply();
-            File.WriteAllBytes($"Builds/Previews/Perfume_{name}.jpg", image.EncodeToJPG(85));
+            File.WriteAllBytes($"Docs/stills/{name}.jpg", image.EncodeToJPG(88));
             RenderTexture.active = null;
             camera.targetTexture = previous;
+            camera.fieldOfView = previousFov;
             Object.Destroy(image);
             Object.Destroy(target);
         }
