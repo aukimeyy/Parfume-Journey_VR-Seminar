@@ -112,6 +112,9 @@ namespace Perfume
                 if (c != null)
                     c.enabled = shown;
             }
+
+            if (shown && m_Cap != null)
+                m_Cap.IgnoreBottleColliders();
         }
 
         /// <summary>Leaves the return rock and floats back to the table socket (after the world has gone).</summary>

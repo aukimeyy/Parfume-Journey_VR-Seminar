@@ -31,6 +31,23 @@ namespace Perfume
         {
             m_Grab = GetComponent<XRGrabInteractable>();
             m_Body = GetComponent<Rigidbody>();
+            IgnoreBottleColliders();
+        }
+
+        /// <summary>The seated cap's box overlaps the glass box; the two never push each other. Call again after re-enabling colliders.</summary>
+        public void IgnoreBottleColliders()
+        {
+            if (m_Bottle == null)
+                return;
+            var mine = GetComponentsInChildren<Collider>(true);
+            foreach (var other in m_Bottle.GetComponentsInChildren<Collider>(true))
+            {
+                foreach (var own in mine)
+                {
+                    if (other != own)
+                        Physics.IgnoreCollision(own, other);
+                }
+            }
         }
 
         void OnEnable()

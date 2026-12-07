@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 588132662484326994}
   - component: {fileID: 5405491405729671566}
   - component: {fileID: 119085345616803153}
-  - component: {fileID: 4742742880523909096}
+  - component: {fileID: 5546136398206994657}
   - component: {fileID: 3973900804248289586}
   - component: {fileID: 6637036186698698211}
   - component: {fileID: 5456988472732980238}
@@ -185,8 +185,8 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &4742742880523909096
-MeshCollider:
+--- !u!65 &5546136398206994657
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -203,10 +203,9 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 1
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 3365645382605875686, guid: eadf36c71478e412aa4ffbbdb6dcb862, type: 3}
+  serializedVersion: 3
+  m_Size: {x: 0.038, y: 0.0326, z: 0.038}
+  m_Center: {x: 0, y: 0.0163, z: 0}
 --- !u!54 &3973900804248289586
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -248,7 +247,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
   m_InteractionManager: {fileID: 0}
   m_Colliders:
-  - {fileID: 4742742880523909096}
+  - {fileID: 5546136398206994657}
   m_InteractionLayers:
     m_Bits: 1
   m_DistanceCalculationMode: 1
@@ -490,7 +489,7 @@ GameObject:
   - component: {fileID: 5225089031277147024}
   - component: {fileID: 6971041516054122652}
   - component: {fileID: 5713951806884572783}
-  - component: {fileID: 1246018907810570717}
+  - component: {fileID: 4971889188521501319}
   m_Layer: 0
   m_Name: GlassBody
   m_TagString: Untagged
@@ -570,8 +569,8 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &1246018907810570717
-MeshCollider:
+--- !u!65 &4971889188521501319
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -588,10 +587,9 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 1
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 5189096317091787671, guid: eadf36c71478e412aa4ffbbdb6dcb862, type: 3}
+  serializedVersion: 3
+  m_Size: {x: 0.0607, y: 0.0597, z: 0.0607}
+  m_Center: {x: 0, y: 0.02985, z: 0}
 --- !u!1 &4875097749658977517
 GameObject:
   m_ObjectHideFlags: 0
@@ -673,7 +671,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
   m_InteractionManager: {fileID: 0}
   m_Colliders:
-  - {fileID: 1246018907810570717}
+  - {fileID: 4971889188521501319}
   m_InteractionLayers:
     m_Bits: 5
   m_DistanceCalculationMode: 1

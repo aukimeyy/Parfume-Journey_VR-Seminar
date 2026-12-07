@@ -183,10 +183,9 @@ public static partial class PerfumeSetup
             r.receiveShadows = false;
         }
 
-        // Physics: convex body collider (cap excluded), gravity on, not kinematic.
-        var bodyCollider = Part("GlassBody").gameObject.AddComponent<MeshCollider>();
-        bodyCollider.sharedMesh = Part("GlassBody").GetComponent<MeshFilter>().sharedMesh;
-        bodyCollider.convex = true;
+        // Physics: a box around the glass (cap excluded), gravity on, not kinematic. Boxes are far cheaper
+        // than mesh colliders on moving objects (Session 7, CPU suspects) and fit this squared flacon well.
+        var bodyCollider = FitBox(Part("GlassBody").gameObject);
         var body = root.AddComponent<Rigidbody>();
         body.mass = 0.34f;
         body.useGravity = true;
@@ -219,9 +218,7 @@ public static partial class PerfumeSetup
         seat.SetParent(root.transform, false);
         seat.SetPositionAndRotation(capTf.position, capTf.rotation);
         capTf.SetParent(root.transform, true);
-        var capCollider = capTf.gameObject.AddComponent<MeshCollider>();
-        capCollider.sharedMesh = capTf.GetComponent<MeshFilter>().sharedMesh;
-        capCollider.convex = true;
+        var capCollider = FitBox(capTf.gameObject);
         var capBody = capTf.gameObject.AddComponent<Rigidbody>();
         capBody.isKinematic = true;
         capBody.useGravity = false;
@@ -273,6 +270,16 @@ public static partial class PerfumeSetup
         var tris = prefab.GetComponentsInChildren<MeshFilter>(true).Sum(f => f.sharedMesh.triangles.Length / 3);
         Note(empty ? "Empty bottle prefab" : "Bottle prefab", "set", $"{prefabPath}, {tris} triangles, materials: " + (empty ? "glass, cap, metal (no liquid, no label)" : "glass, liquid, cap, metal + label"));
         return prefab;
+    }
+
+    /// <summary>A box collider around a part's mesh.</summary>
+    static BoxCollider FitBox(GameObject part)
+    {
+        var bounds = part.GetComponent<MeshFilter>().sharedMesh.bounds;
+        var box = part.AddComponent<BoxCollider>();
+        box.center = bounds.center;
+        box.size = bounds.size;
+        return box;
     }
 
     /// <summary>A burst-only mist: at most 150 particles, at most 1.2 s each.</summary>
