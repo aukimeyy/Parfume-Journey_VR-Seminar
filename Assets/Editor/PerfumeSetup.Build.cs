@@ -76,6 +76,67 @@ public static partial class PerfumeSetup
             EditorApplication.Exit(1);
     }
 
+    // ------------------------------------------------------------------ Session 7 project settings (slide 8)
+
+    /// <summary>
+    /// The settings on the Session 7 checklist that the Quest setup does not already make: one quality
+    /// level, 10 m medium shadows, 16 real audio voices and a trimmed layer collision matrix.
+    /// URP, Player and XR items are set by Tools > Quest Setup > 1 Project Settings.
+    /// </summary>
+    [MenuItem(k_Menu + "9 Apply Session 7 Project Settings", priority = 90)]
+    public static void ApplySession7Settings()
+    {
+        var quality = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
+        var levels = quality.FindProperty("m_QualitySettings");
+        var removed = new List<string>();
+        for (var i = levels.arraySize - 1; i >= 0 && levels.arraySize > 1; i--)
+        {
+            var levelName = levels.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue;
+            if (levelName == "Mobile")
+                continue;
+            removed.Add(levelName);
+            levels.DeleteArrayElementAtIndex(i);
+        }
+
+        var level = levels.GetArrayElementAtIndex(0);
+        level.FindPropertyRelative("shadowDistance").floatValue = 10f;
+        level.FindPropertyRelative("shadowResolution").intValue = (int)UnityEngine.ShadowResolution.Medium;
+        level.FindPropertyRelative("pixelLightCount").intValue = 2;
+        level.FindPropertyRelative("excludedTargetPlatforms").ClearArray();
+        quality.FindProperty("m_CurrentQuality").intValue = 0;
+        var perPlatform = quality.FindProperty("m_PerPlatformDefaultQuality");
+        for (var i = 0; i < perPlatform.arraySize; i++)
+            perPlatform.GetArrayElementAtIndex(i).FindPropertyRelative("second").intValue = 0;
+        quality.ApplyModifiedPropertiesWithoutUndo();
+        Note("Quality", "set", $"one level ({levels.GetArrayElementAtIndex(0).FindPropertyRelative("name").stringValue}{(removed.Count > 0 ? ", removed " + string.Join(", ", removed) : "")}), shadows 10 m, medium, 2 pixel lights");
+
+        foreach (var asset in AndroidUrpAssets())
+        {
+            var urp = new SerializedObject(asset);
+            urp.FindProperty("m_ShadowDistance").floatValue = 10f;
+            urp.FindProperty("m_MainLightShadowmapResolution").intValue = 1024;
+            urp.ApplyModifiedPropertiesWithoutUndo();
+            Note($"URP {asset.name}", "set", "shadow distance 10 m, main light shadow map 1024 (medium)");
+        }
+
+        var audio = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/AudioManager.asset")[0]);
+        audio.FindProperty("m_RealVoiceCount").intValue = 16;
+        audio.ApplyModifiedPropertiesWithoutUndo();
+        Note("Audio", "set", $"16 real voices, DSP buffer {audio.FindProperty("m_DSPBufferSize").intValue} (best performance)");
+
+        // Only Default (0) and Ignore Raycast (2) hold physical objects; nothing else needs to collide.
+        bool Physical(int layer) => layer == 0 || layer == 2;
+        for (var a = 0; a < 32; a++)
+        {
+            for (var b = a; b < 32; b++)
+                Physics.IgnoreLayerCollision(a, b, !(Physical(a) && Physical(b)));
+        }
+
+        Note("Physics", "set", $"collision matrix: only Default and Ignore Raycast collide; fixed timestep {Time.fixedDeltaTime} s");
+        AssetDatabase.SaveAssets();
+        Summary("Session 7 settings");
+    }
+
     // ------------------------------------------------------------------ Silent-bug scan
 
     [MenuItem(k_Menu + "7 Scan for Silent Bugs", priority = 70)]
@@ -229,6 +290,15 @@ public static partial class PerfumeSetup
         var profileScenes = profileScenesList();
         Report(profileScenes.FirstOrDefault() == ScenePath, $"build profile builds {ScenePath} first ({string.Join(", ", profileScenes)})");
 
+        // Session 7 checklist (slide 8): Tools > Perfume Tryout > 9 applies these.
+        Report(QualitySettings.names.Length == 1, $"one quality level ({string.Join(", ", QualitySettings.names)})");
+        Report(QualitySettings.shadowDistance <= 10f && QualitySettings.shadowResolution == UnityEngine.ShadowResolution.Medium, $"quality: shadow distance {QualitySettings.shadowDistance} m (limit 10), resolution {QualitySettings.shadowResolution}");
+        Report(AndroidUrpAssets().All(a => a.shadowDistance <= 10f), "URP shadow distance at most 10 m");
+        var voices = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/AudioManager.asset")[0]).FindProperty("m_RealVoiceCount").intValue;
+        Report(voices <= 16, $"audio: {voices} real voices (limit 16)");
+        Report(Physics.GetIgnoreLayerCollision(0, 5) && !Physics.GetIgnoreLayerCollision(0, 0), "layer collision matrix trimmed (UI and unused layers collide with nothing)");
+        Report(Mathf.Approximately(Time.fixedDeltaTime, 0.02f), $"fixed timestep {Time.fixedDeltaTime} s");
+
         ScanWorlds(Report);
         Debug.Log(failures == 0 ? "[Perfume] SCAN RESULT: all checks passed." : $"[Perfume] SCAN RESULT: {failures} failure(s).");
         return failures == 0;
@@ -296,8 +366,30 @@ public static partial class PerfumeSetup
             report(estimate <= 150, $"{name}: about {estimate} draw calls after static batching (limit 150; {draws} before)");
             report(tris <= 150000, $"{name}: {tris:N0} triangles in the scene, nearest LOD (limit 150k)");
             Debug.Log($"[Perfume] BUDGET {name}: ~{estimate} draws, {tris:N0} triangles, {ps.Sum(p => p.main.maxParticles)} max particles, meshes ~{memory / (1024f * 1024f):0.0} MB in the editor (limit 250 MB for the scene)");
+            foreach (var texture in renderers.SelectMany(r => r.sharedMaterials).Where(m => m != null).Distinct().SelectMany(TexturesOf).Distinct())
+                report(QuestReady(texture, out var why), $"{name}: texture '{texture.name}' {why}");
             UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
         }
+    }
+
+    static IEnumerable<Texture> TexturesOf(Material material) =>
+        material.GetTexturePropertyNameIDs().Select(material.GetTexture).Where(t => t != null && AssetDatabase.Contains(t));
+
+    /// <summary>Session 7, GPU suspects: at most 2K on Android, compressed, with mipmaps (cubemaps and generated textures pass).</summary>
+    static bool QuestReady(Texture texture, out string why)
+    {
+        if (!(AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(texture)) is TextureImporter importer))
+        {
+            why = "is generated in the project (fine)";
+            return true;
+        }
+
+        var android = importer.GetPlatformTextureSettings("Android");
+        var maxSize = android.overridden ? android.maxTextureSize : importer.maxTextureSize;
+        var compressed = android.overridden ? android.format != TextureImporterFormat.RGBA32 && android.format != TextureImporterFormat.RGB24 : importer.textureCompression != TextureImporterCompression.Uncompressed;
+        var mips = importer.mipmapEnabled || importer.textureType == TextureImporterType.Sprite;
+        why = $"is at most 2048 on Quest ({maxSize}), compressed ({compressed}) and has mipmaps ({mips})";
+        return maxSize <= 2048 && compressed && mips;
     }
 
     static IEnumerable<UniversalRendererData> RendererData(UniversalRenderPipelineAsset asset)
