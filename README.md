@@ -1,3 +1,66 @@
+## Try the perfume tryout on a Quest (branch `tryout`)
+
+This branch holds a Mojave Ghost perfume tryout for Meta Quest 3. You pick up a perfume bottle in a small boutique,
+and the room dissolves into a desert at dawn. While you hold the bottle, the desert moves to midday and then to sunset.
+Put the bottle back, or let it go, and you return to the boutique. These steps work on a Mac or a Windows PC.
+
+Not checked yet: frame rate, comfort, sound and hand tracking on a real headset. Please tell us how it feels.
+
+### 1. Get the app file (APK)
+
+Pick one option.
+
+- **Option A, no Unity needed:** ask Ughurlu to send you `PerfumeTryout.apk` (about 72 MB). APK files are not stored
+  in this repo. Then go to step 2.
+- **Option B, build it yourself:**
+  1. Install **Unity Hub**. In Unity Hub, install the Editor version **6000.3.26f1**, and tick
+     **Android Build Support** with **OpenJDK** and **Android SDK & NDK Tools**. If this version is not offered in
+     Unity Hub, get it from Unity's download archive. Other versions may change the project, so use exactly this one.
+  2. Install **GitHub Desktop** and sign in. The repo is private, so you need access from its owner (aukimeyy) first.
+     Choose **File > Clone repository > URL** and paste
+     `https://github.com/aukimeyy/Unity-Warriors_2627WS-Virtual-Reality-Applications-in-Marketing-Research`.
+     After cloning, set **Current Branch** to **`tryout`**.
+  3. In Unity Hub choose **Add > Add project from disk**, then pick the cloned folder. The first time you open it,
+     Unity imports everything, which can take 10 to 30 minutes. You don't need Blender; the 3D models are included.
+  4. In Unity choose **Tools > Perfume Tryout > 8 Build Quest APK (development)**. This switches to the right build
+     settings by itself. The first build takes about 15 minutes and writes `Builds/PerfumeTryout.apk` inside the
+     project folder.
+
+### 2. Turn on developer mode (once per headset)
+
+You need a verified Meta developer account, and you must be 18 or older
+([Meta's guide](https://developers.meta.com/vr/documentation/unity/ts-mqdh-getting-started/)).
+
+1. On your phone, open the **Meta Horizon** app. Tap the headset icon, tap your headset, then
+   **Headset Settings > Developer Mode**, and turn it on.
+2. Connect the headset to the computer with a USB-C cable that carries data. A charge-only cable will not work.
+3. Put on the headset. When it asks **Allow USB debugging?**, choose **Always allow from this computer**.
+
+### 3. Install the APK
+
+- **Easiest:** install **Meta VR Developer Hub** for Mac or Windows from Meta's download page, and sign in. Under
+  **Device Manager** the headset should show as **Active**. Then drag `PerfumeTryout.apk` onto the Developer Hub
+  window.
+- **Or with a command:** Unity includes `adb`, in the `PlaybackEngines/AndroidPlayer/SDK/platform-tools` folder of
+  the Unity install. On Windows it is under `...\Editor\Data\PlaybackEngines\...`. Run `adb install -r PerfumeTryout.apk`.
+
+In the headset open **Library**, switch the filter to **Unknown Sources**, and start **Perfume Tryout**.
+
+### 4. What to do in the headset
+
+| What | Controller | Hands |
+|---|---|---|
+| Pick up the bottle (this starts the desert) | Grip | Pinch or make a fist |
+| Spray | Trigger while holding | Not possible with hands |
+| Take the cap off | Grip with your other hand | Pinch with your other hand |
+| Move and turn | Thumbstick: teleport, 45° turn | Point and pinch to teleport |
+
+Hold the bottle for about 25 seconds to see all three times of day: dawn at the start, midday at 8 s and sunset at
+20 s. To go back, put the bottle on the rock or let it go; after 1 second it floats back by itself. More details are
+in [Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md).
+
+---
+
 # ESSENCE: Create a Fragrance. Enter Its World.
 
 A Meta Quest 3 VR experience for the TUM seminar *Virtual Reality Applications in Marketing Research* (MGTHN0183).
