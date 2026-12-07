@@ -25,9 +25,6 @@ MonoBehaviour:
   - Chantilly Musk
   - Crisp Amber
   - Cedarwood
-  layerTimes:
-    heartAfter: 8
-    baseAfter: 20
   top:
     label: Neutral
     primaryColor: {r: 0.9137255, g: 0.89411765, b: 0.8627451, a: 1}
@@ -234,5 +231,5 @@ MonoBehaviour:
       value: "Medium \xB7 <b>Sizes:</b> 50 ml, 100 ml"
     ingredients: Alcohol, Parfum (Fragrance), Aqua (Water), Butyl Methoxydibenzoylmethane,
       Ethylhexyl Methoxycinnamate, Alpha-Isomethyl Ionone, Farnesol, Cinnamal, BHT.
-    footer: Hold the bottle to step into its world.
+    footer: Pick up the bottle and press Enter to step into its world.
   showBox: 0

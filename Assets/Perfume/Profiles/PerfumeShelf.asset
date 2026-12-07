@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Perfume.Runtime::Perfume.PerfumeShelf
   profiles:
   - {fileID: 11400000, guid: 17afea77d350b4b48b6ae60f29d4c2bc, type: 2}
+  - {fileID: 11400000, guid: 58999e5ae3d4441168098cc86d42d89f, type: 2}
+  - {fileID: 11400000, guid: 1db0fa53e764a4ea9951f0acc6e31aab, type: 2}
+  - {fileID: 11400000, guid: 38559df957cf343ae8964b97f9e73235, type: 2}
