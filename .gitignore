@@ -40,3 +40,4 @@ Thumbs.db
 
 # Unity temp
 /.utmp/
+*.tmp
