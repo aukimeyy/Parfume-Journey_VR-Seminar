@@ -1,0 +1,20 @@
+{
+    "name": "Performance.Tests.PlayMode",
+    "rootNamespace": "Performance.Tests",
+    "references": [
+        "Essence.Runtime",
+        "Perfume.Runtime",
+        "UnityEngine.TestRunner",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.XR.CoreUtils"
+    ],
+    "includePlatforms": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

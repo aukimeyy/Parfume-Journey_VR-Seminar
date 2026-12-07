@@ -47,7 +47,7 @@ public static partial class PerfumeSetup
             {
                 buildProfile = profile,
                 locationPathName = ApkPath,
-                options = BuildOptions.Development,
+                options = BuildOptions.Development | BuildOptions.ConnectWithProfiler,
             });
         }
         else
@@ -58,7 +58,7 @@ public static partial class PerfumeSetup
                 locationPathName = ApkPath,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.Development,
+                options = BuildOptions.Development | BuildOptions.ConnectWithProfiler,
             });
         }
 

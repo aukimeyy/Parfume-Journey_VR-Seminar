@@ -256,6 +256,7 @@ namespace Essence.EditorTools
     public static class EssenceBuild
     {
         const string k_ApkPath = "Builds/Essence.apk";
+        const string k_ProfilingApkPath = "Builds/Essence_profiling.apk";
 
         /// <summary>Data, scene, research setup and validation in one go (batch-mode entry point).</summary>
         [MenuItem("Tools/ESSENCE/Run All (Data, Scene, Validate)", priority = 0)]
@@ -272,7 +273,16 @@ namespace Essence.EditorTools
         }
 
         [MenuItem("Tools/ESSENCE/Build Android APK (no install)", priority = 21)]
-        public static void BuildApk()
+        public static void BuildApk() => Build(k_ApkPath, BuildOptions.None);
+
+        /// <summary>
+        /// Development build that connects to the Editor's Profiler on start (Session 7): open Window &gt;
+        /// Analysis &gt; Profiler, launch the app on the headset over USB and the device frames appear.
+        /// </summary>
+        [MenuItem("Tools/ESSENCE/Build Profiling APK (development, Autoconnect Profiler)", priority = 23)]
+        public static void BuildProfilingApk() => Build(k_ProfilingApkPath, BuildOptions.Development | BuildOptions.ConnectWithProfiler);
+
+        static void Build(string apkPath, BuildOptions options)
         {
             if (!EssenceValidator.Validate())
             {
@@ -286,10 +296,10 @@ namespace Essence.EditorTools
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { EssencePaths.Scene },
-                locationPathName = k_ApkPath,
+                locationPathName = apkPath,
                 targetGroup = BuildTargetGroup.Android,
                 target = BuildTarget.Android,
-                options = BuildOptions.None,
+                options = options,
             });
 
             var summary = report.summary;
