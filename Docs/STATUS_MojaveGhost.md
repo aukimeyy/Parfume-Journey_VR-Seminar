@@ -6,18 +6,21 @@ Build All (3-6)**.
 
 ## What a visit looks like
 
-1. You start in the boutique: warm off-white walls, a white table 0.85 m ahead with the bottle on a
-   clear riser, four ingredients on stone coasters and a spec card on a stand to the right.
+1. You start in the boutique: warm off-white walls and a long white table 0.85 m ahead. Mojave Ghost is on
+   the left, on a clear riser, with four ingredients on stone coasters and a spec card. Three empty bottles
+   (Perfume 2–4) wait for the rest of the group.
 2. Pointing at or touching the bottle starts loading the desert in the background.
-3. Grabbing it dissolves the room into a Mojave dry wash at dawn over 1.6 s (T1). You stay where you
-   are and the bottle stays in your hand.
-4. While you hold it, the time of day follows the notes:
+3. Picking it up shows a card with the name and an **ENTER** button. Pressing it dissolves the room into a
+   Mojave dry wash at dawn over 1.6 s (T1). You stay where you are, the bottle stays in your hand, and the
+   other bottles are hidden.
+4. A panel on your left picks the tone:
    - Top, dawn: the ghost flowers open, nesberries lie on a flat stone, ambrette pods stand nearby.
-   - Heart, midday (from 8 s): violets, a magnolia branch and a sandalwood log appear.
-   - Base, sunset into dusk (from 20 s): a cedar, cedar logs and musk veils appear, and the first stars come out.
-5. The trigger sprays a mist with a hiss, plus a puff of the current layer's particles.
-6. Put the bottle back on the sandstone rock (it stands where the riser was), or let go and it floats
-   back after 1 s. The desert then dissolves back into the boutique (T2) and is unloaded.
+   - Heart, midday: violets, a magnolia branch and a sandalwood log appear.
+   - Base, sunset into dusk: a cedar, cedar logs and musk veils appear, and the first stars come out.
+5. The trigger sprays a mist with a hiss, plus a puff of the current tone's particles.
+6. **Back to the boutique** on the panel, putting the bottle on the sandstone rock in front of you, or
+   letting go (it floats to the rock after 1 s) dissolves the desert back into the boutique (T2) and
+   unloads it. The bottle then floats back to its riser.
 
 ## Stills (editor, 1.6 m eye height, 60° camera; the headset sees wider)
 
@@ -63,7 +66,7 @@ the world shots is held by a stand-in hand to the right.
 | Code | Setting | Now |
 |---|---|---|
 | M1 | Blend between times of day | 2.5 s |
-| M3 | Heart / base after | 8 s / 20 s, per profile (`layerTimes`) |
+| M3 | Heart / base | Chosen on the tone panel (no timer since the group baseline) |
 | M5 | Mist burst | 110 particles, about 1.2 s |
 | M8 | Foveation | Fixed, high |
 
@@ -71,7 +74,7 @@ the world shots is held by a stand-in hand to the right.
 
 | Code | Setting | Now |
 |---|---|---|
-| T1 | Entrance → world dissolve | 1.6 s; starts on grab, the world is preloaded on hover |
+| T1 | Entrance → world dissolve | 1.6 s; starts on ENTER, the world is preloaded on hover |
 | T2 | World → entrance dissolve | 1.6 s; starts when the bottle sits on the rock again |
 | T3 | Haze peak | 0.55 of the haze colour `#CCC9C2` (limit 0.8), at mid-dissolve |
 | T4 | Spawn group fade-in | 1.5 s per group; groups stay once shown |
@@ -115,7 +118,7 @@ the world shots is held by a stand-in hand to the right.
 | C2 | Title | BYREDO 12 pt spaced over MOJAVE GHOST 30 pt, then *Eau de Parfum · 100 ml* |
 | C3 | Rows | 7 bulleted rows with bold labels, 8.5–10.5 pt (shrinks if a row wraps) |
 | C4 | Pyramid | Three tiers (top narrow → base wide) with the note lists |
-| C5 | Ingredients, footer | Small print 7 pt; footer *Hold the bottle to step into its world.* |
+| C5 | Ingredients, footer | Small print 7 pt; footer *Pick up the bottle and press Enter to step into its world.* |
 
 All card text lives in the profile's `specCard` data. The card is generated from it, so new perfumes
 reuse the layout.
@@ -135,10 +138,13 @@ reuse the layout.
 
 | Area | State | How |
 |---|---|---|
-| Grab → world loads additively, entrance hidden after T1, bottle stays held | Verified | PlayMode test |
-| Return to the rock → world unloaded, entrance back | Verified | PlayMode test |
-| Drop → floats back after 1 s → world unloads | Verified | PlayMode test |
-| Spawn groups at 0 / 8 / 20 s | Verified | PlayMode test (layer timer and reveal globals) |
+| Hold → Enter prompt, no world until ENTER | Verified | PlayMode test |
+| ENTER → world loads additively, entrance and other bottles hidden after T1, bottle stays held | Verified | PlayMode test |
+| Return to the rock → world unloaded, entrance back, bottle floats to its riser | Verified | PlayMode test |
+| Drop → floats to the rock after 1 s → world unloads → back to the riser | Verified | PlayMode test |
+| Back button → boutique with the bottle still in hand, prompt again | Verified | PlayMode test |
+| Tone buttons → spawn groups (no timer) | Verified | PlayMode test (reveal globals) |
+| Four slots: three empty Mojave-shaped bottles, each with its own starter world | Verified | PlayMode test |
 | Never two worlds at once (two dummy profiles, preload + switch) | Verified | PlayMode test |
 | Cap off and snap back; spray with the flag false and true | Verified | PlayMode test |
 | Particles ≤ 800 through every layer while spraying | Verified | PlayMode test (peak 650) |

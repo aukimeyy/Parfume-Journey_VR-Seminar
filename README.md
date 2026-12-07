@@ -1,8 +1,13 @@
-## Try the perfume tryout on a Quest (branch `tryout`)
+## Perfume tryout: the group baseline (Meta Quest 3)
 
-This branch holds a Mojave Ghost perfume tryout for Meta Quest 3. You pick up a perfume bottle in a small boutique,
-and the room dissolves into a desert at dawn. While you hold the bottle, the desert moves to midday and then to sunset.
-Put the bottle back, or let it go, and you return to the boutique. These steps work on a Mac or a Windows PC.
+A small boutique with one long table and four perfume bottles. The first is Mojave Ghost; the other three are empty
+slots for the rest of the group. Pick up a bottle and press **ENTER**: the room dissolves into that perfume's world.
+A panel at your side switches between the **top**, **heart** and **base** tones. **Back to the boutique**, or putting
+the bottle on the glowing rock, takes you back.
+
+**Teammates: to fill your slot, follow [Docs/AddYourPerfume.md](Docs/AddYourPerfume.md).**
+
+The steps below install the app on a headset. They work on a Mac or a Windows PC.
 
 Not checked yet: frame rate, comfort, sound and hand tracking on a real headset. Please tell us how it feels.
 
@@ -19,7 +24,7 @@ Pick one option.
   2. Install **GitHub Desktop** and sign in. The repo is private, so you need access from its owner (aukimeyy) first.
      Choose **File > Clone repository > URL** and paste
      `https://github.com/aukimeyy/Unity-Warriors_2627WS-Virtual-Reality-Applications-in-Marketing-Research`.
-     After cloning, set **Current Branch** to **`tryout`**.
+     After cloning, set **Current Branch** to **`main`**.
   3. In Unity Hub choose **Add > Add project from disk**, then pick the cloned folder. The first time you open it,
      Unity imports everything, which can take 10 to 30 minutes. You don't need Blender; the 3D models are included.
   4. In Unity choose **Tools > Perfume Tryout > 8 Build Quest APK (development)**. This switches to the right build
@@ -50,14 +55,16 @@ In the headset open **Library**, switch the filter to **Unknown Sources**, and s
 
 | What | Controller | Hands |
 |---|---|---|
-| Pick up the bottle (this starts the desert) | Grip | Pinch or make a fist |
+| Pick up a bottle | Grip | Pinch or make a fist |
+| Press ENTER, a tone or Back | Point with the other hand, trigger | Touch it with a finger |
 | Spray | Trigger while holding | Not possible with hands |
 | Take the cap off | Grip with your other hand | Pinch with your other hand |
 | Move and turn | Thumbstick: teleport, 45° turn | Point and pinch to teleport |
 
-Hold the bottle for about 25 seconds to see all three times of day: dawn at the start, midday at 8 s and sunset at
-20 s. To go back, put the bottle on the rock or let it go; after 1 second it floats back by itself. More details are
-in [Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md).
+Inside a world, the panel on your left has TOP, HEART and BASE. For Mojave Ghost they are dawn, midday and sunset.
+To go back, press **Back to the boutique**, put the bottle on the rock, or let it go (after 1 second it floats to the
+rock). The bottle then returns to its place on the table. More details are in
+[Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md).
 
 ---
 
@@ -137,9 +144,9 @@ Tools/generate_audio.py          synthesises every sound in the project
 
 ## Perfume tryout: Mojave Ghost (branch `perfume-mojave-ghost`)
 
-A separate tryout in the same project: a boutique entrance with one display table and a Byredo
-Mojave Ghost bottle. Holding the bottle dissolves the room into a Mojave desert bloom whose time of
-day follows the scent's notes. Byredo Mojave Ghost is reproduced only as an academic study stimulus.
+A separate tryout in the same project: a boutique entrance with one long display table, a Byredo
+Mojave Ghost bottle and three empty slots. Entering the bottle's world dissolves the room into a Mojave
+desert bloom whose time of day follows the tone you choose. Byredo Mojave Ghost is reproduced only as an academic study stimulus.
 The reference photos live in `Assets/Perfume/Reference~/` (Unity ignores `~` folders, so they are never
 built). Menu: **Tools > Perfume Tryout** (Build All, New Perfume…, Scan, Build APK). Status, codes and
 stills: [Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md). Credits: [Assets/Perfume/CREDITS.md](Assets/Perfume/CREDITS.md).
