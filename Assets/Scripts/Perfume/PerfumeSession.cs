@@ -8,10 +8,10 @@ namespace Perfume
     /// <summary>
     /// Connects the bottles to the room. Picking one up offers to enter its world (the menu's Enter
     /// button calls <see cref="Enter"/>); inside, the side panel picks the top, heart or base tone
-    /// (<see cref="ChooseLayer"/>) and can go back (<see cref="Leave"/>). Putting the bottle on the
-    /// world's return rock, or dropping it so it floats there, also goes back; once the entrance is
-    /// showing again the bottle floats to its place on the table. While a world shows, the other
-    /// bottles are hidden. A profile without a world colours the room instead.
+    /// (<see cref="ChooseLayer"/>) and the back button is the only way out (<see cref="Leave"/>).
+    /// Putting the bottle down in a world rests it on the rock in front of the visitor, and the world
+    /// stays; once the entrance is showing again the bottle floats to its place on the table. While a
+    /// world shows, the other bottles are hidden. A profile without a world colours the room instead.
     /// </summary>
     public class PerfumeSession : MonoBehaviour
     {
@@ -19,7 +19,7 @@ namespace Perfume
         [SerializeField] PerfumeWorldManager m_Worlds;
         [SerializeField] MoodInfoPanel m_Panel;
         [SerializeField] PerfumeBottle[] m_Bottles;
-        [SerializeField, Tooltip("Socket on the worlds' return rock, in front of the start point; live only inside a world.")]
+        [SerializeField, Tooltip("Socket on the worlds' rock, in front of the start point, where the bottle rests; live only inside a world.")]
         XRSocketInteractor m_WorldReturn;
 
         PerfumeBottle m_Active;
@@ -37,7 +37,7 @@ namespace Perfume
         public PerfumeWorldManager Worlds => m_Worlds;
         public XRSocketInteractor WorldReturn => m_WorldReturn;
 
-        /// <summary>(event, bottle, layer, hold seconds) for grab, release, enter, layerChange, leave, return and spray.</summary>
+        /// <summary>(event, bottle, layer, hold seconds) for grab, release, enter, layerChange, rest, leave, return and spray.</summary>
         public event Action<string, PerfumeBottle, int, float> Logged;
 
         void Start()
@@ -68,7 +68,7 @@ namespace Perfume
             Logged?.Invoke("grab", bottle, Mathf.Max(0, m_Layer), m_HoldSeconds);
         }
 
-        /// <summary>The hand let go. Inside a world the bottle floats to the return rock; outside, to the table.</summary>
+        /// <summary>The hand let go. Inside a world the bottle floats to the rock; outside, to the table.</summary>
         public void OnReleased(PerfumeBottle bottle)
         {
             if (bottle != m_Active)
@@ -86,14 +86,14 @@ namespace Perfume
             }
         }
 
-        /// <summary>The bottle is seated: on the return rock (goes back to the entrance) or on its table place.</summary>
+        /// <summary>The bottle is seated: on the world's rock (the world stays) or on its table place.</summary>
         public void OnReturnedHome(PerfumeBottle bottle)
         {
             if (bottle != m_Active || bottle.IsHeld)
                 return;
 
             if (m_Entered)
-                LeaveWorld("return");
+                Logged?.Invoke("rest", bottle, m_Layer, m_HoldSeconds);
             else if (bottle.IsHome)
                 ClearActive();
         }
@@ -136,16 +136,14 @@ namespace Perfume
             ShowLayer(layer);
         }
 
-        /// <summary>Side panel's back button: returns to the entrance with the bottle still in hand.</summary>
-        public void Leave() => LeaveWorld("leave");
-
-        void LeaveWorld(string reason)
+        /// <summary>Side panel's back button: returns to the entrance. A bottle in hand stays in hand; one resting on the rock floats to the table.</summary>
+        public void Leave()
         {
             if (!m_Entered)
                 return;
 
             m_Entered = false;
-            Logged?.Invoke(reason, m_Active, m_Layer, m_HoldSeconds);
+            Logged?.Invoke("leave", m_Active, m_Layer, m_HoldSeconds);
             m_Layer = -1;
             if (m_Active.Profile.HasWorld && m_Worlds != null)
                 m_Worlds.Exit();
@@ -157,7 +155,7 @@ namespace Perfume
             m_BackToTable = StartCoroutine(BackToTable(m_Active));
         }
 
-        /// <summary>Waits for the entrance, then sends a bottle left on the return rock back to the table.</summary>
+        /// <summary>Waits for the entrance, then sends a bottle left on the rock back to the table.</summary>
         IEnumerator BackToTable(PerfumeBottle bottle)
         {
             if (bottle.IsHeld)

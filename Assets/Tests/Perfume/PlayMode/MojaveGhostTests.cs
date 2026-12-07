@@ -15,7 +15,7 @@ namespace Perfume.Tests
 {
     /// <summary>
     /// Drives the real PerfumeRoom entrance and the Mojave Ghost world: hold, Enter, choose tones,
-    /// go back by the rock, a drop or the back button. Long waits run at 4x time scale.
+    /// put the bottle down without leaving, go back with the back button. Long waits run at 4x time scale.
     /// </summary>
     public class MojaveGhostTests : PerfumeRoomFixture
     {
@@ -114,18 +114,27 @@ namespace Perfume.Tests
             Assert.Less(Mathf.Max(back.y, back.z), 0.01f, "heart and base fade away again");
         }
 
-        // ------------------------------------------------------------------ T2: rock, drop and the back button
+        // ------------------------------------------------------------------ T2: only the back button leaves
 
         [UnityTest]
-        public IEnumerator PutOnRock_UnloadsWorld_ThenBottleFloatsToTable()
+        public IEnumerator PutOnRock_StaysInWorld_BackSendsBottleToTable()
         {
             yield return HoldAndEnter();
             m_Manager.SelectExit((IXRSelectInteractor)m_HandA, Grab(m_Bottle));
             m_Manager.SelectEnter((IXRSelectInteractor)m_Session.WorldReturn, Grab(m_Bottle));
             yield return null;
             yield return null;
-            Assert.IsTrue(m_Bottle.IsAway, "seated on the rock");
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Exiting, 0.5f, "putting it on the rock starts T2");
+            Assert.IsTrue(m_Bottle.IsAway, "resting on the rock");
+            yield return Wait(2f);
+            Assert.AreEqual(PerfumeWorldManager.State.InWorld, m_Worlds.Current, "putting the bottle down keeps the world");
+            Assert.IsTrue(m_Session.Entered);
+            Assert.IsTrue(m_Menu.TonesShown, "the tone panel stays");
+            Assert.IsFalse(m_Menu.PromptShown, "no Enter prompt inside a world");
+
+            m_Menu.ToneButton(1).onClick.Invoke();
+            Assert.AreEqual(1, m_Session.Layer, "tones still switch with the bottle down");
+
+            m_Menu.LeaveButton.onClick.Invoke();
             yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 2f, "back in the entrance");
             Assert.AreEqual(0, PerfumeWorldManager.CountLoadedWorlds(), "world unloaded");
             Assert.IsTrue(m_TableTop.enabled, "entrance visible again");
@@ -136,18 +145,21 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
-        public IEnumerator Drop_FloatsToRock_UnloadsWorld_ThenBackToTable()
+        public IEnumerator Drop_FloatsToRock_StaysInWorld_PickUpAgain()
         {
             yield return HoldAndEnter();
             yield return Let(m_HandA, Grab(m_Bottle));
             Assert.IsFalse(m_Bottle.IsHeld);
             Assert.IsTrue(m_Bottle.IsReturning, "a dropped bottle starts its return");
-            yield return Wait(0.8f);
-            Assert.AreEqual(PerfumeWorldManager.State.InWorld, m_Worlds.Current, "the world waits for the bottle");
-            yield return WaitFor(() => m_Bottle.IsAway, 2f, "floated onto the rock");
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 2f, "back in the entrance");
-            Assert.AreEqual(0, PerfumeWorldManager.CountLoadedWorlds(), "world unloaded");
-            yield return WaitFor(() => m_Bottle.IsHome, 3f, "then onto its riser");
+            yield return WaitFor(() => m_Bottle.IsAway, 3f, "floated onto the rock");
+            yield return Wait(1.5f);
+            Assert.AreEqual(PerfumeWorldManager.State.InWorld, m_Worlds.Current, "the world stays");
+            Assert.IsTrue(m_Session.Entered);
+
+            yield return Hold();
+            Assert.IsTrue(m_Bottle.IsHeld, "picked up again from the rock");
+            Assert.AreEqual(PerfumeWorldManager.State.InWorld, m_Worlds.Current);
+            Assert.IsFalse(m_Menu.PromptShown, "no Enter prompt inside a world");
         }
 
         [UnityTest]

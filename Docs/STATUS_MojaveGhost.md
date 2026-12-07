@@ -18,9 +18,9 @@ Build All (3-6)**.
    - Heart, midday: violets, a magnolia branch and a sandalwood log appear.
    - Base, sunset into dusk: a cedar, cedar logs and musk veils appear, and the first stars come out.
 5. The trigger sprays a mist with a hiss, plus a puff of the current tone's particles.
-6. **Back to the boutique** on the panel, putting the bottle on the sandstone rock in front of you, or
-   letting go (it floats to the rock after 1 s) dissolves the desert back into the boutique (T2) and
-   unloads it. The bottle then floats back to its riser.
+6. Putting the bottle on the sandstone rock in front of you, or letting go (it floats to the rock after
+   1 s), only rests it there: the world stays. **Back to the boutique** on the panel is the only way out.
+   It dissolves the desert back into the boutique (T2) and unloads it, and the bottle floats back to its riser.
 
 ## Stills (editor, 1.6 m eye height, 60° camera; the headset sees wider)
 
@@ -55,11 +55,12 @@ the world shots is held by a stand-in hand to the right.
 
 | Code | Action | Controller | Hands |
 |---|---|---|---|
-| I1 | Pick up the bottle (enters the world) | Grip | Pinch or fist |
+| I1 | Pick up the bottle (the Enter card appears) | Grip | Pinch or fist |
 | I2 | Spray | Trigger while holding | Not available |
 | I3 | Take the cap off | Grip with the other hand, while the bottle is held | Pinch with the other hand |
 | I4 | Move, turn | Thumbstick teleport, 45° snap turn | Point and pinch |
-| I5 | Return | Put the bottle on the rock, or let go (floats back after 1 s) | Same |
+| I5 | Put down (stays in the world) | Put the bottle on the rock, or let go (floats there after 1 s) | Same |
+| I6 | Enter, choose a tone, go back | Point at ENTER, TOP/HEART/BASE or Back with the other hand, trigger | Touch it with a finger |
 
 ### M: layers
 

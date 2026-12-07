@@ -2,8 +2,8 @@
 
 A small boutique with one long table and four perfume bottles. The first is Mojave Ghost; the other three are empty
 slots for the rest of the group. Pick up a bottle and press **ENTER**: the room dissolves into that perfume's world.
-A panel at your side switches between the **top**, **heart** and **base** tones. **Back to the boutique**, or putting
-the bottle on the glowing rock, takes you back.
+A panel at your side switches between the **top**, **heart** and **base** tones. Only **Back to the boutique** takes you
+back; putting the bottle down rests it on the glowing rock, and the world stays.
 
 **Teammates: to fill your slot, follow [Docs/AddYourPerfume.md](Docs/AddYourPerfume.md).**
 
@@ -62,8 +62,9 @@ In the headset open **Library**, switch the filter to **Unknown Sources**, and s
 | Move and turn | Thumbstick: teleport, 45° turn | Point and pinch to teleport |
 
 Inside a world, the panel on your left has TOP, HEART and BASE. For Mojave Ghost they are dawn, midday and sunset.
-To go back, press **Back to the boutique**, put the bottle on the rock, or let it go (after 1 second it floats to the
-rock). The bottle then returns to its place on the table. More details are in
+If you put the bottle down or let it go, it rests on the rock in front of you (after 1 second it floats there) and you
+stay in the world; pick it up again any time. To go back, press **Back to the boutique**. The bottle then returns to its
+place on the table. More details are in
 [Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md).
 
 ---

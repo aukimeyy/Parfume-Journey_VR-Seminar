@@ -69,6 +69,9 @@ namespace Perfume.Tests
 
             m_Manager.SelectExit((IXRSelectInteractor)m_HandA, Grab(empty));
             m_Manager.SelectEnter((IXRSelectInteractor)m_Session.WorldReturn, Grab(empty));
+            yield return null;
+            Assert.AreEqual(PerfumeWorldManager.State.InWorld, m_Worlds.Current, "resting the bottle keeps the world");
+            m_Menu.LeaveButton.onClick.Invoke();
             yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 3f, "back in the boutique");
             yield return WaitFor(() => empty.IsHome, 3f, "back on its own riser");
             Assert.IsTrue(m_Bottle.IsShown && m_Bottle.IsHome, "Mojave Ghost back on show");

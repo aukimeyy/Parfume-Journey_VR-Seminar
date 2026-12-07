@@ -10,7 +10,7 @@ namespace Perfume
     /// One grabbable bottle. Hands and controllers count as holding it; sockets do not.
     /// Hover glows and preloads the world, pick-up clinks, the trigger sprays from the actuator.
     /// Dropped, it waits a second and floats back to its place: the table socket, or while its world is
-    /// showing, the world's return rock (the "away" socket). Seated there, the session is told.
+    /// showing, the world's rock (the "away" socket). Seated there, the session is told.
     /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
     public class PerfumeBottle : MonoBehaviour
@@ -50,7 +50,7 @@ namespace Perfume
         public PerfumeProfile Profile => m_Profile;
         public bool IsHeld => m_Holds > 0;
         public bool IsHome => IsIn(m_HomeSocket);
-        /// <summary>Seated on the return rock of its world.</summary>
+        /// <summary>Resting on the rock of its world.</summary>
         public bool IsAway => m_AwaySocket != null && IsIn(m_AwaySocket);
         public bool IsShown { get; private set; } = true;
         public bool IsReturning => m_Return != null;
@@ -94,7 +94,7 @@ namespace Perfume
 
         bool IsIn(XRSocketInteractor socket) => socket != null && m_Grab.isSelected && m_Grab.firstInteractorSelecting == (IXRSelectInteractor)socket;
 
-        /// <summary>While its world is showing, a drop floats the bottle to this socket (the return rock) instead of the table.</summary>
+        /// <summary>While its world is showing, a drop floats the bottle to this socket (the world's rock) instead of the table.</summary>
         public void SetAwaySocket(XRSocketInteractor socket) => m_AwaySocket = socket;
 
         /// <summary>Hides or shows the bottle and its colliders (other bottles hide while a world is showing).</summary>
@@ -117,7 +117,7 @@ namespace Perfume
                 m_Cap.IgnoreBottleColliders();
         }
 
-        /// <summary>Leaves the return rock and floats back to the table socket (after the world has gone).</summary>
+        /// <summary>Leaves the world's rock and floats back to the table socket (after the world has gone).</summary>
         public void ReturnToTable()
         {
             m_AwaySocket = null;
@@ -206,7 +206,7 @@ namespace Perfume
                 m_Return = StartCoroutine(ReturnHome(m_ReturnDelay));
         }
 
-        /// <summary>Waits, then floats the bottle to its socket (the return rock while away) and seats it there.</summary>
+        /// <summary>Waits, then floats the bottle to its socket (the world's rock while away) and seats it there.</summary>
         IEnumerator ReturnHome(float delay)
         {
             var wait = 0f;

@@ -384,7 +384,7 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ Return rock socket and floating menu
 
-    /// <summary>The socket on every world's return rock (in front of the start point). The session switches it on only inside a world.</summary>
+    /// <summary>The socket on every world's rock (in front of the start point), where the bottle rests. The session switches it on only inside a world.</summary>
     static XRSocketInteractor BuildWorldReturn(Transform parent)
     {
         var go = new GameObject("World Return Socket");

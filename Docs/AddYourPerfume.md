@@ -13,9 +13,9 @@ buttons for those tones already work. Your job is to fill your slot.
    into the perfume's world.
 3. A panel at your left lists **TOP**, **HEART** and **BASE**, with each tone's notes. Press one to see that tone.
    Choosing heart also keeps the top objects, and choosing base shows all three groups.
-4. To go back, press **BACK TO THE BOUTIQUE**. You can also put the bottle on the glowing rock in front of you, or
-   let it go so it floats there by itself. Once the boutique is back, the bottle returns to its own place on the
-   table.
+4. Putting the bottle down doesn't end the visit: it rests on the glowing rock in front of you (or floats there by
+   itself if you let go), and you can pick it up again. To go back, press **BACK TO THE BOUTIQUE**. Once the boutique
+   is back, the bottle returns to its own place on the table.
 
 ## Before you start
 
@@ -55,7 +55,7 @@ Don't edit Mojave Ghost's files, the template world (`PerfumeWorld_Template.unit
    Anything placed directly under **World Rig** (not inside a Spawn group) is always there, for example ground,
    rocks or hills.
 3. Drag your models into the right group. The visitor stands at the centre (0, 0, 0) and looks along +Z. The glowing
-   **Return Rock** is 0.85 m in front of them, so keep the area around it clear.
+   **Return Rock** (where the bottle rests) is 0.85 m in front of them, so keep the area around it clear.
 4. Change the sky, sun, fog, particles and sound of each tone in your profile, under **World Layers**: element 0
    is top, 1 is heart and 2 is base. Every field has a tooltip. To add sounds, drop a looping `.wav` into
    **Ambient Clip**.
