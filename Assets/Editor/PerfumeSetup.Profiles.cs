@@ -86,7 +86,6 @@ public static partial class PerfumeSetup
         p.topNotes = new[] { "Ambrette", "Jamaican Nesberry" };
         p.heartNotes = new[] { "Violet", "Magnolia", "Sandalwood" };
         p.baseNotes = new[] { "Chantilly Musk", "Crisp Amber", "Cedarwood" };
-        p.layerTimes = LayerTimes.Default;
         p.worldScenePath = MojaveWorldPath;
         p.showBox = false;
 
@@ -154,10 +153,12 @@ public static partial class PerfumeSetup
                 new SpecRow { label = "Intensity", value = "Medium · <b>Sizes:</b> 50 ml, 100 ml" },
             },
             ingredients = "Alcohol, Parfum (Fragrance), Aqua (Water), Butyl Methoxydibenzoylmethane, Ethylhexyl Methoxycinnamate, Alpha-Isomethyl Ionone, Farnesol, Cinnamal, BHT.",
-            footer = "Hold the bottle to step into its world.",
+            footer = EnterFooter,
         };
         return p;
     }
+
+    public const string EnterFooter = "Pick up the bottle and press Enter to step into its world.";
 
     /// <summary>The entrance at rest: warm off-white boutique, soft even light, a faint room tone, no motes.</summary>
     public static MoodLayer NeutralLayer() => new MoodLayer

@@ -16,6 +16,8 @@ public static partial class PerfumeSetup
     const string k_ModelIngredients = Root + "/Models/Ingredients";
     const string k_ModelWorld = Root + "/Models/World";
     public const string MojaveBottlePrefab = k_Prefabs + "/MojaveGhost_Bottle.prefab";
+    /// <summary>The Mojave Ghost shape with no liquid and no label: the bottle of every empty slot.</summary>
+    public const string EmptyBottlePrefab = k_Prefabs + "/Empty_Bottle.prefab";
 
     static readonly Dictionary<string, Material> s_SlotMaterials = new Dictionary<string, Material>();
 
@@ -31,7 +33,8 @@ public static partial class PerfumeSetup
 
         EnsureFolder(k_Prefabs);
         s_SlotMaterials.Clear();
-        profile.bottlePrefab = BuildMojaveBottle();
+        profile.bottlePrefab = BuildBottle(MojaveBottlePrefab, empty: false);
+        BuildBottle(EmptyBottlePrefab, empty: true);
         var files = new[] { "Ingredient_Nesberry", "Ingredient_Violet", "Ingredient_Magnolia", "Ingredient_Cedar" };
         for (var i = 0; i < profile.ingredients.Length && i < files.Length; i++)
             profile.ingredients[i].prefab = BuildModelPrefab($"{k_ModelIngredients}/{files[i]}.fbx", $"{k_Prefabs}/{files[i]}.prefab", GroupEntrance);
@@ -136,15 +139,15 @@ public static partial class PerfumeSetup
         return prefab;
     }
 
-    // ------------------------------------------------------------------ Mojave Ghost bottle
+    // ------------------------------------------------------------------ Mojave Ghost bottle (and its empty twin)
 
-    static GameObject BuildMojaveBottle()
+    static GameObject BuildBottle(string prefabPath, bool empty)
     {
         var model = AssetDatabase.LoadAssetAtPath<GameObject>(k_ModelBottle);
         if (model == null)
             throw new System.InvalidOperationException($"Bottle model missing: {k_ModelBottle} (run Tools/Blender/build_mojave_ghost_bottle.py).");
 
-        var root = new GameObject("MojaveGhost_Bottle");
+        var root = new GameObject(System.IO.Path.GetFileNameWithoutExtension(prefabPath));
         var modelGo = Object.Instantiate(model, root.transform);
         modelGo.name = "Model";
         Transform Part(string n) => modelGo.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
@@ -243,19 +246,32 @@ public static partial class PerfumeSetup
         var front = new Vector3(label.bounds.center.x, 0f, label.bounds.center.z).normalized;
         var mist = BuildMist(root.transform, hole.position + front * 0.004f, front);
 
+        var glow = new List<Object> { capTf.GetComponent<Renderer>() };
+        if (empty)
+        {
+            // Nothing inside and nothing printed: the slot's owner replaces it with their own bottle.
+            Object.DestroyImmediate(Part("Liquid").gameObject);
+            Object.DestroyImmediate(label.gameObject);
+            glow.Add(Part("Collar").GetComponent<Renderer>());
+        }
+        else
+        {
+            glow.Add(label);
+        }
+
         var bottle = root.AddComponent<PerfumeBottle>();
         Set(bottle, "m_Cap", capComp);
-        Set(bottle, "m_GlowRenderers", new Object[] { capTf.GetComponent<Renderer>(), label });
+        Set(bottle, "m_GlowRenderers", glow.ToArray());
         Set(bottle, "m_Audio", audio);
         Set(bottle, "m_Clink", Clip("Glass_Clink"));
         Set(bottle, "m_Hiss", Clip("Spray_Hiss"));
         Set(bottle, "m_Mist", mist);
         Set(capComp, "m_Bottle", bottle);
 
-        var prefab = PrefabUtility.SaveAsPrefabAsset(root, MojaveBottlePrefab);
+        var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
         Object.DestroyImmediate(root);
         var tris = prefab.GetComponentsInChildren<MeshFilter>(true).Sum(f => f.sharedMesh.triangles.Length / 3);
-        Note("Bottle prefab", "set", $"{MojaveBottlePrefab}, {tris} triangles, materials: glass, liquid, cap, metal + label");
+        Note(empty ? "Empty bottle prefab" : "Bottle prefab", "set", $"{prefabPath}, {tris} triangles, materials: " + (empty ? "glass, cap, metal (no liquid, no label)" : "glass, liquid, cap, metal + label"));
         return prefab;
     }
 

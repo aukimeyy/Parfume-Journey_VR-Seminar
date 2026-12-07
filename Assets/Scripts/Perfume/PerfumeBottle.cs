@@ -7,9 +7,10 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace Perfume
 {
     /// <summary>
-    /// One grabbable bottle. Hands and controllers count as holding it; its own socket does not.
+    /// One grabbable bottle. Hands and controllers count as holding it; sockets do not.
     /// Hover glows and preloads the world, pick-up clinks, the trigger sprays from the actuator.
-    /// Dropped, it waits a second and floats back to its place; seated there, the session is told.
+    /// Dropped, it waits a second and floats back to its place: the table socket, or while its world is
+    /// showing, the world's return rock (the "away" socket). Seated there, the session is told.
     /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
     public class PerfumeBottle : MonoBehaviour
@@ -18,7 +19,7 @@ namespace Perfume
 
         [SerializeField] PerfumeProfile m_Profile;
         [SerializeField] PerfumeSession m_Session;
-        [SerializeField, Tooltip("The socket this bottle lives in on the table (mirrored by the world's return rock).")]
+        [SerializeField, Tooltip("The socket this bottle lives in on the table.")]
         XRSocketInteractor m_HomeSocket;
         [SerializeField] PerfumeCap m_Cap;
         [SerializeField, Tooltip("Spray only works with the cap off.")] bool m_SprayRequiresCapOff;
@@ -42,20 +43,30 @@ namespace Perfume
         int m_Holds;
         Coroutine m_PendingRelease;
         Coroutine m_Return;
+        XRSocketInteractor m_AwaySocket;
+        Renderer[] m_Renderers;
+        Collider[] m_Colliders;
 
         public PerfumeProfile Profile => m_Profile;
         public bool IsHeld => m_Holds > 0;
-        public bool IsHome => m_HomeSocket != null && m_Grab.isSelected && m_Grab.firstInteractorSelecting == (IXRSelectInteractor)m_HomeSocket;
+        public bool IsHome => IsIn(m_HomeSocket);
+        /// <summary>Seated on the return rock of its world.</summary>
+        public bool IsAway => m_AwaySocket != null && IsIn(m_AwaySocket);
+        public bool IsShown { get; private set; } = true;
         public bool IsReturning => m_Return != null;
         public XRSocketInteractor HomeSocket => m_HomeSocket;
         public bool SprayRequiresCapOff { get => m_SprayRequiresCapOff; set => m_SprayRequiresCapOff = value; }
         public PerfumeCap Cap => m_Cap;
+        /// <summary>The grab point relative to the bottle; a socket's attach point sits this far above its base.</summary>
+        public Vector3 AttachOffset => m_Grab.attachTransform != null ? m_Grab.attachTransform.localPosition : Vector3.zero;
 
         void Awake()
         {
             m_Grab = GetComponent<XRGrabInteractable>();
             m_Body = GetComponent<Rigidbody>();
             m_Block = new MaterialPropertyBlock();
+            m_Renderers = GetComponentsInChildren<Renderer>(true);
+            m_Colliders = GetComponentsInChildren<Collider>(true);
         }
 
         void OnEnable()
@@ -81,6 +92,40 @@ namespace Perfume
 
         static bool IsSocket(object interactor) => interactor is XRSocketInteractor;
 
+        bool IsIn(XRSocketInteractor socket) => socket != null && m_Grab.isSelected && m_Grab.firstInteractorSelecting == (IXRSelectInteractor)socket;
+
+        /// <summary>While its world is showing, a drop floats the bottle to this socket (the return rock) instead of the table.</summary>
+        public void SetAwaySocket(XRSocketInteractor socket) => m_AwaySocket = socket;
+
+        /// <summary>Hides or shows the bottle and its colliders (other bottles hide while a world is showing).</summary>
+        public void SetShown(bool shown)
+        {
+            IsShown = shown;
+            foreach (var r in m_Renderers)
+            {
+                if (r != null && !(r is ParticleSystemRenderer))
+                    r.enabled = shown;
+            }
+
+            foreach (var c in m_Colliders)
+            {
+                if (c != null)
+                    c.enabled = shown;
+            }
+        }
+
+        /// <summary>Leaves the return rock and floats back to the table socket (after the world has gone).</summary>
+        public void ReturnToTable()
+        {
+            m_AwaySocket = null;
+            if (IsHeld || IsHome || m_HomeSocket == null)
+                return;
+            if (m_Grab.isSelected && m_Grab.interactionManager != null)
+                m_Grab.interactionManager.SelectExit(m_Grab.firstInteractorSelecting, m_Grab);
+            CancelReturn();
+            m_Return = StartCoroutine(ReturnHome(0f));
+        }
+
         void OnHoverChanged(BaseInteractionEventArgs args)
         {
             var hovered = false;
@@ -102,7 +147,8 @@ namespace Perfume
         {
             if (IsSocket(args.interactorObject))
             {
-                if (args.interactorObject == (IXRSelectInteractor)m_HomeSocket && m_Session != null)
+                var seated = args.interactorObject == (IXRSelectInteractor)m_HomeSocket || (m_AwaySocket != null && args.interactorObject == (IXRSelectInteractor)m_AwaySocket);
+                if (seated && m_Session != null)
                     m_Session.OnReturnedHome(this);
                 return;
             }
@@ -154,14 +200,14 @@ namespace Perfume
             if (m_Session != null)
                 m_Session.OnReleased(this);
             if (!m_Grab.isSelected && m_HomeSocket != null)
-                m_Return = StartCoroutine(ReturnHome());
+                m_Return = StartCoroutine(ReturnHome(m_ReturnDelay));
         }
 
-        /// <summary>Waits, then floats the bottle to its socket and seats it there.</summary>
-        IEnumerator ReturnHome()
+        /// <summary>Waits, then floats the bottle to its socket (the return rock while away) and seats it there.</summary>
+        IEnumerator ReturnHome(float delay)
         {
             var wait = 0f;
-            while (wait < m_ReturnDelay)
+            while (wait < delay)
             {
                 if (IsHeld || m_Grab.isSelected)
                 {
@@ -173,7 +219,8 @@ namespace Perfume
                 yield return null;
             }
 
-            var target = m_HomeSocket.attachTransform != null ? m_HomeSocket.attachTransform : m_HomeSocket.transform;
+            var socket = m_AwaySocket != null ? m_AwaySocket : m_HomeSocket;
+            var target = socket.attachTransform != null ? socket.attachTransform : socket.transform;
             var attach = m_Grab.attachTransform != null ? m_Grab.attachTransform : transform;
             var startPos = transform.position;
             var startRot = transform.rotation;
@@ -198,8 +245,8 @@ namespace Perfume
             if (m_Body != null)
                 m_Body.isKinematic = false;
             m_Return = null;
-            if (!m_Grab.isSelected && m_HomeSocket.interactionManager != null)
-                m_HomeSocket.interactionManager.SelectEnter((IXRSelectInteractor)m_HomeSocket, (IXRSelectInteractable)m_Grab);
+            if (!m_Grab.isSelected && socket.interactionManager != null)
+                socket.interactionManager.SelectEnter((IXRSelectInteractor)socket, (IXRSelectInteractable)m_Grab);
         }
 
         void CancelReturn()

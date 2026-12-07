@@ -60,16 +60,7 @@ namespace Perfume
         [Range(0f, 1f)] public float sparkleVolume = 0.2f;
     }
 
-    [Serializable]
-    public struct LayerTimes
-    {
-        [Tooltip("Seconds of holding before the heart notes.")] public float heartAfter;
-        [Tooltip("Seconds of holding before the base notes.")] public float baseAfter;
-
-        public static LayerTimes Default => new LayerTimes { heartAfter = 8f, baseAfter = 20f };
-    }
-
-    /// <summary>One time of day in a perfume's world: sky, sun, air, particles, sound and what appears.</summary>
+    /// <summary>One tone (top, heart or base) of a perfume's world: sky, sun, air, particles, sound and what appears.</summary>
     [Serializable]
     public class WorldLayer
     {
@@ -133,7 +124,7 @@ namespace Perfume
         [Tooltip("Three or four words.")] public string description = "";
     }
 
-    /// <summary>A fictional perfume: its notes, how long each layer lasts and the room mood of each layer.</summary>
+    /// <summary>One perfume on the table: its notes, its world (or room mood) per tone, its bottle and its spec card.</summary>
     [CreateAssetMenu(menuName = "Perfume Tryout/Perfume Profile", fileName = "PerfumeProfile")]
     public class PerfumeProfile : ScriptableObject
     {
@@ -144,7 +135,6 @@ namespace Perfume
         public string[] topNotes = Array.Empty<string>();
         public string[] heartNotes = Array.Empty<string>();
         public string[] baseNotes = Array.Empty<string>();
-        public LayerTimes layerTimes = LayerTimes.Default;
 
         [Header("Mood per layer")]
         public MoodLayer top = new MoodLayer { label = "Top" };
@@ -152,7 +142,7 @@ namespace Perfume
         public MoodLayer @base = new MoodLayer { label = "Base" };
 
         [Header("World (leave the scene empty for a colour-only mood)")]
-        [Tooltip("Scene path of this perfume's world, loaded additively when its bottle is picked up.")]
+        [Tooltip("Scene path of this perfume's world, loaded additively when the visitor presses Enter.")]
         public string worldScenePath = "";
         public WorldLayer[] worldLayers = { new WorldLayer { label = "Top" }, new WorldLayer { label = "Heart", spawnGroup = "Heart" }, new WorldLayer { label = "Base", spawnGroup = "Base" } };
 

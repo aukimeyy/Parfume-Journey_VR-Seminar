@@ -14,9 +14,11 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// The entrance: a calm boutique in the round room with one display table. Each perfume on the shelf
-/// gets a slot: its bottle on a clear acrylic riser (the socket), four ingredients on stone coasters
-/// with engraved labels, and a store-style spec card. Codes R1...R7, C1...: Docs/STATUS_MojaveGhost.md.
+/// The entrance: a calm boutique in the round room with one long display table. Each perfume on the
+/// shelf gets a slot: its bottle on a clear acrylic riser (the socket), its ingredients on stone
+/// coasters with engraved labels, and a store-style spec card. The systems hold the floating menu
+/// (Enter prompt, tone panel) and the socket on the worlds' return rock.
+/// Codes R1...R7, C1...: Docs/STATUS_MojaveGhost.md.
 /// </summary>
 public static partial class PerfumeSetup
 {
@@ -74,6 +76,9 @@ public static partial class PerfumeSetup
             cards.Add(card);
         }
 
+        var worldReturn = BuildWorldReturn(systems.transform);
+        BuildMenu(systems.transform, session);
+
         var lights = room.GetComponentsInChildren<Light>(true);
         Set(worlds, "m_EntranceRoots", new Object[] { room.transform, table });
         Set(worlds, "m_EntranceLights", lights.Cast<Object>().ToArray());
@@ -82,6 +87,7 @@ public static partial class PerfumeSetup
         Set(session, "m_Mood", mood);
         Set(session, "m_Worlds", worlds);
         Set(session, "m_Bottles", bottles.Cast<Object>().ToArray());
+        Set(session, "m_WorldReturn", worldReturn);
 
         SaveScene(scene);
         var buildProfile = LoadQuestProfile();
@@ -374,6 +380,136 @@ public static partial class PerfumeSetup
         Text(canvas, "Kind", "EAU DE PARFUM", 5f, FontStyles.Normal, new Vector2(0f, 0.3f), new Vector2(1f, 0.42f), ink, TextAlignmentOptions.Center).characterSpacing = 12f;
         Text(canvas, "Spray", "VAPORISATEUR NATURAL SPRAY", 3f, FontStyles.Normal, new Vector2(0f, 0.2f), new Vector2(1f, 0.3f), ink, TextAlignmentOptions.Center).characterSpacing = 8f;
         Text(canvas, "Volume", "℮100ml 3.3 FL.OZ.", 4.5f, FontStyles.Normal, new Vector2(0f, 0.06f), new Vector2(1f, 0.19f), Hex("#E2E0DC"), TextAlignmentOptions.Center);
+    }
+
+    // ------------------------------------------------------------------ Return rock socket and floating menu
+
+    /// <summary>The socket on every world's return rock (in front of the start point). The session switches it on only inside a world.</summary>
+    static XRSocketInteractor BuildWorldReturn(Transform parent)
+    {
+        var go = new GameObject("World Return Socket");
+        go.transform.SetParent(parent, false);
+        go.transform.position = k_SocketBase;
+        var trigger = go.AddComponent<SphereCollider>();
+        trigger.isTrigger = true;
+        trigger.center = new Vector3(0f, 0.05f, 0f);
+        trigger.radius = 0.07f;
+        var attach = new GameObject("Attach").transform;
+        attach.SetParent(go.transform, false);
+        var socket = go.AddComponent<XRSocketInteractor>();
+        socket.attachTransform = attach;
+        socket.interactionLayers = 1 << k_BottleLayer;
+        socket.showInteractableHoverMeshes = false;
+        socket.socketActive = false;
+        return socket;
+    }
+
+    /// <summary>The Enter prompt (in front, while holding a bottle) and the tone panel (at the side, inside a world).</summary>
+    static PerfumeMenu BuildMenu(Transform parent, PerfumeSession session)
+    {
+        var root = new GameObject("Perfume Menu");
+        root.transform.SetParent(parent, false);
+        var menu = root.AddComponent<PerfumeMenu>();
+        var board = Hex("#FAF8F4");
+        board.a = 0.96f;
+        var ink = Hex("#1F1C19");
+        var soft = Hex("#6E665C");
+        var sand = Hex("#C9A57A");
+        var pale = Hex("#E9E5DE");
+        var spot = new Vector3(0f, 1.4f, 0.6f);
+
+        // Prompt: 24 x 12 cm, in front of the visitor.
+        var prompt = WorldCanvas("Enter Prompt", root.transform, new Vector2(240f, 120f), spot, Quaternion.identity, true);
+        var promptGroup = prompt.gameObject.AddComponent<CanvasGroup>();
+        Panel(prompt, board);
+        var promptTitle = Text(prompt, "Name", "", 20f, FontStyles.Normal, new Vector2(0.06f, 0.62f), new Vector2(0.94f, 0.92f), ink, TextAlignmentOptions.Center);
+        promptTitle.characterSpacing = 6f;
+        promptTitle.enableAutoSizing = true;
+        promptTitle.fontSizeMin = 12f;
+        promptTitle.fontSizeMax = 20f;
+        Text(prompt, "Question", "Step into its world?", 10f, FontStyles.Italic, new Vector2(0.06f, 0.45f), new Vector2(0.94f, 0.62f), soft, TextAlignmentOptions.Center);
+        var (enter, _, enterLabel) = UIButton(prompt, "Enter Button", "ENTER", new Vector2(0.22f, 0.1f), new Vector2(0.78f, 0.4f), sand, ink, 13f);
+        enterLabel.characterSpacing = 12f;
+
+        // Tones: 22 x 32 cm, at the visitor's side.
+        var tones = WorldCanvas("Tone Panel", root.transform, new Vector2(220f, 320f), spot, Quaternion.identity, true);
+        var tonesGroup = tones.gameObject.AddComponent<CanvasGroup>();
+        Panel(tones, board);
+        var tonesTitle = Text(tones, "Name", "", 15f, FontStyles.Normal, new Vector2(0.07f, 0.9f), new Vector2(0.93f, 0.97f), ink, TextAlignmentOptions.Center);
+        tonesTitle.characterSpacing = 6f;
+        tonesTitle.enableAutoSizing = true;
+        tonesTitle.fontSizeMin = 9f;
+        tonesTitle.fontSizeMax = 15f;
+        Text(tones, "Hint", "CHOOSE A TONE", 7f, FontStyles.Normal, new Vector2(0.07f, 0.85f), new Vector2(0.93f, 0.9f), soft, TextAlignmentOptions.Center).characterSpacing = 14f;
+        var names = new[] { "TOP", "HEART", "BASE" };
+        var buttons = new Object[3];
+        var backgrounds = new Object[3];
+        var labels = new Object[3];
+        var notes = new Object[3];
+        for (var i = 0; i < 3; i++)
+        {
+            var top = 0.82f - i * 0.22f;
+            var (button, image, label) = UIButton(tones, $"Tone {names[i]}", names[i], new Vector2(0.07f, top - 0.2f), new Vector2(0.93f, top), pale, ink, 13f);
+            Stretch(label.rectTransform, new Vector2(0.05f, 0.5f), new Vector2(0.95f, 0.92f));
+            label.characterSpacing = 12f;
+            var noteText = Text(button.transform, "Notes", "", 7.5f, FontStyles.Italic, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.5f), ink, TextAlignmentOptions.Center);
+            noteText.enableAutoSizing = true;
+            noteText.fontSizeMin = 5.5f;
+            noteText.fontSizeMax = 7.5f;
+            buttons[i] = button;
+            backgrounds[i] = image;
+            labels[i] = label;
+            notes[i] = noteText;
+        }
+
+        var (leave, _, leaveLabel) = UIButton(tones, "Back Button", "BACK TO THE BOUTIQUE", new Vector2(0.12f, 0.04f), new Vector2(0.88f, 0.13f), sand, ink, 7.5f);
+        leaveLabel.characterSpacing = 6f;
+
+        Set(menu, "m_Session", session);
+        Set(menu, "m_Prompt", promptGroup);
+        Set(menu, "m_PromptTitle", promptTitle);
+        Set(menu, "m_EnterButton", enter);
+        Set(menu, "m_Tones", tonesGroup);
+        Set(menu, "m_TonesTitle", tonesTitle);
+        Set(menu, "m_ToneButtons", buttons);
+        Set(menu, "m_ToneBackgrounds", backgrounds);
+        Set(menu, "m_ToneLabels", labels);
+        Set(menu, "m_ToneNotes", notes);
+        Set(menu, "m_LeaveButton", leave);
+        Note("Menu", "set", "Enter prompt (24 x 12 cm, 55 cm in front while holding a bottle), tone panel (22 x 32 cm, 38 degrees to the left inside a world)");
+        return menu;
+    }
+
+    static void Panel(Transform canvas, Color color)
+    {
+        var bg = new GameObject("Board", typeof(RectTransform), typeof(Image));
+        bg.transform.SetParent(canvas, false);
+        Stretch(bg.GetComponent<RectTransform>(), Vector2.zero, Vector2.one);
+        var image = bg.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+    }
+
+    /// <summary>A flat button: coloured board, bold centred label, a light tint on hover and a darker one when pressed.</summary>
+    static (Button, Image, TextMeshProUGUI) UIButton(Transform parent, string name, string label, Vector2 min, Vector2 max, Color background, Color ink, float size)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        Stretch(go.GetComponent<RectTransform>(), min, max);
+        var image = go.GetComponent<Image>();
+        image.color = background;
+        var button = go.GetComponent<Button>();
+        button.targetGraphic = image;
+        var colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.86f, 0.86f, 0.86f);
+        colors.pressedColor = new Color(0.68f, 0.68f, 0.68f);
+        colors.selectedColor = Color.white;
+        colors.fadeDuration = 0.08f;
+        button.colors = colors;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        var text = Text(go.transform, "Label", label, size, FontStyles.Bold, Vector2.zero, Vector2.one, ink, TextAlignmentOptions.Center);
+        return (button, image, text);
     }
 
     // ------------------------------------------------------------------ Systems

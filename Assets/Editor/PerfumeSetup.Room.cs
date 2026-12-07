@@ -56,13 +56,14 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ Entry points
 
-    /// <summary>Everything, in order: data, prefabs, worlds, then the entrance that references them.</summary>
+    /// <summary>Everything, in order: data, prefabs, worlds, empty slots, then the entrance that references them.</summary>
     [MenuItem(k_Menu + "Build All (3-6)", priority = 10)]
     public static void BuildAll()
     {
         CreateProfiles();
         BuildPrefabs();
         BuildWorlds();
+        FillEmptySlots(rebuildEntrance: false);
         BuildEntrance();
     }
 

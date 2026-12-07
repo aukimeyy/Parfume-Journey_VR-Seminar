@@ -172,7 +172,7 @@ namespace Performance.Tests
             var worlds = Object.FindFirstObjectByType<PerfumeWorldManager>();
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var manager = Object.FindFirstObjectByType<XRInteractionManager>();
-            var bottle = Object.FindObjectsByType<PerfumeBottle>(FindObjectsSortMode.InstanceID).OrderBy(b => b.transform.position.x).FirstOrDefault();
+            var bottle = Object.FindObjectsByType<PerfumeBottle>(FindObjectsSortMode.InstanceID).FirstOrDefault(b => b.Profile != null && b.Profile.displayName == "Mojave Ghost");
             Assert.IsNotNull(worlds, "Perfume: PerfumeWorldManager missing");
             Assert.IsNotNull(session, "Perfume: PerfumeSession missing");
             Assert.IsNotNull(bottle, "Perfume: no bottle on the table");
@@ -186,6 +186,9 @@ namespace Performance.Tests
             var interactor = hand.AddComponent<XRDirectInteractor>();
             yield return null;
             manager.SelectEnter((IXRSelectInteractor)interactor, bottle.GetComponent<XRGrabInteractable>());
+            yield return Wait(0.5f);
+            yield return MeasureView("Perfume tryout", "holding a bottle, Enter prompt", "yaw 0", eye, 0f, null);
+            session.Enter();
 
             // The key moment: entrance and world are both drawn while the dissolve runs.
             yield return WaitFor(() => worlds.Current == PerfumeWorldManager.State.Entering, 10f, "the dissolve to start");
@@ -199,21 +202,10 @@ namespace Performance.Tests
             string[] layerNames = { "dawn (top)", "midday (heart)", "sunset (base)" };
             for (var layer = 0; layer < 3; layer++)
             {
-                if (layer > 0)
-                {
-                    Time.timeScale = 4f;
-                    var target = layer;
-                    yield return WaitFor(() => session.Layer == target, 15f, layerNames[layer]);
-                    Time.timeScale = 1f;
-                }
-
+                session.ChooseLayer(layer);
                 yield return Wait(2.5f);
                 var state = "Mojave Ghost " + layerNames[layer];
-
-                // Frozen while turning so the hold timer cannot move on to the next layer mid-measurement.
-                Time.timeScale = 0f;
                 yield return MeasureViews("Perfume tryout", state, eye);
-                Time.timeScale = 1f;
 
                 yield return MeasureView("Perfume tryout", state, "yaw 0, spraying", eye, 0f, frame =>
                 {
