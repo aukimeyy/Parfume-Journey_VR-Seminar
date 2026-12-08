@@ -79,48 +79,6 @@ def pad(notes, seconds, brightness, rng, breath=0.0, drift=0.12):
     return lowpass(out, 900 + 4500 * brightness)
 
 
-def chimes(seconds, rng, register, density, water=0.0):
-    """Sparse bell plinks (inharmonic partials) and optional bubbling water."""
-    n = int(seconds * RATE)
-    out = [0.0] * n
-    scale = [note(x) for x in register]
-    t = rng.uniform(0.2, 0.8)
-    while t < seconds - 2.5:
-        f = rng.choice(scale)
-        start = int(t * RATE)
-        amp = rng.uniform(0.3, 0.7)
-        for k in range(int(2.2 * RATE)):
-            i = start + k
-            if i >= n:
-                break
-            env = math.exp(-k / (0.45 * RATE))
-            s = math.sin(TAU * f * k / RATE) + 0.4 * math.sin(TAU * f * 2.76 * k / RATE) + 0.2 * math.sin(TAU * f * 5.4 * k / RATE)
-            out[i] += amp * env * s
-        t += rng.uniform(0.6, 1.6) / density
-    if water > 0:
-        for _ in range(int(seconds * 9)):
-            start = rng.randrange(0, n - 2000)
-            f = rng.uniform(900, 2200)
-            for k in range(1600):
-                env = math.exp(-k / 260.0)
-                out[start + k] += water * env * math.sin(TAU * (f + 1200 * k / 1600) * k / RATE)
-    return out
-
-
-def crackle(seconds, rng, rate, warmth):
-    """Fire crackle: short filtered clicks plus a soft low rumble."""
-    n = int(seconds * RATE)
-    out = noise(n, rng, 120)
-    out = [0.25 * warmth * s for s in out]
-    for _ in range(int(seconds * rate)):
-        start = rng.randrange(0, n - 400)
-        amp = rng.uniform(0.2, 1.0)
-        length = rng.randint(40, 300)
-        for k in range(length):
-            out[start + k] += amp * math.exp(-k / (length / 4)) * rng.uniform(-1, 1)
-    return lowpass(out, 3500)
-
-
 def clink(rng):
     n = int(0.9 * RATE)
     partials = [(2093.0, 1.0), (2093.0 * 2.32, 0.5), (2093.0 * 3.9, 0.3), (2093.0 * 5.6, 0.15)]
@@ -225,7 +183,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     rng = random.Random(7)
     S = LOOP_SECONDS
-    # Shared sounds and the Mojave Ghost world. The earlier perfumes' clips live in Assets/Perfume/_Archive/Audio.
+    # Shared sounds and the Mojave Ghost world.
     clips = {
         "RoomTone": (room_tone(rng), 0.3),
         "Mojave_Dawn": (loop(mix(wind(S, rng, 500, 0.2), pad(["A3", "E4"], S, 0.15, rng, drift=0.05))), 0.5),

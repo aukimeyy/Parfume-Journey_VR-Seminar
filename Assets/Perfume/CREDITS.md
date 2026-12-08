@@ -12,7 +12,6 @@ product **as an academic study stimulus only**: no commercial use, no claim of e
 | Shaders `Shaders/Perfume*.shader`, `PerfumeCommon.hlsl` | Written for this tryout (URP) | Project's own |
 | Font Jost (`Fonts/Jost-Variable.ttf`) | Indestructible Type, from the google/fonts repository | SIL Open Font License 1.1 (`Fonts/OFL.txt`) |
 | Audio `Assets/Audio/Perfume/*.wav` (desert ambiences, birds, bees, crickets, spray, clink, cap click, room tone) | Synthesised by `Tools/generate_perfume_audio.py` (noise, tones, envelopes); no recordings | Project's own |
-| Archived fictional perfumes `_Archive/*` | Earlier phases of this tryout | Project's own |
 | XR rig, input actions, controller and hand models (`Assets/Samples/XR Interaction Toolkit`) | Unity XR Interaction Toolkit samples | Unity Companion License |
 
 Spec card text (notes, perfumer, year, ingredients list) is taken from Byredo's public product page as

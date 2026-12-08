@@ -6,8 +6,8 @@ using UnityEngine;
 
 /// <summary>
 /// Perfume data. Byredo Mojave Ghost (EDP 100 ml) is reproduced as an academic study stimulus only.
-/// The earlier fictional perfumes live in Assets/Perfume/_Archive. Creating keeps Inspector edits;
-/// "Reset" rewrites the defaults.
+/// The earlier fictional perfumes were removed on 2026-12-08 (see git history). Creating keeps Inspector
+/// edits; "Reset" rewrites the defaults.
 /// </summary>
 public static partial class PerfumeSetup
 {
