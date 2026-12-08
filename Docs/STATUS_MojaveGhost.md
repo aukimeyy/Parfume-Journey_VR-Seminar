@@ -1,8 +1,8 @@
 # Mojave Ghost tryout: status
 
-Branch `perfume-mojave-ghost` (from `perfume-tryout`), 6 December 2026. Byredo Mojave Ghost is
-reproduced as an academic study stimulus only. Rebuild everything with **Tools > Perfume Tryout >
-Build All (3-6)**.
+Branch `main` (the group baseline since 7 December 2026). Byredo Mojave Ghost is reproduced as an
+academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds everything, including
+shared files; teammates use **6 Build Entrance** instead (see `Docs/AddYourPerfume.md`).
 
 ## What a visit looks like
 
@@ -128,10 +128,10 @@ reuse the layout.
 
 | Check | Result |
 |---|---|
-| PlayMode tests (`Perfume.Tests`) | 10 of 10 pass (headless, Unity 6000.3.26f1) |
-| Silent-bug scan | 95 of 95 checks pass, including the new cap, bottle, world-manager and world-scene checks |
+| Automated tests (`Perfume.Tests`) | See `Docs/TestingChecklist.md` for the latest run and counts |
+| Silent-bug scan (**7 Scan for Silent Bugs**) | No `SCAN FAIL` on 2026-12-07; it now also checks every world on the shelf, textures and the Session 7 settings |
 | Project Validation (Android, OpenXR) | 0 errors, 2 warnings: the same SSAO notice, reported by OpenXR and by Meta Quest Support, for a renderer the tryout does not use |
-| Development APK | Builds: `Builds/PerfumeTryout.apk`, 71.8 MB, 0 errors. Not installed: the headset was not connected. |
+| Development APK | `Builds/PerfumeTryout.apk`, 94.8 MB, 0 errors (2026-12-07, four slots). Installed on a Quest 3 with adb that day; the person testing it should record what they checked in `Docs/TestingChecklist.md` |
 | World budget estimate (Mojave Ghost) | About 121 draw calls after static batching (limit 150), 67,812 triangles at the nearest LOD (limit 150k), 500 particles at most in the world systems (limit 800); peak 650 on screen in the test with mist |
 | World meshes in memory | About 2.4 MB of meshes (editor count). Textures are small (≤ 1024, ASTC); the 250 MB limit needs a device memory capture. |
 
@@ -141,8 +141,8 @@ reuse the layout.
 |---|---|---|
 | Hold → Enter prompt, no world until ENTER | Verified | PlayMode test |
 | ENTER → world loads additively, entrance and other bottles hidden after T1, bottle stays held | Verified | PlayMode test |
-| Return to the rock → world unloaded, entrance back, bottle floats to its riser | Verified | PlayMode test |
-| Drop → floats to the rock after 1 s → world unloads → back to the riser | Verified | PlayMode test |
+| Put on the rock → the world stays, tones still switch; Back → world unloaded, bottle floats to its riser | Verified | PlayMode test |
+| Drop → floats to the rock after 1 s → the world stays; picking it up again keeps the world | Verified | PlayMode test |
 | Back button → boutique with the bottle still in hand, prompt again | Verified | PlayMode test |
 | Tone buttons → spawn groups (no timer) | Verified | PlayMode test (reveal globals) |
 | Four slots: three empty Mojave-shaped bottles, each with its own starter world | Verified | PlayMode test |
@@ -161,7 +161,7 @@ reuse the layout.
 | Value | Estimate | Source |
 |---|---|---|
 | Image scale | 0.1083 mm/px | Own trace of the front photo, scaled by the brief's volume method (108 ml brim + 40–60 cm³ glass) |
-| Bottle outline | Total 90.7, body 60.7 × 56.0, cap 32.6 × 38.0 mm | Own trace; see the README table for differences from the brief above 3 % |
+| Bottle outline | Total 90.7, body 60.7 × 56.0, cap 32.6 × 38.0 mm | Own trace; see the table below for differences from the brief above 3 % |
 | Label | Arc 66.7 × 39.9 mm, 8.4 mm above the glass bottom | Own trace (the brief said 6.2 mm; the photo shows 8.4) |
 | Text | Cap heights 2.9 / 4.4 / 1.5 mm, widths 18.7 / 50.6 / 17.7 mm | Own trace; letter spacing fitted per line in Blender |
 | Glass thicknesses, radii, sprayer, liquid fill | Base 5, walls 2.5, shoulder 3.5 mm; ferrule 20, actuator 14 × 10 mm; 95 % full | Brief (hidden in the photo) |
@@ -190,7 +190,42 @@ reuse the layout.
 **Tools > Perfume Tryout > New Perfume…** asks for a name, a brand and an optional bottle prefab. It:
 
 - copies the world template into `Assets/Scenes/Worlds/<Name>_World.unity`;
-- writes a profile whose world layers start as copies of Mojave Ghost's;
+- writes a profile with a neutral starter world (morning, day, evening; no sounds or particles);
 - adds the perfume to the shelf and rebuilds the table, which grows by one slot.
 
 Fill the new world's Top, Heart and Base groups in its scene. Only one world is ever loaded.
+
+## Bottle trace: differences above 3 % from the brief
+
+`Tools/Blender/trace_reference.py` repeats the brief's trace on the front photo
+(`Docs/validation/trace.json`). The script uses Blender's bundled Python and numpy because Pillow and
+OpenCV are not installed. Scale: 0.1083 mm per pixel (brief: 0.110, −1.5 %, inside the brief's ±4 %).
+One pixel is 0.11 mm, so small parts move by several percent with a single pixel.
+
+| Measurement (mm) | Brief | Trace | Difference | Used in the model |
+|---|---|---|---|---|
+| Label bottom above the glass bottom | 6.2 | 8.4 | +35 % | trace (8.4) |
+| Label height | 41.5 | 39.9 | −3.9 % | trace (39.9) |
+| Collar visible gap | 1.8 | 1.7 | −5.6 % (1 px) | trace |
+| `BYREDO` top from label top | 6.3 | 5.7 | −9.5 % | trace |
+| `MOJAVE GHOST` top from label top | 19.5 | 18.8 | −3.6 % | trace |
+| `EAU DE PARFUM` cap height | 1.4 | 1.5 | +7 % (1 px) | trace |
+
+All other values agree within 3 %:
+
+| Measurement | Brief | Trace |
+|---|---|---|
+| Total height | 90.8 | 90.7 |
+| Body | 61.4 × 55.5 | 60.7 × 56.0 |
+| Cap | 33.4 × 38.6 | 32.6 × 38.0 |
+| Cap straight part, dome | 15.8, 17.6 | 15.5, 17.1 |
+| Collar width | 30.4 | 31.2 |
+| Label arc width | 67.7 | 66.7 |
+| Line widths | — | match to 0.7 mm |
+
+The model follows the trace, so the overlay
+(`Docs/validation/bottle_overlay.png`) lines up with the photo: height error −0.48 %.
+
+In `bottle_validation.json`, `cap_height_mm` is the full ink height of each line. That includes the J's
+descender and the round letters' overshoot, so it reads 6.0 for `MOJAVE GHOST`, whose letters are
+set at 4.4 mm cap height.

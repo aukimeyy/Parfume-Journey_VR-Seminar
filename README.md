@@ -1,23 +1,47 @@
-# Unity-Warriors_2627WS-Virtual-Reality-Applications-in-Marketing-Research
+# Unity-Warriors: VR Applications in Marketing Research (MGTHN0183, TUM, WS 2026/27)
 
-## Perfume tryout: the group baseline (Meta Quest 3)
+A Unity 6000.3.26f1 project for the Meta Quest 3 (OpenXR, XR Interaction Toolkit 3.3.2, URP). It holds three tracks
+that share one project, one XR rig setup and one set of Quest settings:
+
+| Track | Role | Scenes | Built with | App on the headset |
+|---|---|---|---|---|
+| **Perfume tryout** | The group's main project and shared baseline. Each teammate fills one bottle slot. | `Assets/Scenes/PerfumeRoom.unity` + `Assets/Scenes/Worlds/*_World.unity` | **Tools > Perfume Tryout > 8 Build Quest APK**, which uses the build profile `Assets/Settings/Build Profiles/Perfume Tryout Quest.asset` and its own scene list | "Perfume Tryout", `com.tum.mgthn0183.perfumetryout` |
+| **Course showroom** | Course Stages 1–3 (Quest setup, rig, grab/teleport/UI interactions) | `Assets/Scenes/Showroom.unity` | **File > Build And Run** with no build profile active (the only ticked scene in Build Settings) | "ESSENCE", `com.tum.mgthn0183.essence` |
+| **ESSENCE** | Earlier concept: create a fragrance, enter its world, plus a research mode. Kept, not the main project. | `Assets/_Project/ESSENCE/Scenes/Essence.unity` | **Tools > ESSENCE > Build Android APK (no install)**, which builds only this scene | "ESSENCE", `com.tum.mgthn0183.essence` |
+
+How the build settings fit together:
+
+- `ProjectSettings/ProjectSettings.asset` holds the shared identity `ESSENCE` / `com.tum.mgthn0183.essence`. The
+  showroom and ESSENCE both use it, so **installing one replaces the other on the headset** (open decision, see below).
+- The perfume build profile overrides the scene list. While it is active, a build switches the product name and
+  application id to the perfume ones and restores the shared values afterwards (`PerfumeBuildIdentity` in
+  `Assets/Editor/PerfumeSetup.Build.cs`). **Tools > Perfume Tryout > Use Course Build** switches the profile off again.
+- `ProjectSettings/EditorBuildSettings.asset` lists `Showroom.unity` (ticked) and `Essence.unity` (unticked).
+
+## Perfume tryout: the group baseline
 
 A small boutique with one long table and four perfume bottles. The first is Mojave Ghost; the other three are empty
 slots for the rest of the group. Pick up a bottle and press **ENTER**: the room dissolves into that perfume's world.
 A panel at your side switches between the **top**, **heart** and **base** tones. Only **Back to the boutique** takes you
 back; putting the bottle down rests it on the glowing rock, and the world stays.
 
-**Teammates: to fill your slot, follow [Docs/AddYourPerfume.md](Docs/AddYourPerfume.md).**
+- **Teammates:** to fill your slot, follow [Docs/AddYourPerfume.md](Docs/AddYourPerfume.md). Never run **Build All**;
+  **6 Build Entrance** is the only rebuild you need.
+- Status, adjustable settings, checks and the bottle trace: [Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md).
+- Performance (Session 7): [Docs/perf/session7.md](Docs/perf/session7.md). Credits: [Assets/Perfume/CREDITS.md](Assets/Perfume/CREDITS.md).
 
-The steps below install the app on a headset. They work on a Mac or a Windows PC.
+Still to verify by the team on a Quest 3: frame rate, comfort, sound and hand tracking (see
+[Docs/TestingChecklist.md](Docs/TestingChecklist.md)).
 
-Not checked yet: frame rate, comfort, sound and hand tracking on a real headset. Please tell us how it feels.
+### Try it on a Quest 3
 
-### 1. Get the app file (APK)
+The steps work on a Mac or a Windows PC.
+
+#### 1. Get the app file (APK)
 
 Pick one option.
 
-- **Option A, no Unity needed:** ask Ughurlu to send you `PerfumeTryout.apk` (about 72 MB). APK files are not stored
+- **Option A, no Unity needed:** ask Ughurlu to send you `PerfumeTryout.apk` (about 95 MB). APK files are not stored
   in this repo. Then go to step 2.
 - **Option B, build it yourself:**
   1. Install **Unity Hub**. In Unity Hub, install the Editor version **6000.3.26f1**, and tick
@@ -33,7 +57,7 @@ Pick one option.
      settings by itself. The first build takes about 15 minutes and writes `Builds/PerfumeTryout.apk` inside the
      project folder.
 
-### 2. Turn on developer mode (once per headset)
+#### 2. Turn on developer mode (once per headset)
 
 You need a verified Meta developer account, and you must be 18 or older
 ([Meta's guide](https://developers.meta.com/vr/documentation/unity/ts-mqdh-getting-started/)).
@@ -43,7 +67,7 @@ You need a verified Meta developer account, and you must be 18 or older
 2. Connect the headset to the computer with a USB-C cable that carries data. A charge-only cable will not work.
 3. Put on the headset. When it asks **Allow USB debugging?**, choose **Always allow from this computer**.
 
-### 3. Install the APK
+#### 3. Install the APK
 
 - **Easiest:** install **Meta VR Developer Hub** for Mac or Windows from Meta's download page, and sign in. Under
   **Device Manager** the headset should show as **Active**. Then drag `PerfumeTryout.apk` onto the Developer Hub
@@ -53,7 +77,7 @@ You need a verified Meta developer account, and you must be 18 or older
 
 In the headset open **Library**, switch the filter to **Unknown Sources**, and start **Perfume Tryout**.
 
-### 4. What to do in the headset
+#### 4. What to do in the headset
 
 | What | Controller | Hands |
 |---|---|---|
@@ -69,42 +93,36 @@ stay in the world; pick it up again any time. To go back, press **Back to the bo
 place on the table. More details are in
 [Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md).
 
----
+## Course showroom (Stages 1–3)
 
-# ESSENCE: Create a Fragrance. Enter Its World.
+`Assets/Scenes/Showroom.unity`: a placeholder room with a table, three products, a button and a socket, built for the
+course's Stage 2/3 tasks. **Tools > Quest Setup** configures the project for Quest, builds the rig and interactions and
+verifies the scene. Its headset test of 2026-11-23 is recorded in [Docs/TestingChecklist.md](Docs/TestingChecklist.md).
+The placeholder materials (`Assets/Materials/Placeholder`) and sounds (`Assets/Audio/Placeholder_*.wav`) are used by
+this scene and by ESSENCE's Stage 3 practice table.
 
-A Meta Quest 3 VR experience for the TUM seminar *Virtual Reality Applications in Marketing Research* (MGTHN0183).
-Visitors choose a top, heart and base note in a perfume atelier, receive a personalised bottle with a name and a short story,
-and then step into a world that interprets the perfume's character. A separate Research Mode shows one standardised perfume
-either in a neutral studio or in its fragrance world and records consent-gated behavioural data on the headset.
+## ESSENCE (earlier concept, kept in the project)
 
-The worlds are artistic interpretations of a fragrance's character. Nothing here claims to reproduce a smell.
+Visitors choose a top, heart and base note in a perfume atelier, receive a bottle with a generated name and short story,
+and step into a world that interprets the perfume. A separate Research Mode shows one standardised perfume either in a
+neutral studio (condition A) or in its fragrance world (condition B) and records consent-gated behavioural data on the
+headset. The worlds are artistic interpretations; nothing claims to reproduce a smell. The consent text, the research
+protocol and the questionnaire are **drafts** awaiting team and instructor approval.
 
-![Atelier](Docs/Images/atelier_01_start.jpg)
-![Cedar forest](Docs/Images/world_cedar_forest_wide.jpg)
-
-*Editor stills rendered by `Tools/ESSENCE/Capture Previews`. They are not evidence of how the app looks or performs on a headset.*
-
-## Status
-
-| Area | State |
+| Area | State (automated, in the Editor) |
 |---|---|
-| Unity project, OpenXR + XR Interaction Toolkit 3.3.2, Android/Quest settings | Configured, validated headless |
-| Perfume logic (9 notes, naming, story, world mapping) | Implemented, 11 EditMode tests pass |
-| Atelier, bottle, 5 fragrance worlds + neutral studio | Built by editor tools, 1363 wiring checks pass |
-| Full journey (demo and research) | 4 PlayMode tests pass in the Editor without a headset |
-| Research logging (CSV + JSONL, consent gate, alternating conditions) | Implemented, 7 EditMode tests + 1 PlayMode test pass |
-| Android APK | `Builds/Essence.apk` builds headless (55 MB, arm64, OpenXR) |
-| On a real Quest 3: controls, comfort, readability, 72 fps, data retrieval | **Not tested yet. Requires Real Quest 3 Verification** |
+| Perfume logic (9 notes, naming, story, world mapping) | 11 EditMode tests pass |
+| Atelier, bottle, 5 worlds + neutral studio | `Validate Scene`: 1391 checks pass (2026-11-23, includes hand tracking) |
+| Full journey (demo and research) | 4 PlayMode tests pass |
+| Research logging (CSV + JSONL, consent gate, alternating conditions) | 7 EditMode tests pass |
+| Android APK | `Builds/Essence.apk` builds headless (57 MB on 2026-11-23, arm64, OpenXR) |
+| On a real Quest 3 | **Not tested.** See the device checks in [Docs/TestingChecklist.md](Docs/TestingChecklist.md) |
 
-## Quick start
+Quick start: open `Assets/_Project/ESSENCE/Scenes/Essence.unity` and press Play (the XR Device Simulator is in the
+scene). **Tools > ESSENCE > Run All** regenerates data and scene and validates them; note that **Create Demo Data**
+overwrites Inspector edits to notes, worlds and naming rules.
 
-1. Open the project with **Unity 6000.3.26f1** (Android module installed).
-2. Open `Assets/_Project/ESSENCE/Scenes/Essence.unity` and press Play. The scene contains the XR Device Simulator for testing without a headset.
-3. To regenerate everything from code: **Tools > ESSENCE > Run All (Data, Scene, Validate)**.
-4. To build for the headset: **Tools > ESSENCE > Build Android APK (no install)**, or follow `Docs/QuestBuildGuide.md`.
-
-## The `Tools/ESSENCE` menu
+### The `Tools/ESSENCE` menu
 
 | Menu item | What it does |
 |---|---|
@@ -116,75 +134,39 @@ The worlds are artistic interpretations of a fragrance's character. Nothing here
 | Capture Previews | Renders stills to `Builds/Previews` |
 | Build Android APK (no install) | Validates, then builds `Builds/Essence.apk` |
 
-`Tools/Quest Setup` (from the Stage 2/3 course work) configures the project for Quest and built the course showroom.
-Build And Run builds the showroom; ESSENCE is built only through the ESSENCE menu item above.
-
-## Where things are
+### Where things are
 
 ```
-Assets/_Project/ESSENCE/
-  Scripts/        runtime code (Data, Creation, Presentation, Flow, Research)
-  Editor/         scene and data builders, validator
-  ScriptableObjects/  the editable catalog: Notes/, Environments/, NamingRules, PerfumeCatalog, StudyConfiguration
-  Scenes/Essence.unity
-  Audio/ Materials/ Models/Generated/ Art/Textures/   generated assets
-  Tests/EditMode  Tests/PlayMode
-Assets/Scenes/Showroom.unity     the course Stage 1-3 scene (first ticked build scene, as Session 3 asks)
-Assets/Editor/QuestSetup.cs      Quest project/rig/interaction setup from Stages 2-3
-Docs/                            concept, architecture, research protocol, guides
-Tools/generate_audio.py          synthesises every sound in the project
+Assets/Scenes/PerfumeRoom.unity, Worlds/   perfume tryout: boutique and one world scene per bottle
+Assets/Perfume/                            perfume profiles, prefabs, shaders, models, fonts, credits
+Assets/Scripts/Perfume/                    perfume runtime code (assembly Perfume.Runtime)
+Assets/Editor/PerfumeSetup*.cs             perfume builders, scan and build (Tools > Perfume Tryout)
+Assets/Tests/Perfume/, Assets/Tests/Performance/   perfume PlayMode/EditMode tests, Session 7 measurements
+Assets/Scenes/Showroom.unity               course Stages 1-3 scene (first ticked build scene)
+Assets/Editor/QuestSetup.cs, PlaceholderShowroom.cs   Quest setup and the showroom builder (Tools > Quest Setup)
+Assets/_Project/ESSENCE/                   ESSENCE: Scripts, Editor, ScriptableObjects, Scenes, generated assets, Tests
+Tools/generate_audio.py                    synthesises the ESSENCE sounds
+Tools/generate_perfume_audio.py            synthesises the perfume sounds
+Tools/Blender/                             Mojave Ghost bottle, ingredients and world plants, photo trace
+Docs/                                      guides, status pages, research drafts, AI log
 ```
 
 ## Documentation
 
-- `Docs/ExperienceConcept.md`: marketing problem, target customer, journey
-- `Docs/Architecture.md`: scripts, data model, scene structure
-- `Docs/SceneSetup.md`: what the builders create, by GameObject name
-- `Docs/QuestBuildGuide.md`: build, install on macOS over USB, performance check
-- `Docs/ResearchProtocol.md`, `Docs/Questionnaire.md`, `Docs/DataDictionary.md`: the pilot study
-- `Docs/TestingChecklist.md`: what was tested, how, and what still needs a headset
-- `Docs/AssetAttributions.md`, `Docs/AI_Usage_Log.md`
+| Topic | File |
+|---|---|
+| Add your perfume (teammates) | `Docs/AddYourPerfume.md` |
+| Perfume tryout status, codes, checks, bottle trace | `Docs/STATUS_MojaveGhost.md` |
+| Session 7 performance | `Docs/perf/session7.md`, `Docs/perf/baseline_editor.md` |
+| Testing, and the **human sign-off and headset checklist** | `Docs/TestingChecklist.md` |
+| Runtime code guide (Perfume and ESSENCE) and ESSENCE architecture | `Docs/Architecture.md` |
+| ESSENCE concept, scene setup, Quest build guide | `Docs/ExperienceConcept.md`, `Docs/SceneSetup.md`, `Docs/QuestBuildGuide.md` |
+| ESSENCE research (drafts) | `Docs/ResearchProtocol.md`, `Docs/Questionnaire.md`, `Docs/DataDictionary.md` |
+| Assets and credits | `Docs/AssetAttributions.md`, `Assets/Perfume/CREDITS.md` |
+| AI use and who owns what | `Docs/AI_Usage_Log.md` |
 
-## Perfume tryout: Mojave Ghost (branch `perfume-mojave-ghost`)
+## Open decisions for the team
 
-A separate tryout in the same project: a boutique entrance with one long display table, a Byredo
-Mojave Ghost bottle and three empty slots. Entering the bottle's world dissolves the room into a Mojave
-desert bloom whose time of day follows the tone you choose. Byredo Mojave Ghost is reproduced only as an academic study stimulus.
-The reference photos live in `Assets/Perfume/Reference~/` (Unity ignores `~` folders, so they are never
-built). Menu: **Tools > Perfume Tryout** (Build All, New Perfume…, Scan, Build APK). Status, codes and
-stills: [Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md). Credits: [Assets/Perfume/CREDITS.md](Assets/Perfume/CREDITS.md).
-
-### Bottle trace: differences above 3 % from the brief
-
-`Tools/Blender/trace_reference.py` repeats the brief's trace on the front photo
-(`Docs/validation/trace.json`). The script uses Blender's bundled Python and numpy because Pillow and
-OpenCV are not installed. Scale: 0.1083 mm per pixel (brief: 0.110, −1.5 %, inside the brief's ±4 %).
-One pixel is 0.11 mm, so small parts move by several percent with a single pixel.
-
-| Measurement (mm) | Brief | Trace | Difference | Used in the model |
-|---|---|---|---|---|
-| Label bottom above the glass bottom | 6.2 | 8.4 | +35 % | trace (8.4) |
-| Label height | 41.5 | 39.9 | −3.9 % | trace (39.9) |
-| Collar visible gap | 1.8 | 1.7 | −5.6 % (1 px) | trace |
-| `BYREDO` top from label top | 6.3 | 5.7 | −9.5 % | trace |
-| `MOJAVE GHOST` top from label top | 19.5 | 18.8 | −3.6 % | trace |
-| `EAU DE PARFUM` cap height | 1.4 | 1.5 | +7 % (1 px) | trace |
-
-All other values agree within 3 %:
-
-| Measurement | Brief | Trace |
-|---|---|---|
-| Total height | 90.8 | 90.7 |
-| Body | 61.4 × 55.5 | 60.7 × 56.0 |
-| Cap | 33.4 × 38.6 | 32.6 × 38.0 |
-| Cap straight part, dome | 15.8, 17.6 | 15.5, 17.1 |
-| Collar width | 30.4 | 31.2 |
-| Label arc width | 67.7 | 66.7 |
-| Line widths | — | match to 0.7 mm |
-
-The model follows the trace, so the overlay
-(`Docs/validation/bottle_overlay.png`) lines up with the photo: height error −0.48 %.
-
-In `bottle_validation.json`, `cap_height_mm` is the full ink height of each line. That includes the J's
-descender and the round letters' overshoot, so it reads 6.0 for `MOJAVE GHOST`, whose letters are
-set at 4.4 mm cap height.
+- The showroom and ESSENCE share the application id `com.tum.mgthn0183.essence`, so only one of them can be installed
+  at a time. Give the showroom its own id, or accept this.
+- Lighting stays real-time (Session 7, Phase 4); see `Docs/perf/session7.md` for why and what a bake would need.

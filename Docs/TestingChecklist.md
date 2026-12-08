@@ -1,6 +1,8 @@
 # Testing checklist
 
-Last run: 2026-11-23, Unity 6000.3.26f1, macOS. A Quest 3 was connected for installing only; nothing below was verified on it.
+This file covers all three tracks. The ESSENCE and showroom results below are from 2026-11-23; the perfume tryout and the
+whole-project run are from 2026-12-08 (Unity 6000.3.26f1, macOS, batch mode). Everything a person still has to approve
+or check on a Quest 3 is collected in the **Human sign-off and headset checklist** at the end.
 
 Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (build)** = verified by a headless build.
 **DEVICE** = Requires Real Quest 3 Verification; not tested.
@@ -8,7 +10,20 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
-## Automated suites
+## Whole project, 2026-12-08
+
+Run after the clean-up on branch `cleanup-docs` (batch mode, `-buildTarget Android`):
+
+| Suite | Result |
+|---|---|
+| EditMode, all assemblies | 19 of 19 passed (ESSENCE 18: `PerfumeLogicTests` 11, `StudyDataTests` 7; Perfume 1: `PrepareWorldMaterialsTests`) |
+| PlayMode, all assemblies | 20 of 20 passed (ESSENCE `JourneyTests` 4; Perfume 15: `MojaveGhostTests`, `BaselineTableTests`; `PerformanceBaseline` 1) |
+| **Tools > Perfume Tryout > 7 Scan for Silent Bugs** | All checks passed |
+| **Tools > ESSENCE > Validate Scene** | 1391 of 1391 passed with no build profile active. With the perfume build profile active it reports 1 failure ("the ESSENCE scene is in the build list"), because the profile's own scene list replaces Build Settings; run **Tools > Perfume Tryout > Use Course Build** first |
+
+Nothing in this run used a headset.
+
+## ESSENCE and showroom automated suites (2026-11-23)
 
 | Suite | Result |
 |---|---|
@@ -92,3 +107,70 @@ Session 3 finish line, measured with the headset connected over USB:
 - `Create Demo Data` overwrites Inspector edits to notes, worlds and naming rules (not the study configuration).
 - OpenXR Project Validation shows one warning: an SSAO renderer feature on the desktop `PC_Renderer`, which Android does not use.
 - The consent text is a draft and must be approved by the team.
+
+## Perfume tryout (group baseline)
+
+| Check | Result |
+|---|---|
+| PlayMode `Perfume.Tests` (`MojaveGhostTests`, `BaselineTableTests`) | See the 2026-12-08 run above |
+| EditMode `PrepareWorldMaterialsTests` | See the 2026-12-08 run above |
+| **7 Scan for Silent Bugs** | See the 2026-12-08 run above |
+| Development APK, `Builds/PerfumeTryout.apk` | Built 2026-12-07, 94.8 MB, 0 errors |
+| Installed on a Quest 3 with `adb` and started (2026-12-07) | The app process ran and the log showed no exceptions. [TEAM TO FILL IN: tester, what was checked in the headset] |
+| Editor performance numbers (Session 7) | `Docs/perf/baseline_editor.md`; headset frame times not measured |
+
+# Human sign-off and headset checklist
+
+Nothing in this section has been signed off. A tick needs a name and a date. The AI must not tick these boxes.
+
+## Consent and study protocol (ESSENCE)
+
+- [ ] Consent text in `Assets/_Project/ESSENCE/ScriptableObjects/StudyConfiguration.asset` (marked **DRAFT**; default in
+  `StudyConfiguration.cs`) approved by the team and the instructor, and checked against the university's consent
+  procedure. Approved by: ____ Date: ____
+- [ ] `Docs/ResearchProtocol.md` (draft for instructor review) reviewed. Known confounds the team must accept or redesign:
+  condition B has ambience and A has none, so sound and visuals cannot be separated; head-direction dwell is a proxy
+  that over-counts things in front of the head and under-counts side glances; the researcher is not blind to the
+  condition. Reviewed by: ____ Date: ____
+- [ ] `Docs/Questionnaire.md`: the items are proposed and not a validated scale. Wording approved by: ____ Date: ____
+- [ ] Data handling (retention, deletion, ethics or data-protection approval) decided by: ____ Date: ____
+
+## In-app copy
+
+- [ ] ESSENCE note descriptions, impression words and story clauses (`Assets/_Project/ESSENCE/ScriptableObjects/Notes/`,
+  written by `EssenceDataBuilder.cs`), naming rules (`NamingRules`), tutorial and panel texts. Approved by: ____
+- [ ] Mojave Ghost spec card and the coaster descriptions (`PerfumeSetup.Profiles.cs`, `Assets/Perfume/Profiles/MojaveGhost.asset`).
+  The card rows come from the brief; the coaster descriptions were written by the AI. Approved by: ____
+- [ ] Perfume tryout panel texts (Enter prompt, tone panel, Back button, empty-slot card). Approved by: ____
+
+## Audio (27 synthesised clips, none listened to)
+
+- [ ] ESSENCE: 15 clips from `Tools/generate_audio.py` in `Assets/_Project/ESSENCE/Audio`. Listened to by: ____
+- [ ] Perfume: 10 clips from `Tools/generate_perfume_audio.py` in `Assets/Audio/Perfume`. Listened to by: ____
+- [ ] Showroom: `Assets/Audio/Placeholder_Click.wav`, `Placeholder_Pickup.wav`. Listened to by: ____
+
+## Visuals and comfort on a Quest 3
+
+- [ ] Procedural and Blender geometry, materials and lighting of the boutique, the Mojave Ghost world and the starter
+  worlds look as intended. Checked by: ____ Date: ____
+- [ ] Dissolve (boutique ↔ world) and haze are comfortable. Checked by: ____
+- [ ] Text is readable: spec card, coaster labels, Enter prompt, tone panel; ESSENCE panels and vial labels. Checked by: ____
+- [ ] ESSENCE worlds and the neutral studio: appearance, ambience level. Checked by: ____
+
+## Controls and performance on a Quest 3
+
+- [ ] Perfume tryout: grab with controllers and hands, ENTER and tone buttons by ray and by poke, Back, putting the bottle
+  down in a world, cap off and on, spray, teleport and turn. Checked by: ____ Date: ____
+- [ ] Perfume tryout frame rate: no frame over 13.9 ms in the boutique, each tone, and the dissolve (profiling APK or
+  Meta VR Developer Hub's Performance Analyzer). Measured by: ____ Date: ____
+- [ ] ESSENCE: every item under *Device-only checks still open* above. Checked by: ____
+- [ ] Research data retrieval: pull `EssenceStudy` with `adb` and open the files. Done by: ____
+
+## Trademark and stimulus
+
+- [ ] `Assets/Perfume/CREDITS.md`: Byredo and Mojave Ghost are used as an academic study stimulus only; the label wording
+  and spec card reproduce the real product. Confirmed acceptable with the instructor by: ____ Date: ____
+- [ ] Reference photos in `Assets/Perfume/Reference~/MojaveGhost/` stay out of the build (`~` folder) and are not
+  redistributed. Checked by: ____
+- [ ] Bottle measurements (`Docs/STATUS_MojaveGhost.md`, bottle trace) verified against the stimulus by: ____
+- [ ] "ESSENCE" and the generated perfume names: no trademark search has been done. Decision: ____

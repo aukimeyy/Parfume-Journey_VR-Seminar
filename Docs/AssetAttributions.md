@@ -1,6 +1,7 @@
 # Asset attributions
 
-No asset in this project was purchased or downloaded from a third party for ESSENCE.
+No asset in ESSENCE or the course showroom was purchased or downloaded from a third party. The perfume tryout's
+assets and its use of the Byredo Mojave Ghost stimulus are listed in `Assets/Perfume/CREDITS.md`.
 
 | Asset | Source | Licence |
 |---|---|---|
@@ -9,6 +10,7 @@ No asset in this project was purchased or downloaded from a third party for ESSE
 | All materials in `Assets/_Project/ESSENCE/Materials` | Generated; use Unity URP shaders and the built-in `Skybox/Procedural` shader | Project's own; shaders under the Unity Companion License |
 | All audio in `Assets/_Project/ESSENCE/Audio` | Synthesised by `Tools/generate_audio.py` (noise, sine tones, envelopes); no recordings or samples | Project's own |
 | `Assets/Audio/Placeholder_*.wav` | Synthesised for the Stage 3 placeholder showroom | Project's own |
+| `Assets/Materials/Placeholder/*.mat` | Created by `Assets/Editor/PlaceholderShowroom.cs` for the showroom (also used by ESSENCE's Stage 3 practice table) | Project's own |
 | Font: LiberationSans SDF (`Assets/TextMesh Pro`) | TextMeshPro Essential Resources shipped with Unity | SIL Open Font License 1.1 |
 | `Assets/Samples/XR Interaction Toolkit/3.3.2` (rig, input actions, controller models, XR Device Simulator) | Unity XR Interaction Toolkit samples | Unity Companion License |
 | UI sprites `Background`, `UISprite` | Unity built-in resources | Unity Companion License |
