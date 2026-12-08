@@ -136,7 +136,8 @@ namespace Perfume
         public string[] heartNotes = Array.Empty<string>();
         public string[] baseNotes = Array.Empty<string>();
 
-        [Header("Mood per layer")]
+        [Header("Room mood per layer (fallback)")]
+        [Tooltip("Used only when this perfume has no world scene, and for the colour pulse when spraying in the boutique.")]
         public MoodLayer top = new MoodLayer { label = "Top" };
         public MoodLayer heart = new MoodLayer { label = "Heart" };
         public MoodLayer @base = new MoodLayer { label = "Base" };

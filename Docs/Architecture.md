@@ -1,4 +1,40 @@
-# Architecture
+# Architecture and runtime code guide
+
+This guide is for the team members who review, revise and own the runtime code. Part 1 covers the perfume tryout (the
+group's main project), part 2 ESSENCE. Read the classes in the order given; each entry says what to check before you
+change it.
+
+# Part 1: perfume tryout
+
+Runtime code is the assembly `Perfume.Runtime` (namespace `Perfume`) in `Assets/Scripts/Perfume`. Editor tooling is
+`Assets/Editor/PerfumeSetup*.cs` (menu **Tools > Perfume Tryout**); tests are in `Assets/Tests/Perfume` and
+`Assets/Tests/Performance`.
+
+## Reading order
+
+| # | Class | What it does | Check before changing |
+|---|---|---|---|
+| 1 | `PerfumeProfile`, `PerfumeShelf` | Data per perfume: notes, world scene and three `WorldLayer`s, bottle prefab, ingredients, spec card. The shelf lists the bottles on the table, in order | `top`/`heart`/`@base` (`MoodLayer`) are a fallback: used only when a profile has no world, and for the spray colour pulse in the boutique |
+| 2 | `PerfumeSession` | The visit: grab, **Enter**, tone choice, **Back**; hides the other bottles in a world; sends the bottle back to the table after leaving | Putting the bottle down in a world must not leave it (team decision of 2026-12-07). `Logged` is an in-memory event only; nothing is written to disk |
+| 3 | `PerfumeMenu` | The Enter prompt in front of the visitor and the tone panel at the side | Exactly three tone buttons; positions are fixed offsets from the head |
+| 4 | `PerfumeWorldManager` | Loads one world scene additively, dissolves the boutique out and the world in, and back; preloads on hover | Only one world at a time. Only materials using the Perfume shaders dissolve |
+| 5 | `WorldRig` | Root of a world scene: blends sky, sun, fog, ambient, particles and sound per tone; spawn groups Top/Heart/Base | World scenes share the boutique's origin; the rock is at (0, 0.96, 0.85) in every world and is static |
+| 6 | `PerfumeBottle`, `PerfumeCap` | Grab, glow, spray, float back to the table socket or to the world's rock; the removable cap | The cap ignores the bottle's colliders (`IgnoreBottleColliders`), also after a bottle is shown again |
+| 7 | `MoodController`, `MoodBlending`, `MoodMaterials`, `MoodInfoPanel` | Room colours, light, fog, particles and sound for perfumes without a world | Allocates nothing per frame; material copies are made once |
+| 8 | `SpecCardView`, `QuestFoveation` | Fills the spec card from the profile at start; turns on foveated rendering on the headset | — |
+
+## Assumptions that are easy to break
+
+- **Shader groups.** Perfume materials carry `_Group`: 0 boutique, 1 world, 2/3/4 top/heart/base, 9 never. A teammate's
+  object only fades in with its tone after **Prepare World Materials** has given it a Perfume material.
+- **Physics layers.** Since Session 7 only the Default and Ignore Raycast layers collide with each other. Objects on other
+  layers pass through everything.
+- **Build identity.** While the perfume build profile is active, `PerfumeBuildIdentity` swaps the product name and
+  application id for the build and restores them afterwards.
+- **Generated files.** `PerfumeRoom.unity`, the world scenes and the prefabs are written by the builders. Hand edits to
+  the boutique are lost on the next **6 Build Entrance**.
+
+# Part 2: ESSENCE
 
 Everything ESSENCE-specific lives in `Assets/_Project/ESSENCE`. Runtime code is in the assembly `Essence.Runtime`
 (namespace `Essence`), editor tooling in `Essence.Editor`, tests in `Essence.Tests.EditMode` and `Essence.Tests.PlayMode`.
@@ -87,3 +123,18 @@ The stage with the display, card, info stands and controls is the same object in
 - `Table`, `Product_1..3`, `ProductSocket`, `InfoPanelCanvas`: grouped as `Stage 3 Practice Table` and used by the tutorial's grab step.
 - `XR Device Simulator (REMOVE BEFORE BUILD)`, tagged `EditorOnly`, plus the build-time guard in `QuestSetup.cs`.
 - XRI interaction layers: `Socket` (1) and `Teleport` (31) from Stage 3; ESSENCE adds `Bottle` (2).
+
+## Reading order and things to check
+
+1. `PerfumeServices.cs` (naming, story, validation, world choice): pure functions with EditMode tests; start here.
+2. `ExperienceFlowController`: the only class that knows the order of the journey. The state machine above is the map.
+3. `StudySessionManager`, `StudyData.cs` (`InteractionEventLogger`, `SessionSummaryExporter`, `ExperimentConditionController`),
+   `ResearchConsentController`, `ProductAttentionTracker`: everything that decides what is recorded.
+
+Before a study, the team should check in particular:
+
+- Session codes and file names use **UTC** dates (`S<yyMMdd>-XXXX`), which can differ from the local date around midnight.
+- The A/B alternation is a count in `assignment_state.txt` in the data folder on the headset. Uninstalling the app or
+  deleting that folder resets it, so the next participant gets condition A again; a failed write only logs a warning.
+- `SessionSummaryExporter` never overwrites a `sessions.csv` with a different header; it writes a timestamped new file instead.
+- Condition B has ambience and condition A has none (a confound named in `ResearchProtocol.md`).
