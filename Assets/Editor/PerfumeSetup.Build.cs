@@ -28,11 +28,17 @@ public static partial class PerfumeSetup
     [MenuItem(k_Menu + "8 Build Quest APK (development)", priority = 80)]
     public static void BuildQuest()
     {
-        var profile = LoadQuestProfile();
         OpenOrCreateScene();
         if (!Scan())
         {
             Fail("Build aborted: fix the SCAN FAIL lines first.");
+            return;
+        }
+
+        var profile = LoadQuestProfile();
+        if (profile == null)
+        {
+            Fail($"Build aborted: the build profile {ProfilePath} is missing, so the perfume worlds would not be in the APK. Run '1a Create Meta Quest Build Profile' first.");
             return;
         }
 
@@ -61,30 +67,14 @@ public static partial class PerfumeSetup
 
     static BuildReport BuildWith(BuildProfile profile)
     {
-        BuildReport report;
-        if (profile != null)
+        if (BuildProfile.GetActiveBuildProfile() != profile)
+            BuildProfile.SetActiveBuildProfile(profile);
+        return BuildPipeline.BuildPlayer(new BuildPlayerWithProfileOptions
         {
-            if (BuildProfile.GetActiveBuildProfile() != profile)
-                BuildProfile.SetActiveBuildProfile(profile);
-            report = BuildPipeline.BuildPlayer(new BuildPlayerWithProfileOptions
-            {
-                buildProfile = profile,
-                locationPathName = ApkPath,
-                options = BuildOptions.Development | BuildOptions.ConnectWithProfiler,
-            });
-        }
-        else
-        {
-            report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
-            {
-                scenes = new[] { ScenePath },
-                locationPathName = ApkPath,
-                target = BuildTarget.Android,
-                targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.Development | BuildOptions.ConnectWithProfiler,
-            });
-        }
-        return report;
+            buildProfile = profile,
+            locationPathName = ApkPath,
+            options = BuildOptions.Development | BuildOptions.ConnectWithProfiler,
+        });
     }
 
     static void Fail(string message)
