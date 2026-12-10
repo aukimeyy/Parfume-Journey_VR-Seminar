@@ -305,7 +305,7 @@ namespace Perfume.Tests
         // ------------------------------------------------------------------ Stills for the status page
 
         /// <summary>Renders stills of the entrance, the table, the prompt, the dissolve, each tone and the tone panel to Docs/stills.</summary>
-        [UnityTest]
+        [UnityTest, Explicit("Rewrites Docs/stills; run by name when the stills need updating")]
         public IEnumerator CaptureStills()
         {
             var camera = Object.FindFirstObjectByType<XROrigin>().Camera;

@@ -41,3 +41,6 @@ Thumbs.db
 # Unity temp
 /.utmp/
 *.tmp
+
+# Temporary scenes the Unity Test Runner leaves behind when a run is interrupted
+/[Aa]ssets/InitTestScene*.unity*

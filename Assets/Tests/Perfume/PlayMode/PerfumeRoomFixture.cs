@@ -59,6 +59,8 @@ namespace Perfume.Tests
         public IEnumerator Restore()
         {
             Time.timeScale = 1f;
+            if (m_Worlds != null)
+                yield return m_Worlds.DropPreload();
             yield return null;
         }
 

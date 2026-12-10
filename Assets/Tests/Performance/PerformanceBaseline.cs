@@ -110,7 +110,7 @@ namespace Performance.Tests
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Explicit("Rewrites Docs/perf/baseline_editor.*; run by name to re-measure")]
         public IEnumerator Measure_EverySpace()
         {
             Assert.IsTrue(m_Batches.Valid && m_Triangles.Valid, "The render counters are not available in this Editor.");
