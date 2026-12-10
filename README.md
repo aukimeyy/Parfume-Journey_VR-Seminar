@@ -5,6 +5,8 @@
 **Course:** Advanced Seminar Management & Marketing: Virtual Reality Applications in Marketing Research (MGTHN0183)  
 **University:** Technical University of Munich (TUM)
 
+**Unity project (setup, build, install on the Quest 3, how to add your perfume):** see [Docs/ProjectGuide.md](Docs/ProjectGuide.md) and [Docs/AddYourPerfume.md](Docs/AddYourPerfume.md).
+
 ---
 
 ## 1. Project Overview
