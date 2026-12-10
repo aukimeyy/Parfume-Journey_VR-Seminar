@@ -39,6 +39,29 @@ public static partial class PerfumeSetup
         Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
         EditorUserBuildSettings.buildAppBundle = false;
         BuildReport report;
+        PerfumeBuildIdentity.ForPerfumeBuild = true;
+        PerfumeBuildIdentity.Applied = false;
+        try
+        {
+            report = BuildWith(profile);
+        }
+        finally
+        {
+            PerfumeBuildIdentity.ForPerfumeBuild = false;
+        }
+
+        var summary = report.summary;
+        var size = File.Exists(ApkPath) ? new FileInfo(ApkPath).Length / (1024f * 1024f) : 0f;
+        Debug.Log($"[Perfume] BUILD {summary.result}: {ApkPath} ({size:0.0} MB), {summary.totalErrors} error(s), {summary.totalWarnings} warning(s), {summary.totalTime}.");
+        if (summary.result != BuildResult.Succeeded)
+            Fail("Build failed; see the errors above.");
+        else if (!PerfumeBuildIdentity.Applied)
+            Fail("The APK was built without the Perfume Tryout app id, so it would replace another app on the headset. Do not install it.");
+    }
+
+    static BuildReport BuildWith(BuildProfile profile)
+    {
+        BuildReport report;
         if (profile != null)
         {
             if (BuildProfile.GetActiveBuildProfile() != profile)
@@ -61,12 +84,7 @@ public static partial class PerfumeSetup
                 options = BuildOptions.Development | BuildOptions.ConnectWithProfiler,
             });
         }
-
-        var summary = report.summary;
-        var size = File.Exists(ApkPath) ? new FileInfo(ApkPath).Length / (1024f * 1024f) : 0f;
-        Debug.Log($"[Perfume] BUILD {summary.result}: {ApkPath} ({size:0.0} MB), {summary.totalErrors} error(s), {summary.totalWarnings} warning(s), {summary.totalTime}.");
-        if (summary.result != BuildResult.Succeeded)
-            Fail("Build failed; see the errors above.");
+        return report;
     }
 
     static void Fail(string message)
@@ -457,11 +475,19 @@ class PerfumeBuildIdentity : IPreprocessBuildWithReport, IPostprocessBuildWithRe
     const string k_ApplicationId = "com.tum.mgthn0183.perfumetryout";
     const string k_BackupPath = "Library/PerfumeIdentityBackup.txt";
 
+    /// <summary>Set by the Build Quest APK menu: switching the active profile in the same call is not seen here yet.</summary>
+    internal static bool ForPerfumeBuild;
+
+    /// <summary>True once a build got the perfume identity; the build menu checks it.</summary>
+    internal static bool Applied;
+
     public int callbackOrder => -100;
 
     public void OnPreprocessBuild(BuildReport report)
     {
-        if (report.summary.platform != BuildTarget.Android || BuildProfile.GetActiveBuildProfile() != PerfumeSetup.LoadQuestProfile())
+        if (report.summary.platform != BuildTarget.Android)
+            return;
+        if (!ForPerfumeBuild && BuildProfile.GetActiveBuildProfile() != PerfumeSetup.LoadQuestProfile())
             return;
 
         if (!File.Exists(k_BackupPath))
@@ -469,6 +495,7 @@ class PerfumeBuildIdentity : IPreprocessBuildWithReport, IPostprocessBuildWithRe
         PlayerSettings.productName = k_ProductName;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, k_ApplicationId);
         Debug.Log($"[Perfume] Build identity: {k_ProductName}, {k_ApplicationId} (restored after the build).");
+        Applied = true;
     }
 
     public void OnPostprocessBuild(BuildReport report) => Restore();

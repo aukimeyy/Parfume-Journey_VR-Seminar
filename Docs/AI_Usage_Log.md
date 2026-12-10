@@ -112,7 +112,7 @@ the problems listed in the table below.
 
 | What the AI produced | How the AI checked it | Team review |
 |---|---|---|
-| Fixes in `PerfumeWorldManager.cs`, `PerfumeBottle.cs`, `PerfumeSession.cs`, `EssenceHands.cs`; new `HandlingStressTests.cs` (9 tests); two tests made run-on-request; docs updated | Full EditMode, PlayMode, scan, ESSENCE validator and APK build with no build profile active (see `Docs/TestingChecklist.md`, 2026-12-10) | All four (Isilay, Ya-chun, Kripa, Ughurlu): to review |
+| Fixes in `PerfumeWorldManager.cs`, `PerfumeBottle.cs`, `PerfumeSession.cs`, `PerfumeSetup.Build.cs`, `EssenceHands.cs`; new `HandlingStressTests.cs` (9 tests); two tests made run-on-request; docs updated | Full EditMode, PlayMode, scan, ESSENCE validator and APK build with no build profile active (see `Docs/TestingChecklist.md`, 2026-12-10) | All four (Isilay, Ya-chun, Kripa, Ughurlu): to review |
 | The project README moved to `Docs/ProjectGuide.md`; the team's README from the new repository kept as `README.md` (the user chose this) | Links checked | All four (Isilay, Ya-chun, Kripa, Ughurlu): to review |
 
 ## Problems the AI found in its own work and fixed
@@ -132,6 +132,7 @@ the problems listed in the table below.
 | 12-10 | A bottle dropped right after ENTER went back onto the hidden table riser and hung in the air inside the world | Stress test | No riser accepts a bottle while a world shows; the drop goes to the rock |
 | 12-10 | Putting the active bottle straight back on its riser left the bottle in the other hand without an Enter prompt | Stress test | The bottle still in hand takes over (`PerfumeSession.TakeOverHeldBottle`) |
 | 12-10 | A world preload that was never used (bottle hovered, ENTER not pressed) blocked the next scene load and hung the test run | The test run stopped logging | The tests release the preload before reloading the room (`PerfumeWorldManager.DropPreload`) |
+| 12-10 | **8 Build Quest APK** built the perfume tryout with the ESSENCE app id and name when the perfume build profile was not active beforehand (a fresh clone), so installing it replaced the ESSENCE app on the headset | Installing on the Quest 3: the install log named `com.tum.mgthn0183.essence` | The build menu always applies the perfume identity and fails if it was not applied; the ESSENCE app was reinstalled on the headset from `Builds/Essence.apk` (2026-11-23) |
 | 12-10 | `EssenceHands.cs` used the deprecated OpenXR type `MicrosoftHandInteraction` (compiler warning) | Recompile | The feature is found by name and switched off |
 | 12-10 | `CaptureStills` and `PerformanceBaseline` rewrote `Docs/stills` and `Docs/perf` on every test run | `git status` after a run | Both run only when asked for by name |
 
