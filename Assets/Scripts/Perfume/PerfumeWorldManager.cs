@@ -118,6 +118,40 @@ namespace Perfume
         {
             if (Instance == this)
                 Instance = null;
+
+        }
+
+        /// <summary>
+        /// Loads a world scene additively. In the Editor it loads by path, so Play mode and the tests work even
+        /// when the perfume build profile is not the active one (a fresh clone); builds use the profile's list,
+        /// which the scan checks.
+        /// </summary>
+        static AsyncOperation LoadWorldScene(string path)
+        {
+#if UNITY_EDITOR
+            return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Additive));
+#else
+            return SceneManager.LoadSceneAsync(path, LoadSceneMode.Additive);
+#endif
+        }
+
+        /// <summary>
+        /// Lets a preload that is held back (bottle hovered, Enter not pressed) finish, then unloads it. A held-back
+        /// load blocks every later scene load, so the tests call this before they reload the room.
+        /// </summary>
+        public IEnumerator DropPreload()
+        {
+            if (m_Preload == null || Current != State.Entrance)
+                yield break;
+            var load = m_Preload;
+            var path = m_PreloadProfile.worldScenePath;
+            m_Preload = null;
+            m_PreloadProfile = null;
+            load.allowSceneActivation = true;
+            yield return load;
+            var scene = SceneManager.GetSceneByPath(path);
+            if (scene.IsValid() && scene.isLoaded)
+                yield return SceneManager.UnloadSceneAsync(scene);
         }
 
         /// <summary>Starts loading a world in the background (bottle hovered), so the dissolve can start at once.</summary>
@@ -125,7 +159,7 @@ namespace Perfume
         {
             if (Current != State.Entrance || profile == null || !profile.HasWorld || m_Preload != null)
                 return;
-            m_Preload = SceneManager.LoadSceneAsync(profile.worldScenePath, LoadSceneMode.Additive);
+            m_Preload = LoadWorldScene(profile.worldScenePath);
             if (m_Preload == null)
                 return;
             m_Preload.allowSceneActivation = false;
@@ -218,7 +252,7 @@ namespace Perfume
                     yield return SceneManager.UnloadSceneAsync(stale);
             }
 
-            var load = m_Preload ?? SceneManager.LoadSceneAsync(profile.worldScenePath, LoadSceneMode.Additive);
+            var load = m_Preload ?? LoadWorldScene(profile.worldScenePath);
             m_Preload = null;
             m_PreloadProfile = null;
             if (load == null)

@@ -74,11 +74,16 @@ namespace Perfume
             if (bottle != m_Active)
                 return;
             Logged?.Invoke("release", bottle, m_Layer, m_HoldSeconds);
-            if (m_Entered)
-                return;
+            if (!m_Entered)
+                TakeOverHeldBottle(bottle);
+        }
+
+        /// <summary>When the active bottle is put down, a bottle still in the other hand becomes the active one.</summary>
+        void TakeOverHeldBottle(PerfumeBottle putDown)
+        {
             foreach (var other in m_Bottles)
             {
-                if (other != null && other != bottle && other.IsHeld)
+                if (other != null && other != putDown && other.IsHeld)
                 {
                     OnGrabbed(other);
                     return;
@@ -95,7 +100,11 @@ namespace Perfume
             if (m_Entered)
                 Logged?.Invoke("rest", bottle, m_Layer, m_HoldSeconds);
             else if (bottle.IsHome)
+            {
+                // Set straight back on its riser (before the release reached the session): hand over too.
                 ClearActive();
+                TakeOverHeldBottle(bottle);
+            }
         }
 
         /// <summary>Enter button: steps into the held bottle's world, starting on the top tone.</summary>

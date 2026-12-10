@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
@@ -67,6 +68,14 @@ namespace Perfume
             m_Block = new MaterialPropertyBlock();
             m_Renderers = GetComponentsInChildren<Renderer>(true);
             m_Colliders = GetComponentsInChildren<Collider>(true);
+
+            // Each riser takes only its own bottle, so a bottle set down on another slot's empty riser floats
+            // to its own place. Inside a world the riser takes nothing, so a drop always goes to the rock.
+            if (m_HomeSocket != null)
+            {
+                m_HomeSocket.hoverFilters.Add(new XRHoverFilterDelegate((_, interactable) => RiserTakes(interactable)));
+                m_HomeSocket.selectFilters.Add(new XRSelectFilterDelegate((_, interactable) => RiserTakes(interactable)));
+            }
         }
 
         void OnEnable()
@@ -91,6 +100,8 @@ namespace Perfume
         }
 
         static bool IsSocket(object interactor) => interactor is XRSocketInteractor;
+
+        bool RiserTakes(IXRInteractable interactable) => interactable == (IXRInteractable)m_Grab && m_AwaySocket == null;
 
         bool IsIn(XRSocketInteractor socket) => socket != null && m_Grab.isSelected && m_Grab.firstInteractorSelecting == (IXRSelectInteractor)socket;
 
