@@ -1,15 +1,12 @@
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Perfume;
 using Unity.XR.CoreUtils;
 using UnityEditor;
 using UnityEditor.Presets;
-using UnityEditor.Rendering.Universal;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit;

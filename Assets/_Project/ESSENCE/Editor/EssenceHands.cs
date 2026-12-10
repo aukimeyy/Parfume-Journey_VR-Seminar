@@ -102,11 +102,13 @@ namespace Essence.EditorTools
                 EditorUtility.SetDirty(feature);
             }
 
-            var microsoftHands = settings.GetFeature<MicrosoftHandInteraction>();
-            if (microsoftHands != null && microsoftHands.enabled)
+            // The HoloLens hand profile is switched off by name: its type is obsolete in this OpenXR version.
+            foreach (var feature in settings.GetFeatures())
             {
-                microsoftHands.enabled = false;
-                EditorUtility.SetDirty(microsoftHands);
+                if (feature == null || !feature.enabled || feature.GetType().Name != "MicrosoftHandInteraction")
+                    continue;
+                feature.enabled = false;
+                EditorUtility.SetDirty(feature);
             }
 
             EditorUtility.SetDirty(settings);
