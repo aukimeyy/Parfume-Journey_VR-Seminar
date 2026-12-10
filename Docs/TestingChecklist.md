@@ -22,7 +22,7 @@ Run before the push to the new repository, with **no build profile active** (the
 | **Tools > Perfume Tryout > 7 Scan for Silent Bugs** | All 224 checks passed |
 | **Tools > ESSENCE > Validate Scene** | 1391 of 1391 passed |
 | **8 Build Quest APK (development)** | Succeeded, `Builds/PerfumeTryout.apk` 61.3 MB (94.8 MB on 2026-12-07; the removed AI packages are the likely difference, not measured). The first build of the day carried the ESSENCE app id; fixed, and the rebuilt APK was checked with `aapt2`: `com.tum.mgthn0183.perfumetryout`, label "Perfume Tryout" |
-| Quest 3 install | Installed on 2026-12-10 for the Ughurlu profile; the headset was asleep, so the app was not started and nothing was checked in the headset |
+| Quest 3 start (remote, nobody wearing the headset) | Installed on 2026-12-10 for the Ughurlu profile and started over `adb`. The app started, loaded OpenXR and connected to the Quest runtime with no Unity errors or exceptions in the log. It then paused, because the headset lay still and had no 6DoF tracking, which the app needs before it gets the screen. So the room, the bottles, Enter/Back and the frame rate were **not** checked in the headset |
 
 `HandlingStressTests` tries to break the bottle handling: a bottle set on another slot's riser, a bottle that ends up
 below the floor, 40 alternating Enter/Back presses during the transitions, Back while the bottle floats to the rock, a
