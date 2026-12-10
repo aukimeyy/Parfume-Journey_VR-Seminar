@@ -27,7 +27,7 @@ Between-subjects, one factor with two levels, 8 to 12 participants.
 
 **What is manipulated:** only the presentation space (visual atmosphere and environmental sound).
 
-**How the app guarantees the rest:** both conditions use the same `World Stage` object (floor, display, card, stands,
+**How the app keeps everything else the same:** both conditions use the same `World Stage` object (floor, display, card, stands,
 controls). The condition only decides whether `Neutral Studio` or the fragrance world is switched on around it. The
 doorway text ("Today's perfume is ready" / "View the perfume") is the same in both conditions. The Demo-only *World* tab
 is hidden in Research Mode.

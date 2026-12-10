@@ -33,7 +33,8 @@ shared files; teammates use **6 Build Entrance** instead (see `Docs/AddYourPerfu
 | ![Heart side](stills/5b_heart_side.jpg) Heart: nesberry stone, creosote | ![Base](stills/6_base_sunset.jpg) Base: sunset, cedar, first stars |
 | ![Base west](stills/6b_base_west.jpg) Base: towards the low sun | |
 
-The stills come from the `CaptureStills` PlayMode test, which drives the real grab. The bottle in
+The stills come from the `CaptureStills` PlayMode test, which drives the real grab. It rewrites `Docs/stills`, so it
+only runs when asked for by name (`-testFilter Perfume.Tests.MojaveGhostTests.CaptureStills`). The bottle in
 the world shots is held by a stand-in hand to the right.
 
 ## Adjustable settings (codes for your updates)

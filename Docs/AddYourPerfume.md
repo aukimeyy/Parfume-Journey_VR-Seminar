@@ -1,9 +1,19 @@
 # Add your perfume to the table
 
-This project is the group's shared starting point. The boutique table holds four bottles. The first is
-**Mojave Ghost** (Ughurlu's). The other three, **Perfume 2**, **Perfume 3** and **Perfume 4**, are empty and
-waiting for you. Each empty bottle already has its own world with three tones (top, heart, base), and the
-buttons for those tones already work. Your job is to fill your slot.
+This project is the group's shared starting point. The boutique table holds four bottles:
+
+- **Mojave Ghost**: Ughurlu's slot (completed baseline)
+- **Perfume 2**: Isilay's slot
+- **Perfume 3**: Ya-chun's slot
+- **Perfume 4**: Kripa's slot
+
+Each empty bottle already has its own world with three tones (top, heart, base), and the buttons for those tones
+already work. Your job is to fill your slot.
+
+**Note on the tests:** the PlayMode test `BaselineTableTests` checks that slots 2–4 are still empty: named
+`Perfume 2/3/4`, with no liquid, no label and no ingredients. It fails as soon as you rename your perfume (Step 1) or
+add your own bottle or ingredients (Step 3). That is expected. In your pull request, update the test for your slot
+so it checks your perfume instead of an empty slot.
 
 ## How it works in the headset
 
@@ -20,7 +30,7 @@ buttons for those tones already work. Your job is to fill your slot.
 ## Before you start
 
 - Open the project in Unity **6000.3.26f1** (the README explains how to get it).
-- Agree in the group who takes which slot (Perfume 2, 3 or 4).
+- Confirm your assigned slot (**Perfume 2** = Isilay, **Perfume 3** = Ya-chun, **Perfume 4** = Kripa).
 - Make your own Git branch (GitHub Desktop: **Current Branch > New Branch**, e.g. `perfume-yourname`). Work there, and
   open a pull request to `main` when your part is ready.
 

@@ -21,7 +21,7 @@ Runtime code is the assembly `Perfume.Runtime` (namespace `Perfume`) in `Assets/
 | 5 | `WorldRig` | Root of a world scene: blends sky, sun, fog, ambient, particles and sound per tone; spawn groups Top/Heart/Base | World scenes share the boutique's origin; the rock is at (0, 0.96, 0.85) in every world and is static |
 | 6 | `PerfumeBottle`, `PerfumeCap` | Grab, glow, spray, float back to the table socket or to the world's rock; the removable cap | The cap ignores the bottle's colliders (`IgnoreBottleColliders`), also after a bottle is shown again |
 | 7 | `MoodController`, `MoodBlending`, `MoodMaterials`, `MoodInfoPanel` | Room colours, light, fog, particles and sound for perfumes without a world | Allocates nothing per frame; material copies are made once |
-| 8 | `SpecCardView`, `QuestFoveation` | Fills the spec card from the profile at start; turns on foveated rendering on the headset | — |
+| 8 | `SpecCardView`, `QuestFoveation` | Fills the spec card from the profile at start; turns on foveated rendering on the headset | Nothing special |
 
 ## Assumptions that are easy to break
 
@@ -33,6 +33,11 @@ Runtime code is the assembly `Perfume.Runtime` (namespace `Perfume`) in `Assets/
   application id for the build and restores them afterwards.
 - **Generated files.** `PerfumeRoom.unity`, the world scenes and the prefabs are written by the builders. Hand edits to
   the boutique are lost on the next **6 Build Entrance**.
+- **World scenes in the Editor and in the build.** In Play mode `PerfumeWorldManager` loads a world by its path, so it
+  works without the perfume build profile being active. A build only contains the worlds listed in that profile;
+  **7 Scan for Silent Bugs** checks that every bottle's world is listed.
+- **Risers.** Each table riser (socket) accepts only its own bottle, and none while a world is showing, so a drop inside
+  a world always goes to the rock (`PerfumeBottle.RiserTakes`).
 
 # Part 2: ESSENCE
 

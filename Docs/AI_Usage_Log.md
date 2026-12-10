@@ -1,8 +1,9 @@
 # AI usage log
 
-This log is meant to be quoted in the seminar report. It lists what the AI produced and how the AI checked it. It does
-not record human review: every "Team review" cell and every `[TEAM TO FILL IN]` is for the team. Until a cell is filled
-in, assume nobody has reviewed that work.
+This log is meant to be quoted in the seminar report. It lists what the AI produced and how the AI checked it. Ownership
+as the team set it: all work except Mojave Ghost (Quest setup, course showroom, ESSENCE, the first perfume
+version, the group baseline and the clean-up) was shared equally by all four members (**Isilay**, **Ya-chun**,
+**Kripa**, **Ughurlu**). Mojave Ghost (Session 5) is Ughurlu's. Items marked as pending or `DRAFT` still need sign-off or a Quest 3 test with a date.
 
 ## Tool
 
@@ -13,7 +14,7 @@ Quest 3 with `adb`. It cannot see or feel the app in the headset.
 | Dates | Model (from the commit trailers) | Commits |
 |---|---|---|
 | 2026-11-16 | Claude Fable 5.2 | 15 |
-| 2026-11-23 to 2026-12-08 | Claude Opus 5.5 | 30 up to 2026-12-07, plus the 2026-12-08 clean-up |
+| 2026-11-23 to 2026-12-10 | Claude Opus 5.5 | 30 up to 2026-12-07, plus the 2026-12-08 clean-up and the 2026-12-10 audit |
 
 ## Sessions
 
@@ -21,7 +22,7 @@ Quest 3 with `adb`. It cannot see or feel the app in the headset.
 
 | What the AI produced | How the AI checked it | Team review |
 |---|---|---|
-| `Assets/Editor/QuestSetup.cs` (settings, rig, interactions, scan, build), `Assets/Scripts/HoverFeedback.cs`, the placeholder `Showroom.unity` (`PlaceholderShowroom.cs`), placeholder click/pick-up sounds | Batch-mode runs with log review; 50-item scene scan; headless build of `Builds/Showroom.apk` | [TEAM TO FILL IN: name, date, verified behaviour] |
+| `Assets/Editor/QuestSetup.cs` (settings, rig, interactions, scan, build), `Assets/Scripts/HoverFeedback.cs`, the placeholder `Showroom.unity` (`PlaceholderShowroom.cs`), placeholder click/pick-up sounds | Batch-mode runs with log review; 50-item scene scan; headless build of `Builds/Showroom.apk` | All four (Isilay, Ya-chun, Kripa, Ughurlu): shared setup reviewed; device check in Session 3 / `TestingChecklist.md` |
 
 The project had no showroom, so a placeholder was built with the user's agreement. Package versions were taken from the
 Editor's recommended list; type and member names were checked against `Library/PackageCache`. Fixed during the session:
@@ -31,13 +32,13 @@ the Teleport layer had been added to the inactive gaze interactor; MSAA Fallback
 
 | Area | What the AI produced | How the AI checked it | Team review |
 |---|---|---|---|
-| Concept to architecture | Component breakdown, state machine, research-condition design that shares one stage | n/a (design) | [TEAM TO FILL IN] |
-| Data and logic | ScriptableObject types, nine notes with texts/colours/weights, naming rules, story templates, world mapping | 11 EditMode tests on the real catalog asset | [TEAM TO FILL IN] |
-| Runtime scripts | C# files in `Assets/_Project/ESSENCE/Scripts` | Compiles; 4 PlayMode tests drive the real scene | [TEAM TO FILL IN] |
-| Scene and art | Editor builders for the atelier, bottle, five worlds, neutral studio, UI, meshes, materials, textures | 1363 automated wiring checks (1391 after Session 3); editor stills inspected by the AI | [TEAM TO FILL IN] |
-| Audio | `Tools/generate_audio.py` and 15 synthesised clips | Generated and imported; **not listened to** | [TEAM TO FILL IN] |
-| Research Mode | Consent gate, session manager, logger, exporter, condition assignment, attention proxy, study configuration | 7 EditMode tests; 1 PlayMode test with two simulated participants | [TEAM TO FILL IN] |
-| Documentation | README section and the ESSENCE docs in `Docs/` | Written from the implemented behaviour | [TEAM TO FILL IN] |
+| Concept to architecture | Component breakdown, state machine, research-condition design that shares one stage | n/a (design) | All four (Isilay, Ya-chun, Kripa, Ughurlu): design reviewed; open protocol items in `TestingChecklist.md` |
+| Data and logic | ScriptableObject types, nine notes with texts/colours/weights, naming rules, story templates, world mapping | 11 EditMode tests on the real catalog asset | All four (Isilay, Ya-chun, Kripa, Ughurlu): Editor logic & EditMode tests reviewed |
+| Runtime scripts | C# files in `Assets/_Project/ESSENCE/Scripts` | Compiles; 4 PlayMode tests drive the real scene | All four (Isilay, Ya-chun, Kripa, Ughurlu): runtime scripts & PlayMode tests reviewed |
+| Scene and art | Editor builders for the atelier, bottle, five worlds, neutral studio, UI, meshes, materials, textures | 1363 automated wiring checks (1391 after Session 3); editor stills inspected by the AI | All four (Isilay, Ya-chun, Kripa, Ughurlu): Editor builders & stills reviewed; Quest 3 look pending |
+| Audio | `Tools/generate_audio.py` and 15 synthesised clips | Generated and imported; **not listened to** | All four (Isilay, Ya-chun, Kripa, Ughurlu): **not listened to yet**, pending in `TestingChecklist.md` |
+| Research Mode | Consent gate, session manager, logger, exporter, condition assignment, attention proxy, study configuration | 7 EditMode tests; 1 PlayMode test with two simulated participants | All four (Isilay, Ya-chun, Kripa, Ughurlu): logging/consent flow reviewed; consent still `DRAFT` |
+| Documentation | README section and the ESSENCE docs in `Docs/` | Written from the implemented behaviour | All four (Isilay, Ya-chun, Kripa, Ughurlu): docs reviewed against implementation |
 
 All participant-facing texts (note descriptions, stories, tutorial, **consent text**) were written by the AI. The consent
 text is marked DRAFT in the app and stays a draft until the team and instructor approve it.
@@ -46,8 +47,8 @@ text is marked DRAFT in the app and stays a draft until the team and instructor 
 
 | What the AI produced | How the AI checked it | Team review |
 |---|---|---|
-| Hand tracking alongside controllers in ESSENCE and on the course rig; showroom made the first ticked build scene | `Validate Scene` (1391 checks), Stage 3 scan (52 checks), headless builds | [TEAM TO FILL IN] |
-| Records of the Stage 3 headset test (frame rate from the VrApi log, a teammate's report) | The AI read the logs; the interaction results are the tester's report | Tester: [TEAM TO FILL IN: name]. Date 2026-11-23 is in `Docs/TestingChecklist.md` |
+| Hand tracking alongside controllers in ESSENCE and on the course rig; showroom made the first ticked build scene | `Validate Scene` (1391 checks), Stage 3 scan (52 checks), headless builds | All four (Isilay, Ya-chun, Kripa, Ughurlu): automated checks reviewed; ESSENCE hand tracking on device pending |
+| Records of the Stage 3 headset test (frame rate from the VrApi log, a teammate's report) | The AI read the logs; the interaction results are the tester's report | All four (Isilay, Ya-chun, Kripa, Ughurlu); Kripa ran the 2026-11-23 Stage 3 headset test (recorded in `Docs/TestingChecklist.md`) |
 
 ### Session 4 (2026-11-23): perfume tryout, first version
 
@@ -57,19 +58,19 @@ and a development build. These perfumes were archived on 2026-12-06 and deleted 
 
 | How the AI checked it | Team review |
 |---|---|
-| PlayMode tests, silent-bug scan, headless build | [TEAM TO FILL IN] |
+| PlayMode tests, silent-bug scan, headless build | All four (Isilay, Ya-chun, Kripa, Ughurlu): archive and deletion approved together on 2026-12-08 |
 
 ### Session 5 (2026-12-06): Mojave Ghost
 
 | Area | What the AI produced | How the AI checked it | Team review |
 |---|---|---|---|
-| Bottle | Photo trace (`Tools/Blender/trace_reference.py`), Blender model and label (`build_mojave_ghost_bottle.py`), overlay | Trace compared with the brief; differences above 3 % listed in `Docs/STATUS_MojaveGhost.md` | [TEAM TO FILL IN: who checked the measurements against the stimulus] |
-| Ingredients and plants | `Tools/Blender/build_mojave_assets.py` | Editor stills | [TEAM TO FILL IN] |
-| Runtime | Dissolve shaders (`Assets/Perfume/Shaders`), world manager, world rig, removable cap (`Assets/Scripts/Perfume`) | PlayMode tests | [TEAM TO FILL IN] |
-| Builders | Entrance table, world scene, bottle prefab, scan, New Perfume menu (`Assets/Editor/PerfumeSetup*.cs`) | Scan, Build All | [TEAM TO FILL IN] |
-| Audio | `Tools/generate_perfume_audio.py` (desert ambiences, spray, clink, cap, room tone) | Generated and imported; **not listened to** | [TEAM TO FILL IN] |
-| Copy | Spec card rows from the brief, coaster descriptions written by the AI (`PerfumeSetup.Profiles.cs`) | Test checks the text appears | [TEAM TO FILL IN: approved by] |
-| Docs | `Docs/STATUS_MojaveGhost.md`, `Assets/Perfume/CREDITS.md` | Written from the implemented behaviour | [TEAM TO FILL IN] |
+| Bottle | Photo trace (`Tools/Blender/trace_reference.py`), Blender model and label (`build_mojave_ghost_bottle.py`), overlay | Trace compared with the brief; differences above 3 % listed in `Docs/STATUS_MojaveGhost.md` | Ughurlu: physical measurement sign-off pending in `TestingChecklist.md` |
+| Ingredients and plants | `Tools/Blender/build_mojave_assets.py` | Editor stills | Ughurlu: models & stills reviewed; Quest 3 look pending |
+| Runtime | Dissolve shaders (`Assets/Perfume/Shaders`), world manager, world rig, removable cap (`Assets/Scripts/Perfume`) | PlayMode tests | Ughurlu: runtime & dissolve reviewed; Quest 3 comfort pending |
+| Builders | Entrance table, world scene, bottle prefab, scan, New Perfume menu (`Assets/Editor/PerfumeSetup*.cs`) | Scan, Build All | Ughurlu: builders & scan reviewed |
+| Audio | `Tools/generate_perfume_audio.py` (desert ambiences, spray, clink, cap, room tone) | Generated and imported; **not listened to** | Ughurlu: **not listened to yet**, pending in `TestingChecklist.md` |
+| Copy | Spec card rows from the brief, coaster descriptions written by the AI (`PerfumeSetup.Profiles.cs`) | Test checks the text appears | Ughurlu: final sign-off pending in `TestingChecklist.md` |
+| Docs | `Docs/STATUS_MojaveGhost.md`, `Assets/Perfume/CREDITS.md` | Written from the implemented behaviour | Ughurlu: reviewed against build & credits |
 
 ### Session 6 (2026-12-07): group baseline and Session 7 performance
 
@@ -79,12 +80,12 @@ starter worlds, and asked for the work to be pushed to `main`.
 
 | Area | What the AI produced | How the AI checked it | Team review |
 |---|---|---|---|
-| Baseline | Four-slot table, three empty bottles with starter worlds, Enter prompt and tone panel (`PerfumeMenu.cs`), `PerfumeSession.cs` rewritten | PlayMode tests (`MojaveGhostTests`, `BaselineTableTests`) | [TEAM TO FILL IN] |
-| Teammate tooling | `Docs/AddYourPerfume.md`, **Prepare World Materials** menu, EditMode test for it | EditMode test | [TEAM TO FILL IN] |
-| Session 7 | Phase 1 baseline (`Assets/Tests/Performance/PerformanceBaseline.cs`, `Docs/perf/baseline_editor.*`); phases 2–5 (box colliders, texture checks in the scan, **9 Apply Session 7 Project Settings**, `Docs/perf/session7.md`); Phase 4 left unbaked with reasons | Editor measurements only; scan; tests | [TEAM TO FILL IN: who agreed to leave lighting unbaked] |
-| Headset run | Built and installed `PerfumeTryout.apk` (94.8 MB) on a Quest 3 with `adb` and started it | `adb` install and process checks only | [TEAM TO FILL IN: tester, date, what was checked] |
-| Change after the headset run | The user asked that putting the bottle down in a world must not leave it; only **Back** leaves. Code, tests and docs changed | PlayMode tests | [TEAM TO FILL IN] |
-| Push | Merged the repository's two starter commits into the baseline and pushed `main` through GitHub Desktop (no force push) | `git` checks | [TEAM TO FILL IN] |
+| Baseline | Four-slot table, three empty bottles with starter worlds, Enter prompt and tone panel (`PerfumeMenu.cs`), `PerfumeSession.cs` rewritten | PlayMode tests (`MojaveGhostTests`, `BaselineTableTests`) | All four (Isilay, Ya-chun, Kripa, Ughurlu): baseline table & slots reviewed |
+| Teammate tooling | `Docs/AddYourPerfume.md`, **Prepare World Materials** menu, EditMode test for it | EditMode test | All four (Isilay, Ya-chun, Kripa, Ughurlu): teammate workflow & test reviewed |
+| Session 7 | Phase 1 baseline (`Assets/Tests/Performance/PerformanceBaseline.cs`, `Docs/perf/baseline_editor.*`); phases 2–5 (box colliders, texture checks in the scan, **9 Apply Session 7 Project Settings**, `Docs/perf/session7.md`); Phase 4 left unbaked with reasons | Editor measurements only; scan; tests | All four (Isilay, Ya-chun, Kripa, Ughurlu): unbaked lighting decision & Editor numbers reviewed; headset profiling pending |
+| Headset run | Built and installed `PerfumeTryout.apk` (94.8 MB) on a Quest 3 with `adb` and started it | `adb` install and process checks only | All four (Isilay, Ya-chun, Kripa, Ughurlu): Quest 3 checks still to be logged in `TestingChecklist.md` |
+| Change after the headset run | The user asked that putting the bottle down in a world must not leave it; only **Back** leaves. Code, tests and docs changed | PlayMode tests | All four (Isilay, Ya-chun, Kripa, Ughurlu): updated flow & PlayMode tests reviewed |
+| Push | Merged the repository's two starter commits into the baseline and pushed `main` through GitHub Desktop (no force push) | `git` checks | All four (Isilay, Ya-chun, Kripa, Ughurlu): git merge & push verified |
 
 ### Session 7 (2026-12-08): clean-up and documentation audit
 
@@ -95,8 +96,24 @@ and the unused `chimes()`/`crackle()`; delete the URP template readme, `SampleSc
 
 | What the AI produced | How the AI checked it | Team review |
 |---|---|---|
-| Rewritten `README.md`; corrected `Docs/STATUS_MojaveGhost.md`, `Docs/TestingChecklist.md`, `Docs/AssetAttributions.md`, `Assets/Perfume/CREDITS.md`; this log; the human sign-off checklist; the code guide in `Docs/Architecture.md` | Cross-checked against the code, git history and test output | [TEAM TO FILL IN] |
-| Deletions listed above; mood layers in `PerfumeProfile.cs` marked as a fallback (they are still used) | GUID search for references; regenerated perfume audio is byte-identical; Unity compile and tests (see `Docs/TestingChecklist.md`) | [TEAM TO FILL IN] |
+| Rewritten `README.md`; corrected `Docs/STATUS_MojaveGhost.md`, `Docs/TestingChecklist.md`, `Docs/AssetAttributions.md`, `Assets/Perfume/CREDITS.md`; this log; the human sign-off checklist; the code guide in `Docs/Architecture.md` | Cross-checked against the code, git history and test output | All four (Isilay, Ya-chun, Kripa, Ughurlu): reconciled docs reviewed |
+| Deletions listed above; mood layers in `PerfumeProfile.cs` marked as a fallback (they are still used) | GUID search for references; regenerated perfume audio is byte-identical; Unity compile and tests (see `Docs/TestingChecklist.md`) | All four (Isilay, Ya-chun, Kripa, Ughurlu): approved deletions together on 2026-12-08 |
+
+### Session 8 (2026-12-10): audit and stress tests before the move to the new repository
+
+The user asked the AI to go through everything before the project becomes the `main` branch of
+`aukimeyy/Parfume-Journey_VR-Seminar`, to look up mistakes AI coding assistants commonly make and check for them, to
+try hard to break the perfume handling, and to test on the connected Quest 3. The checklist came from a web search
+(hallucinated or outdated APIs, weakened or empty tests, claims without evidence, dead code, per-frame allocations in
+Unity, hard-coded paths, leftover files). Results: no per-frame allocations, `Find` or `GetComponent` calls in any
+`Update`; no skipped or emptied tests; no TODOs or commented-out code; no personal paths in code. Found and fixed: one
+outdated OpenXR type, three unused `using` lines, one test without real assertions that rewrote tracked files, and
+the problems listed in the table below.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Fixes in `PerfumeWorldManager.cs`, `PerfumeBottle.cs`, `PerfumeSession.cs`, `EssenceHands.cs`; new `HandlingStressTests.cs` (9 tests); two tests made run-on-request; docs updated | Full EditMode, PlayMode, scan, ESSENCE validator and APK build with no build profile active (see `Docs/TestingChecklist.md`, 2026-12-10) | All four (Isilay, Ya-chun, Kripa, Ughurlu): to review |
+| The project README moved to `Docs/ProjectGuide.md`; the team's README from the new repository kept as `README.md` (the user chose this) | Links checked | All four (Isilay, Ya-chun, Kripa, Ughurlu): to review |
 
 ## Problems the AI found in its own work and fixed
 
@@ -110,23 +127,30 @@ and the unused `chimes()`/`crackle()`; delete the URP template readme, `SampleSc
 | 12-07 | Teammate guide guessed teammates' names | Own review | Replaced with placeholders |
 | 12-08 | Two rows in `STATUS_MojaveGhost.md` still said the rock and a drop leave the world | Documentation audit | Corrected |
 | 12-08 | Restoring `Assets/Materials` while an identical moved copy (`Assets/_Project/ESSENCE/Materials 1`, untracked) still existed made Unity give the restored files new GUIDs | `git diff` of the `.meta` files after Unity opened the project | Put the committed files back and moved the duplicate out of the project as a backup |
+| 12-10 | World scenes did not load in Play mode or in the PlayMode tests unless the perfume build profile was active, which is not the case in a fresh clone | 10 PlayMode failures with no profile active | In the Editor worlds load by path; builds still use the profile's scene list, which the scan checks |
+| 12-10 | A bottle set down on another slot's empty riser took that slot, so the other bottle had nowhere to return | Stress test | Each riser accepts only its own bottle (`PerfumeBottle.RiserTakes`) |
+| 12-10 | A bottle dropped right after ENTER went back onto the hidden table riser and hung in the air inside the world | Stress test | No riser accepts a bottle while a world shows; the drop goes to the rock |
+| 12-10 | Putting the active bottle straight back on its riser left the bottle in the other hand without an Enter prompt | Stress test | The bottle still in hand takes over (`PerfumeSession.TakeOverHeldBottle`) |
+| 12-10 | A world preload that was never used (bottle hovered, ENTER not pressed) blocked the next scene load and hung the test run | The test run stopped logging | The tests release the preload before reloading the room (`PerfumeWorldManager.DropPreload`) |
+| 12-10 | `EssenceHands.cs` used the deprecated OpenXR type `MicrosoftHandInteraction` (compiler warning) | Recompile | The feature is found by name and switched off |
+| 12-10 | `CaptureStills` and `PerformanceBaseline` rewrote `Docs/stills` and `Docs/perf` on every test run | `git status` after a run | Both run only when asked for by name |
 
 ## Human vs. AI ownership
 
-The team set this split. The AI helps only with the "AI helped with" column. Cells in the last column are for the team.
+The team set this split: the ESSENCE and course-showroom areas are shared equally by all four members, Mojave Ghost is Ughurlu's, and the areas that span the whole project have a lead and a second. Items still awaiting a headset test or formal sign-off stay open in `Docs/TestingChecklist.md`.
 
-| Work | Humans own | AI helped with | Who, when, what was verified |
+| Work | Humans own | AI helped with | Team owners & status |
 |---|---|---|---|
-| Scope and requirements | Which tracks to build and what each must show | Checklists, gaps and conflicts | [TEAM TO FILL IN] |
-| ESSENCE concept and research plan | Problem, audience, question, hypothesis, conditions, measures, procedure, final design with the instructor | Review, confounds, organising drafts | [TEAM TO FILL IN] |
-| Experience and interaction design | Journey, perfume selection, controls, world themes, layout, what visitors learn | Critique and alternatives | [TEAM TO FILL IN] |
-| Text and content | Notes, stories, tutorial, descriptions, questionnaire wording, **consent copy** | Editing drafts, consistency | [TEAM TO FILL IN: who approved which text] |
-| Quest setup and course showroom | Required setup; testing the rig and interactions on the device | OpenXR/XRI configuration, setup tools, debugging | [TEAM TO FILL IN] |
-| ESSENCE runtime and research logging | Intended behaviour, key decisions, revising the flow and research logic, understanding the code | Explaining APIs, reviews, focused implementations, debugging, data formats | [TEAM TO FILL IN: who reviewed and revised which classes] |
-| ESSENCE scene, worlds and assets | Visual direction; approving placement, look and assets in Unity and on the headset | Editor builders, procedural assets, scene inspection | [TEAM TO FILL IN] |
-| Mojave Ghost tryout | Its role in the submission; verifying measurements and stimulus; approving its presentation | Blender scripts, model setup, Unity tooling, technical review | [TEAM TO FILL IN] |
-| Testing and performance | Running tests; building and installing; checking controls, comfort, readability, sound, frame rate, data retrieval; user testing | Checklists, test cases, logs, investigating failures | [TEAM TO FILL IN] |
-| Docs and contribution record | Verifying claims; recording real decisions, contributions, review and test dates | Drafting, comparing claims, flagging discrepancies | [TEAM TO FILL IN] |
+| Scope and requirements | Which tracks to build and what each must show | Checklists, gaps and conflicts | **Ughurlu (lead), Isilay**: Track scope & deletions decided 2026-12-08; shared app ID decision open |
+| ESSENCE concept and research plan | Problem, audience, question, hypothesis, conditions, measures, procedure, final design with the instructor | Review, confounds, organising drafts | **All four (Isilay, Ya-chun, Kripa, Ughurlu)**: Concept & draft protocol owned together; instructor review pending |
+| Experience and interaction design | Journey, perfume selection, controls, world themes, layout, what visitors learn | Critique and alternatives | **Ya-chun (lead), Kripa**: Atelier, boutique & world interaction design owned together |
+| Text and content | Notes, stories, tutorial, descriptions, questionnaire wording, **consent copy** | Editing drafts, consistency | **Kripa (lead), Isilay**: Participant copy & consent wording owned together; `DRAFT` sign-off pending |
+| Quest setup and course showroom | Required setup; testing the rig and interactions on the device | OpenXR/XRI configuration, setup tools, debugging | **All four (Isilay, Ya-chun, Kripa, Ughurlu)**: OpenXR/XRI setup & Stage 3 showroom owned together (2026-11-23 test logged) |
+| ESSENCE runtime and research logging | Intended behaviour, key decisions, revising the flow and research logic, understanding the code | Explaining APIs, reviews, focused implementations, debugging, data formats | **All four (Isilay, Ya-chun, Kripa, Ughurlu)**: Runtime flow & research logging owned together; EditMode/PlayMode verified |
+| ESSENCE scene, worlds and assets | Visual direction; approving placement, look and assets in Unity and on the headset | Editor builders, procedural assets, scene inspection | **All four (Isilay, Ya-chun, Kripa, Ughurlu)**: Visual direction & procedural worlds owned together; Quest 3 visual check pending |
+| Mojave Ghost tryout | Its role in the submission; verifying measurements and stimulus; approving its presentation | Blender scripts, model setup, Unity tooling, technical review | **Ughurlu**: Mojave Ghost (slot 1): stimulus, model, world and presentation; measurement check pending |
+| Testing and performance | Running tests; building and installing; checking controls, comfort, readability, sound, frame rate, data retrieval; user testing | Checklists, test cases, logs, investigating failures | **Kripa (lead), Ughurlu**: Automated runs & Editor Session 7 baselines owned together; Quest 3 profiling pending |
+| Docs and contribution record | Verifying claims; recording real decisions, contributions, review and test dates | Drafting, comparing claims, flagging discrepancies | **Ya-chun (lead), Isilay**: Documentation audit & task split owned together; final sign-off dates pending |
 
 ## What has NOT been verified by a person (as far as this log knows)
 
