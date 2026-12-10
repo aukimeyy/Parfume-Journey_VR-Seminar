@@ -1,4 +1,7 @@
-# Unity-Warriors: VR Applications in Marketing Research (MGTHN0183, TUM, WS 2026/27)
+# Project guide: Perfume Journey (MGTHN0183, TUM, WS 2026/27)
+
+Repository: [aukimeyy/Parfume-Journey_VR-Seminar](https://github.com/aukimeyy/Parfume-Journey_VR-Seminar). Its `main` branch is the
+group baseline that every teammate starts from. The research design is in the repository's [README](../README.md).
 
 A Unity 6000.3.26f1 project for the Meta Quest 3 (OpenXR, XR Interaction Toolkit 3.3.2, URP). It holds three tracks
 that share one project, one XR rig setup and one set of Quest settings:
@@ -25,13 +28,13 @@ slots for the rest of the group. Pick up a bottle and press **ENTER**: the room 
 A panel at your side switches between the **top**, **heart** and **base** tones. Only **Back to the boutique** takes you
 back; putting the bottle down rests it on the glowing rock, and the world stays.
 
-- **Teammates:** to fill your slot, follow [Docs/AddYourPerfume.md](Docs/AddYourPerfume.md). Never run **Build All**;
+- **Teammates:** to fill your slot, follow [Docs/AddYourPerfume.md](AddYourPerfume.md). Never run **Build All**;
   **6 Build Entrance** is the only rebuild you need.
-- Status, adjustable settings, checks and the bottle trace: [Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md).
-- Performance (Session 7): [Docs/perf/session7.md](Docs/perf/session7.md). Credits: [Assets/Perfume/CREDITS.md](Assets/Perfume/CREDITS.md).
+- Status, adjustable settings, checks and the bottle trace: [Docs/STATUS_MojaveGhost.md](STATUS_MojaveGhost.md).
+- Performance (Session 7): [Docs/perf/session7.md](perf/session7.md). Credits: [Assets/Perfume/CREDITS.md](../Assets/Perfume/CREDITS.md).
 
 Still to verify by the team on a Quest 3: frame rate, comfort, sound and hand tracking (see
-[Docs/TestingChecklist.md](Docs/TestingChecklist.md)).
+[Docs/TestingChecklist.md](TestingChecklist.md)).
 
 ### Try it on a Quest 3
 
@@ -47,9 +50,9 @@ Pick one option.
   1. Install **Unity Hub**. In Unity Hub, install the Editor version **6000.3.26f1**, and tick
      **Android Build Support** with **OpenJDK** and **Android SDK & NDK Tools**. If this version is not offered in
      Unity Hub, get it from Unity's download archive. Other versions may change the project, so use exactly this one.
-  2. Install **GitHub Desktop** and sign in. The repo is private, so you need access from its owner (aukimeyy) first.
+  2. Install **GitHub Desktop** and sign in. If the repo is private, you need access from its owner (aukimeyy) first.
      Choose **File > Clone repository > URL** and paste
-     `https://github.com/aukimeyy/Unity-Warriors_2627WS-Virtual-Reality-Applications-in-Marketing-Research`.
+     `https://github.com/aukimeyy/Parfume-Journey_VR-Seminar.git`.
      After cloning, set **Current Branch** to **`main`**.
   3. In Unity Hub choose **Add > Add project from disk**, then pick the cloned folder. The first time you open it,
      Unity imports everything, which can take 10 to 30 minutes. You don't need Blender; the 3D models are included.
@@ -91,13 +94,13 @@ Inside a world, the panel on your left has TOP, HEART and BASE. For Mojave Ghost
 If you put the bottle down or let it go, it rests on the rock in front of you (after 1 second it floats there) and you
 stay in the world; pick it up again any time. To go back, press **Back to the boutique**. The bottle then returns to its
 place on the table. More details are in
-[Docs/STATUS_MojaveGhost.md](Docs/STATUS_MojaveGhost.md).
+[Docs/STATUS_MojaveGhost.md](STATUS_MojaveGhost.md).
 
 ## Course showroom (Stages 1–3)
 
 `Assets/Scenes/Showroom.unity`: a placeholder room with a table, three products, a button and a socket, built for the
 course's Stage 2/3 tasks. **Tools > Quest Setup** configures the project for Quest, builds the rig and interactions and
-verifies the scene. Its headset test of 2026-11-23 is recorded in [Docs/TestingChecklist.md](Docs/TestingChecklist.md).
+verifies the scene. Its headset test of 2026-11-23 is recorded in [Docs/TestingChecklist.md](TestingChecklist.md).
 The placeholder materials (`Assets/Materials/Placeholder`) and sounds (`Assets/Audio/Placeholder_*.wav`) are used by
 this scene and by ESSENCE's Stage 3 practice table.
 
@@ -116,7 +119,7 @@ protocol and the questionnaire are **drafts** awaiting team and instructor appro
 | Full journey (demo and research) | 4 PlayMode tests pass |
 | Research logging (CSV + JSONL, consent gate, alternating conditions) | 7 EditMode tests pass |
 | Android APK | `Builds/Essence.apk` builds headless (57 MB on 2026-11-23, arm64, OpenXR) |
-| On a real Quest 3 | **Not tested.** See the device checks in [Docs/TestingChecklist.md](Docs/TestingChecklist.md) |
+| On a real Quest 3 | **Not tested.** See the device checks in [Docs/TestingChecklist.md](TestingChecklist.md) |
 
 Quick start: open `Assets/_Project/ESSENCE/Scenes/Essence.unity` and press Play (the XR Device Simulator is in the
 scene). **Tools > ESSENCE > Run All** regenerates data and scene and validates them; note that **Create Demo Data**

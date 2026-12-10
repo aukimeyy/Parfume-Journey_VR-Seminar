@@ -29,7 +29,7 @@ so it checks your perfume instead of an empty slot.
 
 ## Before you start
 
-- Open the project in Unity **6000.3.26f1** (the README explains how to get it).
+- Open the project in Unity **6000.3.26f1** (`Docs/ProjectGuide.md` explains how to get it).
 - Confirm your assigned slot (**Perfume 2** = Isilay, **Perfume 3** = Ya-chun, **Perfume 4** = Kripa).
 - Make your own Git branch (GitHub Desktop: **Current Branch > New Branch**, e.g. `perfume-yourname`). Work there, and
   open a pull request to `main` when your part is ready.
@@ -90,7 +90,7 @@ Name, notes, card text and world changes don't need this step.
 
 - **In the Editor:** open `Assets/Scenes/PerfumeRoom.unity` and press Play. The XR Interaction Simulator lets you
   grab and click with the mouse and keyboard.
-- **On a Quest:** **Tools > Perfume Tryout > 8 Build Quest APK (development)**, then install it as the README
+- **On a Quest:** **Tools > Perfume Tryout > 8 Build Quest APK (development)**, then install it as `Docs/ProjectGuide.md`
   explains.
 - **Checks:** **Tools > Perfume Tryout > 7 Scan for Silent Bugs** should end without `SCAN FAIL`. The automatic
   tests run from **Window > General > Test Runner** (PlayMode, `Perfume.Tests`).
