@@ -13,14 +13,13 @@
 
 This project explores how virtual reality can enhance fragrance discovery through an immersive branded experience.
 
-Using four BYREDO fragrances, we combine virtual environments with physical perfume samples to investigate how scent-environment congruence influences consumer responses.
+Using three BYREDO fragrances, we combine virtual environments with physical perfume samples to investigate how scent-environment congruence influences consumer responses.
 
-The four selected fragrances are:
+The three selected fragrances are:
 
 - **Alto Astral**
 - **Rose of No Man’s Land Absolu**
 - **Mojave Ghost**
-- **Blanche**
 
 Each fragrance is represented by a distinct virtual world inspired by its olfactory identity.
 
@@ -35,7 +34,7 @@ Each fragrance is represented by a distinct virtual world inspired by its olfact
 | Pattern | Branded Event |
 | Key Moment | Smelling a real fragrance sample while being immersed in a matching virtual world |
 | Measure | Purchase intention and sample request behavior |
-| Constraints | Four fragrances, simple interaction, physical scent samples, limited prototype scope, target frame rate of 72 FPS |
+| Constraints | Three fragrances, simple interaction, physical scent samples, limited prototype scope, target frame rate of 72 FPS |
 
 ---
 
@@ -69,14 +68,6 @@ Each fragrance is represented by a distinct virtual world inspired by its olfact
 - **Base notes:** Cedarwood, Magnolia, Musk, Vetiver
 - **Proposed VR world:** Desert World
 - **Visual direction:** Desert landscape, warm sand tones, dry nature, sunset-like ambience
-
-#### 4. Blanche
-- **Type:** Eau de Parfum
-- **Top notes:** Aldehydes, White Rose, Pink Pepper
-- **Heart notes:** Peony, Neroli, Violet
-- **Base notes:** Blonde Woods, Musk, Sandalwood
-- **Proposed VR world:** Clean White Linen World
-- **Visual direction:** Sunlit white linen drying in a soft breeze, white flowers, pale wood, bright airy light, calm and pure atmosphere
 
 ---
 
@@ -116,7 +107,6 @@ Examples:
 - Alto Astral → Tropical world
 - Rose of No Man’s Land Absolu → Rose garden world
 - Mojave Ghost → Desert world
-- Blanche → Clean white linen world
 
 ### Condition B – Neutral Environment
 Participants experience the same fragrance in a neutral virtual showroom without fragrance-specific environmental cues.
@@ -198,11 +188,10 @@ Hand tracking loss and recovery events will be logged.
 The participant enters a premium BYREDO-inspired virtual boutique.
 
 ### Beat 2 – Selection
-The participant sees the available fragrances and chooses one of the four options:
+The participant sees the available fragrances and chooses one of the three options:
 - Alto Astral
 - Rose of No Man’s Land Absolu
 - Mojave Ghost
-- Blanche
 
 ### Beat 3 – Immersion
 The environment transforms into the selected fragrance world.
@@ -244,8 +233,8 @@ Yes. Marketers can decide whether to present fragrances in neutral settings or i
 
 ### Included
 - BYREDO-inspired virtual boutique
-- Four virtual fragrance choices
-- Four fragrance-inspired world concepts
+- Three virtual fragrance choices
+- Three fragrance-inspired world concepts
 - One neutral control environment
 - Physical fragrance sampling
 - Basic interaction
@@ -257,7 +246,7 @@ Yes. Marketers can decide whether to present fragrances in neutral settings or i
 - Full virtual checkout
 - Multiplayer features
 - Complex avatars
-- Large fragrance catalog beyond the selected four
+- Large fragrance catalog beyond the selected three
 - Advanced personalization
 
 ---
@@ -265,7 +254,7 @@ Yes. Marketers can decide whether to present fragrances in neutral settings or i
 ## 13. Implementation Status
 
 - [x] Brand selected
-- [x] Four fragrances selected
+- [x] Three fragrances selected
 - [x] Experience concept defined
 - [x] Research question drafted
 - [x] Hypothesis drafted
@@ -288,7 +277,6 @@ Yes. Marketers can decide whether to present fragrances in neutral settings or i
 - BYREDO Alto Astral
 - BYREDO Rose of No Man’s Land Absolu
 - BYREDO Mojave Ghost
-- BYREDO Blanche
 
 ### Course Material
 - TUM – Session 5: The Marketing Experience
