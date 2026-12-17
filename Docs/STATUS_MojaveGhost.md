@@ -1,5 +1,11 @@
 # Mojave Ghost tryout: status
 
+**Phase 2, in progress (2026-12-17).** Done and committed locally: the bottle glass fix, and the blockout of the new rocky
+Mojave (simple shapes, baked light for dawn, midday and sunset). Pictures: `Docs/review/2026-12-18/phase2/blockout/`, numbers:
+`Docs/perf/phase2_blockout_2026-12-17.md`. EditMode 49/49, PlayMode 37 passed and 10 skipped on purpose, scan passed. **Waiting for Ughurlu to approve the blockout before real
+assets go in.** Still to do for this step: an APK with the new world (the one in `Builds/` is from Phase 1), the AI log, and the
+rest of this file, which still describes the old desert.
+
 **Handoff, 2026-12-17.** Branch `ughurlu/mojave-steps` (local, not pushed), on top of the group baseline on `main`. Phase 0
 (baseline) and Phase 1 (one world at a time, start panel, session file) are done; everything below was checked in the Editor
 only. **Nothing from Phase 1 has run on a Quest yet.** Next: the headset checklist below, then Phase 2 (environment, assets,
