@@ -141,6 +141,25 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ Mojave Ghost bottle (and its empty twin)
 
+    [MenuItem(k_Menu + "4b Update Bottle Glass", priority = 41)]
+    public static void UpdateGlass()
+    {
+        GlassMaterial();
+        AssetDatabase.SaveAssets();
+        Summary("Bottle glass");
+    }
+
+    /// <summary>The glass of every bottle. <c>BottleVisibilityTests</c> checks that it never disappears.</summary>
+    static Material GlassMaterial()
+    {
+        var glass = new Material(Shader.Find("Perfume/Glass"));
+        glass.SetColor("_Tint", new Color(0.62f, 0.66f, 0.55f, 0.2f));
+        glass.SetColor("_EdgeTint", new Color(0.2f, 0.25f, 0.18f, 0.55f));
+        glass.SetTexture("_ReflCube", ReflectionCube());
+        glass.renderQueue = 3010;
+        return SaveAsset(glass, $"{k_Materials}/MG_Glass.mat");
+    }
+
     static GameObject BuildBottle(string prefabPath, bool empty)
     {
         var model = AssetDatabase.LoadAssetAtPath<GameObject>(k_ModelBottle);
@@ -157,13 +176,7 @@ public static partial class PerfumeSetup
         if (label.bounds.center.z > 0f)
             modelGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
-        var cube = ReflectionCube();
-        var glass = new Material(Shader.Find("Perfume/Glass"));
-        glass.SetColor("_Tint", new Color(0.93f, 0.95f, 0.91f, 0.07f));
-        glass.SetColor("_EdgeTint", new Color(0x87 / 255f, 0x90 / 255f, 0x5F / 255f, 0.55f));
-        glass.SetTexture("_ReflCube", cube);
-        glass.renderQueue = 3010;
-        glass = SaveAsset(glass, $"{k_Materials}/MG_Glass.mat");
+        var glass = GlassMaterial();
         var liquid = PetalMaterial("MG_Liquid", new Color(0xF3 / 255f, 0xEF / 255f, 0xD6 / 255f, 0.25f), GroupNever, null, 0.2f, queueOffset: 0);
         var cap = DissolveMaterial("MG_Cap", new Color(0.039f, 0.039f, 0.039f), 0.95f, GroupNever, specular: 1f, reflectivity: 0.35f);
         var metal = DissolveMaterial("MG_Metal", new Color(0.35f, 0.36f, 0.37f), 0.85f, GroupNever, specular: 0.9f, reflectivity: 0.95f);

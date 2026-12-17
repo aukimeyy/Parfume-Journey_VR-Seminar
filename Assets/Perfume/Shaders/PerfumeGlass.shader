@@ -1,12 +1,13 @@
-// Clear soda-lime glass for the bottle: transparent, a fresnel rim, an olive tint that grows on
-// grazing edges and in the thick base slab, one highlight and reflections from a fixed cubemap.
+// Clear soda-lime glass for the bottle: an olive-grey body that is never fully clear, a darker rim and
+// base slab, one highlight and reflections from a fixed cubemap. Premultiplied alpha: reflections and the
+// highlight keep their full strength where the glass itself is clear, so no angle makes it vanish.
 // No refraction or grab pass (Quest budget). Never dissolves.
 Shader "Perfume/Glass"
 {
     Properties
     {
-        _Tint ("Clear Tint", Color) = (0.93,0.95,0.91,0.08)
-        _EdgeTint ("Edge Tint (thick glass)", Color) = (0.53,0.565,0.373,0.55)
+        _Tint ("Body (alpha: opacity seen face-on)", Color) = (0.62,0.66,0.55,0.2)
+        _EdgeTint ("Edge Tint (thick glass)", Color) = (0.2,0.25,0.18,0.55)
         _Smoothness ("Smoothness", Range(0,1)) = 0.95
         [NoScaleOffset] _ReflCube ("Reflection Cubemap", Cube) = "black" {}
         _Reflectivity ("Reflectivity", Range(0,1)) = 0.6
@@ -20,7 +21,7 @@ Shader "Perfume/Glass"
             Tags { "LightMode"="UniversalForward" }
             ZWrite Off
             Cull Back
-            Blend SrcAlpha OneMinusSrcAlpha
+            Blend One OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -60,11 +61,13 @@ Shader "Perfume/Glass"
                 float4 tint = lerp(_Tint, _EdgeTint, edge);
                 Light main = GetMainLight();
                 float shininess = exp2(10.0 * _Smoothness + 1.0);
-                float spec = pow(saturate(dot(n, normalize(main.direction + viewDir))), shininess) * _Smoothness;
-                float3 refl = SAMPLE_TEXTURECUBE(_ReflCube, sampler_ReflCube, reflect(-viewDir, n)).rgb;
-                float3 color = tint.rgb * (SampleSH(n) + main.color * 0.4) + refl * _Reflectivity * (0.08 + 0.92 * fresnel) + main.color * spec;
-                float alpha = saturate(tint.a + fresnel * 0.35 + spec);
-                color = MixFog(color, i.fog);
+                float3 spec = main.color * pow(saturate(dot(n, normalize(main.direction + viewDir))), shininess) * _Smoothness;
+                float mirror = _Reflectivity * (0.08 + 0.92 * fresnel);
+                float3 refl = SAMPLE_TEXTURECUBE(_ReflCube, sampler_ReflCube, reflect(-viewDir, n)).rgb * mirror;
+                float3 body = tint.rgb * (SampleSH(n) + main.color * 0.4);
+                float alpha = saturate(tint.a + mirror * 0.5);
+                float3 color = body * tint.a + refl + spec;
+                color = MixFogColor(color, unity_FogColor.rgb * alpha, i.fog);
                 return half4(color, alpha);
             }
             ENDHLSL
