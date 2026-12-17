@@ -86,6 +86,7 @@ namespace Perfume
             m_Consent.onClick.AddListener(() => SetConsent(!m_ConsentSigned));
             m_Yes.onClick.AddListener(Confirm);
             m_Change.onClick.AddListener(ShowEntry);
+            m_Manager.Started += Close;
             m_Panel.gameObject.SetActive(true);
             ShowEntry();
         }
@@ -184,12 +185,9 @@ namespace Perfume
         void Confirm()
         {
             if (!m_Manager.Begin(m_Typed, m_Code, m_ConsentSigned, out var message))
-            {
                 m_CheckMessage.text = message;
-                return;
-            }
-
-            m_Panel.gameObject.SetActive(false);
         }
+
+        void Close() => m_Panel.gameObject.SetActive(false);
     }
 }

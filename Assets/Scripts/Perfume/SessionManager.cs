@@ -32,6 +32,8 @@ namespace Perfume
         public float WorldTime { get; private set; }
         public WorldEntry World { get; private set; }
         public bool Running => World != null;
+        /// <summary>The visit has started; the start panel closes.</summary>
+        public event System.Action Started;
         public bool Ended => m_Session.Ended;
 
         void Awake()
@@ -83,6 +85,7 @@ namespace Perfume
             m_Session.AssignedWorld = world.scenePath;
             m_Worlds.Open(world.scenePath);
             StartCoroutine(WarmUpShaders());
+            Started?.Invoke();
             return true;
         }
 
