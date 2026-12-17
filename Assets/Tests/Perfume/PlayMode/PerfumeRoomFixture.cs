@@ -39,6 +39,10 @@ namespace Perfume.Tests
             yield return SceneManager.LoadSceneAsync("PerfumeRoom");
 #endif
             yield return null;
+            // The start panel hides the bottles until a personal ID is confirmed.
+            var idPanel = Object.FindFirstObjectByType<ParticipantIdPanel>();
+            if (idPanel != null)
+                Assert.IsTrue(idPanel.Submit("T01"), "start panel refused the test ID");
             m_Session = Object.FindFirstObjectByType<PerfumeSession>();
             m_Worlds = Object.FindFirstObjectByType<PerfumeWorldManager>();
             m_Menu = Object.FindFirstObjectByType<PerfumeMenu>();

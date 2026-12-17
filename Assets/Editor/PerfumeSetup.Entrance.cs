@@ -78,6 +78,7 @@ public static partial class PerfumeSetup
 
         var worldReturn = BuildWorldReturn(systems.transform);
         BuildMenu(systems.transform, session);
+        BuildStudy(systems.transform, session);
 
         var lights = room.GetComponentsInChildren<Light>(true);
         Set(worlds, "m_EntranceRoots", new Object[] { room.transform, table });
