@@ -21,6 +21,8 @@ Shader "Perfume/Desert"
         _NoiseScale ("Dissolve Noise Scale", Float) = 7
         [HDR] _EmissionColor ("Emission", Color) = (0,0,0,1)
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+        [Toggle(_ALPHATEST)] _AlphaTest ("Cut-out plant photo (alpha)", Float) = 0
+        [Toggle] _AlphaToMask ("Soft cut-out edges with MSAA (alpha to coverage)", Float) = 0
     }
     SubShader
     {
@@ -30,6 +32,7 @@ Shader "Perfume/Desert"
             Name "ForwardLit"
             Tags { "LightMode"="UniversalForward" }
             Cull [_Cull]
+            AlphaToMask [_AlphaToMask]
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -37,6 +40,7 @@ Shader "Perfume/Desert"
             #pragma multi_compile_instancing
             #pragma shader_feature_local _GROUND
             #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local _ALPHATEST
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "PerfumeCommon.hlsl"
@@ -90,7 +94,15 @@ Shader "Perfume/Desert"
                 UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 PerfumeDissolveClip(_Group, i.positionWS, _NoiseScale);
-                float3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+                half4 photo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                float3 albedo = photo.rgb * _BaseColor.rgb;
+                #if defined(_ALPHATEST)
+                // A sharp edge one pixel wide, which MSAA turns into soft coverage (alpha to coverage).
+                float alpha = saturate((photo.a - 0.5) / max(fwidth(photo.a), 0.0001) + 0.5);
+                clip(alpha - 0.02);
+                #else
+                float alpha = 1.0;
+                #endif
                 #if defined(_GROUND)
                 half4 baked = SAMPLE_TEXTURE2D(_LightMap, sampler_LightMap, (i.positionWS.xz - _LightArea.xy) / _LightArea.z + 0.5);
                 albedo *= i.color.rgb;
@@ -115,7 +127,7 @@ Shader "Perfume/Desert"
                 float3 ambient = SampleSH(n) * (0.8 + 0.3 * n.y) + sun.color * float3(0.14, 0.11, 0.08) * (0.5 - 0.5 * n.y);
                 float3 color = albedo * (sun.color * direct + ambient * baked.a) + _EmissionColor.rgb;
                 color = MixFog(color, i.fog);
-                return half4(PerfumeHaze(color, _Group), 1);
+                return half4(PerfumeHaze(color, _Group), alpha);
             }
             ENDHLSL
         }

@@ -42,6 +42,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _AlphaTest: 0
+    - _AlphaToMask: 0
     - _BumpScale: 1
     - _Cull: 2
     - _Ground: 0

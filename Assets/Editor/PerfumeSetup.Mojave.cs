@@ -351,6 +351,22 @@ public static partial class PerfumeSetup
             m_Triangles.AddRange(shape.triangles.Select(t => t + start));
         }
 
+        /// <summary>A photo of a plant on a card standing at <paramref name="foot"/>, turned to face the standing spot.</summary>
+        public void AddCard(Vector3 foot, float width, float height, PlantCard card, bool mirror)
+        {
+            var start = m_Vertices.Count;
+            var facing = new Vector3(-foot.x, 0f, -foot.z).normalized;
+            var right = Vector3.Cross(facing, Vector3.up);
+            var pivot = mirror ? 1f - card.Foot : card.Foot;
+            Vector3 left = foot - right * width * pivot, across = right * width, up = Vector3.up * height;
+            m_Vertices.AddRange(new[] { left, left + across, left + up, left + across + up });
+            // Lit like the ground under it: the photo already holds the plant's own shading.
+            m_Normals.AddRange(Enumerable.Repeat(Vector3.up, 4));
+            float u0 = mirror ? card.Uv.z : card.Uv.x, u1 = mirror ? card.Uv.x : card.Uv.z;
+            m_Uvs.AddRange(new[] { new Vector2(u0, card.Uv.y), new Vector2(u1, card.Uv.y), new Vector2(u0, card.Uv.w), new Vector2(u1, card.Uv.w) });
+            m_Triangles.AddRange(new[] { start, start + 2, start + 1, start + 1, start + 2, start + 3 });
+        }
+
         public bool IsEmpty => m_Triangles.Count == 0;
 
         public Mesh ToMesh(string name)
@@ -445,6 +461,54 @@ public static partial class PerfumeSetup
     }
 
     const string k_RockModels = Root + "/Models/Mojave";
+
+    /// <summary>Where a plant photo sits on T_Mojave_Plants (u0, v0, u1, v1), its width over height, and where across it the foot stands.</summary>
+    readonly struct PlantCard
+    {
+        public readonly Vector4 Uv;
+        public readonly float Aspect, Foot;
+
+        public PlantCard(float u0, float v0, float u1, float v1, float aspect, float foot)
+        {
+            Uv = new Vector4(u0, v0, u1, v1);
+            Aspect = aspect;
+            Foot = foot;
+        }
+    }
+
+    // From Tools/Blender/make_plant_cards.py (its plant_cards.json), cut out of National Park Service photos (public domain).
+    static readonly PlantCard s_JoshuaCard = new PlantCard(0f, 0f, 0.5f, 0.8774f, 0.57f, 0.2419f);
+    static readonly PlantCard s_CreosoteCard = new PlantCard(0.5225f, 0f, 0.9775f, 0.5f, 0.91f, 0.5f);
+    static readonly PlantCard s_JuniperCard = new PlantCard(0.5f, 0.5f, 1f, 0.7832f, 1.766f, 0.5f);
+
+    static bool HasCard(Kind kind) => kind is Kind.Joshua or Kind.Creosote or Kind.FarCreosote or Kind.Juniper;
+
+    static void AddPlantCard(Pile cards, Spot s, int index)
+    {
+        var foot = new Vector3(s.At.x, MojaveHeight(s.At.x, s.At.y) - 0.05f, s.At.y);
+        var mirror = index % 2 == 1;
+        switch (s.Kind)
+        {
+            case Kind.Joshua:
+            {
+                var height = s.Size.y * 1.15f;
+                cards.AddCard(foot, height * s_JoshuaCard.Aspect, height, s_JoshuaCard, mirror);
+                break;
+            }
+            case Kind.Juniper:
+            {
+                var width = s.Size.x * 1.2f;
+                cards.AddCard(foot, width, width / s_JuniperCard.Aspect, s_JuniperCard, mirror);
+                break;
+            }
+            default:
+            {
+                var width = s.Size.x * 1.15f;
+                cards.AddCard(foot, width, width / s_CreosoteCard.Aspect, s_CreosoteCard, mirror);
+                break;
+            }
+        }
+    }
 
     static void AddRock(Pile rocks, Rocks models, Spot s, int index)
     {
@@ -633,7 +697,7 @@ public static partial class PerfumeSetup
     // ------------------------------------------------------------------ Building and baking
 
     /// <summary>A texture made by Tools/Blender/slim_polyhaven_rocks.py, imported for the Quest.</summary>
-    static Texture2D MojaveTexture(string name, bool normal = false, bool colour = true, int size = 1024, bool clamp = false)
+    static Texture2D MojaveTexture(string name, bool normal = false, bool colour = true, int size = 1024, bool clamp = false, bool cutOut = false)
     {
         var path = $"{k_Textures}/Mojave/{name}.png";
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -642,6 +706,10 @@ public static partial class PerfumeSetup
         importer.mipmapEnabled = true;
         importer.wrapMode = clamp ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
         importer.maxTextureSize = size;
+        // A cut-out keeps the same share of the plant in every mipmap, so far plants do not thin away.
+        importer.alphaIsTransparency = cutOut;
+        importer.mipMapsPreserveCoverage = cutOut;
+        importer.alphaTestReferenceValue = 0.5f;
         var android = importer.GetPlatformTextureSettings("Android");
         android.overridden = true;
         android.maxTextureSize = size;
@@ -723,22 +791,33 @@ public static partial class PerfumeSetup
         var layout = MojaveLayout();
         var quarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var rockQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
+        var cardQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
+        // The plants shown as photo cards still cast their shadows while baking, through their simple shapes.
+        var shadowShapes = new Pile();
         for (var i = 0; i < layout.Count; i++)
         {
             var quarter = (Mathf.RoundToInt(Mathf.Atan2(layout[i].At.x, layout[i].At.y) / (0.5f * Mathf.PI)) + 4) % 4;
             if (layout[i].Kind is Kind.Face or Kind.Boulder or Kind.Cobble)
                 AddRock(rockQuarters[quarter], rockModels, layout[i], i);
+            else if (HasCard(layout[i].Kind))
+            {
+                AddPlantCard(cardQuarters[quarter], layout[i], i);
+                AddSpot(shadowShapes, shapes, layout[i], i);
+            }
             else
                 AddSpot(quarters[quarter], shapes, layout[i], i);
         }
 
         var meshes = new List<(string name, Mesh mesh)>();
         var rockMeshes = new List<(string name, Mesh mesh)>();
+        var cardMeshes = new List<(string name, Mesh mesh)>();
         for (var i = 0; i < 4; i++)
         {
             var side = new[] { "Front", "Right", "Behind", "Left" }[i];
             meshes.Add(($"Plants {side}", quarters[i].ToMesh($"Mojave_Landscape_{i}")));
             rockMeshes.Add(($"Rocks {side}", rockQuarters[i].ToMesh($"Mojave_Rocks_{i}")));
+            if (!cardQuarters[i].IsEmpty)
+                cardMeshes.Add(($"Plant Photos {side}", cardQuarters[i].ToMesh($"Mojave_PlantCards_{i}")));
         }
 
         var slabMesh = SlabMesh();
@@ -766,6 +845,7 @@ public static partial class PerfumeSetup
         foreach (var (_, mesh) in meshes.Concat(rockMeshes))
             Blocker(mesh);
         Blocker(slabMesh);
+        Blocker(shadowShapes.ToMesh("Mojave_PlantShadows"));
         var land = Blocker(ground);
         var range = Blocker(mountains);
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -777,6 +857,8 @@ public static partial class PerfumeSetup
         foreach (var (_, mesh) in meshes.Concat(rockMeshes))
             BakeIntoVertices(mesh, Matrix4x4.identity, suns, 1.5f);
         BakeIntoVertices(slabMesh, Matrix4x4.identity, suns, 1.5f);
+        foreach (var (_, mesh) in cardMeshes)
+            mesh.colors = Enumerable.Repeat(new Color(1f, 1f, 1f, 0.9f), mesh.vertexCount).ToArray();
         var groundLight = BakeGround("T_Mojave_GroundLight", land, s_BakedCentre, k_BakedSize, 1024, suns);
         foreach (var mesh in still)
         {
@@ -799,6 +881,14 @@ public static partial class PerfumeSetup
             normals: MojaveTexture("T_Mojave_Rocks_Normal", normal: true, size: 2048, clamp: true));
         foreach (var (name, mesh) in rockMeshes)
             Part(name, props, SaveMesh(mesh), rockMaterial, Vector3.zero, isStatic: false);
+        var plantMaterial = DesertMaterial("M_Mojave_PlantPhotos", GroupWorld, MojaveTexture("T_Mojave_Plants", size: 2048, clamp: true, cutOut: true));
+        plantMaterial.EnableKeyword("_ALPHATEST");
+        plantMaterial.SetFloat("_AlphaTest", 1f);
+        plantMaterial.SetFloat("_AlphaToMask", 1f);
+        plantMaterial.SetFloat("_Cull", 0f);
+        EditorUtility.SetDirty(plantMaterial);
+        foreach (var (name, mesh) in cardMeshes)
+            Part(name, props, SaveMesh(mesh), plantMaterial, Vector3.zero, isStatic: false);
         var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse"), normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true));
         Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = slabMesh;
 
