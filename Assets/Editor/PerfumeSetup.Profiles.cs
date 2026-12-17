@@ -77,6 +77,53 @@ public static partial class PerfumeSetup
 
     static Color C(float r, float g, float b, float a = 1f) => new Color(r, g, b, a);
 
+    [MenuItem(k_Menu + "3c Reset Mojave Ghost Tones (sky, sun, air)", priority = 32)]
+    public static void ResetMojaveTones()
+    {
+        var profile = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath);
+        profile.worldLayers = MojaveTones();
+        EditorUtility.SetDirty(profile);
+        AssetDatabase.SaveAssets();
+        Note("Mojave Ghost tones", "set", "dawn, midday, sunset");
+        Summary("Mojave Ghost tones");
+    }
+
+    /// <summary>
+    /// Dawn, midday and sunset. The visitor looks north: the sun rises on their right, stands behind them at
+    /// midday and sets on their left, so the mountains ahead catch the light. The baked shadows use these
+    /// directions: after changing a sun, run "5a Build Mojave Ghost World".
+    /// </summary>
+    static WorldLayer[] MojaveTones() => new[]
+    {
+        new WorldLayer
+        {
+            label = "Top", spawnGroup = "Top",
+            skyTop = Hex("#5C7CA6"), skyHorizon = Hex("#D9B7B4"), skyGround = Hex("#8F8480"), stars = 0f,
+            sunColor = C(1f, 0.62f, 0.5f), sunIntensity = 1.05f, sunPitch = 7f, sunYaw = 122f,
+            ambientColor = C(0.42f, 0.49f, 0.63f), fogColor = C(0.72f, 0.67f, 0.72f), fogStart = 15f, fogEnd = 2600f,
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.84f, 0.88f, 0.28f), speed = 0.05f, size = 0.14f, rate = 9f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
+            ambientClip = Clip("Mojave_Dawn"), ambientVolume = 0.42f, sparkleClip = Clip("Mojave_Birds"), sparkleVolume = 0.22f,
+        },
+        new WorldLayer
+        {
+            label = "Heart", spawnGroup = "Heart",
+            skyTop = Hex("#2F62B4"), skyHorizon = Hex("#B4D0E6"), skyGround = Hex("#B3A693"), stars = 0f,
+            sunColor = C(1f, 0.96f, 0.88f), sunIntensity = 1.2f, sunPitch = 47f, sunYaw = 200f,
+            ambientColor = C(0.5f, 0.56f, 0.66f), fogColor = C(0.71f, 0.8f, 0.88f), fogStart = 60f, fogEnd = 3800f,
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(0.96f, 0.93f, 1f, 0.7f), speed = 0.04f, size = 0.012f, rate = 26f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
+            ambientClip = Clip("Mojave_Midday"), ambientVolume = 0.4f, sparkleClip = Clip("Mojave_Bees"), sparkleVolume = 0.16f,
+        },
+        new WorldLayer
+        {
+            label = "Base", spawnGroup = "Base",
+            skyTop = Hex("#4D6096"), skyHorizon = Hex("#F2A968"), skyGround = Hex("#6E5750"), stars = 0f,
+            sunColor = C(1f, 0.64f, 0.36f), sunIntensity = 1.35f, sunPitch = 11f, sunYaw = -70f,
+            ambientColor = C(0.42f, 0.42f, 0.52f), fogColor = C(0.84f, 0.61f, 0.48f), fogStart = 25f, fogEnd = 2600f,
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.6f, 0.25f), speed = 0.1f, size = 0.016f, rate = 18f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
+            ambientClip = Clip("Mojave_Dusk"), ambientVolume = 0.48f, sparkleClip = Clip("Mojave_Crickets"), sparkleVolume = 0.2f,
+        },
+    };
+
     static PerfumeProfile MojaveGhost()
     {
         var p = ScriptableObject.CreateInstance<PerfumeProfile>();
@@ -95,39 +142,7 @@ public static partial class PerfumeSetup
         p.heart = neutral;
         p.@base = neutral;
 
-        p.worldLayers = new[]
-        {
-            // Dawn: ghost flowers open, nesberries on a flat stone, ambrette pods; low pink musky haze.
-            new WorldLayer
-            {
-                label = "Top", spawnGroup = "Top",
-                skyTop = Hex("#F6D7C3"), skyHorizon = Hex("#F3B9A0"), skyGround = Hex("#C9A28C"), stars = 0f,
-                sunColor = C(1f, 0.74f, 0.55f), sunIntensity = 0.75f, sunPitch = 8f, sunYaw = 55f,
-                ambientColor = C(0.6f, 0.62f, 0.72f), fogColor = C(0.95f, 0.78f, 0.7f), fogStart = 12f, fogEnd = 150f,
-                particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.84f, 0.88f, 0.28f), speed = 0.05f, size = 0.14f, rate = 9f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
-                ambientClip = Clip("Mojave_Dawn"), ambientVolume = 0.42f, sparkleClip = Clip("Mojave_Birds"), sparkleVolume = 0.22f,
-            },
-            // Midday (soft): violets and a magnolia branch among the ghost flowers, a sandalwood log by the rock.
-            new WorldLayer
-            {
-                label = "Heart", spawnGroup = "Heart",
-                skyTop = Hex("#CFE0F0"), skyHorizon = C(0.93f, 0.93f, 0.91f), skyGround = C(0.86f, 0.8f, 0.72f), stars = 0f,
-                sunColor = C(1f, 0.96f, 0.86f), sunIntensity = 1f, sunPitch = 55f, sunYaw = 15f,
-                ambientColor = C(0.7f, 0.72f, 0.76f), fogColor = C(0.88f, 0.9f, 0.92f), fogStart = 30f, fogEnd = 220f,
-                particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(0.96f, 0.93f, 1f, 0.7f), speed = 0.04f, size = 0.012f, rate = 26f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
-                ambientClip = Clip("Mojave_Midday"), ambientVolume = 0.4f, sparkleClip = Clip("Mojave_Bees"), sparkleVolume = 0.16f,
-            },
-            // Sunset into dusk: a small cedar and cedar logs, warm glow, first stars; slow amber embers.
-            new WorldLayer
-            {
-                label = "Base", spawnGroup = "Base",
-                skyTop = Hex("#7A5A8C"), skyHorizon = Hex("#F2A35E"), skyGround = C(0.36f, 0.26f, 0.26f), stars = 0.75f,
-                sunColor = C(1f, 0.55f, 0.25f), sunIntensity = 0.7f, sunPitch = 3f, sunYaw = -55f,
-                ambientColor = C(0.46f, 0.38f, 0.46f), fogColor = C(0.78f, 0.52f, 0.42f), fogStart = 10f, fogEnd = 140f,
-                particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.6f, 0.25f), speed = 0.1f, size = 0.016f, rate = 18f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
-                ambientClip = Clip("Mojave_Dusk"), ambientVolume = 0.48f, sparkleClip = Clip("Mojave_Crickets"), sparkleVolume = 0.2f,
-            },
-        };
+        p.worldLayers = MojaveTones();
 
         p.ingredients = new[]
         {

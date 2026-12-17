@@ -6,6 +6,8 @@
 // _PerfumeReveal: x/y/z = Top/Heart/Base spawn groups revealed (0 hidden, 1 shown).
 float4 _PerfumeDissolve;
 float4 _PerfumeReveal;
+// _PerfumeTone: how much of each tone (dawn, midday, sunset) is showing; set by WorldRig, adds up to 1.
+float4 _PerfumeTone;
 float4 _PerfumeHazeColor;
 float4 _PerfumeHead; // xyz: the visitor's head (centre eye), set by PerfumeWorldManager
 float _PerfumeBloom;
@@ -28,13 +30,25 @@ float PerfumeNoise(float3 x)
                      lerp(PerfumeHash(i + float3(0, 1, 1)), PerfumeHash(i + float3(1, 1, 1)), f.x), f.y), f.z);
 }
 
-// Group: 0 entrance, 1 world, 2/3/4 world Top/Heart/Base spawn group, 9 never dissolves.
+float3 PerfumeToneWeights()
+{
+    // Before a world sets it (Scene view), show dawn.
+    return dot(_PerfumeTone.xyz, 1.0) < 0.01 ? float3(1, 0, 0) : _PerfumeTone.xyz;
+}
+
+// Group: 0 entrance, 1 world, 2/3/4 world Top/Heart/Base spawn group (stays once shown), 5/6/7 shown only
+// during Top/Heart/Base, 9 never dissolves.
 float PerfumeDissolveAmount(float group)
 {
     if (group > 8.5) return 0.0;
     if (group < 0.5) return _PerfumeDissolve.x;
     float world = _PerfumeDissolve.y;
     if (group < 1.5) return world;
+    if (group > 4.5)
+    {
+        float3 tone = PerfumeToneWeights();
+        return max(world, 1.0 - (group < 5.5 ? tone.x : (group < 6.5 ? tone.y : tone.z)));
+    }
     float reveal = group < 2.5 ? _PerfumeReveal.x : (group < 3.5 ? _PerfumeReveal.y : _PerfumeReveal.z);
     return max(world, 1.0 - reveal);
 }

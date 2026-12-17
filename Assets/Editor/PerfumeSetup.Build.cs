@@ -378,7 +378,7 @@ public static partial class PerfumeSetup
                     // A world fresh from the template has empty groups; that is allowed but worth a note.
                     if (rs.Length == 0)
                         Debug.LogWarning($"[Perfume] {name}: spawn group {g} is empty (fill it in the world scene).");
-                    report(rs.All(r => r.sharedMaterials.All(m => Mathf.Approximately(m.GetFloat("_Group"), want))), $"{name}: spawn group {g} content uses its own reveal group");
+                    report(rs.All(r => r.sharedMaterials.All(m => Mathf.Approximately(m.GetFloat("_Group"), want) || Mathf.Approximately(m.GetFloat("_Group"), GroupOnlyTop + g))), $"{name}: spawn group {g} content uses its own reveal group (stays, or shows only during its tone)");
                 }
             }
 

@@ -116,7 +116,7 @@ namespace Perfume
         {
             if (ActiveProfile == null || Rig == null)
                 return;
-            Rig.SetLayer(ActiveProfile.World(layer), seconds);
+            Rig.SetLayer(ActiveProfile.World(layer), layer, seconds);
             // Earlier layers stay: the world fills up as the scent develops.
             for (var i = 0; i < 3; i++)
                 m_RevealTarget[i] = i <= layer ? 1f : 0f;

@@ -263,7 +263,7 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ Perfume shaders
 
-    public const int GroupEntrance = 0, GroupWorld = 1, GroupTop = 2, GroupHeart = 3, GroupBase = 4, GroupNever = 9;
+    public const int GroupEntrance = 0, GroupWorld = 1, GroupTop = 2, GroupHeart = 3, GroupBase = 4, GroupOnlyTop = 5, GroupNever = 9;
 
     /// <summary>A Perfume/Dissolve Lit material (simple lit, dissolves with its group).</summary>
     static Material DissolveMaterial(string name, Color color, float smoothness, int group, Color? emission = null, Texture map = null,
@@ -440,75 +440,5 @@ public static partial class PerfumeSetup
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         return SaveMesh(mesh);
-    }
-
-    /// <summary>
-    /// Combines the given renderers into one mesh per material (world space), so a field of plants costs
-    /// one draw per material. Optionally stores each source's head centre in UV2 (x, z) and UV3 (y).
-    /// </summary>
-    static Mesh CombineByMaterial(string name, IList<MeshRenderer> renderers, Transform space, out Material[] materials, System.Func<MeshRenderer, Vector3?> bloomCentre = null)
-    {
-        var byMaterial = new Dictionary<Material, List<CombineInstance>>();
-        var centres = new Dictionary<Material, List<(Mesh mesh, Vector3 centre)>>();
-        var toLocal = space.worldToLocalMatrix;
-        foreach (var r in renderers)
-        {
-            var filter = r.GetComponent<MeshFilter>();
-            if (filter == null || filter.sharedMesh == null)
-                continue;
-            var mats = r.sharedMaterials;
-            for (var sub = 0; sub < filter.sharedMesh.subMeshCount; sub++)
-            {
-                var mat = mats[Mathf.Min(sub, mats.Length - 1)];
-                if (!byMaterial.TryGetValue(mat, out var list))
-                {
-                    list = new List<CombineInstance>();
-                    byMaterial[mat] = list;
-                    centres[mat] = new List<(Mesh, Vector3)>();
-                }
-
-                var part = new Mesh();
-                var source = filter.sharedMesh;
-                part.SetVertices(source.vertices);
-                part.SetNormals(source.normals);
-                part.SetUVs(0, source.uv);
-                part.SetTriangles(source.GetTriangles(sub), 0);
-                var matrix = toLocal * r.transform.localToWorldMatrix;
-                var centre = bloomCentre?.Invoke(r);
-                if (centre.HasValue)
-                {
-                    var c = toLocal.MultiplyPoint3x4(centre.Value);
-                    var count = part.vertexCount;
-                    var uv2 = new List<Vector2>(count);
-                    var uv3 = new List<Vector2>(count);
-                    for (var k = 0; k < count; k++)
-                    {
-                        uv2.Add(new Vector2(c.x, c.z));
-                        uv3.Add(new Vector2(c.y, 0f));
-                    }
-
-                    part.SetUVs(1, uv2);
-                    part.SetUVs(2, uv3);
-                }
-
-                list.Add(new CombineInstance { mesh = part, transform = matrix });
-            }
-        }
-
-        var subMeshes = new List<CombineInstance>();
-        var matList = new List<Material>();
-        foreach (var kv in byMaterial)
-        {
-            var merged = new Mesh { indexFormat = IndexFormat.UInt32 };
-            merged.CombineMeshes(kv.Value.ToArray(), true, true);
-            subMeshes.Add(new CombineInstance { mesh = merged, transform = Matrix4x4.identity });
-            matList.Add(kv.Key);
-        }
-
-        var result = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
-        result.CombineMeshes(subMeshes.ToArray(), false, false);
-        result.RecalculateBounds();
-        materials = matList.ToArray();
-        return result;
     }
 }

@@ -36,6 +36,12 @@ Shader "Perfume/Sky"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
+                // Always the farthest thing, however far away the mountains stand.
+                #if UNITY_REVERSED_Z
+                o.positionCS.z = o.positionCS.w * 1e-6;
+                #else
+                o.positionCS.z = o.positionCS.w * (1.0 - 1e-6);
+                #endif
                 o.dir = normalize(v.positionOS.xyz);
                 return o;
             }

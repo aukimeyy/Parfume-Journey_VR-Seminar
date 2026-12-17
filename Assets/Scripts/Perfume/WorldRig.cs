@@ -13,6 +13,7 @@ namespace Perfume
         static readonly int s_Horizon = Shader.PropertyToID("_HorizonColor");
         static readonly int s_Ground = Shader.PropertyToID("_GroundColor");
         static readonly int s_Stars = Shader.PropertyToID("_Stars");
+        static readonly int s_Tone = Shader.PropertyToID("_PerfumeTone");
 
         [SerializeField] Light m_Sun;
         [SerializeField] Renderer m_Sky;
@@ -36,15 +37,19 @@ namespace Perfume
             public Color top, horizon, ground, sun, ambient, fog;
             public float stars, intensity, fogStart, fogEnd;
             public Quaternion sunRotation;
+            /// <summary>How much of each tone shows: the baked light and the still life follow it.</summary>
+            public Vector3 tone;
 
-            public static Look From(WorldLayer l) => new Look
+            public static Look From(WorldLayer l, int index) => new Look
             {
+                tone = new Vector3(index == 0 ? 1f : 0f, index == 1 ? 1f : 0f, index == 2 ? 1f : 0f),
                 top = l.skyTop, horizon = l.skyHorizon, ground = l.skyGround, stars = l.stars, sun = l.sunColor, intensity = l.sunIntensity,
                 sunRotation = Quaternion.Euler(l.sunPitch, l.sunYaw + 180f, 0f), ambient = l.ambientColor, fog = l.fogColor, fogStart = l.fogStart, fogEnd = l.fogEnd,
             };
 
             public static Look Lerp(in Look a, in Look b, float t) => new Look
             {
+                tone = Vector3.Lerp(a.tone, b.tone, t),
                 top = Color.Lerp(a.top, b.top, t), horizon = Color.Lerp(a.horizon, b.horizon, t), ground = Color.Lerp(a.ground, b.ground, t),
                 stars = Mathf.Lerp(a.stars, b.stars, t), sun = Color.Lerp(a.sun, b.sun, t), intensity = Mathf.Lerp(a.intensity, b.intensity, t),
                 sunRotation = Quaternion.Slerp(a.sunRotation, b.sunRotation, t), ambient = Color.Lerp(a.ambient, b.ambient, t), fog = Color.Lerp(a.fog, b.fog, t),
@@ -89,24 +94,25 @@ namespace Perfume
         }
 
         /// <summary>
-        /// Blends to <paramref name="layer"/> over <paramref name="seconds"/>. The first call starts from the
+        /// Blends to <paramref name="layer"/> (0 top, 1 heart, 2 base: <paramref name="index"/>) over <paramref name="seconds"/>. The first call starts from the
         /// current fog and ambient light (the entrance), so the transition into the world is one blend.
         /// </summary>
-        public void SetLayer(WorldLayer layer, float seconds)
+        public void SetLayer(WorldLayer layer, int index, float seconds)
         {
             if (layer == null)
                 return;
 
             if (!m_HasLook)
             {
-                m_Now = Look.From(layer);
+                m_Now = Look.From(layer, index);
                 m_Now.ambient = RenderSettings.ambientLight;
                 m_Now.fog = RenderSettings.fogColor;
                 m_HasLook = true;
+                Shader.SetGlobalVector(s_Tone, m_Now.tone);
             }
 
             m_From = m_Now;
-            m_To = Look.From(layer);
+            m_To = Look.From(layer, index);
             m_Duration = Mathf.Max(0.05f, seconds);
             m_Blend = 0f;
             m_Particles.Retarget(layer.particles);
@@ -179,6 +185,7 @@ namespace Perfume
                 m_Sun.transform.rotation = look.sunRotation;
             }
 
+            Shader.SetGlobalVector(s_Tone, look.tone);
             RenderSettings.ambientLight = look.ambient;
             RenderSettings.fogColor = look.fog;
             RenderSettings.fogStartDistance = look.fogStart;

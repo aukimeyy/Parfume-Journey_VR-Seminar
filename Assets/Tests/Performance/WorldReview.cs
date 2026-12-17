@@ -251,6 +251,52 @@ namespace Performance.Tests
         }
 
         /// <summary>
+        /// One sheet per tone from the standing spot, with the bottle on the rock: ahead and right above, behind and
+        /// left below. And one close look at the rock and what lies around the bottle.
+        /// </summary>
+        [UnityTest, Explicit("Writes pictures; run by name"), Timeout(1800000)]
+        public IEnumerator Photograph_MojaveGhost()
+        {
+            var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
+            Directory.CreateDirectory(folder);
+            yield return Begin();
+            var session = Object.FindFirstObjectByType<PerfumeSession>();
+            Assert.IsTrue(m_Visit.Begin("T01", 2, true, out var message), message);
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
+            Grab(session.Assigned);
+            yield return Frames(10);
+            session.Enter();
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld && SceneManager.sceneCount == 2, "the world, alone with Core");
+            m_Interactor.interactionManager.SelectExit((IXRSelectInteractor)m_Interactor, session.Assigned.GetComponent<XRGrabInteractable>());
+            yield return WaitFor(() => session.Assigned.IsAway, "the rock");
+            m_Camera.fieldOfView = 80f;
+            m_Frame = new Texture2D(k_Width, k_Height, TextureFormat.RGBA32, false);
+            var sheet = new Texture2D(2 * k_Width, 2 * k_Height, TextureFormat.RGBA32, false);
+            for (var tone = 0; tone < 3; tone++)
+            {
+                session.ChooseLayer(tone);
+                yield return Seconds(4f);
+                for (var i = 0; i < 4; i++)
+                {
+                    (m_Yaw, m_Pitch) = (i * 90f, 5f);
+                    yield return Seconds(0.2f);
+                    Capture();
+                    sheet.SetPixels32(i % 2 * k_Width, (1 - i / 2) * k_Height, k_Width, k_Height, m_Frame.GetPixels32());
+                }
+
+                File.WriteAllBytes(Path.Combine(folder, $"views_{k_ToneFiles[tone]}.jpg"), sheet.EncodeToJPG(85));
+                (m_Yaw, m_Pitch) = (0f, 36f);
+                m_Camera.fieldOfView = 62f;
+                yield return Seconds(0.2f);
+                Capture();
+                Shoot(folder, $"rock_{k_ToneFiles[tone]}");
+                m_Camera.fieldOfView = 80f;
+            }
+
+            Object.Destroy(sheet);
+        }
+
+        /// <summary>
         /// A made-up visit at normal speed, for a look at the session file: every event that exists so far.
         /// (While a video is recorded, game time and real time differ, so that file would mislead.)
         /// </summary>
