@@ -44,3 +44,6 @@ Thumbs.db
 
 # Temporary scenes the Unity Test Runner leaves behind when a run is interrupted
 /[Aa]ssets/InitTestScene*.unity*
+
+# Review recordings are large; the stills next to them are committed
+Docs/review/**/*.mp4

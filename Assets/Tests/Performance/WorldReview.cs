@@ -1,0 +1,348 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using NUnit.Framework;
+using Perfume;
+using Unity.Profiling;
+using Unity.XR.CoreUtils;
+using UnityEditor.Media;
+using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using Object = UnityEngine.Object;
+using PerfumeBottle = Perfume.PerfumeBottle;
+
+namespace Performance.Tests
+{
+    /// <summary>
+    /// Reviews one fragrance world without a headset: what each tone costs to draw from the visitor's standing
+    /// spot, and an MP4 and stills of the whole visit. Runs by name only. Where the results go is set with
+    /// environment variables: PERFUME_PERF_REPORT (a .md file) and PERFUME_REVIEW_DIR (a folder).
+    /// </summary>
+    [Category("Performance")]
+    public class WorldReview
+    {
+        const string k_Room = "Assets/Scenes/PerfumeRoom.unity";
+        const string k_Apk = "Builds/PerfumeTryout.apk";
+        const int k_WarnDrawCalls = 150;
+        const int k_WarnTriangles = 150000;
+        const int k_Width = 1280, k_Height = 960, k_Fps = 30;
+        const float k_EyeHeight = 1.6f;
+        static readonly string[] k_Tones = { "dawn / TOP", "midday / HEART", "sunset / BASE" };
+        static readonly string[] k_ToneFiles = { "tone_1_dawn", "tone_2_midday", "tone_3_sunset" };
+
+        Camera m_Camera;
+        RenderTexture m_Target;
+        Texture2D m_Frame;
+        MediaEncoder m_Encoder;
+        Transform m_Hand;
+        XRDirectInteractor m_Interactor;
+        float m_Yaw, m_Pitch = 8f;
+
+        static string Setting(string name, string fallback)
+        {
+            var value = Environment.GetEnvironmentVariable(name);
+            return string.IsNullOrEmpty(value) ? fallback : value;
+        }
+
+        [UnityTearDown]
+        public IEnumerator End()
+        {
+            Time.captureFramerate = 0;
+            m_Encoder?.Dispose();
+            m_Encoder = null;
+            if (m_Camera != null)
+                m_Camera.targetTexture = null;
+            if (m_Target != null)
+                Object.Destroy(m_Target);
+            if (m_Frame != null)
+                Object.Destroy(m_Frame);
+            var worlds = Object.FindFirstObjectByType<PerfumeWorldManager>();
+            if (worlds != null)
+                yield return worlds.DropPreload();
+        }
+
+        // ---------- cost per tone ----------
+
+        [UnityTest, Explicit("Writes a report; run by name")]
+        public IEnumerator Measure_MojaveGhost()
+        {
+            yield return Begin();
+            Object.FindFirstObjectByType<ParticipantIdPanel>().Submit("T01");
+            var session = Object.FindFirstObjectByType<PerfumeSession>();
+            var bottle = Find("Mojave Ghost");
+            yield return null;
+            Grab(bottle);
+            yield return Frames(10);
+            session.Enter();
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
+
+            var names = new[] { "Draw Calls Count", "Batches Count", "SetPass Calls Count", "Triangles Count", "Vertices Count" };
+            var recorders = names.Select(n => ProfilerRecorder.StartNew(ProfilerCategory.Render, n)).ToArray();
+            Assert.IsTrue(recorders.All(r => r.Valid), "The render counters are not available in this Editor.");
+            var rows = new StringBuilder();
+            var warnings = 0;
+            try
+            {
+                for (var tone = 0; tone < 3; tone++)
+                {
+                    session.ChooseLayer(tone);
+                    yield return Seconds(4f);
+                    foreach (var yaw in new[] { 0f, 90f, 180f, 270f })
+                    {
+                        var max = new long[names.Length];
+                        m_Yaw = yaw;
+                        for (var frame = 0; frame < 33; frame++)
+                        {
+                            Aim();
+                            yield return null;
+                            for (var i = 0; frame >= 3 && i < max.Length; i++)
+                                max[i] = Math.Max(max[i], recorders[i].LastValue);
+                        }
+
+                        Assert.Greater(max[0], 0, "Nothing was drawn, so the numbers would be meaningless.");
+                        var over = max[0] > k_WarnDrawCalls || max[3] > k_WarnTriangles;
+                        warnings += over ? 1 : 0;
+                        rows.AppendLine(string.Format(CultureInfo.InvariantCulture, "| {0} | {1:0}° | {2:N0} | {3:N0} | {4:N0} | {5:N0} | {6:N0} | {7} |",
+                            k_Tones[tone], yaw, max[0], max[1], max[2], max[3], max[4], over ? "**over**" : "ok"));
+                    }
+                }
+            }
+            finally
+            {
+                foreach (var recorder in recorders)
+                    recorder.Dispose();
+            }
+
+            WriteReport(rows.ToString(), warnings, SceneTextures());
+        }
+
+        static void WriteReport(string rows, int warnings, List<(string name, string size, string format, long bytes)> textures)
+        {
+            var path = Setting("PERFUME_PERF_REPORT", "Docs/perf/mojave_latest.md");
+            var md = new StringBuilder();
+            md.AppendLine("# Mojave Ghost: what each tone costs to draw");
+            md.AppendLine();
+            md.AppendLine($"Written by `Assets/Tests/Performance/WorldReview.cs` on {DateTime.Now:yyyy-MM-dd}, Unity {Application.unityVersion}, in the Editor on a Mac " +
+                          $"({SystemInfo.graphicsDeviceType}). The camera stands at the visitor's start point, {k_EyeHeight.ToString(CultureInfo.InvariantCulture)} m high and 8° down, with the bottle in hand. " +
+                          "Each number is the highest of 30 frames, for one eye. These are counts, not speed: **they say nothing about the Quest's frame rate.**");
+            md.AppendLine();
+            md.AppendLine($"Team warning levels: {k_WarnDrawCalls} draw calls, {k_WarnTriangles:N0} triangles. **Views over a level: {warnings}.**");
+            md.AppendLine();
+            md.AppendLine("| Tone | Direction | Draw calls | Batches | SetPass | Triangles | Vertices | Level |");
+            md.AppendLine("|---|---|---|---|---|---|---|---|");
+            md.Append(rows);
+            md.AppendLine();
+            md.AppendLine("## Memory and size");
+            md.AppendLine();
+            md.AppendLine($"- **Textures on everything loaded** (showroom, bottles, menus and world; with mipmaps, in the format of the active build target): " +
+                          $"{Mb(textures.Sum(t => t.bytes))} MB in {textures.Count} textures.");
+            md.AppendLine(File.Exists(k_Apk)
+                ? $"- **APK:** {Mb(new FileInfo(k_Apk).Length)} MB, development build of {File.GetLastWriteTime(k_Apk):yyyy-MM-dd}."
+                : "- **APK:** not built.");
+            md.AppendLine();
+            md.AppendLine("| Largest textures | Size | Format | MB |");
+            md.AppendLine("|---|---|---|---|");
+            foreach (var t in textures.Take(8))
+                md.AppendLine($"| {t.name} | {t.size} | {t.format} | {Mb(t.bytes)} |");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, md.ToString().Replace("\r\n", "\n"));
+            Debug.Log($"[Review] Written to {path}");
+        }
+
+        static string Mb(long bytes) => (bytes / 1048576.0).ToString("0.0", CultureInfo.InvariantCulture);
+
+        /// <summary>Every texture used by a material, image or text in the loaded scenes, largest first.</summary>
+        static List<(string name, string size, string format, long bytes)> SceneTextures()
+        {
+            var found = new HashSet<Texture>();
+            foreach (var renderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                foreach (var material in renderer.sharedMaterials.Where(m => m != null))
+                {
+                    foreach (var id in material.GetTexturePropertyNameIDs())
+                        found.Add(material.GetTexture(id));
+                }
+            }
+
+            foreach (var graphic in Object.FindObjectsByType<UnityEngine.UI.Graphic>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                found.Add(graphic.mainTexture);
+            found.RemoveWhere(t => t == null);
+            return found.Select(t =>
+            {
+                var faces = t is Cubemap ? 6 : 1;
+                var bytes = faces * (long)GraphicsFormatUtility.ComputeMipChainSize(t.width, t.height, t.graphicsFormat, t.mipmapCount);
+                return (t.name, $"{t.width}×{t.height}", t.graphicsFormat.ToString(), bytes);
+            }).OrderByDescending(t => t.bytes).ToList();
+        }
+
+        // ---------- video and stills ----------
+
+        [UnityTest, Explicit("Writes an MP4 and stills; run by name"), Timeout(1800000)]
+        public IEnumerator Record_MojaveGhostVisit()
+        {
+            var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
+            Directory.CreateDirectory(folder);
+            yield return Begin();
+            StartVideo(Path.Combine(folder, "visit.mp4"));
+            var session = Object.FindFirstObjectByType<PerfumeSession>();
+            var menu = Object.FindFirstObjectByType<PerfumeMenu>();
+            var panel = Object.FindFirstObjectByType<ParticipantIdPanel>();
+
+            yield return Film(1.5f);
+            foreach (var key in "T01")
+            {
+                panel.Type(key);
+                yield return Film(0.4f);
+            }
+
+            Shoot(folder, "start_panel");
+            panel.Confirm();
+            yield return Film(1.5f);
+            var bottle = Find("Mojave Ghost");
+            yield return Film(1.5f, -25f, 22f);
+            Shoot(folder, "showroom");
+            Grab(bottle);
+            yield return Film(2f, 0f, 10f);
+            Shoot(folder, "enter_prompt");
+            menu.EnterButton.onClick.Invoke();
+            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Entering, "the dissolve");
+            yield return Film(session.Worlds.EnterSeconds * 0.45f);
+            Shoot(folder, "dissolve_half");
+            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
+            for (var tone = 0; tone < 3; tone++)
+            {
+                if (tone > 0)
+                    menu.ToneButton(tone).onClick.Invoke();
+                yield return Film(3f, 0f, 6f);
+                Shoot(folder, k_ToneFiles[tone]);
+                yield return Film(2f, 45f, 14f);
+                yield return Film(3f, -45f, 14f);
+            }
+
+            menu.LeaveButton.onClick.Invoke();
+            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the boutique");
+            yield return Film(1.5f, 0f, 14f);
+        }
+
+        void StartVideo(string path)
+        {
+            File.Delete(path);
+            Time.captureFramerate = k_Fps;
+            m_Frame = new Texture2D(k_Width, k_Height, TextureFormat.RGBA32, false);
+            m_Encoder = new MediaEncoder(path, new VideoTrackEncoderAttributes(new H264EncoderAttributes
+            {
+                gopSize = k_Fps, numConsecutiveBFrames = 0, profile = UnityEditor.VideoEncodingProfile.H264High,
+            })
+            {
+                frameRate = new MediaRational(k_Fps), width = k_Width, height = k_Height, targetBitRate = 3000000,
+            });
+        }
+
+        /// <summary>Films for some seconds while the view turns smoothly to the given direction.</summary>
+        IEnumerator Film(float seconds, float? yaw = null, float? pitch = null)
+        {
+            float fromYaw = m_Yaw, fromPitch = m_Pitch;
+            var frames = Mathf.Max(1, Mathf.RoundToInt(seconds * k_Fps));
+            for (var i = 1; i <= frames; i++)
+            {
+                var t = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, i / (frames * 0.7f)));
+                m_Yaw = Mathf.Lerp(fromYaw, yaw ?? fromYaw, t);
+                m_Pitch = Mathf.Lerp(fromPitch, pitch ?? fromPitch, t);
+                yield return FilmFrame();
+            }
+        }
+
+        IEnumerator FilmUntil(Func<bool> done, string what)
+        {
+            for (var i = 0; i < 20 * k_Fps && !done(); i++)
+                yield return FilmFrame();
+            Assert.IsTrue(done(), $"timed out waiting for {what}");
+        }
+
+        IEnumerator FilmFrame()
+        {
+            Aim();
+            yield return null;
+            Capture();
+            Assert.IsTrue(m_Encoder.AddFrame(m_Frame), "the video encoder refused a frame");
+        }
+
+        void Capture()
+        {
+            m_Camera.Render();
+            RenderTexture.active = m_Target;
+            m_Frame.ReadPixels(new Rect(0, 0, k_Width, k_Height), 0, 0);
+            m_Frame.Apply();
+            RenderTexture.active = null;
+        }
+
+        void Shoot(string folder, string name) => File.WriteAllBytes(Path.Combine(folder, name + ".jpg"), m_Frame.EncodeToJPG(88));
+
+        // ---------- shared ----------
+
+        IEnumerator Begin()
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(k_Room, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return Frames(5);
+            // Without a headset nothing tracks the camera, so the review aims it.
+            m_Camera = Object.FindFirstObjectByType<XROrigin>().Camera;
+            foreach (var behaviour in m_Camera.GetComponents<Behaviour>().Where(b => b.GetType().Name.Contains("TrackedPoseDriver")))
+                behaviour.enabled = false;
+            m_Target = new RenderTexture(k_Width, k_Height, 24);
+            m_Camera.targetTexture = m_Target;
+            m_Hand = new GameObject("Review Hand").transform;
+            m_Hand.gameObject.AddComponent<SphereCollider>().isTrigger = true;
+            m_Interactor = m_Hand.gameObject.AddComponent<XRDirectInteractor>();
+            Aim();
+            yield return Frames(3);
+        }
+
+        /// <summary>Points the view and keeps the stand-in hand in front of it, low and to the right.</summary>
+        void Aim()
+        {
+            var turn = Quaternion.Euler(0f, m_Yaw, 0f);
+            m_Camera.transform.SetPositionAndRotation(Vector3.up * k_EyeHeight, Quaternion.Euler(m_Pitch, m_Yaw, 0f));
+            m_Hand.SetPositionAndRotation(Vector3.up * k_EyeHeight + turn * new Vector3(0.16f, -0.24f, 0.42f), turn);
+        }
+
+        static PerfumeBottle Find(string displayName) =>
+            Object.FindObjectsByType<PerfumeBottle>(FindObjectsSortMode.None).First(b => b.Profile != null && b.Profile.displayName == displayName);
+
+        void Grab(PerfumeBottle bottle) =>
+            Object.FindFirstObjectByType<XRInteractionManager>().SelectEnter((IXRSelectInteractor)m_Interactor, bottle.GetComponent<XRGrabInteractable>());
+
+        static IEnumerator Frames(int count)
+        {
+            for (var i = 0; i < count; i++)
+                yield return null;
+        }
+
+        IEnumerator Seconds(float seconds)
+        {
+            for (var t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                Aim();
+                yield return null;
+            }
+        }
+
+        static IEnumerator WaitFor(Func<bool> done, string what)
+        {
+            var end = Time.realtimeSinceStartup + 20f;
+            while (!done() && Time.realtimeSinceStartup < end)
+                yield return null;
+            Assert.IsTrue(done(), $"timed out waiting for {what}");
+        }
+    }
+}
+#endif
