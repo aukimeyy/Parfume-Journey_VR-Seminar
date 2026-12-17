@@ -1,14 +1,20 @@
 // Surface of a landscape whose light was baked by "5a Build Mojave Ghost World": one sun without realtime
 // shadows. The baked light has the sun's shadow at dawn, midday and sunset in R, G and B and soft shading in A;
 // _PerfumeTone blends between them. Objects carry it in their vertex colours, the ground in a texture seen from above
-// (its vertex colours are its tint instead).
+// (its vertex colours are its tint instead, and its second UV says how much is sand and bare stone, for the detail
+// photos tiled over it). Rocks and the slab may use a normal map.
 Shader "Perfume/Desert"
 {
     Properties
     {
         _BaseColor ("Base Color", Color) = (1,1,1,1)
         _BaseMap ("Base Map", 2D) = "white" {}
+        [Toggle(_NORMALMAP)] _UseNormalMap ("Normal map", Float) = 0
+        [NoScaleOffset][Normal] _BumpMap ("Normal Map", 2D) = "bump" {}
+        _BumpScale ("Normal Strength", Float) = 1
         [Toggle(_GROUND)] _Ground ("Ground (light from the texture)", Float) = 0
+        [NoScaleOffset] _DetailMap ("Ground detail: gravel, sand, stone (grey 0.5 = none)", 2D) = "grey" {}
+        _DetailTiling ("Ground detail size: near (m), far (m), far share", Vector) = (1.6, 7, 0.35, 0)
         [NoScaleOffset] _LightMap ("Baked light of the ground", 2D) = "white" {}
         _LightArea ("Baked area: centre x, centre z, size (m)", Vector) = (0,0,48,0)
         _Group ("Dissolve Group (1 world, 5-7 only at dawn, midday, sunset)", Float) = 1
@@ -30,15 +36,18 @@ Shader "Perfume/Desert"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #pragma shader_feature_local _GROUND
+            #pragma shader_feature_local _NORMALMAP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float4 _BaseColor; float4 _BaseMap_ST; float4 _LightArea; float4 _EmissionColor; float _Group; float _NoiseScale;
+                float4 _BaseColor; float4 _BaseMap_ST; float4 _LightArea; float4 _EmissionColor; float4 _DetailTiling; float _Group; float _NoiseScale; float _BumpScale;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
-            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+            TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap);
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; float2 uv : TEXCOORD0; float2 mix : TEXCOORD1; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -47,6 +56,12 @@ Shader "Perfume/Desert"
                 float2 uv : TEXCOORD2;
                 float fog : TEXCOORD3;
                 half4 color : TEXCOORD4;
+                #if defined(_NORMALMAP)
+                float4 tangentWS : TEXCOORD5;
+                #endif
+                #if defined(_GROUND)
+                float2 mix : TEXCOORD6;
+                #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -62,6 +77,12 @@ Shader "Perfume/Desert"
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 o.color = v.color;
+                #if defined(_NORMALMAP)
+                o.tangentWS = float4(TransformObjectToWorldDir(v.tangentOS.xyz), v.tangentOS.w * GetOddNegativeScale());
+                #endif
+                #if defined(_GROUND)
+                o.mix = v.mix;
+                #endif
                 return o;
             }
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
@@ -73,10 +94,21 @@ Shader "Perfume/Desert"
                 #if defined(_GROUND)
                 half4 baked = SAMPLE_TEXTURE2D(_LightMap, sampler_LightMap, (i.positionWS.xz - _LightArea.xy) / _LightArea.z + 0.5);
                 albedo *= i.color.rgb;
+                // Gravel, sand and stone photos as greyscale around 0.5, at two sizes so the tiling does not show.
+                float2 xz = i.positionWS.xz;
+                float3 detail = lerp(SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, xz / _DetailTiling.x).rgb,
+                                     SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, xz / _DetailTiling.y).rgb, _DetailTiling.z);
+                float3 share = float3(saturate(1.0 - i.mix.x - i.mix.y), i.mix.x, i.mix.y);
+                albedo *= 2.0 * dot(detail, share);
                 #else
                 half4 baked = i.color;
                 #endif
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
+                #if defined(_NORMALMAP)
+                float3 bent = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
+                float3 t = normalize(i.tangentWS.xyz);
+                n = normalize(TransformTangentToWorld(bent, half3x3(t, cross(n, t) * i.tangentWS.w, n)));
+                #endif
                 Light sun = GetMainLight();
                 float direct = saturate(dot(n, sun.direction)) * dot(baked.rgb, PerfumeToneWeights());
                 // Sky light from above, and a little sunlight thrown back up by the ground.

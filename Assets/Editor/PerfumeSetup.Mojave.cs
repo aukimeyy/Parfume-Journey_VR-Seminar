@@ -125,15 +125,27 @@ public static partial class PerfumeSetup
         return Mathf.Lerp(land, land * 0.6f - 0.75f + ripples, WashBed(x, z)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_FlatRadius, k_FlatRadius + 0.45f, r));
     }
 
+    /// <summary>The bare sandstone of the ledge: in front of and around the visitor, gravel creeping in from behind.</summary>
+    static float LedgeStone(float x, float z)
+    {
+        var r = Mathf.Sqrt(x * x + z * z);
+        return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6.9f, 6f, r + (Mathf.PerlinNoise(x * 0.5f, z * 0.5f + 60f) - 0.5f) * 3f - Mathf.Min(0f, z) * 0.45f));
+    }
+
+    /// <summary>How much of the ground is sand (x) and bare stone (y); the rest is gravel. Picks the detail photo.</summary>
+    static Vector2 MojaveShares(float x, float z)
+    {
+        var sand = WashBed(x, z);
+        return new Vector2(sand, LedgeStone(x, z) * (1f - sand));
+    }
+
     static Color MojaveTint(float x, float z)
     {
         var r = Mathf.Sqrt(x * x + z * z);
         Color gravel = Hex("#978A7B").linear, sand = Hex("#C6B699").linear, stone = Hex("#AB9A85").linear, far = Hex("#8B7F70").linear;
         var patches = Mathf.PerlinNoise(x * 0.23f + 12f, z * 0.23f + 4f);
         var land = Color.Lerp(gravel * 0.85f, gravel * 1.12f, patches);
-        // The ledge: bare sandstone in front and around the visitor, gravel creeping in from behind.
-        var ledge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6.9f, 6f, r + (Mathf.PerlinNoise(x * 0.5f, z * 0.5f + 60f) - 0.5f) * 3f - Mathf.Min(0f, z) * 0.45f));
-        land = Color.Lerp(land, stone * (0.92f + 0.16f * Mathf.PerlinNoise(x * 1.3f, z * 1.3f)), ledge);
+        land = Color.Lerp(land, stone * (0.92f + 0.16f * Mathf.PerlinNoise(x * 1.3f, z * 1.3f)), LedgeStone(x, z));
         land = Color.Lerp(land, far, Mathf.InverseLerp(25f, 90f, r));
         return Color.Lerp(land, sand, WashBed(x, z));
     }
@@ -146,7 +158,7 @@ public static partial class PerfumeSetup
             radii.Add(r);
         for (var r = radii[radii.Count - 1] * 1.05f; r < 1000f; r *= 1.16f)
             radii.Add(r);
-        return PolarMesh("Mojave_Ground", radii, segs, MojaveHeight, MojaveTint);
+        return PolarMesh("Mojave_Ground", radii, segs, MojaveHeight, MojaveTint, shares: MojaveShares);
     }
 
     /// <summary>The ring of mountains 600 to 940 m away: tall and dark ahead, where the wash leads, low elsewhere.</summary>
@@ -168,7 +180,7 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>A disc (or ring) of rings and spokes around the visitor, shaped and tinted by functions of x and z.</summary>
-    static Mesh PolarMesh(string name, List<float> radii, int segs, System.Func<float, float, float> height, System.Func<float, float, Color> tint, bool closed = true)
+    static Mesh PolarMesh(string name, List<float> radii, int segs, System.Func<float, float, float> height, System.Func<float, float, Color> tint, bool closed = true, System.Func<float, float, Vector2> shares = null)
     {
         var verts = new List<Vector3>();
         var uvs = new List<Vector2>();
@@ -208,6 +220,8 @@ public static partial class PerfumeSetup
         mesh.SetTriangles(tris, 0);
         if (tint != null)
             mesh.SetColors(verts.Select(v => tint(v.x, v.z)).ToList());
+        if (shares != null)
+            mesh.SetUVs(1, verts.Select(v => shares(v.x, v.z)).ToList());
         mesh.RecalculateNormals();
         // The first and last spoke are the same place: give them one normal, or a seam shows.
         var normals = mesh.normals;
@@ -307,6 +321,7 @@ public static partial class PerfumeSetup
     {
         readonly List<Vector3> m_Vertices = new List<Vector3>(), m_Normals = new List<Vector3>();
         readonly List<Vector2> m_Uvs = new List<Vector2>();
+        readonly List<Vector4> m_Tangents = new List<Vector4>();
         readonly List<int> m_Triangles = new List<int>();
 
         public void Add(Mesh shape, Matrix4x4 place, int colour)
@@ -319,6 +334,23 @@ public static partial class PerfumeSetup
             m_Triangles.AddRange(shape.triangles.Select(t => t + start));
         }
 
+        /// <summary>A textured model with its own UVs and tangents (for the normal map).</summary>
+        public void AddTextured(Mesh shape, Matrix4x4 place)
+        {
+            var start = m_Vertices.Count;
+            var turn = place.inverse.transpose;
+            var mirror = place.determinant < 0f ? -1f : 1f;
+            m_Vertices.AddRange(shape.vertices.Select(v => place.MultiplyPoint3x4(v)));
+            m_Normals.AddRange(shape.normals.Select(n => turn.MultiplyVector(n).normalized));
+            m_Uvs.AddRange(shape.uv);
+            m_Tangents.AddRange(shape.tangents.Select(t =>
+            {
+                var d = place.MultiplyVector(new Vector3(t.x, t.y, t.z)).normalized;
+                return new Vector4(d.x, d.y, d.z, t.w * mirror);
+            }));
+            m_Triangles.AddRange(shape.triangles.Select(t => t + start));
+        }
+
         public bool IsEmpty => m_Triangles.Count == 0;
 
         public Mesh ToMesh(string name)
@@ -327,6 +359,8 @@ public static partial class PerfumeSetup
             mesh.SetVertices(m_Vertices);
             mesh.SetNormals(m_Normals);
             mesh.SetUVs(0, m_Uvs);
+            if (m_Tangents.Count == m_Vertices.Count)
+                mesh.SetTangents(m_Tangents);
             mesh.SetTriangles(m_Triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
@@ -380,14 +414,66 @@ public static partial class PerfumeSetup
 
     sealed class Shapes
     {
-        public readonly Mesh[] Rocks = Enumerable.Range(1, 5).Select(i => Lump(12, 7, 0.3f, i)).ToArray();
-        public readonly Mesh[] Faces = Enumerable.Range(6, 4).Select(i => Lump(26, 16, 0.34f, i)).ToArray();
+        public readonly Mesh Barrel = Lump(12, 7, 0.3f, 1);
         public readonly Mesh[] Bushes = Enumerable.Range(11, 3).Select(i => Lump(10, 6, 0.4f, i)).ToArray();
         public readonly Mesh Small = Lump(6, 4, 0.2f, 21), Tiny = Lump(5, 3, 0.1f, 22), Round = Lump(16, 10, 0f, 1);
         public readonly Mesh Stem = Cone(7, 0.75f), Spike = Cone(3, 0f);
     }
 
     static Matrix4x4 Place(Vector3 at, Quaternion turn, Vector3 size) => Matrix4x4.TRS(at, turn, size);
+
+    /// <summary>
+    /// The Poly Haven rocks (CC0), slimmed by Tools/Blender/slim_polyhaven_rocks.py: two levels of detail each, all on
+    /// one texture sheet. A rock face, a pale boulder, a dark volcanic boulder, four cobbles.
+    /// </summary>
+    sealed class Rocks
+    {
+        public readonly Mesh[] Face, Boulder, Dark;
+        public readonly Mesh[][] Cobbles;
+
+        public Rocks()
+        {
+            Mesh[] Load(string model, string lod) => AssetDatabase.LoadAllAssetsAtPath($"{k_RockModels}/{model}.fbx").OfType<Mesh>()
+                .Where(m => m.name.EndsWith(lod)).OrderBy(m => m.name).ToArray();
+            Face = Load("namaqualand_cliff_01", "_LOD0");
+            Boulder = new[] { Load("namaqualand_boulder_04", "_LOD0")[0], Load("namaqualand_boulder_04", "_LOD1")[0] };
+            Dark = new[] { Load("namaqualand_boulder_05", "_LOD0")[0], Load("namaqualand_boulder_05", "_LOD1")[0] };
+            Cobbles = new[] { Load("namaqualand_rocks_01", "_LOD0"), Load("namaqualand_rocks_01", "_LOD1") };
+            if (Face.Length != 1 || Cobbles[0].Length != 4 || Cobbles[1].Length != 4 || Face.Concat(Boulder).Concat(Dark).Any(m => m.tangents.Length != m.vertexCount))
+                throw new System.InvalidOperationException($"The rock models in {k_RockModels} are missing or have no tangents.");
+        }
+    }
+
+    const string k_RockModels = Root + "/Models/Mojave";
+
+    static void AddRock(Pile rocks, Rocks models, Spot s, int index)
+    {
+        var ground = new Vector3(s.At.x, MojaveHeight(s.At.x, s.At.y), s.At.y);
+        var turn = Quaternion.Euler(0f, s.Yaw, 0f);
+        var near = s.At.magnitude < (s.Kind == Kind.Cobble ? 9f : 20f) ? 0 : 1;
+        Mesh model;
+        Vector3 size;
+        switch (s.Kind)
+        {
+            case Kind.Face:
+                model = models.Face[0];
+                size = Vector3.Scale(s.Size, new Vector3(1f / model.bounds.size.x, 1f / model.bounds.size.y, 1f / model.bounds.size.z));
+                ground += Vector3.down * 0.1f;
+                break;
+            case Kind.Boulder:
+                model = (index % 3 == 0 ? models.Dark : models.Boulder)[near];
+                size = Vector3.one * (s.Size.x / model.bounds.size.x) * (index % 3 == 0 ? 1.3f : 1f);
+                ground += Vector3.down * (s.Size.y * 0.12f);
+                break;
+            default:
+                model = models.Cobbles[near][index % 4];
+                size = Vector3.one * (s.Size.x / model.bounds.size.x);
+                ground += Vector3.down * (s.Size.y * 0.2f);
+                break;
+        }
+
+        rocks.AddTextured(model, Place(ground, turn, size));
+    }
 
     static void AddSpot(Pile pile, Shapes shapes, Spot s, int index)
     {
@@ -404,13 +490,6 @@ public static partial class PerfumeSetup
 
         switch (s.Kind)
         {
-            case Kind.Face:
-                pile.Add(shapes.Faces[index % shapes.Faces.Length], Place(ground + Vector3.down * 0.15f, turn, s.Size), index % 3 == 1 ? 0 : 1);
-                break;
-            case Kind.Boulder:
-            case Kind.Cobble:
-                pile.Add(s.Kind == Kind.Cobble ? shapes.Small : shapes.Rocks[index % shapes.Rocks.Length], Place(ground + Vector3.down * (s.Size.y * 0.15f), turn, s.Size), index % 4 == 0 ? 2 : index % 4 == 1 ? 0 : 1);
-                break;
             case Kind.Creosote:
                 pile.Add(shapes.Bushes[index % shapes.Bushes.Length], Place(ground, turn, s.Size), 3);
                 break;
@@ -449,7 +528,7 @@ public static partial class PerfumeSetup
 
                 break;
             case Kind.Barrel:
-                pile.Add(shapes.Rocks[0], Place(ground, turn, s.Size), 7);
+                pile.Add(shapes.Barrel, Place(ground, turn, s.Size), 7);
                 break;
             case Kind.Grass:
                 for (var i = 0; i < 12; i++)
@@ -505,6 +584,14 @@ public static partial class PerfumeSetup
         mesh.SetVertices(verts);
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateNormals();
+        // The stone photo from above on the top, from the side on the edges (about 0.9 m per tile).
+        var normals = mesh.normals;
+        mesh.SetUVs(0, verts.Select((v, i) =>
+        {
+            var up = Mathf.Clamp01(normals[i].y);
+            return new Vector2(v.x + v.z * Mathf.Abs(normals[i].x), Mathf.Lerp(v.y, v.z, up)) / 0.9f;
+        }).ToList());
+        mesh.RecalculateTangents();
         return mesh;
     }
 
@@ -545,10 +632,38 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ Building and baking
 
-    static Material DesertMaterial(string name, int group, Texture map, Texture groundLight = null, Color? emission = null)
+    /// <summary>A texture made by Tools/Blender/slim_polyhaven_rocks.py, imported for the Quest.</summary>
+    static Texture2D MojaveTexture(string name, bool normal = false, bool colour = true, int size = 1024, bool clamp = false)
+    {
+        var path = $"{k_Textures}/Mojave/{name}.png";
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+        importer.sRGBTexture = colour && !normal;
+        importer.mipmapEnabled = true;
+        importer.wrapMode = clamp ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+        importer.maxTextureSize = size;
+        var android = importer.GetPlatformTextureSettings("Android");
+        android.overridden = true;
+        android.maxTextureSize = size;
+        android.format = TextureImporterFormat.ASTC_6x6;
+        importer.SetPlatformTextureSettings(android);
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    static Material DesertMaterial(string name, int group, Texture map, Texture groundLight = null, Color? emission = null, Texture normals = null, Texture detail = null)
     {
         var m = new Material(Shader.Find("Perfume/Desert"));
         m.SetTexture(s_BaseMap, map);
+        if (normals != null)
+        {
+            m.EnableKeyword("_NORMALMAP");
+            m.SetFloat("_UseNormalMap", 1f);
+            m.SetTexture("_BumpMap", normals);
+        }
+
+        if (detail != null)
+            m.SetTexture("_DetailMap", detail);
         m.SetFloat("_Group", group);
         if (groundLight != null)
         {
@@ -604,17 +719,30 @@ public static partial class PerfumeSetup
 
         // The plants and rocks in four quarters, so only what lies ahead of the visitor is drawn.
         var shapes = new Shapes();
+        var rockModels = new Rocks();
         var layout = MojaveLayout();
         var quarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
+        var rockQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         for (var i = 0; i < layout.Count; i++)
-            AddSpot(quarters[(Mathf.RoundToInt(Mathf.Atan2(layout[i].At.x, layout[i].At.y) / (0.5f * Mathf.PI)) + 4) % 4], shapes, layout[i], i);
-        var slab = new Pile();
-        slab.Add(SlabMesh(), Matrix4x4.identity, 0);
+        {
+            var quarter = (Mathf.RoundToInt(Mathf.Atan2(layout[i].At.x, layout[i].At.y) / (0.5f * Mathf.PI)) + 4) % 4;
+            if (layout[i].Kind is Kind.Face or Kind.Boulder or Kind.Cobble)
+                AddRock(rockQuarters[quarter], rockModels, layout[i], i);
+            else
+                AddSpot(quarters[quarter], shapes, layout[i], i);
+        }
 
         var meshes = new List<(string name, Mesh mesh)>();
+        var rockMeshes = new List<(string name, Mesh mesh)>();
         for (var i = 0; i < 4; i++)
-            meshes.Add(($"Plants and Rocks {new[] { "Front", "Right", "Behind", "Left" }[i]}", quarters[i].ToMesh($"Mojave_Landscape_{i}")));
-        meshes.Add(("Slab", slab.ToMesh("Mojave_Slab")));
+        {
+            var side = new[] { "Front", "Right", "Behind", "Left" }[i];
+            meshes.Add(($"Plants {side}", quarters[i].ToMesh($"Mojave_Landscape_{i}")));
+            rockMeshes.Add(($"Rocks {side}", rockQuarters[i].ToMesh($"Mojave_Rocks_{i}")));
+        }
+
+        var slabMesh = SlabMesh();
+        slabMesh.name = "Mojave_Slab";
         var mountains = MojaveMountains();
         var ground = MojaveGround();
         var still = Enumerable.Range(0, 3).Select(tone =>
@@ -635,8 +763,9 @@ public static partial class PerfumeSetup
             return blocker;
         }
 
-        foreach (var (_, mesh) in meshes)
+        foreach (var (_, mesh) in meshes.Concat(rockMeshes))
             Blocker(mesh);
+        Blocker(slabMesh);
         var land = Blocker(ground);
         var range = Blocker(mountains);
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -645,8 +774,9 @@ public static partial class PerfumeSetup
         // At dawn the sun has only reached the mountain tops.
         var heights = mountains.vertices;
         mountains.colors = mountains.colors.Select((c, i) => new Color(c.r * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(38f, 80f, heights[i].y)), c.g, c.b, c.a)).ToArray();
-        foreach (var (_, mesh) in meshes)
+        foreach (var (_, mesh) in meshes.Concat(rockMeshes))
             BakeIntoVertices(mesh, Matrix4x4.identity, suns, 1.5f);
+        BakeIntoVertices(slabMesh, Matrix4x4.identity, suns, 1.5f);
         var groundLight = BakeGround("T_Mojave_GroundLight", land, s_BakedCentre, k_BakedSize, 1024, suns);
         foreach (var mesh in still)
         {
@@ -660,13 +790,17 @@ public static partial class PerfumeSetup
 
         var world = DesertMaterial("M_Mojave_Landscape", GroupWorld, palette);
         ground = SaveMesh(ground);
-        var floor = Part("Ground", root, ground, DesertMaterial("M_Mojave_Ground", GroupWorld, null, groundLight), Vector3.zero, isStatic: false);
+        var floor = Part("Ground", root, ground, DesertMaterial("M_Mojave_Ground", GroupWorld, null, groundLight, detail: MojaveTexture("T_Mojave_GroundDetail", colour: false)), Vector3.zero, isStatic: false);
         floor.AddComponent<MeshCollider>().sharedMesh = ground;
         Part("Mountains", props, SaveMesh(mountains), world, Vector3.zero, isStatic: false);
         foreach (var (name, mesh) in meshes)
             Part(name, props, SaveMesh(mesh), world, Vector3.zero, isStatic: false);
-        var slabMesh = props.Find("Slab").GetComponent<MeshFilter>().sharedMesh;
-        props.Find("Slab").gameObject.AddComponent<MeshCollider>().sharedMesh = slabMesh;
+        var rockMaterial = DesertMaterial("M_Mojave_Rocks", GroupWorld, MojaveTexture("T_Mojave_Rocks_Diffuse", size: 2048, clamp: true),
+            normals: MojaveTexture("T_Mojave_Rocks_Normal", normal: true, size: 2048, clamp: true));
+        foreach (var (name, mesh) in rockMeshes)
+            Part(name, props, SaveMesh(mesh), rockMaterial, Vector3.zero, isStatic: false);
+        var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse"), normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true));
+        Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = slabMesh;
 
         for (var tone = 0; tone < 3; tone++)
             Part("Still Life", groups[tone], SaveMesh(still[tone]), DesertMaterial($"M_Mojave_StillLife_{tone}", GroupOnlyTop + tone, palette), Vector3.zero, isStatic: false);
