@@ -35,7 +35,6 @@ namespace Performance.Tests
     {
         const string k_Showroom = "Assets/Scenes/Showroom.unity";
         const string k_Essence = "Assets/_Project/ESSENCE/Scenes/Essence.unity";
-        const string k_PerfumeRoom = "Assets/Scenes/PerfumeRoom.unity";
         const string k_ReportPath = "Docs/perf/baseline_editor.md";
         const string k_JsonPath = "Docs/perf/baseline_editor.json";
         const int k_Frames = 30;
@@ -123,7 +122,7 @@ namespace Performance.Tests
             yield return TakeCamera();
             yield return MeasureEssence();
 
-            yield return Load(k_PerfumeRoom);
+            yield return Load(SessionManager.ScenePath);
             yield return TakeCamera();
             yield return MeasurePerfume();
 
@@ -172,10 +171,12 @@ namespace Performance.Tests
             var worlds = Object.FindFirstObjectByType<PerfumeWorldManager>();
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var manager = Object.FindFirstObjectByType<XRInteractionManager>();
-            var bottle = Object.FindObjectsByType<PerfumeBottle>(FindObjectsSortMode.InstanceID).FirstOrDefault(b => b.Profile != null && b.Profile.displayName == "Mojave Ghost");
             Assert.IsNotNull(worlds, "Perfume: PerfumeWorldManager missing");
             Assert.IsNotNull(session, "Perfume: PerfumeSession missing");
-            Assert.IsNotNull(bottle, "Perfume: no bottle on the table");
+            SessionLogger.Folder = Path.Combine(Application.temporaryCachePath, "PerfumeReview");
+            Assert.IsTrue(SessionManager.Instance.Begin("T01", 2, true, out var message), message);
+            yield return WaitFor(() => worlds.Current == PerfumeWorldManager.State.Entrance, 10f, "the showroom");
+            var bottle = session.Assigned;
 
             var eye = RigEye();
             yield return MeasureViews("Perfume tryout", "entrance", eye);

@@ -26,12 +26,12 @@ namespace Performance.Tests
     /// <summary>
     /// Reviews one fragrance world without a headset: what each tone costs to draw from the visitor's standing
     /// spot, and an MP4 and stills of the whole visit. Runs by name only. Where the results go is set with
-    /// environment variables: PERFUME_PERF_REPORT (a .md file) and PERFUME_REVIEW_DIR (a folder).
+    /// environment variables: PERFUME_PERF_REPORT (the start of the file name, _W2.md is added) and
+    /// PERFUME_REVIEW_DIR (a folder).
     /// </summary>
     [Category("Performance")]
     public class WorldReview
     {
-        const string k_Room = "Assets/Scenes/PerfumeRoom.unity";
         const string k_Apk = "Builds/PerfumeTryout.apk";
         const int k_WarnDrawCalls = 150;
         const int k_WarnTriangles = 150000;
@@ -40,6 +40,7 @@ namespace Performance.Tests
         static readonly string[] k_Tones = { "dawn / TOP", "midday / HEART", "sunset / BASE" };
         static readonly string[] k_ToneFiles = { "tone_1_dawn", "tone_2_midday", "tone_3_sunset" };
 
+        SessionManager m_Visit;
         Camera m_Camera;
         RenderTexture m_Target;
         Texture2D m_Frame;
@@ -68,23 +69,23 @@ namespace Performance.Tests
                 Object.Destroy(m_Frame);
             var worlds = Object.FindFirstObjectByType<PerfumeWorldManager>();
             if (worlds != null)
-                yield return worlds.DropPreload();
+                yield return worlds.Loader.DropPreload();
+            SessionLogger.Folder = null;
         }
 
         // ---------- cost per tone ----------
 
         [UnityTest, Explicit("Writes a report; run by name")]
-        public IEnumerator Measure_MojaveGhost()
+        public IEnumerator Measure_World([Values(1, 2, 3, 4)] int code)
         {
             yield return Begin();
-            Object.FindFirstObjectByType<ParticipantIdPanel>().Submit("T01");
             var session = Object.FindFirstObjectByType<PerfumeSession>();
-            var bottle = Find("Mojave Ghost");
-            yield return null;
-            Grab(bottle);
+            Assert.IsTrue(m_Visit.Begin("T01", code, true, out var message), message);
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
+            Grab(session.Assigned);
             yield return Frames(10);
             session.Enter();
-            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld && SceneManager.sceneCount == 2, "the world, alone with Core");
 
             var names = new[] { "Draw Calls Count", "Batches Count", "SetPass Calls Count", "Triangles Count", "Vertices Count" };
             var recorders = names.Select(n => ProfilerRecorder.StartNew(ProfilerCategory.Render, n)).ToArray();
@@ -123,14 +124,14 @@ namespace Performance.Tests
                     recorder.Dispose();
             }
 
-            WriteReport(rows.ToString(), warnings, SceneTextures());
+            WriteReport(m_Visit.World, rows.ToString(), warnings, SceneTextures());
         }
 
-        static void WriteReport(string rows, int warnings, List<(string name, string size, string format, long bytes)> textures)
+        static void WriteReport(WorldEntry world, string rows, int warnings, List<(string name, string size, string format, long bytes)> textures)
         {
-            var path = Setting("PERFUME_PERF_REPORT", "Docs/perf/mojave_latest.md");
+            var path = Setting("PERFUME_PERF_REPORT", "Docs/perf/latest") + $"_W{world.code}.md";
             var md = new StringBuilder();
-            md.AppendLine("# Mojave Ghost: what each tone costs to draw");
+            md.AppendLine($"# World {world.code}, {world.fragranceName}: what each tone costs to draw");
             md.AppendLine();
             md.AppendLine($"Written by `Assets/Tests/Performance/WorldReview.cs` on {DateTime.Now:yyyy-MM-dd}, Unity {Application.unityVersion}, in the Editor on a Mac " +
                           $"({SystemInfo.graphicsDeviceType}). The camera stands at the visitor's start point, {k_EyeHeight.ToString(CultureInfo.InvariantCulture)} m high and 8° down, with the bottle in hand. " +
@@ -144,7 +145,7 @@ namespace Performance.Tests
             md.AppendLine();
             md.AppendLine("## Memory and size");
             md.AppendLine();
-            md.AppendLine($"- **Textures on everything loaded** (showroom, bottles, menus and world; with mipmaps, in the format of the active build target): " +
+            md.AppendLine($"- **Textures on everything loaded** (hands, panels, bottle and world; with mipmaps, in the format of the active build target): " +
                           $"{Mb(textures.Sum(t => t.bytes))} MB in {textures.Count} textures.");
             md.AppendLine(File.Exists(k_Apk)
                 ? $"- **APK:** {Mb(new FileInfo(k_Apk).Length)} MB, development build of {File.GetLastWriteTime(k_Apk):yyyy-MM-dd}."
@@ -197,6 +198,7 @@ namespace Performance.Tests
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var menu = Object.FindFirstObjectByType<PerfumeMenu>();
             var panel = Object.FindFirstObjectByType<ParticipantIdPanel>();
+            m_Visit.WorldSeconds = 26f;
 
             yield return Film(1.5f);
             foreach (var key in "T01")
@@ -205,13 +207,22 @@ namespace Performance.Tests
                 yield return Film(0.4f);
             }
 
-            Shoot(folder, "start_panel");
-            panel.Confirm();
+            Shoot(folder, "start_1_id");
+            panel.OkButton.onClick.Invoke();
+            yield return Film(0.8f);
+            panel.WorldButton(2).onClick.Invoke();
             yield return Film(1.5f);
-            var bottle = Find("Mojave Ghost");
+            Shoot(folder, "start_2_world_not_in_build");
+            panel.WorldButton(1).onClick.Invoke();
+            yield return Film(0.8f);
+            panel.ConsentButton.onClick.Invoke();
+            yield return Film(0.8f);
+            Shoot(folder, "start_3_check");
+            panel.StartButton.onClick.Invoke();
+            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
             yield return Film(1.5f, -25f, 22f);
             Shoot(folder, "showroom");
-            Grab(bottle);
+            Grab(session.Assigned);
             yield return Film(2f, 0f, 10f);
             Shoot(folder, "enter_prompt");
             menu.EnterButton.onClick.Invoke();
@@ -229,9 +240,43 @@ namespace Performance.Tests
                 yield return Film(3f, -45f, 14f);
             }
 
+            yield return Film(0.5f, 0f, 8f);
+            yield return FilmUntil(() => m_Visit.Ended, "the end of the visit");
+            yield return Film(2f);
+            Shoot(folder, "end_panel");
+            var log = Object.FindFirstObjectByType<SessionLogger>();
+            log.Close("finished");
+            File.Copy(log.FilePath, Path.Combine(folder, Path.GetFileName(log.FilePath)), true);
+        }
+
+        /// <summary>The way back: from the world to the boutique and in again, as a visitor may do.</summary>
+        [UnityTest, Explicit("Writes an MP4; run by name"), Timeout(1800000)]
+        public IEnumerator Record_BackToTheBoutique()
+        {
+            var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
+            Directory.CreateDirectory(folder);
+            yield return Begin();
+            var session = Object.FindFirstObjectByType<PerfumeSession>();
+            var menu = Object.FindFirstObjectByType<PerfumeMenu>();
+            Assert.IsTrue(m_Visit.Begin("T01", 2, true, out var message), message);
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
+            Grab(session.Assigned);
+            yield return Frames(10);
+            session.Enter();
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
+            StartVideo(Path.Combine(folder, "back.mp4"));
+            yield return Film(2f, 0f, 10f);
             menu.LeaveButton.onClick.Invoke();
+            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Exiting, "the way back");
+            yield return Film(session.Worlds.ExitSeconds * 0.5f);
+            Shoot(folder, "back_half");
             yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the boutique");
             yield return Film(1.5f, 0f, 14f);
+            Shoot(folder, "back_showroom");
+            menu.EnterButton.onClick.Invoke();
+            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world again");
+            yield return Film(1.5f);
+            Shoot(folder, "back_in_world");
         }
 
         void StartVideo(string path)
@@ -292,8 +337,13 @@ namespace Performance.Tests
 
         IEnumerator Begin()
         {
-            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(k_Room, new LoadSceneParameters(LoadSceneMode.Single));
+            SessionLogger.Folder = Path.Combine(Application.temporaryCachePath, "PerfumeReview");
+            if (Directory.Exists(SessionLogger.Folder))
+                Directory.Delete(SessionLogger.Folder, true);
+            yield return WorldLoader.Begin(SessionManager.ScenePath, LoadSceneMode.Single);
             yield return Frames(5);
+            m_Visit = Object.FindFirstObjectByType<SessionManager>();
+            m_Visit.WorldSeconds = 1000f;
             // Without a headset nothing tracks the camera, so the review aims it.
             m_Camera = Object.FindFirstObjectByType<XROrigin>().Camera;
             foreach (var behaviour in m_Camera.GetComponents<Behaviour>().Where(b => b.GetType().Name.Contains("TrackedPoseDriver")))
@@ -314,9 +364,6 @@ namespace Performance.Tests
             m_Camera.transform.SetPositionAndRotation(Vector3.up * k_EyeHeight, Quaternion.Euler(m_Pitch, m_Yaw, 0f));
             m_Hand.SetPositionAndRotation(Vector3.up * k_EyeHeight + turn * new Vector3(0.16f, -0.24f, 0.42f), turn);
         }
-
-        static PerfumeBottle Find(string displayName) =>
-            Object.FindObjectsByType<PerfumeBottle>(FindObjectsSortMode.None).First(b => b.Profile != null && b.Profile.displayName == displayName);
 
         void Grab(PerfumeBottle bottle) =>
             Object.FindFirstObjectByType<XRInteractionManager>().SelectEnter((IXRSelectInteractor)m_Interactor, bottle.GetComponent<XRGrabInteractable>());

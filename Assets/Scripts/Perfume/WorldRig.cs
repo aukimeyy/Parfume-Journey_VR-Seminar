@@ -127,6 +127,8 @@ namespace Perfume
                 for (var i = 0; i < sources.Length; i++)
                     m_FadeFrom[i] = sources[i] != null ? sources[i].volume : 0f;
                 m_Particles.Stop();
+                // The showroom takes over fog and ambient light.
+                m_Blend = 1f;
             }
 
             var keep = 1f - Mathf.Clamp01(t);

@@ -146,6 +146,7 @@ public static partial class PerfumeSetup
         Set(rig, "m_SparkleB", Loop("Sparkle B"));
 
         populate?.Invoke(rig, groups);
+        SetWorldLighting(AssetDatabase.LoadAssetAtPath<PerfumeProfile>(profilePath).World(0), rig);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

@@ -16,8 +16,8 @@ using Object = UnityEngine.Object;
 /// <summary>
 /// The entrance: a calm boutique in the round room with one long display table. Each perfume on the
 /// shelf gets a slot: its bottle on a clear acrylic riser (the socket), its ingredients on stone
-/// coasters with engraved labels, and a store-style spec card. The systems hold the floating menu
-/// (Enter prompt, tone panel) and the socket on the worlds' return rock.
+/// coasters with engraved labels, and a store-style spec card. Also the builders of the floating menu
+/// (Enter prompt, tone panel) and of the socket on the worlds' return rock, which live in Core.
 /// Codes R1...R7, C1...: Docs/STATUS_MojaveGhost.md.
 /// </summary>
 public static partial class PerfumeSetup
@@ -31,7 +31,7 @@ public static partial class PerfumeSetup
     const string k_FontPath = Root + "/Fonts/Jost-Variable.ttf";
     const string k_FontAssetPath = Root + "/Fonts/Jost SDF.asset";
 
-    [MenuItem(k_Menu + "6 Build Entrance (room, table, card, systems)", priority = 60)]
+    [MenuItem(k_Menu + "6 Build Entrance (room, table, bottles)", priority = 60)]
     public static void BuildEntrance()
     {
         var profiles = LoadProfiles();
@@ -41,15 +41,13 @@ public static partial class PerfumeSetup
             return;
         }
 
-        var scene = OpenOrCreateScene();
+        var scene = OpenScene(ScenePath);
         // Opening the scene unloads assets loaded before it: load the profiles again.
         s_SlotMaterials.Clear();
         profiles = LoadProfiles();
-        RemoveRoots(scene, k_LegacyRoots.Concat(new[] { k_RoomRoot, k_TableRoot, k_BottlesRoot, k_SystemsRoot }).ToArray());
-        var origin = EnsureRig(scene);
-        if (origin.Camera != null)
-            origin.Camera.farClipPlane = 1000f;
-        EnsureSceneSystems(scene);
+        // Everything in this scene is generated, so it starts empty. The rig and the systems are in Core.
+        foreach (var root in scene.GetRootGameObjects())
+            Object.DestroyImmediate(root);
 
         // One slot (riser, coasters, card) needs about 0.9 m; the table grows past 1.2 m for more perfumes.
         s_TableWidth = Mathf.Max(k_TableSize.x, k_SlotWidth * profiles.Count);
@@ -59,41 +57,22 @@ public static partial class PerfumeSetup
         BuildTable(table);
         var bottlesRoot = new GameObject(k_BottlesRoot).transform;
 
-        var systems = new GameObject(k_SystemsRoot);
-        systems.AddComponent<QuestFoveation>();
-        var mood = BuildMood(systems.transform, room);
-        var worlds = systems.AddComponent<PerfumeWorldManager>();
-        var session = systems.AddComponent<PerfumeSession>();
-
         var bottles = new List<PerfumeBottle>();
-        var cards = new List<CanvasGroup>();
         for (var i = 0; i < profiles.Count; i++)
         {
             // The card sits right of each bottle, so slots shift left by half the card's reach.
             var x = profiles.Count == 1 ? 0f : -s_TableWidth / 2f + k_SlotWidth * (i + 0.5f) - 0.14f;
-            var (bottle, card) = BuildSlot(profiles[i], i, x, table, bottlesRoot, session);
-            bottles.Add(bottle);
-            cards.Add(card);
+            bottles.Add(BuildSlot(profiles[i], x, table, bottlesRoot));
         }
 
-        var worldReturn = BuildWorldReturn(systems.transform);
-        BuildMenu(systems.transform, session);
-        BuildStudy(systems.transform, session);
-
-        var lights = room.GetComponentsInChildren<Light>(true);
-        Set(worlds, "m_EntranceRoots", new Object[] { room.transform, table });
-        Set(worlds, "m_EntranceLights", lights.Cast<Object>().ToArray());
-        Set(worlds, "m_EntranceCanvases", cards.Cast<Object>().ToArray());
-        Set(worlds, "m_Mood", mood);
-        Set(session, "m_Mood", mood);
-        Set(session, "m_Worlds", worlds);
-        Set(session, "m_Bottles", bottles.Cast<Object>().ToArray());
-        Set(session, "m_WorldReturn", worldReturn);
+        var showroomRoot = new GameObject(k_ShowroomRoot);
+        var showroom = showroomRoot.AddComponent<Showroom>();
+        Set(showroom, "m_Roots", new Object[] { room.transform, table });
+        Set(showroom, "m_Lights", room.GetComponentsInChildren<Light>(true).Cast<Object>().ToArray());
+        Set(showroom, "m_Mood", BuildMood(showroomRoot.transform, room));
+        Set(showroom, "m_Bottles", bottles.Cast<Object>().ToArray());
 
         SaveScene(scene);
-        var buildProfile = LoadQuestProfile();
-        if (buildProfile != null)
-            SetProfileScenes(buildProfile, new[] { ScenePath }.Concat(profiles.Where(p => p.HasWorld).Select(p => p.worldScenePath)).Append(TemplateWorldPath).Distinct().ToArray());
         AssetDatabase.SaveAssets();
         Note("Entrance", "set", $"{profiles.Count} slot(s): {string.Join(", ", profiles.Select(p => p.displayName))}");
         Summary("Entrance");
@@ -183,7 +162,7 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ One perfume slot
 
-    static (PerfumeBottle, CanvasGroup) BuildSlot(PerfumeProfile profile, int index, float x, Transform table, Transform bottlesRoot, PerfumeSession session)
+    static PerfumeBottle BuildSlot(PerfumeProfile profile, float x, Transform table, Transform bottlesRoot)
     {
         var worldBase = new Vector3(k_TableCentre.x + x, k_TableTop, k_TableCentre.z);
 
@@ -217,14 +196,13 @@ public static partial class PerfumeSetup
 
         var bottle = bottleGo.GetComponent<PerfumeBottle>();
         Set(bottle, "m_Profile", profile);
-        Set(bottle, "m_Session", session);
         Set(bottle, "m_HomeSocket", socket);
 
         BuildCoasters(profile, table, x);
-        var card = BuildSpecCard(profile, table, x + 0.33f);
+        BuildSpecCard(profile, table, x + 0.33f);
         if (profile.showBox)
             BuildBox(profile, table, x);
-        return (bottle, card);
+        return bottle;
     }
 
     // ------------------------------------------------------------------ Ingredients on stone coasters
@@ -284,7 +262,7 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ C1... spec card, generated from the profile's data
 
-    static CanvasGroup BuildSpecCard(PerfumeProfile profile, Transform table, float x)
+    static void BuildSpecCard(PerfumeProfile profile, Transform table, float x)
     {
         // Board 40 x 30 cm on a stand leaning back 20 degrees (70 degrees to the table), right of the bottle.
         var lean = 20f;
@@ -300,7 +278,6 @@ public static partial class PerfumeSetup
         foot.transform.localScale = new Vector3(0.36f, 0.012f, 0.14f);
 
         var canvas = WorldCanvas($"Spec Card {profile.displayName}", table, new Vector2(400f, 300f), centre + rotation * new Vector3(0f, 0f, -0.0005f), rotation, true);
-        var group = canvas.gameObject.AddComponent<CanvasGroup>();
         var bg = new GameObject("Board", typeof(RectTransform), typeof(Image));
         bg.transform.SetParent(canvas, false);
         Stretch(bg.GetComponent<RectTransform>(), Vector2.zero, Vector2.one);
@@ -361,7 +338,6 @@ public static partial class PerfumeSetup
         Set(view, "m_Footer", footer);
         view.Apply();
         Note("Spec card", "set", $"{profile.displayName}: 40 x 30 cm at 70 degrees right of the bottle, generated from the profile's spec card data");
-        return group;
     }
 
     // ------------------------------------------------------------------ Optional box (profile.showBox)

@@ -76,15 +76,15 @@ namespace Perfume
                 m_Head = camera.transform;
             }
 
-            var state = m_Session.Worlds != null ? m_Session.Worlds.Current : PerfumeWorldManager.State.Entrance;
+            var state = m_Session.Worlds.Current;
             var active = m_Session.Active;
             var wantPrompt = active != null && active.IsHeld && !m_Session.Entered && state == PerfumeWorldManager.State.Entrance;
-            var wantTones = active != null && m_Session.Entered && state != PerfumeWorldManager.State.Loading && state != PerfumeWorldManager.State.Exiting;
+            var wantTones = active != null && m_Session.Entered && !m_Session.Ended && state != PerfumeWorldManager.State.Loading && state != PerfumeWorldManager.State.Exiting;
 
             if (wantPrompt && !m_Prompt.interactable)
             {
                 m_PromptTitle.text = active.Profile.displayName.ToUpperInvariant();
-                Place(m_Prompt.transform, Yaw(), m_PromptDistance, m_PromptDrop);
+                PanelPlacement.Place(m_Prompt.transform, m_Head, PanelPlacement.Yaw(m_Head), m_PromptDistance, m_PromptDrop);
             }
 
             if (wantTones && !m_Tones.interactable)
@@ -96,7 +96,7 @@ namespace Perfume
                     m_ToneNotes[i].text = notes != null && notes.Length > 0 ? string.Join(", ", notes) : "no notes yet";
                 }
 
-                m_SideYaw = Yaw() - m_SideAngle;
+                m_SideYaw = PanelPlacement.Yaw(m_Head) - m_SideAngle;
                 m_Following = false;
                 m_ShownLayer = -2;
             }
@@ -111,15 +111,9 @@ namespace Perfume
             Fade(m_Tones, wantTones);
         }
 
-        float Yaw()
-        {
-            var f = m_Head.forward;
-            return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
-        }
-
         void FollowSide()
         {
-            var target = Yaw() - m_SideAngle;
+            var target = PanelPlacement.Yaw(m_Head) - m_SideAngle;
             if (Mathf.Abs(Mathf.DeltaAngle(m_SideYaw, target)) > m_FollowAfter)
                 m_Following = true;
             if (m_Following)
@@ -129,15 +123,7 @@ namespace Perfume
                     m_Following = false;
             }
 
-            Place(m_Tones.transform, m_SideYaw, m_SideDistance, m_SideDrop);
-        }
-
-        /// <summary>Puts a panel at a yaw around the head, a little below the eyes, turned to face them.</summary>
-        void Place(Transform panel, float yaw, float distance, float drop)
-        {
-            var direction = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            var position = m_Head.position + direction * distance + Vector3.down * drop;
-            panel.SetPositionAndRotation(position, Quaternion.LookRotation(position - m_Head.position, Vector3.up));
+            PanelPlacement.Place(m_Tones.transform, m_Head, m_SideYaw, m_SideDistance, m_SideDrop);
         }
 
         void Highlight(int layer)

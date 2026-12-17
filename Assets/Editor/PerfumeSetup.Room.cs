@@ -21,7 +21,7 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 using Object = UnityEngine.Object;
 
-/// <summary>The entrance scene: rig, scene systems and the build order. The boutique itself is in PerfumeSetup.Entrance.cs.</summary>
+/// <summary>The rig, the scene systems and the build order. The boutique itself is in PerfumeSetup.Entrance.cs.</summary>
 public static partial class PerfumeSetup
 {
     public const string Root = "Assets/Perfume";
@@ -39,8 +39,7 @@ public static partial class PerfumeSetup
     const string k_TableRoot = "Perfume Table";
     const string k_BottlesRoot = "Perfume Bottles";
     const string k_SystemsRoot = "Perfume Systems";
-    // Roots of the earlier tryout layout, removed when the entrance is rebuilt.
-    static readonly string[] k_LegacyRoots = { "Perfume Counter", "Perfume Info Panel" };
+    const string k_ShowroomRoot = "Showroom";
 
     // XRI interaction layers in this project: 0 Default, 31 Teleport (Starter Assets).
     const int k_DefaultLayer = 0;
@@ -53,7 +52,7 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ Entry points
 
-    /// <summary>Everything, in order: data, prefabs, worlds, empty slots, then the entrance that references them.</summary>
+    /// <summary>Everything, in order: data, prefabs, worlds, empty slots, Core, then the entrance that references them.</summary>
     [MenuItem(k_Menu + "Build All (3-6)", priority = 10)]
     public static void BuildAll()
     {
@@ -61,28 +60,36 @@ public static partial class PerfumeSetup
         BuildPrefabs();
         BuildWorlds();
         FillEmptySlots(rebuildEntrance: false);
+        BuildCore();
         BuildEntrance();
     }
 
     // ------------------------------------------------------------------ Scene
 
-    static Scene OpenOrCreateScene()
+    static Scene OpenScene(string path)
     {
         var active = SceneManager.GetActiveScene();
-        if (active.path == ScenePath)
+        if (active.path == path && SceneManager.sceneCount == 1)
             return active;
 
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             throw new System.OperationCanceledException("Scene switch cancelled.");
 
-        if (File.Exists(ScenePath))
-            return EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        if (File.Exists(path))
+            return EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
 
-        EnsureFolder(Path.GetDirectoryName(ScenePath));
+        EnsureFolder(Path.GetDirectoryName(path));
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        EditorSceneManager.SaveScene(scene, ScenePath);
-        Note("Scene", "set", $"created {ScenePath}");
+        EditorSceneManager.SaveScene(scene, path);
+        Note("Scene", "set", $"created {path}");
         return scene;
+    }
+
+    /// <summary>Core with the showroom next to it, as at the start of a visit.</summary>
+    static void OpenCoreAndShowroom()
+    {
+        OpenScene(SessionManager.ScenePath);
+        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
     }
 
     static void SaveScene(Scene scene)

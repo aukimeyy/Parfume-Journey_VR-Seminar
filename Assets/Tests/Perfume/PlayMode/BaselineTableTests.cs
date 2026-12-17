@@ -10,7 +10,8 @@ namespace Perfume.Tests
 {
     /// <summary>
     /// The group baseline: one long table with Mojave Ghost and three empty Mojave-shaped bottles, each
-    /// with its own starter world that the Enter button and the tone buttons already drive.
+    /// with its own starter world that the Enter button and the tone buttons already drive when a visit is
+    /// started with its code.
     /// </summary>
     public class BaselineTableTests : PerfumeRoomFixture
     {
@@ -24,7 +25,7 @@ namespace Perfume.Tests
             Assert.AreEqual("Mojave Ghost", bottles[0].Profile.displayName, "Mojave Ghost is first, on the left");
             CollectionAssert.AreEqual(s_EmptySlots, bottles.Skip(1).Select(b => b.Profile.displayName).ToArray());
             Assert.IsTrue(bottles.All(b => b.IsHome && b.IsShown), "every bottle starts on its riser");
-            Assert.GreaterOrEqual(m_TableTop.bounds.size.x, 3.4f, "the table is long enough for four slots");
+            Assert.GreaterOrEqual(TableTop().bounds.size.x, 3.4f, "the table is long enough for four slots");
             for (var i = 1; i < bottles.Length; i++)
                 Assert.Greater(bottles[i].transform.position.x - bottles[i - 1].transform.position.x, 0.8f, "slots are spaced apart");
 
@@ -52,11 +53,12 @@ namespace Perfume.Tests
         [UnityTest]
         public IEnumerator EmptySlot_EntersItsOwnStarterWorld_AndTonesWork()
         {
-            var empty = BottleNamed("Perfume 2");
-            yield return HoldAndEnter(empty);
-            Assert.AreEqual(empty.Profile.worldScenePath, m_Worlds.LoadedWorld.path, "its own world, not the template or Mojave's");
+            yield return LoadCore();
+            yield return StartVisit(1);
+            Assert.AreEqual("Perfume 2", m_Bottle.Profile.displayName, "code 1 is slot 2 until its owner renames it");
+            yield return HoldAndEnter();
+            Assert.AreEqual(m_Bottle.Profile.worldScenePath, m_Worlds.LoadedWorld.path, "its own world, not the template or Mojave's");
             Assert.IsNotNull(m_Worlds.Rig, "starter world has a WorldRig");
-            Assert.IsFalse(m_Bottle.IsShown, "Mojave Ghost is hidden meanwhile");
             Assert.IsTrue(m_Menu.TonesShown);
 
             var sun = m_Worlds.Rig.Sun;
@@ -67,21 +69,22 @@ namespace Perfume.Tests
             Assert.AreEqual(2, m_Session.Layer);
             Assert.AreNotEqual(topIntensity, sun.intensity, "the base tone changes the light");
 
-            m_Manager.SelectExit((IXRSelectInteractor)m_HandA, Grab(empty));
-            m_Manager.SelectEnter((IXRSelectInteractor)m_Session.WorldReturn, Grab(empty));
+            m_Manager.SelectExit((IXRSelectInteractor)m_HandA, Grab(m_Bottle));
+            m_Manager.SelectEnter((IXRSelectInteractor)m_Session.WorldReturn, Grab(m_Bottle));
             yield return null;
             Assert.AreEqual(PerfumeWorldManager.State.InWorld, m_Worlds.Current, "resting the bottle keeps the world");
             m_Menu.LeaveButton.onClick.Invoke();
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 3f, "back in the boutique");
-            yield return WaitFor(() => empty.IsHome, 3f, "back on its own riser");
-            Assert.IsTrue(m_Bottle.IsShown && m_Bottle.IsHome, "Mojave Ghost back on show");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 6f, "back in the boutique");
+            yield return WaitFor(() => m_Bottle.IsHome, 3f, "back on its own riser");
+            Assert.IsTrue(BottleNamed("Mojave Ghost").IsShown && BottleNamed("Mojave Ghost").IsHome, "Mojave Ghost back on show");
         }
 
         [UnityTest]
         public IEnumerator Prompt_NamesTheHeldPerfume()
         {
-            var empty = BottleNamed("Perfume 3");
-            yield return Hold(empty);
+            yield return LoadCore();
+            yield return StartVisit(3);
+            yield return Hold();
             yield return WaitFor(() => m_Menu.PromptShown, 1f, "prompt");
             var text = string.Join("\n", m_Menu.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text));
             StringAssert.Contains("PERFUME 3", text);

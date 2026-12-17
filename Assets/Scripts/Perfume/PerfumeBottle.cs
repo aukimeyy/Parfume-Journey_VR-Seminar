@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -9,7 +10,8 @@ namespace Perfume
 {
     /// <summary>
     /// One grabbable bottle. Hands and controllers count as holding it; sockets do not.
-    /// Hover glows and preloads the world, pick-up clinks, the trigger sprays from the actuator.
+    /// Hover glows, pick-up clinks, the trigger sprays from the actuator. The bottle of this visit's world
+    /// moves into Core, so it stays in the hand while scenes change; the others are for display only.
     /// Dropped, it waits a second and floats back to its place: the table socket, or while its world is
     /// showing, the world's rock (the "away" socket). Seated there, the session is told.
     /// </summary>
@@ -19,7 +21,6 @@ namespace Perfume
         static readonly int s_EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         [SerializeField] PerfumeProfile m_Profile;
-        [SerializeField] PerfumeSession m_Session;
         [SerializeField, Tooltip("The socket this bottle lives in on the table.")]
         XRSocketInteractor m_HomeSocket;
         [SerializeField] PerfumeCap m_Cap;
@@ -38,6 +39,9 @@ namespace Perfume
         [SerializeField] float m_ReturnDelay = 1f;
         [SerializeField] float m_ReturnSeconds = 0.9f;
 
+        PerfumeSession m_Session;
+        XRHoverFilterDelegate m_RiserHover;
+        XRSelectFilterDelegate m_RiserSelect;
         XRGrabInteractable m_Grab;
         Rigidbody m_Body;
         MaterialPropertyBlock m_Block;
@@ -54,6 +58,8 @@ namespace Perfume
         /// <summary>Resting on the rock of its world.</summary>
         public bool IsAway => m_AwaySocket != null && IsIn(m_AwaySocket);
         public bool IsShown { get; private set; } = true;
+        /// <summary>Shows on the table only: no hand can take it.</summary>
+        public bool DisplayOnly { get; private set; }
         public bool IsReturning => m_Return != null;
         public XRSocketInteractor HomeSocket => m_HomeSocket;
         public bool SprayRequiresCapOff { get => m_SprayRequiresCapOff; set => m_SprayRequiresCapOff = value; }
@@ -69,13 +75,62 @@ namespace Perfume
             m_Renderers = GetComponentsInChildren<Renderer>(true);
             m_Colliders = GetComponentsInChildren<Collider>(true);
 
-            // Each riser takes only its own bottle, so a bottle set down on another slot's empty riser floats
-            // to its own place. Inside a world the riser takes nothing, so a drop always goes to the rock.
+            // Each riser takes only its own bottle, so a bottle set down on another slot's riser floats to its
+            // own place. Inside a world the riser takes nothing, so a drop always goes to the rock.
+            m_RiserHover = new XRHoverFilterDelegate((_, interactable) => RiserTakes(interactable));
+            m_RiserSelect = new XRSelectFilterDelegate((_, interactable) => RiserTakes(interactable));
+            SetHome(m_HomeSocket);
+            m_Grab.hoverFilters.Add(new XRHoverFilterDelegate((interactor, _) => !DisplayOnly || IsSocket(interactor)));
+            m_Grab.selectFilters.Add(new XRSelectFilterDelegate((interactor, _) => !DisplayOnly || IsSocket(interactor)));
+        }
+
+        /// <summary>Connects the bottle to the session in Core. A display-only bottle stays on its riser; no hand can take it.</summary>
+        public void Bind(PerfumeSession session, bool displayOnly)
+        {
+            m_Session = session;
+            DisplayOnly = displayOnly;
+        }
+
+        /// <summary>Moves the bottle (and a cap that is off) to another scene, so it outlives the one it came from.</summary>
+        public void MoveTo(Scene scene)
+        {
+            // Otherwise letting go would hand it back to its old parent, and it would unload with that scene.
+            m_Grab.retainTransformParent = false;
+            transform.SetParent(null, true);
+            SceneManager.MoveGameObjectToScene(gameObject, scene);
+            if (m_Cap != null && m_Cap.transform.parent == null)
+                SceneManager.MoveGameObjectToScene(m_Cap.gameObject, scene);
+        }
+
+        /// <summary>
+        /// The showroom was loaded again and brought a fresh copy of this bottle: take over the copy's riser and
+        /// remove the copy.
+        /// </summary>
+        public void Replace(PerfumeBottle copy)
+        {
+            var riser = copy.m_HomeSocket;
+            copy.SetHome(null);
+            copy.m_Session = null;
+            if (riser != null)
+                riser.startingSelectedInteractable = null;
+            copy.gameObject.SetActive(false);
+            Destroy(copy.gameObject);
+            SetHome(riser);
+        }
+
+        void SetHome(XRSocketInteractor riser)
+        {
             if (m_HomeSocket != null)
             {
-                m_HomeSocket.hoverFilters.Add(new XRHoverFilterDelegate((_, interactable) => RiserTakes(interactable)));
-                m_HomeSocket.selectFilters.Add(new XRSelectFilterDelegate((_, interactable) => RiserTakes(interactable)));
+                m_HomeSocket.hoverFilters.Remove(m_RiserHover);
+                m_HomeSocket.selectFilters.Remove(m_RiserSelect);
             }
+
+            m_HomeSocket = riser;
+            if (riser == null)
+                return;
+            riser.hoverFilters.Add(m_RiserHover);
+            riser.selectFilters.Add(m_RiserSelect);
         }
 
         void OnEnable()
@@ -153,8 +208,6 @@ namespace Perfume
             }
 
             SetGlow(hovered && !IsHeld);
-            if (hovered && m_Session != null)
-                m_Session.OnHovered(this);
         }
 
         void OnSelectEntered(SelectEnterEventArgs args)
@@ -213,7 +266,7 @@ namespace Perfume
                 yield break;
             if (m_Session != null)
                 m_Session.OnReleased(this);
-            if (!m_Grab.isSelected && m_HomeSocket != null)
+            if (!m_Grab.isSelected && (m_AwaySocket != null || m_HomeSocket != null))
                 m_Return = StartCoroutine(ReturnHome(m_ReturnDelay));
         }
 

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -11,51 +12,84 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace Perfume.Tests
 {
     /// <summary>
-    /// Loads the real PerfumeRoom. "Grab" is a select through the scene's Interaction Manager with a
-    /// stand-in direct interactor, which raises the same events as a hand or controller grab; the menu's
-    /// buttons are pressed through their onClick, the same call a ray or poke click ends in.
+    /// Loads the real Core scene and starts a visit to the Mojave Ghost world, so the showroom is there when a
+    /// test begins. "Grab" is a select through the scene's Interaction Manager with a stand-in direct
+    /// interactor, which raises the same events as a hand or controller grab; the menu's buttons are pressed
+    /// through their onClick, the same call a ray or poke click ends in. Every world is switched on here,
+    /// whatever the registry's "In Build" ticks say, and the session files go to a temporary folder.
     /// </summary>
     public abstract class PerfumeRoomFixture
     {
-        protected const string ScenePath = "Assets/Scenes/PerfumeRoom.unity";
+        protected const string ScenePath = Showroom.ScenePath;
         protected const string TemplateWorld = "Assets/Scenes/Worlds/PerfumeWorld_Template.unity";
         protected static readonly int Reveal = Shader.PropertyToID("_PerfumeReveal");
 
+        protected SessionManager m_Visit;
+        protected SessionLogger m_Log;
         protected PerfumeSession m_Session;
         protected PerfumeWorldManager m_Worlds;
         protected PerfumeMenu m_Menu;
         protected PerfumeBottle m_Bottle;
         protected XRInteractionManager m_Manager;
         protected XRDirectInteractor m_HandA, m_HandB;
-        protected Renderer m_TableTop;
+
+        /// <summary>The world code the visit starts with; 0 stops at the start panel.</summary>
+        protected virtual int WorldCode => 2;
+
+        protected static string LogFolder => Path.Combine(Application.temporaryCachePath, "PerfumeTestLogs");
 
         [UnitySetUp]
         public IEnumerator Load()
         {
             Time.timeScale = 1f;
-#if UNITY_EDITOR
-            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
-#else
-            yield return SceneManager.LoadSceneAsync("PerfumeRoom");
-#endif
+            SessionLogger.Folder = LogFolder;
+            if (Directory.Exists(LogFolder))
+                Directory.Delete(LogFolder, true);
+            yield return LoadCore();
+            if (WorldCode > 0)
+                yield return StartVisit(WorldCode);
+        }
+
+        protected IEnumerator LoadCore()
+        {
+            if (m_Worlds != null)
+                yield return m_Worlds.Loader.DropPreload();
+            yield return WorldLoader.Begin(SessionManager.ScenePath, LoadSceneMode.Single);
             yield return null;
-            // The start panel hides the bottles until a personal ID is confirmed.
-            var idPanel = Object.FindFirstObjectByType<ParticipantIdPanel>();
-            if (idPanel != null)
-                Assert.IsTrue(idPanel.Submit("T01"), "start panel refused the test ID");
+            FindCore();
+        }
+
+        protected void FindCore()
+        {
+            m_Visit = Object.FindFirstObjectByType<SessionManager>();
+            m_Log = Object.FindFirstObjectByType<SessionLogger>();
             m_Session = Object.FindFirstObjectByType<PerfumeSession>();
             m_Worlds = Object.FindFirstObjectByType<PerfumeWorldManager>();
             m_Menu = Object.FindFirstObjectByType<PerfumeMenu>();
-            m_Bottle = BottleNamed("Mojave Ghost");
             m_Manager = Object.FindFirstObjectByType<XRInteractionManager>();
+            Assert.IsNotNull(m_Visit, "SessionManager missing");
+            Assert.IsNotNull(m_Log, "SessionLogger missing");
             Assert.IsNotNull(m_Session, "PerfumeSession missing");
             Assert.IsNotNull(m_Worlds, "PerfumeWorldManager missing");
             Assert.IsNotNull(m_Menu, "PerfumeMenu missing");
-            Assert.IsNotNull(m_Bottle, "no Mojave Ghost bottle on the table");
-            m_TableTop = GameObject.Find("Perfume Table/Top").GetComponent<Renderer>();
-
+            m_Visit.Registry = Object.Instantiate(m_Visit.Registry);
+            foreach (var world in m_Visit.Registry.worlds)
+                world.inBuild = true;
             m_HandA = StandIn("Test Hand A", new Vector3(0.12f, 1.3f, 0.3f));
             m_HandB = StandIn("Test Hand B", new Vector3(-0.3f, 1.4f, 0.2f));
+        }
+
+        protected IEnumerator StartVisit(int code)
+        {
+            Assert.IsTrue(m_Visit.Begin("T01", code, true, out var message), $"the visit did not start: {message}");
+            yield return WaitForShowroom();
+        }
+
+        protected IEnumerator WaitForShowroom()
+        {
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, 10f, "the showroom");
+            m_Bottle = m_Session.Assigned;
+            Assert.IsNotNull(m_Bottle, "no bottle leads to the assigned world");
             yield return null;
         }
 
@@ -64,9 +98,21 @@ namespace Perfume.Tests
         {
             Time.timeScale = 1f;
             if (m_Worlds != null)
-                yield return m_Worlds.DropPreload();
+                yield return m_Worlds.Loader.DropPreload();
+            if (m_Log != null)
+                m_Log.Close("test");
+            SessionLogger.Folder = null;
             yield return null;
         }
+
+        protected static Renderer TableTop()
+        {
+            var top = GameObject.Find("Perfume Table/Top");
+            return top != null ? top.GetComponent<Renderer>() : null;
+        }
+
+        /// <summary>The showroom scene still exists. Unity reports isLoaded = false some frames before its objects are gone.</summary>
+        protected static bool ShowroomLoaded() => SceneManager.GetSceneByPath(ScenePath).IsValid();
 
         protected static PerfumeBottle[] Bottles() => Object.FindObjectsByType<PerfumeBottle>(FindObjectsSortMode.None).OrderBy(b => b.transform.position.x).ToArray();
 
@@ -82,21 +128,20 @@ namespace Perfume.Tests
 
         protected static XRGrabInteractable Grab(PerfumeBottle bottle) => bottle.GetComponent<XRGrabInteractable>();
 
-        protected IEnumerator Hold(PerfumeBottle bottle = null)
+        protected IEnumerator Hold()
         {
-            bottle = bottle != null ? bottle : m_Bottle;
-            m_Manager.SelectEnter((IXRSelectInteractor)m_HandA, Grab(bottle));
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandA, Grab(m_Bottle));
             yield return null;
-            Assert.IsTrue(bottle.IsHeld);
+            Assert.IsTrue(m_Bottle.IsHeld);
         }
 
-        /// <summary>Picks the bottle up, waits for the prompt, presses Enter and waits until the world is all around.</summary>
-        protected IEnumerator HoldAndEnter(PerfumeBottle bottle = null)
+        /// <summary>Picks the bottle up, waits for the prompt, presses Enter and waits until only the world is there.</summary>
+        protected IEnumerator HoldAndEnter()
         {
-            yield return Hold(bottle);
+            yield return Hold();
             yield return WaitFor(() => m_Menu.PromptShown, 1f, "the Enter prompt shows while holding");
             m_Menu.EnterButton.onClick.Invoke();
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, 8f, "in the world");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld && !ShowroomLoaded(), 10f, "in the world, showroom gone");
         }
 
         protected IEnumerator Let(XRDirectInteractor hand, IXRSelectInteractable what)

@@ -14,7 +14,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace Perfume.Tests
 {
     /// <summary>
-    /// Drives the real PerfumeRoom entrance and the Mojave Ghost world: hold, Enter, choose tones,
+    /// Drives the real showroom and the Mojave Ghost world: hold, Enter, choose tones,
     /// put the bottle down without leaving, go back with the back button. Long waits run at 4x time scale.
     /// </summary>
     public class MojaveGhostTests : PerfumeRoomFixture
@@ -65,14 +65,15 @@ namespace Perfume.Tests
             yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entering || m_Worlds.Current == PerfumeWorldManager.State.InWorld, 5f, "world starts loading");
             Assert.AreEqual(1, PerfumeWorldManager.CountLoadedWorlds(), "the world is loaded additively");
             Assert.IsTrue(SceneManager.GetSceneByPath(ScenePath).isLoaded, "the entrance stays loaded");
-            Assert.IsTrue(m_TableTop.enabled, "entrance still visible while dissolving");
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, m_Worlds.EnterSeconds + 1f, "in the world after T1");
-            Assert.IsFalse(m_TableTop.enabled, "entrance hidden after T1");
+            Assert.AreEqual(m_Bottle.Profile.worldScenePath, SceneManager.GetActiveScene().path, "the world's own sky, fog and ambient light count");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, m_Worlds.EnterSeconds + 2f, "in the world after T1");
+            yield return WaitFor(() => !ShowroomLoaded(), 5f, "the showroom is unloaded after T1");
+            Assert.IsNull(TableTop());
             Assert.IsTrue(m_Bottle.IsHeld, "the bottle stays in hand");
             Assert.IsNotNull(m_Worlds.Rig, "world rig found");
             Assert.AreEqual(m_Bottle.Profile.worldScenePath, m_Worlds.LoadedWorld.path);
             Assert.IsTrue(m_Session.WorldReturn.socketActive, "the return rock's socket is live in the world");
-            Assert.IsTrue(Bottles().Where(b => b != m_Bottle).All(b => !b.IsShown), "the other bottles are hidden in the world");
+            CollectionAssert.AreEqual(new[] { m_Bottle }, Bottles(), "only the visitor's bottle came along");
             Assert.IsTrue(m_Menu.TonesShown, "tone panel at the side");
             Assert.IsFalse(m_Menu.PromptShown, "prompt gone");
         }
@@ -135,10 +136,11 @@ namespace Perfume.Tests
             Assert.AreEqual(1, m_Session.Layer, "tones still switch with the bottle down");
 
             m_Menu.LeaveButton.onClick.Invoke();
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 2f, "back in the entrance");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 6f, "back in the entrance");
             Assert.AreEqual(0, PerfumeWorldManager.CountLoadedWorlds(), "world unloaded");
-            Assert.IsTrue(m_TableTop.enabled, "entrance visible again");
-            Assert.IsTrue(Bottles().All(b => b.IsShown), "every bottle back on show");
+            Assert.IsNotNull(TableTop(), "the showroom is back");
+            Assert.AreEqual(ScenePath, SceneManager.GetActiveScene().path, "with its own lighting settings");
+            Assert.IsTrue(Bottles().Length == 4 && Bottles().All(b => b.IsShown), "every bottle back on show, each once");
             yield return WaitFor(() => m_Bottle.IsHome, 3f, "the bottle floats back to its riser");
             Assert.IsNull(m_Session.Active);
             Assert.IsFalse(m_Session.WorldReturn.socketActive, "rock socket off in the boutique");
@@ -169,7 +171,7 @@ namespace Perfume.Tests
             m_Menu.ToneButton(2).onClick.Invoke();
             m_Menu.LeaveButton.onClick.Invoke();
             Assert.IsFalse(m_Session.Entered);
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 2f, "back in the entrance");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 6f, "back in the entrance");
             Assert.IsTrue(m_Bottle.IsHeld, "still in hand");
             Assert.AreEqual(-1, m_Session.Layer, "no tone in the boutique");
             yield return WaitFor(() => m_Menu.PromptShown, 1f, "Enter prompt again");
@@ -198,17 +200,15 @@ namespace Perfume.Tests
                 }
             }
 
-            m_Worlds.Preload(a);
-            yield return Watch(0.5f);
             m_Worlds.Enter(b);
             yield return Watch(0.4f);
             m_Worlds.Enter(a);
-            yield return Watch(m_Worlds.EnterSeconds * 2f + 3f);
+            yield return Watch(m_Worlds.EnterSeconds * 2f + 8f);
             Assert.AreEqual(PerfumeWorldManager.State.InWorld, m_Worlds.Current);
             Assert.AreSame(a, m_Worlds.ActiveProfile, "the last perfume asked for wins");
             Assert.AreEqual(a.worldScenePath, m_Worlds.LoadedWorld.path);
             m_Worlds.Exit();
-            yield return Watch(m_Worlds.ExitSeconds + 2f);
+            yield return Watch(m_Worlds.ExitSeconds + 6f);
             Assert.LessOrEqual(peak, 1, "never two worlds at once");
             Assert.LessOrEqual(m_Worlds.MaxWorldsLoaded, 1);
             Assert.AreEqual(0, PerfumeWorldManager.CountLoadedWorlds());

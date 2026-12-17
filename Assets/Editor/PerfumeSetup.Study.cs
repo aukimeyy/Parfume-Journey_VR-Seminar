@@ -1,64 +1,21 @@
 using System.Collections.Generic;
 using Perfume;
 using TMPro;
-using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// Study parts of the entrance: the start panel where the participant number (P01) is entered (keypad, then a
-/// check screen) and the CSV log that opens once the number is confirmed. Built by "6 Build Entrance".
+/// The start panel in Core, set up by the experimenter: participant ID (keypad), world code, then a check screen
+/// with the tick for the signed consent form. Built by "6a Build Core".
 /// </summary>
 public static partial class PerfumeSetup
 {
     // Keypad: 1-9 and 0, then A-Z. Participants are P01, P02 ...; test runs T01, T02 ...
     const string k_IdKeys = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-    /// <summary>
-    /// Adds only the start panel and the log to the room that is already built, without rebuilding anything
-    /// else, so every other object in the scene stays exactly as it is. Running it again replaces the panel.
-    /// </summary>
-    [MenuItem(k_Menu + "6b Add Participant ID Panel (no rebuild)", priority = 61)]
-    public static void AddParticipantPanel()
-    {
-        var scene = EditorSceneManager.GetActiveScene();
-        if (scene.path != ScenePath)
-        {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-                return;
-            scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-        }
-
-        var session = Object.FindFirstObjectByType<PerfumeSession>(FindObjectsInactive.Include);
-        if (session == null)
-        {
-            Debug.LogError("[Perfume] No Perfume Systems in PerfumeRoom: run '6 Build Entrance' once first.");
-            return;
-        }
-
-        foreach (var old in Object.FindObjectsByType<ParticipantIdPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            Object.DestroyImmediate(old.gameObject);
-        foreach (var old in Object.FindObjectsByType<StudyLog>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            Object.DestroyImmediate(old);
-
-        BuildStudy(session.transform, session);
-        EditorSceneManager.MarkSceneDirty(scene);
-        EditorSceneManager.SaveScene(scene);
-        Debug.Log("[Perfume] Participant ID panel added to PerfumeRoom and saved. Nothing else in the scene was changed.");
-    }
-
-    static void BuildStudy(Transform systems, PerfumeSession session)
-    {
-        BuildParticipantPanel(systems, session);
-        var log = systems.gameObject.AddComponent<StudyLog>();
-        Set(log, "m_Session", session);
-        Note("Study", "set", "start panel for the participant number (bottles hidden until confirmed), CSV log in StudyData/<P01>_<time>.csv");
-    }
-
-    /// <summary>Start panel, 32 x 30 cm: title, number display, keypad (0-9, A-Z, DEL), OK; then "Is this correct?".</summary>
-    static ParticipantIdPanel BuildParticipantPanel(Transform parent, PerfumeSession session)
+    /// <summary>Start panel, 32 x 30 cm: the ID, then the world code, then "Is this correct?" with the consent tick.</summary>
+    static void BuildParticipantPanel(Transform parent, SessionManager manager, WorldRegistry registry)
     {
         var root = new GameObject("Participant ID Panel");
         root.transform.SetParent(parent, false);
@@ -69,6 +26,7 @@ public static partial class PerfumeSetup
         var soft = Hex("#6E665C");
         var sand = Hex("#C9A57A");
         var pale = Hex("#E9E5DE");
+        var alert = Hex("#9A3B26");
 
         var canvas = WorldCanvas("Start Panel", root.transform, new Vector2(320f, 300f), new Vector3(0f, 1.4f, 0.6f), Quaternion.identity, true);
         var group = canvas.gameObject.AddComponent<CanvasGroup>();
@@ -102,19 +60,56 @@ public static partial class PerfumeSetup
         var (ok, _, okLabel) = UIButton(entry, "OK Button", "OK", new Vector2(0.3f, 0.03f), new Vector2(0.7f, 0.03f + rowHeight), sand, ink, 12f);
         okLabel.characterSpacing = 10f;
 
-        // Check: the number again, "Is this correct?", Yes / Change.
+        // World: one button per registry entry, two in a row.
+        var world = Area(canvas, "World");
+        Text(world, "Title", "FRAGRANCE WORLD", 14f, FontStyles.Normal, new Vector2(0.05f, 0.88f), new Vector2(0.95f, 0.97f), ink, TextAlignmentOptions.Center).characterSpacing = 8f;
+        Text(world, "Instruction", "Researcher: choose the code on the session sheet", 8.5f, FontStyles.Normal, new Vector2(0.05f, 0.81f), new Vector2(0.95f, 0.88f), soft, TextAlignmentOptions.Center);
+        var worldButtons = new List<Object>();
+        var rows = (registry.worlds.Length + 1) / 2;
+        var height = Mathf.Min(0.24f, 0.5f / rows);
+        for (var i = 0; i < registry.worlds.Length; i++)
+        {
+            var entryData = registry.worlds[i];
+            var x = i % 2 == 0 ? 0.06f : 0.52f;
+            var top = 0.78f - i / 2 * height;
+            var (button, _, label) = UIButton(world, $"World {entryData.code}", entryData.code.ToString(), new Vector2(x, top - height + 0.02f), new Vector2(x + 0.42f, top), pale, ink, 22f);
+            Stretch(label.rectTransform, new Vector2(0f, 0.38f), Vector2.one);
+            Text(button.transform, "Name", entryData.fragranceName, 8f, FontStyles.Normal, new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.4f), soft, TextAlignmentOptions.Center);
+            worldButtons.Add(button);
+        }
+
+        var worldMessage = Text(world, "Message", "", 9f, FontStyles.Bold, new Vector2(0.05f, 0.18f), new Vector2(0.95f, 0.27f), alert, TextAlignmentOptions.Center);
+        var (worldBack, _, _) = UIButton(world, "Back Button", "BACK", new Vector2(0.3f, 0.03f), new Vector2(0.7f, 0.135f), pale, ink, 9f);
+        world.gameObject.SetActive(false);
+
+        // Check: both again, the consent tick, then Yes / Change.
         var check = Area(canvas, "Check");
-        Text(check, "Question", "Your ID is", 9f, FontStyles.Normal, new Vector2(0.05f, 0.68f), new Vector2(0.95f, 0.78f), soft, TextAlignmentOptions.Center);
-        var checkId = Text(check, "ID", "", 28f, FontStyles.Bold, new Vector2(0.05f, 0.5f), new Vector2(0.95f, 0.68f), ink, TextAlignmentOptions.Center);
+        var checkId = Text(check, "ID", "", 28f, FontStyles.Bold, new Vector2(0.05f, 0.79f), new Vector2(0.95f, 0.95f), ink, TextAlignmentOptions.Center);
         checkId.characterSpacing = 10f;
-        Text(check, "Correct", "Is this correct?", 9f, FontStyles.Italic, new Vector2(0.05f, 0.4f), new Vector2(0.95f, 0.5f), soft, TextAlignmentOptions.Center);
-        var (yes, _, yesLabel) = UIButton(check, "Yes Button", "YES, START", new Vector2(0.52f, 0.14f), new Vector2(0.92f, 0.3f), sand, ink, 9f);
+        var checkWorld = Text(check, "World", "", 13f, FontStyles.Normal, new Vector2(0.05f, 0.68f), new Vector2(0.95f, 0.79f), ink, TextAlignmentOptions.Center);
+        Text(check, "Correct", "Is this correct?", 9f, FontStyles.Italic, new Vector2(0.05f, 0.6f), new Vector2(0.95f, 0.68f), soft, TextAlignmentOptions.Center);
+        var (consent, _, consentLabel) = UIButton(check, "Consent Button", "The consent form is signed", new Vector2(0.08f, 0.4f), new Vector2(0.92f, 0.55f), pale, ink, 9.5f);
+        Stretch(consentLabel.rectTransform, new Vector2(0.18f, 0f), Vector2.one);
+        consentLabel.alignment = TextAlignmentOptions.Left;
+        consentLabel.fontStyle = FontStyles.Normal;
+        var tickBox = Box(consent.transform, "Tick Box", new Vector2(0.04f, 0.2f), new Vector2(0.14f, 0.8f), board);
+        var tick = Box(tickBox, "Tick", new Vector2(0.2f, 0.2f), new Vector2(0.8f, 0.8f), ink);
+        var checkMessage = Text(check, "Message", "", 8f, FontStyles.Bold, new Vector2(0.05f, 0.31f), new Vector2(0.95f, 0.39f), alert, TextAlignmentOptions.Center);
+        var (yes, _, yesLabel) = UIButton(check, "Yes Button", "YES, START", new Vector2(0.52f, 0.1f), new Vector2(0.92f, 0.27f), sand, ink, 9f);
         yesLabel.characterSpacing = 5f;
-        var (change, _, changeLabel) = UIButton(check, "Change Button", "CHANGE", new Vector2(0.08f, 0.14f), new Vector2(0.48f, 0.3f), pale, ink, 9f);
+        var (change, _, changeLabel) = UIButton(check, "Change Button", "CHANGE", new Vector2(0.08f, 0.1f), new Vector2(0.48f, 0.27f), pale, ink, 9f);
         changeLabel.characterSpacing = 5f;
         check.gameObject.SetActive(false);
 
-        Set(panel, "m_Session", session);
+        Set(panel, "m_Manager", manager);
+        Set(panel, "m_World", world.gameObject);
+        Set(panel, "m_WorldButtons", worldButtons.ToArray());
+        Set(panel, "m_WorldMessage", worldMessage);
+        Set(panel, "m_WorldBack", worldBack);
+        Set(panel, "m_CheckWorld", checkWorld);
+        Set(panel, "m_CheckMessage", checkMessage);
+        Set(panel, "m_Consent", consent);
+        Set(panel, "m_ConsentTick", tick.gameObject);
         Set(panel, "m_Panel", group);
         Set(panel, "m_Entry", entry.gameObject);
         Set(panel, "m_Display", display);
@@ -127,8 +122,7 @@ public static partial class PerfumeSetup
         Set(panel, "m_CheckId", checkId);
         Set(panel, "m_Yes", yes);
         Set(panel, "m_Change", change);
-        Note("Start panel", "set", "32 x 30 cm, 60 cm in front at start: participant number keypad (0-9, A-Z), DEL, OK, then Yes / Change");
-        return panel;
+        Note("Start panel", "set", "32 x 30 cm, 60 cm in front at start: participant number keypad (0-9, A-Z), DEL, OK, then the world code, then the consent tick and Yes / Change");
     }
 
     /// <summary>An empty full-size area on a canvas, to show or hide a group of elements together.</summary>

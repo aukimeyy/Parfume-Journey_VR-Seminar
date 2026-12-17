@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Perfume
 {
@@ -75,10 +76,6 @@ namespace Perfume
 
         void Awake()
         {
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-
             m_Ambient = new AudioCrossfade(m_AmbientA, m_AmbientB);
             m_Sparkle = new AudioCrossfade(m_SparkleA, m_SparkleB);
             m_Particles = new ParticleCrossfade(m_ParticlesA, m_ParticlesB, m_DotMaterial, m_PetalMaterial, m_ParticleArea);
@@ -86,12 +83,8 @@ namespace Perfume
             Current = m_Neutral;
             m_Now = m_From = m_To = Look.From(m_Neutral);
             ApplyLook(m_Now);
-            m_Particles.Retarget(m_Neutral.particles);
-            m_Particles.Step(1f);
-            m_Ambient.Retarget(m_Neutral.ambientClip, m_Neutral.ambientVolume);
-            m_Sparkle.Retarget(m_Neutral.sparkleClip, m_Neutral.sparkleVolume);
-            m_Ambient.Step(1f);
-            m_Sparkle.Step(1f);
+            // Silent until the showroom is on show (it can also load behind a world).
+            Quiet(true);
         }
 
         public void ShowNeutral() => SetMood(m_Neutral, m_NeutralSeconds);
@@ -198,6 +191,9 @@ namespace Perfume
                 m_Light.intensity = look.intensity;
             }
 
+            // Fog and ambient light belong to the active scene; while a world is active they are the world's.
+            if (gameObject.scene != SceneManager.GetActiveScene())
+                return;
             RenderSettings.fogColor = look.fog;
             RenderSettings.fogDensity = look.fogDensity;
             RenderSettings.ambientLight = look.ambient;

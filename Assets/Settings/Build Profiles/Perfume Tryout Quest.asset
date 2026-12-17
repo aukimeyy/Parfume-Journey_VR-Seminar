@@ -21,17 +21,11 @@ MonoBehaviour:
   m_OverrideGlobalSceneList: 1
   m_Scenes:
   - m_enabled: 1
+    m_path: Assets/Scenes/Core.unity
+  - m_enabled: 1
     m_path: Assets/Scenes/PerfumeRoom.unity
   - m_enabled: 1
     m_path: Assets/Scenes/Worlds/MojaveGhost_World.unity
-  - m_enabled: 1
-    m_path: Assets/Scenes/Worlds/Perfume2_World.unity
-  - m_enabled: 1
-    m_path: Assets/Scenes/Worlds/Perfume3_World.unity
-  - m_enabled: 1
-    m_path: Assets/Scenes/Worlds/Perfume4_World.unity
-  - m_enabled: 1
-    m_path: Assets/Scenes/Worlds/PerfumeWorld_Template.unity
   m_HasScriptingDefines: 0
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:

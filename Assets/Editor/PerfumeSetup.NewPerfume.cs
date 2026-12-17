@@ -92,7 +92,18 @@ public static partial class PerfumeSetup
         AssetDatabase.SaveAssets();
     }
 
-    /// <summary>Creates a perfume (profile, world scene, shelf entry) and rebuilds the entrance. Returns null if the name is taken.</summary>
+    /// <summary>Gives a new world the next free code, not yet ticked for the build. Worlds already listed stay as they are.</summary>
+    static void AddToRegistry(string fragranceName, string worldPath)
+    {
+        var registry = EnsureRegistry();
+        if (registry.worlds.Any(w => w.scenePath == worldPath))
+            return;
+        registry.worlds = registry.worlds.Append(new WorldEntry { code = registry.worlds.Max(w => w.code) + 1, fragranceName = fragranceName, scenePath = worldPath }).ToArray();
+        EditorUtility.SetDirty(registry);
+        AssetDatabase.SaveAssets();
+    }
+
+    /// <summary>Creates a perfume (profile, world scene, shelf and registry entry) and rebuilds the entrance. Returns null if the name is taken.</summary>
     public static PerfumeProfile CreatePerfume(string displayName, string brand, GameObject bottlePrefab = null, bool rebuildEntrance = true)
     {
         var id = IdFor(displayName);
@@ -147,6 +158,7 @@ public static partial class PerfumeSetup
         };
         AssetDatabase.CreateAsset(p, profilePath);
         AddToShelf(p);
+        AddToRegistry(displayName, worldPath);
         Note("New perfume", "set", $"{displayName}: {profilePath}, {worldPath}");
         if (rebuildEntrance)
             BuildEntrance();

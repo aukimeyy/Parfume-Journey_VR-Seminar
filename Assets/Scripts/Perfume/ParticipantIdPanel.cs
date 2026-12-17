@@ -1,4 +1,3 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,14 +5,14 @@ using UnityEngine.UI;
 namespace Perfume
 {
     /// <summary>
-    /// The first thing in the headset: a panel with an on-screen keypad where the participant (or the
-    /// researcher) enters the personal ID from the pre-survey. The bottles stay hidden until the ID is
-    /// entered and confirmed, so nothing is logged without an ID. Point with the controller's ray and
-    /// pull the trigger, or touch a key with a finger.
+    /// The first thing in the headset, set up by the experimenter: the participant's ID from the pre-survey,
+    /// then the world code, then a check screen with both and the tick that the consent form is signed. Only
+    /// "Yes, start" begins the visit, so nothing is logged and nothing loads before that. Touch a key with a
+    /// finger, or point at it and pinch.
     /// </summary>
     public class ParticipantIdPanel : MonoBehaviour
     {
-        [SerializeField] PerfumeSession m_Session;
+        [SerializeField] SessionManager m_Manager;
         [SerializeField] CanvasGroup m_Panel;
 
         [Header("Entry")]
@@ -25,9 +24,19 @@ namespace Perfume
         [SerializeField] Button m_Delete;
         [SerializeField] Button m_Ok;
 
+        [Header("World")]
+        [SerializeField] GameObject m_World;
+        [SerializeField, Tooltip("One per registry entry, in the same order.")] Button[] m_WorldButtons;
+        [SerializeField] TMP_Text m_WorldMessage;
+        [SerializeField] Button m_WorldBack;
+
         [Header("Check")]
         [SerializeField] GameObject m_Check;
         [SerializeField] TMP_Text m_CheckId;
+        [SerializeField] TMP_Text m_CheckWorld;
+        [SerializeField] TMP_Text m_CheckMessage;
+        [SerializeField] Button m_Consent;
+        [SerializeField] GameObject m_ConsentTick;
         [SerializeField] Button m_Yes;
         [SerializeField] Button m_Change;
 
@@ -40,12 +49,22 @@ namespace Perfume
         const string k_HintInvalid = "Not complete yet: 1 letter and 2 numbers, e.g. P01";
 
         string m_Typed = string.Empty;
+        int m_Code;
+        bool m_ConsentSigned;
         Transform m_Head;
         float m_Yaw;
         bool m_Placed;
 
         public bool Shown => m_Panel != null && m_Panel.gameObject.activeSelf;
         public string Typed => m_Typed;
+        public string WorldMessage => m_WorldMessage.text;
+        public string CheckMessage => m_CheckMessage.text;
+        public bool ChoosingWorld => m_World.activeSelf;
+        public bool Checking => m_Check.activeSelf;
+        public Button OkButton => m_Ok;
+        public Button WorldButton(int index) => m_WorldButtons[index];
+        public Button ConsentButton => m_Consent;
+        public Button StartButton => m_Yes;
 
         void Awake()
         {
@@ -56,20 +75,19 @@ namespace Perfume
             }
 
             m_Delete.onClick.AddListener(Delete);
-            m_Ok.onClick.AddListener(ShowCheck);
+            m_Ok.onClick.AddListener(ShowWorlds);
+            for (var i = 0; i < m_WorldButtons.Length; i++)
+            {
+                var index = i;
+                m_WorldButtons[i].onClick.AddListener(() => ChooseWorld(m_Manager.Registry.worlds[index].code));
+            }
+
+            m_WorldBack.onClick.AddListener(ShowEntry);
+            m_Consent.onClick.AddListener(() => SetConsent(!m_ConsentSigned));
             m_Yes.onClick.AddListener(Confirm);
             m_Change.onClick.AddListener(ShowEntry);
-        }
-
-        IEnumerator Start()
-        {
-            ParticipantSession.Reset();
             m_Panel.gameObject.SetActive(true);
             ShowEntry();
-            // The bottles hide after their own set-up, so they cannot be picked up before the ID is in.
-            yield return null;
-            if (!ParticipantSession.HasId)
-                SetBottlesShown(false);
         }
 
         void LateUpdate()
@@ -84,22 +102,14 @@ namespace Perfume
                 m_Head = camera.transform;
             }
 
-            var yaw = HeadYaw();
+            var yaw = PanelPlacement.Yaw(m_Head);
             if (!m_Placed || Mathf.Abs(Mathf.DeltaAngle(m_Yaw, yaw)) > m_FollowAfter)
             {
                 m_Yaw = yaw;
                 m_Placed = true;
             }
 
-            var direction = Quaternion.Euler(0f, m_Yaw, 0f) * Vector3.forward;
-            var position = m_Head.position + direction * m_Distance + Vector3.down * m_Drop;
-            m_Panel.transform.SetPositionAndRotation(position, Quaternion.LookRotation(position - m_Head.position, Vector3.up));
-        }
-
-        float HeadYaw()
-        {
-            var f = m_Head.forward;
-            return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+            PanelPlacement.Place(m_Panel.transform, m_Head, m_Yaw, m_Distance, m_Drop);
         }
 
         public void Type(char c)
@@ -127,52 +137,59 @@ namespace Perfume
             m_Ok.interactable = valid;
         }
 
+        void ShowOnly(GameObject step)
+        {
+            m_Entry.SetActive(step == m_Entry);
+            m_World.SetActive(step == m_World);
+            m_Check.SetActive(step == m_Check);
+        }
+
         void ShowEntry()
         {
-            m_Entry.SetActive(true);
-            m_Check.SetActive(false);
+            ShowOnly(m_Entry);
             Refresh();
         }
 
-        void ShowCheck()
+        void ShowWorlds()
         {
             if (!ParticipantSession.IsValid(m_Typed))
                 return;
-            m_CheckId.text = m_Typed;
-            m_Entry.SetActive(false);
-            m_Check.SetActive(true);
+            m_WorldMessage.text = string.Empty;
+            ShowOnly(m_World);
         }
 
-        /// <summary>Starts the session with the typed ID; the panel closes and the bottles appear.</summary>
-        public void Confirm()
+        /// <summary>A world code was pressed: on to the check screen, or a message if that world cannot be used.</summary>
+        public void ChooseWorld(int code)
         {
-            if (!ParticipantSession.Begin(m_Typed))
+            var world = m_Manager.Registry.Choose(code, out var message);
+            m_WorldMessage.text = message;
+            if (world == null)
+                return;
+            m_Code = code;
+            m_CheckId.text = m_Typed;
+            m_CheckWorld.text = $"World {world.code}: {world.fragranceName}";
+            m_CheckMessage.text = string.Empty;
+            SetConsent(false);
+            ShowOnly(m_Check);
+        }
+
+        void SetConsent(bool signed)
+        {
+            m_ConsentSigned = signed;
+            m_ConsentTick.SetActive(signed);
+            m_Yes.interactable = signed;
+        }
+
+        /// <summary>Starts the visit; the panel closes and the showroom comes in.</summary>
+        void Confirm()
+        {
+            if (!m_Manager.Begin(m_Typed, m_Code, m_ConsentSigned, out var message))
             {
-                ShowEntry();
+                m_CheckMessage.text = message;
                 return;
             }
 
             m_Panel.gameObject.SetActive(false);
-            SetBottlesShown(true);
-        }
-
-        /// <summary>Types an ID and confirms it in one call (play-mode tests).</summary>
-        public bool Submit(string id)
-        {
-            m_Typed = (id ?? string.Empty).ToUpperInvariant();
-            Confirm();
-            return ParticipantSession.HasId;
-        }
-
-        void SetBottlesShown(bool shown)
-        {
-            if (m_Session == null || m_Session.Bottles == null)
-                return;
-            foreach (var bottle in m_Session.Bottles)
-            {
-                if (bottle != null)
-                    bottle.SetShown(shown);
-            }
         }
     }
 }

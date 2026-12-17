@@ -198,8 +198,8 @@ public static partial class PerfumeSetup
             }
 
             Note("Build profile", "set", $"created {ProfilePath} from the {(useQuest ? "Meta Quest" : "Android")} platform");
-            if (System.IO.File.Exists(ScenePath))
-                SetProfileScenes(profile, ScenePath);
+            if (LoadRegistry() != null)
+                SetProfileScenes(profile, BuildScenes());
         }
         else
         {
@@ -222,7 +222,7 @@ public static partial class PerfumeSetup
             _ => EditorUserBuildSettings.SwitchActiveBuildTarget(k_Group, BuildTarget.Android));
     }
 
-    /// <summary>The profile builds the perfume room only; the global list keeps the course showroom first.</summary>
+    /// <summary>The profile builds the perfume scenes only; the global list keeps the course showroom first.</summary>
     static void SetProfileScenes(BuildProfile profile, params string[] scenes)
     {
         var overrideProperty = typeof(BuildProfile).GetProperty("overrideGlobalScenes", k_Any);

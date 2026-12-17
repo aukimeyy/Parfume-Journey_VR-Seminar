@@ -11,6 +11,7 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.XR.Management;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -28,7 +29,7 @@ public static partial class PerfumeSetup
     [MenuItem(k_Menu + "8 Build Quest APK (development)", priority = 80)]
     public static void BuildQuest()
     {
-        OpenOrCreateScene();
+        OpenCoreAndShowroom();
         if (!Scan())
         {
             Fail("Build aborted: fix the SCAN FAIL lines first.");
@@ -150,7 +151,7 @@ public static partial class PerfumeSetup
     [MenuItem(k_Menu + "7 Scan for Silent Bugs", priority = 70)]
     public static void ScanMenu()
     {
-        OpenOrCreateScene();
+        OpenCoreAndShowroom();
         Scan();
         EstimateBudget();
     }
@@ -194,12 +195,11 @@ public static partial class PerfumeSetup
         foreach (var bottle in All<PerfumeBottle>())
         {
             Report(bottle.Profile != null && bottle.HomeSocket != null, $"'{bottle.name}' has a profile and a home socket");
-            Report(bottle.Profile == null || !bottle.Profile.HasWorld || profileScenesList().Contains(bottle.Profile.worldScenePath), $"'{bottle.name}' world scene is in the build profile's scene list");
+            Report(bottle.Profile != null && LoadRegistry().worlds.Count(w => w.scenePath == bottle.Profile.worldScenePath) == 1, $"'{bottle.name}' ({bottle.Profile?.displayName}) has its world in the registry, once");
             Report(bottle.GetComponentsInChildren<MeshFilter>(true).Sum(f => f.sharedMesh != null ? f.sharedMesh.triangles.Length / 3 : 0) <= 3000, $"'{bottle.name}' has at most 3,000 triangles");
         }
 
-        var worldManagers = All<PerfumeWorldManager>();
-        Report(worldManagers.Length == 1, $"exactly one PerfumeWorldManager (found {worldManagers.Length})");
+        ScanStudyScenes(Report);
         foreach (var r in All<Renderer>().Where(r => r.GetComponentInParent<PerfumeBottle>() == null && r.GetComponentInParent<XROrigin>() == null && !(r is ParticleSystemRenderer)))
         {
             var perfumeShader = r.sharedMaterials.All(m => m != null && m.shader.name.StartsWith("Perfume/"));
@@ -296,7 +296,7 @@ public static partial class PerfumeSetup
         Report(openxr != null && openxr.renderMode == OpenXRSettings.RenderMode.SinglePassInstanced, "Render Mode is Multi-view");
 
         var profileScenes = profileScenesList();
-        Report(profileScenes.FirstOrDefault() == ScenePath, $"build profile builds {ScenePath} first ({string.Join(", ", profileScenes)})");
+        Report(profileScenes.SequenceEqual(BuildScenes()), $"the build has Core first, then the showroom, then the registry's worlds ticked 'In Build' ({string.Join(", ", profileScenes)}); if not, run '6c Update Build Scene List'");
 
         // Session 7 checklist (slide 8): Tools > Perfume Tryout > 9 applies these.
         Report(QualitySettings.names.Length == 1, $"one quality level ({string.Join(", ", QualitySettings.names)})");
@@ -311,6 +311,34 @@ public static partial class PerfumeSetup
         Debug.Log(failures == 0 ? "[Perfume] SCAN RESULT: all checks passed." : $"[Perfume] SCAN RESULT: {failures} failure(s).");
         return failures == 0;
     }
+
+    /// <summary>Core holds the one rig and no lighting; the showroom holds neither rig nor systems; every code leads to its own world scene.</summary>
+    static void ScanStudyScenes(System.Action<bool, string> report)
+    {
+        var core = SceneManager.GetSceneByPath(SessionManager.ScenePath).GetRootGameObjects();
+        var room = SceneManager.GetSceneByPath(ScenePath).GetRootGameObjects();
+        report(In<XROrigin>(core) == 1 && In<SessionManager>(core) == 1 && In<PerfumeWorldManager>(core) == 1 && In<SessionLogger>(core) == 1, "Core: one rig, one session manager, one world manager, one session log");
+        report(In<Light>(core.Where(r => !r.CompareTag("EditorOnly"))) == 0, "Core: no lights");
+        report(In<Showroom>(room) == 1, "showroom: one Showroom component");
+        report(BelongsInCore(room).Length == 0, $"showroom: nothing that belongs in Core ({string.Join(", ", BelongsInCore(room))})");
+
+        var worlds = LoadRegistry().worlds;
+        report(worlds.Select(w => w.code).Distinct().Count() == worlds.Length && worlds.All(w => w.code > 0), $"registry: every world has its own code ({string.Join(", ", worlds.Select(w => w.code))})");
+        foreach (var world in worlds)
+        {
+            report(File.Exists(world.scenePath), $"registry: world {world.code} ({world.fragranceName}) has a scene at {world.scenePath}");
+            report(LoadProfiles().Count(p => p.worldScenePath == world.scenePath) == 1, $"registry: one bottle on the table leads to world {world.code}");
+        }
+    }
+
+    static int In<T>(IEnumerable<GameObject> roots) where T : Component => roots.Sum(r => r.GetComponentsInChildren<T>(true).Length);
+
+    /// <summary>Names the parts in a scene that only Core may have.</summary>
+    static string[] BelongsInCore(GameObject[] roots) => new[]
+    {
+        (In<XROrigin>(roots), "XR rig"), (In<Camera>(roots), "camera"), (In<AudioListener>(roots), "audio listener"),
+        (In<UnityEngine.EventSystems.EventSystem>(roots), "EventSystem"), (In<UnityEngine.XR.Interaction.Toolkit.XRInteractionManager>(roots), "XR Interaction Manager"),
+    }.Where(p => p.Item1 > 0).Select(p => p.Item2).ToArray();
 
     static string[] profileScenesList() => LoadQuestProfile()?.scenes.Where(s => s.enabled).Select(s => s.path).ToArray() ?? new string[0];
 
@@ -332,7 +360,11 @@ public static partial class PerfumeSetup
             report(rig != null, $"{name}: has a WorldRig");
             var lights = roots.SelectMany(r => r.GetComponentsInChildren<Light>(true)).ToList();
             report(lights.Count == 1 && lights[0].type == LightType.Directional && lights[0].shadows == LightShadows.None, $"{name}: one directional sun without shadows ({lights.Count} lights)");
-            report(roots.SelectMany(r => r.GetComponentsInChildren<Camera>(true)).Count() == 0, $"{name}: no camera of its own");
+            report(BelongsInCore(roots).Length == 0, $"{name}: nothing that belongs in Core ({string.Join(", ", BelongsInCore(roots))})");
+            var before = SceneManager.GetActiveScene();
+            SceneManager.SetActiveScene(scene);
+            report(RenderSettings.fog && RenderSettings.fogMode == FogMode.Linear, $"{name}: linear fog is on in the scene's lighting settings, so the build keeps it (if not, run '5c Apply World Lighting Settings')");
+            SceneManager.SetActiveScene(before);
             report(roots.SelectMany(r => r.GetComponentsInChildren<TeleportationArea>(true)).Any(), $"{name}: has a teleport floor");
             var renderers = roots.SelectMany(r => r.GetComponentsInChildren<Renderer>(true)).Where(r => !(r is ParticleSystemRenderer)).ToList();
             report(renderers.All(r => r.sharedMaterials.All(m => m != null && m.shader.name.StartsWith("Perfume/") && m.GetFloat("_Group") >= 1f)), $"{name}: every renderer dissolves with the world");
