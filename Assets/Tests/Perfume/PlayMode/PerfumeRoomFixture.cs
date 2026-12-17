@@ -43,6 +43,11 @@ namespace Perfume.Tests
             var idPanel = Object.FindFirstObjectByType<ParticipantIdPanel>();
             if (idPanel != null)
                 Assert.IsTrue(idPanel.Submit("T01"), "start panel refused the test ID");
+            // The post-survey opens after the first Back and hides the bottles; handling tests leave worlds
+            // many times, so it stays off unless a test switches it on (PostSurveyTests).
+            var survey = Object.FindFirstObjectByType<PostSurveyPanel>(FindObjectsInactive.Include);
+            if (survey != null)
+                survey.enabled = false;
             m_Session = Object.FindFirstObjectByType<PerfumeSession>();
             m_Worlds = Object.FindFirstObjectByType<PerfumeWorldManager>();
             m_Menu = Object.FindFirstObjectByType<PerfumeMenu>();

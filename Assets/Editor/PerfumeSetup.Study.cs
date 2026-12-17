@@ -42,6 +42,8 @@ public static partial class PerfumeSetup
             Object.DestroyImmediate(old.gameObject);
         foreach (var old in Object.FindObjectsByType<StudyLog>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             Object.DestroyImmediate(old);
+        foreach (var old in Object.FindObjectsByType<PostSurveyPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            Object.DestroyImmediate(old.gameObject);
 
         BuildStudy(session.transform, session);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -55,6 +57,7 @@ public static partial class PerfumeSetup
         var log = systems.gameObject.AddComponent<StudyLog>();
         Set(log, "m_Session", session);
         Note("Study", "set", "start panel for the participant number (bottles hidden until confirmed), CSV log in StudyData/<P01>_<time>.csv");
+        BuildPostSurveyPanel(systems, session, log);
     }
 
     /// <summary>Start panel, 32 x 30 cm: title, number display, keypad (0-9, A-Z, DEL), OK; then "Is this correct?".</summary>
