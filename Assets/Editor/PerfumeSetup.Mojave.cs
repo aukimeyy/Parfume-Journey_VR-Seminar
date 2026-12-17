@@ -685,14 +685,14 @@ public static partial class PerfumeSetup
         {
             var path = $"{k_Textures}/Sky/T_Sky_Mojave_{tone}.jpg";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.mipmapEnabled = false;
+            importer.mipmapEnabled = true;
             importer.wrapModeU = TextureWrapMode.Repeat;
             importer.wrapModeV = TextureWrapMode.Clamp;
-            importer.maxTextureSize = 4096;
+            importer.maxTextureSize = 2048;
             importer.npotScale = TextureImporterNPOTScale.None;
             var android = importer.GetPlatformTextureSettings("Android");
             android.overridden = true;
-            android.maxTextureSize = 4096;
+            android.maxTextureSize = 2048;
             android.format = TextureImporterFormat.ASTC_6x6;
             importer.SetPlatformTextureSettings(android);
             importer.SaveAndReimport();

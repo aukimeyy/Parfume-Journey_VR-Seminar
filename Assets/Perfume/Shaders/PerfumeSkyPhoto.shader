@@ -1,6 +1,7 @@
 // A photographed sky for each tone (dawn, midday, sunset), blended with _PerfumeTone. Each picture is a strip of the
 // sky from 8 degrees below the horizon to straight up, turned so its sun stands where the world's sun is
-// (Tools/Blender/build_mojave_sky.py). No mipmaps, so the strip's seam never shows. Dissolves with the world like Perfume/Sky.
+// (Tools/Blender/build_mojave_sky.py). The mip level comes from a seam-free u, so where the strip wraps around
+// no line shows. Dissolves with the world like Perfume/Sky.
 Shader "Perfume/Sky Photo"
 {
     Properties
@@ -53,11 +54,15 @@ Shader "Perfume/Sky Photo"
                 PerfumeDissolveClip(_Group, _PerfumeHead.xyz + d * 1000.0, 0.12);
                 // 0 deg = ahead (+z), 90 deg = right (+x); elevation -8..90 deg over the strip.
                 float2 uv = float2(0.5 + atan2(d.x, d.z) * (0.5 / PI), saturate((degrees(asin(clamp(d.y, -1.0, 1.0))) + 8.0) / 98.0));
+                // atan2 jumps from 1 to 0 behind the visitor: take the change of u from a copy that jumps elsewhere.
+                float wrapped = frac(uv.x + 0.5);
+                float2 dx = float2(abs(ddx(uv.x)) < abs(ddx(wrapped)) ? ddx(uv.x) : ddx(wrapped), ddx(uv.y));
+                float2 dy = float2(abs(ddy(uv.x)) < abs(ddy(wrapped)) ? ddy(uv.x) : ddy(wrapped), ddy(uv.y));
                 float3 w = PerfumeToneWeights() * _Exposure.xyz;
                 float3 c = 0;
-                UNITY_BRANCH if (w.x > 0.001) c += w.x * SAMPLE_TEXTURE2D(_SkyDawn, sampler_SkyDawn, uv).rgb;
-                UNITY_BRANCH if (w.y > 0.001) c += w.y * SAMPLE_TEXTURE2D(_SkyMidday, sampler_SkyDawn, uv).rgb;
-                UNITY_BRANCH if (w.z > 0.001) c += w.z * SAMPLE_TEXTURE2D(_SkySunset, sampler_SkyDawn, uv).rgb;
+                UNITY_BRANCH if (w.x > 0.001) c += w.x * SAMPLE_TEXTURE2D_GRAD(_SkyDawn, sampler_SkyDawn, uv, dx, dy).rgb;
+                UNITY_BRANCH if (w.y > 0.001) c += w.y * SAMPLE_TEXTURE2D_GRAD(_SkyMidday, sampler_SkyDawn, uv, dx, dy).rgb;
+                UNITY_BRANCH if (w.z > 0.001) c += w.z * SAMPLE_TEXTURE2D_GRAD(_SkySunset, sampler_SkyDawn, uv, dx, dy).rgb;
                 return half4(PerfumeHaze(c, _Group), 1);
             }
             ENDHLSL

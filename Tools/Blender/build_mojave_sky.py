@@ -10,7 +10,7 @@ src = sys.argv[-2].rstrip('/') + '/'
 out = sys.argv[-1]
 # name, sky, wanted sun azimuth (deg, 0 ahead, 90 right), median sky brightness after exposure
 jobs = [('Dawn','klippad_sunrise_1',122,0.42),('Midday','goegap',200,0.62),('Sunset','rogland_sunset',290,0.5)]
-W, H, LO = 4096, 1024, -8.0
+W, H, LO = 2048, 512, -8.0
 res = {}
 HAZE = {'Dawn': (0.72, 0.62, 0.66), 'Midday': (0.74, 0.84, 0.95), 'Sunset': (0.95, 0.7, 0.5)}
 GLOW = {'Dawn': (1.0, 0.62, 0.42), 'Midday': (0.0, 0.0, 0.0), 'Sunset': (1.0, 0.55, 0.25)}
@@ -63,7 +63,7 @@ for name, sky, yaw, target in jobs:
     c = c / (1 + np.maximum(c - 0.8, 0) * 0.9)
     c = np.clip(c, 0, 1.0)
     srgb = np.where(c < .0031308, 12.92 * c, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055)
-    # Keep -8..90 deg, 4096 x 1024.
+    # Keep -8..90 deg, 2048 x 512 (the 2K texture rule).
     rows_keep = (el >= LO)
     s = srgb[rows_keep]; hh = s.shape[0]
     yi = np.clip(((np.arange(H) + .5) / H * hh).astype(int), 0, hh - 1); xi = ((np.arange(W) + .5) / W * w).astype(int)
