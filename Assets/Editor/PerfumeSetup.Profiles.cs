@@ -89,7 +89,8 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>
-    /// Dawn, midday and sunset. The visitor looks north: the sun rises on their right, stands behind them at
+    /// Dawn, midday and sunset. Sun heights and the fog (the colour of each photographed sky at the horizon) match
+    /// the skies made by Tools/Blender/build_mojave_sky.py. The visitor looks north: the sun rises on their right, stands behind them at
     /// midday and sets on their left, so the mountains ahead catch the light. The baked shadows use these
     /// directions: after changing a sun, run "5a Build Mojave Ghost World".
     /// </summary>
@@ -99,8 +100,8 @@ public static partial class PerfumeSetup
         {
             label = "Top", spawnGroup = "Top",
             skyTop = Hex("#5C7CA6"), skyHorizon = Hex("#D9B7B4"), skyGround = Hex("#8F8480"), stars = 0f,
-            sunColor = C(1f, 0.62f, 0.5f), sunIntensity = 1.05f, sunPitch = 7f, sunYaw = 122f,
-            ambientColor = C(0.42f, 0.49f, 0.63f), fogColor = C(0.72f, 0.67f, 0.72f), fogStart = 15f, fogEnd = 2600f,
+            sunColor = C(1f, 0.62f, 0.5f), sunIntensity = 1.05f, sunPitch = 6f, sunYaw = 122f,
+            ambientColor = C(0.42f, 0.49f, 0.63f), fogColor = C(0.74f, 0.65f, 0.68f).gamma, fogStart = 15f, fogEnd = 2600f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.84f, 0.88f, 0.28f), speed = 0.05f, size = 0.14f, rate = 9f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
             ambientClip = Clip("Mojave_Dawn"), ambientVolume = 0.42f, sparkleClip = Clip("Mojave_Birds"), sparkleVolume = 0.22f,
         },
@@ -109,7 +110,7 @@ public static partial class PerfumeSetup
             label = "Heart", spawnGroup = "Heart",
             skyTop = Hex("#2F62B4"), skyHorizon = Hex("#B4D0E6"), skyGround = Hex("#B3A693"), stars = 0f,
             sunColor = C(1f, 0.96f, 0.88f), sunIntensity = 1.2f, sunPitch = 47f, sunYaw = 200f,
-            ambientColor = C(0.5f, 0.56f, 0.66f), fogColor = C(0.71f, 0.8f, 0.88f), fogStart = 60f, fogEnd = 3800f,
+            ambientColor = C(0.5f, 0.56f, 0.66f), fogColor = C(0.73f, 0.81f, 0.84f).gamma, fogStart = 60f, fogEnd = 3800f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(0.96f, 0.93f, 1f, 0.7f), speed = 0.04f, size = 0.012f, rate = 26f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
             ambientClip = Clip("Mojave_Midday"), ambientVolume = 0.4f, sparkleClip = Clip("Mojave_Bees"), sparkleVolume = 0.16f,
         },
@@ -117,8 +118,8 @@ public static partial class PerfumeSetup
         {
             label = "Base", spawnGroup = "Base",
             skyTop = Hex("#4D6096"), skyHorizon = Hex("#F2A968"), skyGround = Hex("#6E5750"), stars = 0f,
-            sunColor = C(1f, 0.64f, 0.36f), sunIntensity = 1.35f, sunPitch = 11f, sunYaw = -70f,
-            ambientColor = C(0.42f, 0.42f, 0.52f), fogColor = C(0.84f, 0.61f, 0.48f), fogStart = 25f, fogEnd = 2600f,
+            sunColor = C(1f, 0.64f, 0.36f), sunIntensity = 1.35f, sunPitch = 13f, sunYaw = -70f,
+            ambientColor = C(0.42f, 0.42f, 0.52f), fogColor = C(0.84f, 0.72f, 0.53f).gamma, fogStart = 25f, fogEnd = 2600f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.6f, 0.25f), speed = 0.1f, size = 0.016f, rate = 18f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
             ambientClip = Clip("Mojave_Dusk"), ambientVolume = 0.48f, sparkleClip = Clip("Mojave_Crickets"), sparkleVolume = 0.2f,
         },

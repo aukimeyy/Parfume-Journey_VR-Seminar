@@ -563,9 +563,40 @@ public static partial class PerfumeSetup
         return SaveAsset(m, $"{k_Materials}/{name}.mat");
     }
 
+    /// <summary>The photographed skies, made by Tools/Blender/build_mojave_sky.py from Poly Haven's klippad_sunrise_1, goegap, rogland_sunset.</summary>
+    static Material PhotoSky()
+    {
+        Texture2D Strip(string tone)
+        {
+            var path = $"{k_Textures}/Sky/T_Sky_Mojave_{tone}.jpg";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.mipmapEnabled = false;
+            importer.wrapModeU = TextureWrapMode.Repeat;
+            importer.wrapModeV = TextureWrapMode.Clamp;
+            importer.maxTextureSize = 4096;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            var android = importer.GetPlatformTextureSettings("Android");
+            android.overridden = true;
+            android.maxTextureSize = 4096;
+            android.format = TextureImporterFormat.ASTC_6x6;
+            importer.SetPlatformTextureSettings(android);
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        var m = new Material(Shader.Find("Perfume/Sky Photo"));
+        m.SetTexture("_SkyDawn", Strip("Dawn"));
+        m.SetTexture("_SkyMidday", Strip("Midday"));
+        m.SetTexture("_SkySunset", Strip("Sunset"));
+        m.SetVector("_Exposure", new Vector4(1f, 1f, 1f, 0f));
+        m.SetFloat("_Group", GroupWorld);
+        return SaveAsset(m, $"{k_Materials}/M_Sky_Mojave_Photo.mat");
+    }
+
     static void PopulateMojave(WorldRig rig, Transform[] groups)
     {
         var root = rig.transform;
+        root.Find("Sky").GetComponent<MeshRenderer>().sharedMaterial = PhotoSky();
         var suns = SunDirections(AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath).worldLayers);
         var palette = SaveTexture("T_Mojave_Palette", 64, (u, v) => Hex(s_Palette[(int)(v * 4f) * 4 + (int)(u * 4f)]));
         var props = new GameObject("Landscape").transform;
