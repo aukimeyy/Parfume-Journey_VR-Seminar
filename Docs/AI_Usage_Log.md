@@ -15,6 +15,7 @@ Quest 3 with `adb`. It cannot see or feel the app in the headset.
 |---|---|---|
 | 2026-11-16 | Claude Fable 5.2 | 15 |
 | 2026-11-23 to 2026-12-10 | Claude Opus 5.5 | 30 up to 2026-12-07, plus the 2026-12-08 clean-up and the 2026-12-10 audit |
+| 2026-12-17 | Claude Opus 5.5 | Local branch `ughurlu/mojave-steps`, not pushed |
 
 ## Sessions
 
@@ -114,6 +115,23 @@ the problems listed in the table below.
 |---|---|---|
 | Fixes in `PerfumeWorldManager.cs`, `PerfumeBottle.cs`, `PerfumeSession.cs`, `PerfumeSetup.Build.cs`, `EssenceHands.cs`; new `HandlingStressTests.cs` (9 tests); two tests made run-on-request; docs updated | Full EditMode, PlayMode, scan, ESSENCE validator and APK build with no build profile active (see `Docs/TestingChecklist.md`, 2026-12-10) | All four (Isilay, Ya-chun, Kripa, Ughurlu): to review |
 | The project README moved to `Docs/ProjectGuide.md`; the team's README from the new repository kept as `README.md` (the user chose this) | Links checked | All four (Isilay, Ya-chun, Kripa, Ughurlu): to review |
+| `Docs/ProjectProposal.md` (2026-12-15, updated 2026-12-17, DRAFT): the README's research design combined with the built state, status and open work | Each fact cross-checked against `README.md`, `main` at `57c2232`, the team branches, `Packages/manifest.json` and `Docs/TestingChecklist.md`; fragrance ownership left to confirm | All four (Isilay, Ya-chun, Kripa, Ughurlu): to review |
+
+### Session 9 (2026-12-17): baseline and one world at a time
+
+The user gave the AI a written prompt (`Docs/prompts/phase-0-1.md`) and project rules (`CLAUDE.md`), and decided: Mojave
+Ghost alone in the build for the dry run, the loading the same for all four worlds, and **Back to the boutique** stays. The
+work is on the local branch `ughurlu/mojave-steps`; nothing was pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Baseline numbers and pictures (`Docs/perf/baseline_2026-12-17.md`, `WorldReview.cs`) | Measured in the Editor; a flaw in the first numbers was found and corrected the same day | Ughurlu: to review |
+| Core scene, world registry, scene loader, showroom as its own scene, 240 s timer, end panel (`Assets/Scripts/Perfume`, `PerfumeSetup.Core.cs`) | EditMode 34/34, PlayMode 37 passed and 9 skipped on purpose, scan, APK build | Ughurlu: to review |
+| Kripa's start panel extended with world code and consent tick; Kripa's log (`StudyLog`, now `SessionLogger`) changed to one file per visit with the columns time, event, object, value, plus gaze | PlayMode tests read the file back; a made-up file was read line by line | Kripa, Ughurlu: to review |
+| Fog settings of all world scenes, so the fog is in the build | Shader variants in the build log before and after | Ughurlu: to review |
+| Docs: data dictionary, architecture, teammate guide, status, checklist, proposal draft moved to the before/after design | Written from the implemented behaviour | All four (Isilay, Ya-chun, Kripa, Ughurlu): to review |
+
+Changed by hand (Ughurlu): ____
 
 ## Problems the AI found in its own work and fixed
 
@@ -136,6 +154,8 @@ the problems listed in the table below.
 | 12-10 | **8 Build Quest APK** packed only `PerfumeRoom.unity`, without any perfume world (Mojave Ghost included): the build menu loaded the build profile, then opened the room scene, which unloaded the profile, so the build fell back to a room-only scene list. The Editor tests did not catch it because in the Editor worlds load by path | On the Quest 3: hovering bottle 3 logged "Scene 'Assets/Scenes/Worlds/Perfume3_World.unity' couldn't be loaded because it has not been added to the active build profile"; the build report listed one scene | The build menu loads the profile after opening the scene and stops if it is missing; the room-only fallback is removed. The rebuilt APK lists all six scenes |
 | 12-10 | `EssenceHands.cs` used the deprecated OpenXR type `MicrosoftHandInteraction` (compiler warning) | Recompile | The feature is found by name and switched off |
 | 12-10 | `CaptureStills` and `PerformanceBaseline` rewrote `Docs/stills` and `Docs/perf` on every test run | `git status` after a run | Both run only when asked for by name |
+| 12-17 | The worlds' linear fog was left out of every APK so far, because no saved scene had it switched on | Counting shader variants in the build log | Fog is on in every world scene's saved settings; the scan checks it. Not yet seen on a headset |
+| 12-17 | The first baseline counted some views without the held bottle (49 instead of 58 draw calls) | Numbers jumped between tones for no reason | The script waits until the bottle has arrived; the old version was measured again |
 
 ## Human vs. AI ownership
 

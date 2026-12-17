@@ -1,18 +1,25 @@
 # Mojave Ghost tryout: status
 
-Branch `main` (the group baseline since 7 December 2026). Byredo Mojave Ghost is reproduced as an
-academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds everything, including
-shared files; teammates use **6 Build Entrance** instead (see `Docs/AddYourPerfume.md`).
+**Handoff, 2026-12-17.** Branch `ughurlu/mojave-steps` (local, not pushed), on top of the group baseline on `main`. Phase 0
+(baseline) and Phase 1 (one world at a time, start panel, session file) are done; everything below was checked in the Editor
+only. **Nothing from Phase 1 has run on a Quest yet.** Next: the headset checklist below, then Phase 2 (environment, assets,
+bottle look).
+
+Byredo Mojave Ghost is reproduced as an academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds
+everything, including shared files; teammates use **6 Build Entrance** instead (see `Docs/AddYourPerfume.md`).
 
 ## What a visit looks like
 
-1. You start in the boutique: warm off-white walls and a long white table 0.85 m ahead. Mojave Ghost is on
-   the left, on a clear riser, with four ingredients on stone coasters and a spec card. Three empty bottles
-   (Perfume 2–4) wait for the rest of the group.
-2. Pointing at or touching the bottle starts loading the desert in the background.
-3. Picking it up shows a card with the name and an **ENTER** button. Pressing it dissolves the room into a
-   Mojave dry wash at dawn over 1.6 s (T1). You stay where you are, the bottle stays in your hand, and the
-   other bottles are hidden.
+0. The app starts on the start panel in an empty grey space. The experimenter types the participant ID, chooses the world
+   code, checks both, ticks that the consent form is signed and presses **YES, START**. Only Mojave Ghost (code 2) is in the
+   build; the others answer "World 3 is not in this build yet".
+1. The boutique fades in: warm off-white walls and a long white table 0.85 m ahead. Mojave Ghost is on the left, on a clear
+   riser, with four ingredients on stone coasters and a spec card. Three empty bottles (Perfume 2–4) wait for the rest of
+   the group. Only the bottle of the assigned world can be picked up; the others are for display.
+2. Meanwhile the desert loads in the background and waits.
+3. Picking the bottle up shows a card with the name and an **ENTER** button. Pressing it dissolves the room into a
+   Mojave dry wash at dawn over 1.6 s (T1). You stay where you are, the bottle stays in your hand, and the boutique is
+   unloaded.
 4. A panel on your left picks the tone:
    - Top, dawn: the ghost flowers open, nesberries lie on a flat stone, ambrette pods stand nearby.
    - Heart, midday: violets, a magnolia branch and a sandalwood log appear.
@@ -21,6 +28,31 @@ shared files; teammates use **6 Build Entrance** instead (see `Docs/AddYourPerfu
 6. Putting the bottle on the sandstone rock in front of you, or letting go (it floats to the rock after
    1 s), only rests it there: the world stays. **Back to the boutique** on the panel is the only way out.
    It dissolves the desert back into the boutique (T2) and unloads it, and the bottle floats back to its riser.
+   Picking it up again leads back to the same world.
+7. After 4 minutes inside the world (time in the boutique doesn't count) a panel says the visit has ended. The post-survey
+   will take its place. **FINISH (RESEARCHER)** closes the data file and opens the start panel for the next participant.
+
+Everything in a visit is the same code for all four worlds. What goes into the data file: `Docs/DataDictionary.md`.
+
+## Headset checklist for the friend with the Quest
+
+Install `Builds/PerfumeTryout.apk` (built 2026-12-17, 78.2 MB) and use your bare hands, no controllers. Use the ID `T01`, so
+the files are recognisable as tests.
+
+1. **Start panel.** Does it stand in front of you at a good distance? Type `T01` with your finger, press OK. Press **3**: it
+   should say "World 3 is not in this build yet". Press **2**. **YES, START** should only work after the consent tick.
+2. **Boutique.** Does it fade in without a black flash? Try to pick up the other three bottles: they must not move or glow.
+3. **Pick up Mojave Ghost** with a pinch or fist. Turn it, pass it to the other hand. Does the ENTER card appear?
+4. **ENTER.** Is the dissolve comfortable? Does it stutter, especially in the first second of the desert? Does the bottle
+   stay in your hand?
+5. **Fog.** Do the far mountains fade softly into the sky? (This was missing in earlier versions.)
+6. **Tones.** Press TOP, HEART, BASE on the left panel. Can you read it? Let go of the bottle: it should float to the rock.
+7. **Back to the boutique.** How long does it take until something happens after the press? Pick the bottle up, ENTER again.
+8. **Wait until the end** (4 minutes in the desert). The end panel should appear in front of you. Press FINISH: the start
+   panel should come back. Run `T01` with world 2 again.
+9. **Take the headset off** for 20 seconds during a visit and put it on again. Does it go on?
+10. **Copy the files** off the headset: `/sdcard/Android/data/com.tum.mgthn0183.perfumetryout/files/`. There should be
+    `T01_W2.csv` and `T01_W2_2.csv`. Send both, and write down anything that looked or felt odd.
 
 ## Stills (editor, 1.6 m eye height, 60° camera; the headset sees wider)
 
@@ -76,8 +108,9 @@ the world shots is held by a stand-in hand to the right.
 
 | Code | Setting | Now |
 |---|---|---|
-| T1 | Entrance → world dissolve | 1.6 s; starts on ENTER, the world is preloaded on hover |
-| T2 | World → entrance dissolve | 1.6 s; starts when the bottle sits on the rock again |
+| T1 | Entrance → world dissolve | 1.6 s; starts on ENTER, the assigned world is preloaded during the showroom |
+| T2 | World → entrance dissolve | 1.6 s; starts on **Back to the boutique**, once the boutique has loaded again |
+| T7 | Time in the world | 240 s, then the end panel (`World Seconds` on `SessionManager` in `Core.unity`) |
 | T3 | Haze peak | 0.55 of the haze colour `#CCC9C2` (limit 0.8), at mid-dissolve |
 | T4 | Spawn group fade-in | 1.5 s per group; groups stay once shown |
 | T5 | Ghost flower bloom | 2.2 s from 18 % to full size, when the top layer starts |
@@ -130,9 +163,10 @@ reuse the layout.
 | Check | Result |
 |---|---|
 | Automated tests (`Perfume.Tests`) | See `Docs/TestingChecklist.md` for the latest run and counts |
-| Silent-bug scan (**7 Scan for Silent Bugs**) | No `SCAN FAIL` on 2026-12-07; it now also checks every world on the shelf, textures and the Session 7 settings |
-| Project Validation (Android, OpenXR) | 0 errors, 2 warnings: the same SSAO notice, reported by OpenXR and by Meta Quest Support, for a renderer the tryout does not use |
-| Development APK | `Builds/PerfumeTryout.apk`, 94.8 MB, 0 errors (2026-12-07, four slots). Installed on a Quest 3 with adb that day; the person testing it should record what they checked in `Docs/TestingChecklist.md` |
+| Silent-bug scan (**7 Scan for Silent Bugs**) | No `SCAN FAIL` on 2026-12-17; it now also checks Core, the registry, the build's scene list and the fog settings of the worlds |
+| Project Validation (Android, OpenXR) | 0 errors, 2 warnings (2026-12-07): the same SSAO notice, reported by OpenXR and by Meta Quest Support, for a renderer the tryout does not use |
+| Development APK | `Builds/PerfumeTryout.apk`, 78.2 MB, 0 errors (2026-12-17). **Not installed on a Quest yet** |
+| Draw calls, measured (Mojave Ghost) | 36–60 draw calls and 31k–40k triangles per view, the same before and after Phase 1 (`Docs/perf/phase1_2026-12-17.md`) |
 | World budget estimate (Mojave Ghost) | About 121 draw calls after static batching (limit 150), 67,812 triangles at the nearest LOD (limit 150k), 500 particles at most in the world systems (limit 800); peak 650 on screen in the test with mist |
 | World meshes in memory | About 2.4 MB of meshes (editor count). Textures are small (≤ 1024, ASTC); the 250 MB limit needs a device memory capture. |
 
@@ -141,7 +175,8 @@ reuse the layout.
 | Area | State | How |
 |---|---|---|
 | Hold → Enter prompt, no world until ENTER | Verified | PlayMode test |
-| ENTER → world loads additively, entrance and other bottles hidden after T1, bottle stays held | Verified | PlayMode test |
+| Full visit from start to end for all four codes: one world at a time, boutique unloaded, data file complete | Verified in the Editor | PlayMode test |
+| ENTER → world loads additively, entrance unloaded after T1, bottle stays held | Verified | PlayMode test |
 | Put on the rock → the world stays, tones still switch; Back → world unloaded, bottle floats to its riser | Verified | PlayMode test |
 | Drop → floats to the rock after 1 s → the world stays; picking it up again keeps the world | Verified | PlayMode test |
 | Back button → boutique with the bottle still in hand, prompt again | Verified | PlayMode test |
@@ -151,6 +186,7 @@ reuse the layout.
 | Cap off and snap back; spray with the flag false and true | Verified | PlayMode test |
 | Particles ≤ 800 through every layer while spraying | Verified | PlayMode test (peak 650) |
 | Card text and layout | Verified | Test checks the text; stills checked by eye |
+| Phase 1 on the headset: start panel by hand, loading time, stutter, data file | Not yet | See the checklist above |
 | Looks right in the headset | Not yet | Editor stills only |
 | 72 fps holding and spraying, per layer | Not yet | The headset was not connected during this run |
 | Comfort of the dissolve and haze | Not yet | Needs you in the headset |
@@ -192,7 +228,8 @@ reuse the layout.
 
 - copies the world template into `Assets/Scenes/Worlds/<Name>_World.unity`;
 - writes a profile with a neutral starter world (morning, day, evening; no sounds or particles);
-- adds the perfume to the shelf and rebuilds the table, which grows by one slot.
+- adds the perfume to the shelf and, with the next free code, to the world registry, and rebuilds the table, which grows by
+  one slot.
 
 Fill the new world's Top, Heart and Base groups in its scene. Only one world is ever loaded.
 

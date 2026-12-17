@@ -1,7 +1,7 @@
 # Testing checklist
 
 This file covers all three tracks. The ESSENCE and showroom results below are from 2026-11-23; the latest whole-project
-run is from 2026-12-10 (Unity 6000.3.26f1, macOS, batch mode). Everything a person still has to approve
+run is from 2026-12-17 (Unity 6000.3.26f1, macOS, batch mode). Everything a person still has to approve
 or check on a Quest 3 is collected in the **Human sign-off and headset checklist** at the end.
 
 Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (build)** = verified by a headless build.
@@ -9,6 +9,21 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
+
+## Whole project, 2026-12-17 (one world at a time)
+
+Local branch `ughurlu/mojave-steps`, batch mode. Nothing here used a headset or the Meta XR Simulator (not installed).
+
+| Suite | Before (`b93cbab`) | After |
+|---|---|---|
+| EditMode, all assemblies | 19 of 19 passed | 34 of 34 passed (new: `StudyLogicTests`) |
+| PlayMode, all assemblies | 27 passed, 0 failed, 4 skipped on purpose | 37 passed, 0 failed, 9 skipped on purpose (new: `SessionFlowTests`, a whole visit for each of the four codes) |
+| **7 Scan for Silent Bugs** | All checks passed | All checks passed |
+| **8 Build Quest APK (development)** | 78.2 MB | 78.2 MB; `com.tum.mgthn0183.perfumetryout`, "Perfume Tryout"; scenes: Core, showroom, Mojave Ghost |
+
+The skipped tests measure, record or write files and run only by name. Changed on purpose, because the visit changed:
+`TwoBottlesHeld` is gone (only one bottle can be picked up now; `DisplayBottles_NoHandCanTakeThem` replaces it), and
+`OtherBottles_CannotBeTaken` became part of the check that the other bottles are unloaded in a world.
 
 ## Whole project, 2026-12-10
 
@@ -180,6 +195,9 @@ Nothing in this section has been signed off. Mojave Ghost items are Ughurlu's; e
 
 - [ ] Perfume tryout: grab with controllers and hands, ENTER and tone buttons by ray and by poke, Back, putting the bottle
   down in a world, cap off and on, spray, teleport and turn. Assigned to: **All four (Isilay, Ya-chun, Kripa, Ughurlu)**. Checked: ____ Date: ____
+- [ ] One world at a time (2026-12-17), step by step in `Docs/STATUS_MojaveGhost.md` (headset checklist): start panel by
+  hand, display bottles stay put, no stutter after ENTER, fog on the mountains, Back, the end after 4 minutes, next
+  participant without restarting the app, data files on the headset. Assigned to: **Ughurlu**. Checked: ____ Date: ____
 - [ ] Perfume tryout frame rate: no frame over 13.9 ms in the boutique, each tone, and the dissolve (profiling APK or
   Meta VR Developer Hub's Performance Analyzer). Assigned to: **All four (Isilay, Ya-chun, Kripa, Ughurlu)**. Measured: ____ Date: ____
 - [ ] ESSENCE: every item under *Device-only checks still open* above. Assigned to: **All four (Isilay, Ya-chun, Kripa, Ughurlu)**. Checked: ____ Date: ____

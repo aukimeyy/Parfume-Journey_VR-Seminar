@@ -17,7 +17,9 @@ so it checks your perfume instead of an empty slot.
 
 ## How it works in the headset
 
-1. Pick up a bottle (grip, or pinch with your hand). A card with the perfume's name and an **ENTER** button appears
+0. The experimenter enters the participant ID and the world code on the start panel. Only that world's bottle can be
+   picked up; the other three stand on the table for display.
+1. Pick up the bottle (grip, or pinch with your hand). A card with the perfume's name and an **ENTER** button appears
    in front of you.
 2. Point at **ENTER** with your other hand and pull the trigger, or touch it with a finger. The boutique dissolves
    into the perfume's world.
@@ -88,19 +90,49 @@ Name, notes, card text and world changes don't need this step.
 
 ## Step 4: try it
 
-- **In the Editor:** open `Assets/Scenes/PerfumeRoom.unity` and press Play. The XR Interaction Simulator lets you
-  grab and click with the mouse and keyboard.
+- **In the Editor:** open `Assets/Scenes/Core.unity` and press Play. On the start panel type `T01`, press OK, choose your
+  world code, tick the consent line and press YES, START. The XR Interaction Simulator lets you grab and click with the
+  mouse and keyboard.
 - **On a Quest:** **Tools > Perfume Tryout > 8 Build Quest APK (development)**, then install it as `Docs/ProjectGuide.md`
   explains.
 - **Checks:** **Tools > Perfume Tryout > 7 Scan for Silent Bugs** should end without `SCAN FAIL`. The automatic
   tests run from **Window > General > Test Runner** (PlayMode, `Perfume.Tests`).
 
+## Step 5: put your world into the build
+
+`Assets/Perfume/WorldRegistry.asset` lists the study's worlds. Each entry has a code, a fragrance name, a scene and
+**In Build**. All four worlds are already in it:
+
+| Code | Fragrance | Scene |
+|---|---|---|
+| 1 | Alto Astral | `Perfume2_World` |
+| 2 | Mojave Ghost | `MojaveGhost_World` |
+| 3 | Blanche | `Perfume3_World` |
+| 4 | Rose of No Man's Land | `Perfume4_World` |
+
+1. Tick **In Build** on your entry. Until then the start panel says "World 3 is not in this build yet".
+2. Run **Tools > Perfume Tryout > 6c Update Build Scene List**. It puts Core, the showroom and the ticked worlds into
+   the APK.
+3. Run **7 Scan for Silent Bugs**.
+
+A visit is the same in every world: the same start panel, room, rock, panels, 4 minutes and data file. You only fill in
+the world itself. Don't change the codes, because they are in the names of the data files.
+
+**What a world scene must not contain:** an XR rig, a camera, an EventSystem, an Audio Listener or an XR Interaction
+Manager. They live in Core, which stays loaded. The scan and the tests look for them.
+
+**Budgets per world (Quest 3):** at most 150 draw calls and 150k triangles in view, aim for about 100k triangles;
+textures 1–2K; at most 300 particles per system; no real-time shadows; no post-processing.
+
+**Fog:** if you build a world scene by hand, run **5c Apply World Lighting Settings** once. Without it the fog can be
+missing on the headset although it shows in the Editor.
+
 ## Rules that keep merging easy
 
 - Never run **Build All**. It rebuilds Mojave Ghost's world and many shared files. **6 Build Entrance** is the only
   rebuild you need.
-- `Assets/Scenes/PerfumeRoom.unity` is generated. If Git reports a conflict in it, keep either version, run **6 Build
-  Entrance** once, and commit the result.
+- `Assets/Scenes/PerfumeRoom.unity` and `Assets/Scenes/Core.unity` are generated. If Git reports a conflict in one, keep
+  either version, run **6 Build Entrance** (the showroom) or **6a Build Core** once, and commit the result.
 - Keep each world light, because the Quest is a phone-class device. Aim for under about 100k triangles visible at
   once and no real-time shadows (the Perfume materials don't cast them). Prefer a few large textures over many small
   ones.

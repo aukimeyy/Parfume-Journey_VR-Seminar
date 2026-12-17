@@ -8,7 +8,7 @@ that share one project, one XR rig setup and one set of Quest settings:
 
 | Track | Role | Scenes | Built with | App on the headset |
 |---|---|---|---|---|
-| **Perfume tryout** | The group's main project and shared baseline. Each teammate fills one bottle slot. | `Assets/Scenes/PerfumeRoom.unity` + `Assets/Scenes/Worlds/*_World.unity` | **Tools > Perfume Tryout > 8 Build Quest APK**, which uses the build profile `Assets/Settings/Build Profiles/Perfume Tryout Quest.asset` and its own scene list | "Perfume Tryout", `com.tum.mgthn0183.perfumetryout` |
+| **Perfume tryout** | The group's main project and shared baseline. Each teammate fills one bottle slot. | `Assets/Scenes/Core.unity` (start here) + `PerfumeRoom.unity` + `Assets/Scenes/Worlds/*_World.unity` | **Tools > Perfume Tryout > 8 Build Quest APK**, which uses the build profile `Assets/Settings/Build Profiles/Perfume Tryout Quest.asset` and its own scene list | "Perfume Tryout", `com.tum.mgthn0183.perfumetryout` |
 | **Course showroom** | Course Stages 1–3 (Quest setup, rig, grab/teleport/UI interactions) | `Assets/Scenes/Showroom.unity` | **File > Build And Run** with no build profile active (the only ticked scene in Build Settings) | "ESSENCE", `com.tum.mgthn0183.essence` |
 | **ESSENCE** | Earlier concept: create a fragrance, enter its world, plus a research mode. Kept, not the main project. | `Assets/_Project/ESSENCE/Scenes/Essence.unity` | **Tools > ESSENCE > Build Android APK (no install)**, which builds only this scene | "ESSENCE", `com.tum.mgthn0183.essence` |
 
@@ -140,6 +140,7 @@ overwrites Inspector edits to notes, worlds and naming rules.
 ### Where things are
 
 ```
+Assets/Scenes/Core.unity                   perfume tryout: start panel, rig, session; open this one to play
 Assets/Scenes/PerfumeRoom.unity, Worlds/   perfume tryout: boutique and one world scene per bottle
 Assets/Perfume/                            perfume profiles, prefabs, shaders, models, fonts, credits
 Assets/Scripts/Perfume/                    perfume runtime code (assembly Perfume.Runtime)
@@ -158,6 +159,7 @@ Docs/                                      guides, status pages, research drafts
 
 | Topic | File |
 |---|---|
+| Project proposal (draft, latest status) | `Docs/ProjectProposal.md` |
 | Add your perfume (teammates) | `Docs/AddYourPerfume.md` |
 | Perfume tryout status, codes, checks, bottle trace | `Docs/STATUS_MojaveGhost.md` |
 | Session 7 performance | `Docs/perf/session7.md`, `Docs/perf/baseline_editor.md` |

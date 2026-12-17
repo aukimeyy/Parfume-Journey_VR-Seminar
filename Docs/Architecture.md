@@ -15,13 +15,35 @@ Runtime code is the assembly `Perfume.Runtime` (namespace `Perfume`) in `Assets/
 | # | Class | What it does | Check before changing |
 |---|---|---|---|
 | 1 | `PerfumeProfile`, `PerfumeShelf` | Data per perfume: notes, world scene and three `WorldLayer`s, bottle prefab, ingredients, spec card. The shelf lists the bottles on the table, in order | `top`/`heart`/`@base` (`MoodLayer`) are a fallback: used only when a profile has no world, and for the spray colour pulse in the boutique |
-| 2 | `PerfumeSession` | The visit: grab, **Enter**, tone choice, **Back**; hides the other bottles in a world; sends the bottle back to the table after leaving | Putting the bottle down in a world must not leave it (team decision of 2026-12-07). `Logged` is an in-memory event only; nothing is written to disk |
-| 3 | `PerfumeMenu` | The Enter prompt in front of the visitor and the tone panel at the side | Exactly three tone buttons; positions are fixed offsets from the head |
-| 4 | `PerfumeWorldManager` | Loads one world scene additively, dissolves the boutique out and the world in, and back; preloads on hover | Only one world at a time. Only materials using the Perfume shaders dissolve |
-| 5 | `WorldRig` | Root of a world scene: blends sky, sun, fog, ambient, particles and sound per tone; spawn groups Top/Heart/Base | World scenes share the boutique's origin; the rock is at (0, 0.96, 0.85) in every world and is static |
-| 6 | `PerfumeBottle`, `PerfumeCap` | Grab, glow, spray, float back to the table socket or to the world's rock; the removable cap | The cap ignores the bottle's colliders (`IgnoreBottleColliders`), also after a bottle is shown again |
-| 7 | `MoodController`, `MoodBlending`, `MoodMaterials`, `MoodInfoPanel` | Room colours, light, fog, particles and sound for perfumes without a world | Allocates nothing per frame; material copies are made once |
-| 8 | `SpecCardView`, `QuestFoveation` | Fills the spec card from the profile at start; turns on foveated rendering on the headset | Nothing special |
+| 2 | `WorldRegistry` | The study's worlds: code, fragrance name, scene, and whether the world is in this build | A bottle belongs to the entry with the same scene path as its profile. Codes must not change once data is collected |
+| 3 | `SessionManager` | One visit from the start panel to the end: checks, log file, showroom, the 240 s in the world, end panel | The time only counts inside the world. `world_start` and `world_end` are written once |
+| 4 | `WorldLoader` | Loads and unloads scenes, one at a time; holds the assigned world back until ENTER | A held-back load blocks every other load in Unity, so it must be activated or dropped first |
+| 5 | `PerfumeWorldManager` | The way from the showroom to the world and back, with the dissolve | Never two worlds. Only materials using the Perfume shaders dissolve |
+| 6 | `Showroom` | The showroom scene's side: what dissolves, its lights, mood and bottles | Starts hidden; the world manager shows it |
+| 7 | `PerfumeSession` | The bottle's side of a visit: grab, **Enter**, tone choice, **Back**, the rock | Only the assigned bottle can be taken. Putting it down in a world must not leave the world (team decision of 2026-12-07) |
+| 8 | `ParticipantIdPanel`, `PerfumeMenu`, `EndPanel` | Start panel (ID, world code, consent tick); ENTER prompt and tone panel; end of the visit | Positions are fixed offsets from the head (`PanelPlacement`) |
+| 9 | `SessionLogger`, `GazeSampler` | The session's CSV file; where the head points, twice a second | The format is in `DataDictionary.md`; change both together |
+| 10 | `WorldRig` | Root of a world scene: blends sky, sun, fog, ambient, particles and sound per tone; spawn groups Top/Heart/Base | World scenes share the boutique's origin; the rock is at (0, 0.96, 0.85) in every world and is static |
+| 11 | `PerfumeBottle`, `PerfumeCap` | Grab, glow, spray, float back to the table socket or to the world's rock; the removable cap | The cap ignores the bottle's colliders (`IgnoreBottleColliders`), also after a bottle is shown again |
+| 12 | `MoodController`, `MoodBlending`, `MoodMaterials` | Colours, light, fog, particles and sound of the boutique | Writes fog and ambient light only while its scene is the active one |
+| 13 | `SpecCardView`, `QuestFoveation` | Fills the spec card from the profile at start; turns on foveated rendering on the headset | Nothing special |
+
+## Scenes and the order of a visit
+
+```
+Core (always loaded: rig, hands, UI input, session, loader, log, panels; no lighting)
+ start panel: ID, world code, consent tick
+   -> + Showroom (PerfumeRoom)             assigned world loads in the background, held back
+   -> ENTER: + world, dissolve, - Showroom                        the 240 s count from here
+        -> Back: + Showroom, dissolve, - world                    the 240 s stand still
+        -> time up: end panel -> Finish -> Core starts again for the next visitor
+```
+
+- **The bottle.** The assigned bottle moves into Core when the showroom loads, so it stays in the hand when the showroom
+  goes. When the showroom comes back, the new copy in it is removed and its riser becomes the bottle's home.
+- **Lighting.** The showroom or world that is showing is the *active scene*, so its fog and ambient light apply. The
+  switch happens in the middle of the dissolve, when the haze is thickest. Light probes are rebuilt afterwards.
+- **Play in the showroom** (`PerfumeRoom`) opens Core instead, because a visit starts there.
 
 ## Assumptions that are easy to break
 
@@ -31,11 +53,14 @@ Runtime code is the assembly `Perfume.Runtime` (namespace `Perfume`) in `Assets/
   layers pass through everything.
 - **Build identity.** While the perfume build profile is active, `PerfumeBuildIdentity` swaps the product name and
   application id for the build and restores them afterwards.
-- **Generated files.** `PerfumeRoom.unity`, the world scenes and the prefabs are written by the builders. Hand edits to
-  the boutique are lost on the next **6 Build Entrance**.
-- **World scenes in the Editor and in the build.** In Play mode `PerfumeWorldManager` loads a world by its path, so it
-  works without the perfume build profile being active. A build only contains the worlds listed in that profile;
-  **7 Scan for Silent Bugs** checks that every bottle's world is listed.
+- **Generated files.** `Core.unity`, `PerfumeRoom.unity`, the world scenes and the prefabs are written by the builders.
+  Hand edits to the boutique are lost on the next **6 Build Entrance**, those to Core on the next **6a Build Core**.
+- **World scenes in the Editor and in the build.** In Play mode `WorldLoader` loads a scene by its path, so it works
+  without the perfume build profile being active. A build only contains the scenes in that profile: Core, the showroom and
+  the registry's worlds ticked **In Build**. **6c Update Build Scene List** writes the list, **7 Scan for Silent Bugs**
+  checks it.
+- **Fog in world scenes.** Unity leaves fog modes out of a build that no scene uses in its saved lighting settings. Every
+  world scene therefore has linear fog switched on (**5c Apply World Lighting Settings**), although the script sets it too.
 - **Risers.** Each table riser (socket) accepts only its own bottle, and none while a world is showing, so a drop inside
   a world always goes to the rock (`PerfumeBottle.RiserTakes`).
 

@@ -1,5 +1,54 @@
 # Data dictionary
 
+Part 1 is the study (the perfume tryout app). Part 2 is the earlier ESSENCE concept, kept for reference.
+
+# Part 1: perfume tryout
+
+One CSV file per visit, written by `SessionLogger`. The folder is the app's data folder, on the Quest
+`/sdcard/Android/data/com.tum.mgthn0183.perfumetryout/files/`. **Uninstalling the app deletes this folder: copy the
+files off the headset first.**
+
+**File name:** `P<ID>_W<code>.csv`, for example `P07_W2.csv`. A second visit with the same ID and code becomes
+`P07_W2_2.csv`; nothing is ever overwritten. IDs starting with `T` (T01) are test runs, not participants.
+World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
+
+**Columns:** `time,event,object,value`. Numbers always use a dot, whatever the headset's language.
+
+- `time`: seconds since `session_start`, 3 decimals. The clock keeps running through scene changes.
+- `object`: what the event is about, often the fragrance name.
+- `value`: depends on the event, see below.
+
+| `event` | When | `object` | `value` |
+|---|---|---|---|
+| `session_start` | "Yes, start" on the start panel | Fragrance of the world code | Start time in UTC, ISO 8601 |
+| `consent` | Right after it: the experimenter ticked that the paper consent form is signed | `form` | `signed` |
+| `gaze` | Twice a second, from the showroom until the time is up | Fragrance of the visitor's bottle | 1 if the head points at the bottle, else 0 |
+| `grab`, `release` | The bottle is picked up, let go | Fragrance | Seconds held so far in this round |
+| `enter`, `leave` | ENTER pressed, "Back to the boutique" pressed | Fragrance | Seconds held so far |
+| `world_start` | The world is completely there for the first time (after the dissolve) | Fragrance | empty |
+| `tone_change` | Another tone was chosen on the side panel. Every entry starts on Top, which is not logged | Fragrance | `Top`, `Heart` or `Base` |
+| `rest` | The bottle sits on the rock in the world | Fragrance | Seconds held so far |
+| `return` | The bottle is back on its place in the showroom | Fragrance | Seconds held so far |
+| `spray` | The spray was used | Fragrance | Seconds held so far |
+| `key_moment` | The visitor smells the paper strip. **Not written yet**: that step comes later | Name of the moment | empty |
+| `world_end` | The time in the world is up | Fragrance | Seconds spent inside the world |
+| `answer` | One post-survey answer. **Not written yet**: the survey panels come later | Question id | Answer |
+| `session_end` | The file is closed | empty | `finished` (Finish pressed) or `app_closed` (app closed before that) |
+
+Good to know for the analysis:
+
+- **The time in the world** is 240 s by default, the same for every world (`World Seconds` on `SessionManager`). It
+  stands still while the visitor is back in the boutique, so use the value of `world_end`, not `world_end` minus
+  `world_start`. Anyone with a `leave` row went back at least once.
+- **`gaze` is where the head points, not eye tracking.** It is one thin ray from the middle of the view, so looking at
+  the bottle out of the corner of the eye counts as 0.
+- **No `session_end`** means the app was stopped from outside (empty battery, or killed while the headset was off).
+  Everything up to that moment is in the file.
+- **If the file cannot be created** (storage full), the start panel says so and the visit does not start.
+- The files hold no names, voice, camera images or IP addresses.
+
+# Part 2: ESSENCE (earlier concept)
+
 Folder: `<persistentDataPath>/EssenceStudy/` (configurable in `StudyConfiguration.dataFolderName`).
 Files are only created in Research Mode, after the participant has chosen *I agree*.
 
