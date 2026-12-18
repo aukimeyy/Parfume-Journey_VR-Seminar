@@ -127,6 +127,24 @@ textures 1–2K; at most 300 particles per system; no real-time shadows; no post
 **Fog:** if you build a world scene by hand, run **5c Apply World Lighting Settings** once. Without it the fog can be
 missing on the headset although it shows in the Editor.
 
+## Real assets for your world (how the Mojave did it)
+
+Only free assets with a clear licence: Poly Haven (CC0) and NPS photos marked "Public domain: Full Granting Rights", or
+things you make in Blender. Keep the downloads **outside** `Assets/` (the Mojave's are in `mojave-sources/` next to the
+project) and put only slimmed results in. Write every source into `Assets/Perfume/CREDITS.md`.
+
+| Kind | How the Mojave did it | Script |
+|---|---|---|
+| Sky | Three Poly Haven HDRIs, turned so the sun stands where the world's sun is, cut above the photo's own land, 2048 × 512 with mipmaps | `Tools/Blender/build_mojave_sky.py` |
+| Rocks | Poly Haven models welded, slimmed to 320–2,600 triangles, the detail baked into a normal map, two levels of detail, four models on one 2K sheet | `Tools/Blender/slim_polyhaven_rocks.py` |
+| Plants | NPS photos, the background keyed out, on one 2K sheet with alpha; shown on cards that face the standing spot | `Tools/Blender/make_plant_cards.py` |
+| Ground | Gravel, sand and stone photos as greyscale detail over the tinted, baked ground | same as rocks |
+
+Budgets per view, inside your world (Quest 3): at most **150 draw calls** and **150,000 triangles** (the Mojave uses about
+20–30 and under 100k). Textures at most 2048, ASTC, with mipmaps; **7 Scan for Silent Bugs** checks this. One material per
+kind of thing (one sheet for all rocks, one for all plant photos) keeps the draw calls low. Run all three scripts with
+`blender -b --python <script> -- <source folder> <output folder>`.
+
 ## Rules that keep merging easy
 
 - Never run **Build All**. It rebuilds Mojave Ghost's world and many shared files. **6 Build Entrance** is the only

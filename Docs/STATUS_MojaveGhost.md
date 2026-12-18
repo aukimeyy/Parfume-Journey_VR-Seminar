@@ -1,10 +1,12 @@
 # Mojave Ghost tryout: status
 
-**Phase 2, in progress (2026-12-17).** Done and committed locally: the bottle glass fix, and the blockout of the new rocky
-Mojave (simple shapes, baked light for dawn, midday and sunset). Pictures: `Docs/review/2026-12-18/phase2/blockout/`, numbers:
-`Docs/perf/phase2_blockout_2026-12-17.md`. EditMode 49/49, PlayMode 37 passed and 10 skipped on purpose, scan passed. **Waiting for Ughurlu to approve the blockout before real
-assets go in.** Still to do for this step: an APK with the new world (the one in `Builds/` is from Phase 1), the AI log, and the
-rest of this file, which still describes the old desert.
+**Phase 2, handoff (2026-12-18).** The new rocky Mojave is built and committed locally on `ughurlu/mojave-steps` (not
+pushed). In order: bottle glass fix; blockout with baked light for three tones; photographed skies; Poly Haven rocks, stone
+slab and textured ground; Joshua trees, creosote and junipers from NPS photos; still life from the ingredient models with the
+brief's notes; wind. Pictures: `Docs/review/2026-12-18/phase2/final/` (blockout pictures in `.../blockout/`). Numbers:
+`Docs/perf/phase2.md`. **Nothing of Phase 2 has run on a Quest.** Not done from the brief: yucca, cholla, barrel cacti and
+the flowers are still simple shapes (the yucca photos could not be keyed cleanly), no light-ray cards (optional), no extra
+ghost flowers (first in the cut order). Phase 3 needs its own go.
 
 **Handoff, 2026-12-17.** Branch `ughurlu/mojave-steps` (local, not pushed), on top of the group baseline on `main`. Phase 0
 (baseline) and Phase 1 (one world at a time, start panel, session file) are done; everything below was checked in the Editor
@@ -23,13 +25,16 @@ everything, including shared files; teammates use **6 Build Entrance** instead (
    riser, with four ingredients on stone coasters and a spec card. Three empty bottles (Perfume 2–4) wait for the rest of
    the group. Only the bottle of the assigned world can be picked up; the others are for display.
 2. Meanwhile the desert loads in the background and waits.
-3. Picking the bottle up shows a card with the name and an **ENTER** button. Pressing it dissolves the room into a
-   Mojave dry wash at dawn over 1.6 s (T1). You stay where you are, the bottle stays in your hand, and the boutique is
+3. Picking the bottle up shows a card with the name and an **ENTER** button. Pressing it dissolves the room into the
+   Mojave at dawn over 1.6 s (T1): a flat sandstone ledge at the edge of a dry wash, gravel and cobbles in front, Joshua
+   trees on the left, a granite rock pile behind, dark mountains about 1 km ahead. You stay where you are, the bottle stays in your hand, and the boutique is
    unloaded.
 4. A panel on your left picks the tone:
-   - Top, dawn: the ghost flowers open, nesberries lie on a flat stone, ambrette pods stand nearby.
-   - Heart, midday: violets, a magnolia branch and a sandalwood log appear.
-   - Base, sunset into dusk: a cedar, cedar logs and musk veils appear, and the first stars come out.
+   - Top, dawn (ambrette, naseberry): cold light, pink mountain tops; on the stone slab ambrette pods, two halved
+     naseberries and dew.
+   - Heart, midday (magnolia, sandalwood, violet): high sun, deep blue sky; an open magnolia, sandalwood and violets.
+   - Base, sunset (cedarwood, musk, vetiver): gold light and long shadows; cedar, vetiver roots and a small dish with a
+     warm glow for musk.
 5. The trigger sprays a mist with a hiss, plus a puff of the current tone's particles.
 6. Putting the bottle on the sandstone rock in front of you, or letting go (it floats to the rock after
    1 s), only rests it there: the world stays. **Back to the boutique** on the panel is the only way out.
@@ -42,7 +47,7 @@ Everything in a visit is the same code for all four worlds. What goes into the d
 
 ## Headset checklist for the friend with the Quest
 
-Install `Builds/PerfumeTryout.apk` (built 2026-12-17, 78.2 MB) and use your bare hands, no controllers. Use the ID `T01`, so
+Install `Builds/PerfumeTryout.apk` (built 2026-12-18, 109.2 MB) and use your bare hands, no controllers. Use the ID `T01`, so
 the files are recognisable as tests.
 
 1. **Start panel.** Does it stand in front of you at a good distance? Type `T01` with your finger, press OK. Press **3**: it
@@ -51,13 +56,16 @@ the files are recognisable as tests.
 3. **Pick up Mojave Ghost** with a pinch or fist. Turn it, pass it to the other hand. Does the ENTER card appear?
 4. **ENTER.** Is the dissolve comfortable? Does it stutter, especially in the first second of the desert? Does the bottle
    stay in your hand?
-5. **Fog.** Do the far mountains fade softly into the sky? (This was missing in earlier versions.)
+5. **The desert.** Do the far mountains fade softly into the sky? Look at the Joshua trees and bushes up close: do their
+   edges shimmer or flicker? Do the bushes sway gently? Do the rocks behind you look solid (no white cracks)? Look at the
+   still life on the slab in each tone: can you tell what the things are? Does the bottle glass look whole from every side?
 6. **Tones.** Press TOP, HEART, BASE on the left panel. Can you read it? Let go of the bottle: it should float to the rock.
 7. **Back to the boutique.** How long does it take until something happens after the press? Pick the bottle up, ENTER again.
 8. **Wait until the end** (4 minutes in the desert). The end panel should appear in front of you. Press FINISH: the start
    panel should come back. Run `T01` with world 2 again.
-9. **Take the headset off** for 20 seconds during a visit and put it on again. Does it go on?
-10. **Copy the files** off the headset: `/sdcard/Android/data/com.tum.mgthn0183.perfumetryout/files/`. There should be
+9. **Smoothness.** In each tone, turn slowly all the way round. Note any spot where it stutters.
+10. **Take the headset off** for 20 seconds during a visit and put it on again. Does it go on?
+11. **Copy the files** off the headset: `/sdcard/Android/data/com.tum.mgthn0183.perfumetryout/files/`. There should be
     `T01_W2.csv` and `T01_W2_2.csv`. Send both, and write down anything that looked or felt odd.
 
 ## Stills (editor, 1.6 m eye height, 60° camera; the headset sees wider)
@@ -126,18 +134,18 @@ the world shots is held by a stand-in hand to the right.
 
 | Code | What | Now |
 |---|---|---|
-| W1 | Sand floor | Flat 6 m walkable disc with teleport, dunes beyond, a dry wash curving about 9 m ahead |
-| W2 | Mountains | Silhouette ring at 180 m, softened by linear fog |
-| W3 | Wash stones | 26 smooth stones along the wash and near you |
-| W4 | Creosote | 14 low bushes |
-| W5 | Joshua trees | 4 at 8–25 m, with LOD0/LOD1 and blob shadows |
-| W6 | Ghost flowers | 32 plants, half within 3.2 m, 0.8–1.5× of real size. Translucent two-sided petals, combined into 2 meshes, bloom in the shader. |
-| W7 | Return rock | Sandstone `#CDB49A`, flat top at 0.96 m exactly under the table socket, soft glowing ring |
-| W8 | Top / dawn | Sky `#F6D7C3` → `#F3B9A0`; sun pitch 8°, 0.75; pink low haze 9/s; wind and birds. Group: nesberries on a flat stone, 4 ambrette pods |
-| W9 | Heart / midday | Sky `#CFE0F0`; sun pitch 55°, 1.0; lilac powder motes 26/s; breeze and bees. Group: 6 violet clusters, magnolia branch on a stone, sandalwood log |
-| W10 | Base / dusk | Sky `#7A5A8C` → `#F2A35E`; sun pitch 3°, 0.7; stars 0.75; amber embers 18/s; crickets. Group: cedar at 6.5 m, cedar logs, 3 musk veils |
-| W11 | Fog | Linear: 12–150 m (dawn), 30–220 m (midday), 10–140 m (dusk) |
-| W12 | Shadows | No realtime shadows; blob shadows under trees, rocks, groups and you |
+| W1 | Ground | Flat 6.15 m sandstone ledge, gravel around it, a sandy dry wash 10 m ahead; gravel, sand and stone photos as detail (`PerfumeSetup.Mojave.cs`) |
+| W2 | Mountains | Ring at 590–940 m, tall and dark ahead, a cinder cone on the left; photographed skies per tone |
+| W3 | Rocks | Poly Haven granite pile 7–10 m behind, 8 boulders, about 100 cobbles; one 2K sheet with normal maps |
+| W4 | Creosote | 34 near (sway in the wind) and 420 far, NPS photo cards facing the standing spot |
+| W5 | Joshua trees | 3 at 8–26 m on the left, NPS photo cards; yuccas, cholla, barrel cacti still simple shapes |
+| W6 | Flowers | 31 ghost flowers, 9 desert lilies, 25 sand verbena on the wash bed and by the ledge; still simple shapes |
+| W7 | Return rock | Flat top at 0.96 m exactly under the table socket, soft glowing ring, set into a stone slab 1.7 × 0.75 m (top 0.935 m) |
+| W8 | Top / dawn | Photo sky (Klippad Sunrise 1), sun 6° from the right (yaw 122°); fog 15–2,600 m. Slab: ambrette pods, two halved naseberries, dew |
+| W9 | Heart / midday | Photo sky (Goegap), sun 47° behind you (yaw 200°); fog 60–3,800 m. Slab: open magnolia, sandalwood, violets |
+| W10 | Base / sunset | Photo sky (Rogland Sunset, warmed), sun 13° on the left (yaw −70°). Slab: cedar wood and branch, vetiver roots, glowing musk dish |
+| W11 | Fog | Linear, coloured like each sky's horizon haze |
+| W12 | Shadows | No realtime shadows: the sun's shadow for all three tones is baked into the vertices and one ground texture (menu 5a) |
 
 ### B: bottle
 
@@ -171,10 +179,10 @@ reuse the layout.
 | Automated tests (`Perfume.Tests`) | See `Docs/TestingChecklist.md` for the latest run and counts |
 | Silent-bug scan (**7 Scan for Silent Bugs**) | No `SCAN FAIL` on 2026-12-17; it now also checks Core, the registry, the build's scene list and the fog settings of the worlds |
 | Project Validation (Android, OpenXR) | 0 errors, 2 warnings (2026-12-07): the same SSAO notice, reported by OpenXR and by Meta Quest Support, for a renderer the tryout does not use |
-| Development APK | `Builds/PerfumeTryout.apk`, 78.2 MB, 0 errors (2026-12-17). **Not installed on a Quest yet** |
-| Draw calls, measured (Mojave Ghost) | 36–60 draw calls and 31k–40k triangles per view, the same before and after Phase 1 (`Docs/perf/phase1_2026-12-17.md`) |
-| World budget estimate (Mojave Ghost) | About 121 draw calls after static batching (limit 150), 67,812 triangles at the nearest LOD (limit 150k), 500 particles at most in the world systems (limit 800); peak 650 on screen in the test with mist |
-| World meshes in memory | About 2.4 MB of meshes (editor count). Textures are small (≤ 1024, ASTC); the 250 MB limit needs a device memory capture. |
+| Development APK | `Builds/PerfumeTryout.apk`, 109.2 MB, 0 errors (2026-12-18, Phase 2). **Not installed on a Quest yet** |
+| Draw calls, measured (Mojave Ghost) | 21–29 draw calls, 13–16 SetPass calls and 67k–79k triangles per view in all three tones (`Docs/perf/phase2.md`) |
+| Particles (Mojave Ghost) | 500 at most in the world systems (limit 800), each system ≤ 300; peak 650 on screen in the test with mist |
+| Memory | 17.9 MB of textures loaded in the world (≤ 2048, ASTC, mipmaps); 6.4 MB of meshes in the build. The headset figure needs a device memory capture. |
 
 ## Verified, and not yet
 
@@ -196,6 +204,7 @@ reuse the layout.
 | Looks right in the headset | Not yet | Editor stills only |
 | 72 fps holding and spraying, per layer | Not yet | The headset was not connected during this run |
 | Comfort of the dissolve and haze | Not yet | Needs you in the headset |
+| Wind sway of plants | Not yet | Shader only; not watched moving |
 | Sounds | Not yet | Generated by script; nobody has listened to them yet |
 | Hand tracking: grab bottle, take the cap off | Not yet | Not tried by a person |
 

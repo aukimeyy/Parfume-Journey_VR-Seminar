@@ -133,6 +133,23 @@ work is on the local branch `ughurlu/mojave-steps`; nothing was pushed.
 
 Changed by hand (Ughurlu): ____
 
+### Session 10 (2026-12-17 to 2026-12-18): Phase 2, the rocky Mojave
+
+The user gave the AI the Phase 2 brief (`Docs/prompts/phase-2.md`), said "Go" to the bottle fix, the blockout and the
+Poly Haven and NPS downloads, and answered "continue" to the blockout pictures, which the AI took as approval to add the
+real assets. The work is on the local branch `ughurlu/mojave-steps`; nothing was pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Bottle glass no longer disappears from some angles (`PerfumeGlass.shader`, `BottleVisibilityTests.cs`) | New test; before/after pictures | Ughurlu: to review |
+| New Mojave layout and baked light for three tones (`PerfumeSetup.Mojave.cs`, `PerfumeSetup.Bake.cs`, `PerfumeDesert.shader`); a gaze-line test for every world (`GazeLineTests.cs`) | EditMode, PlayMode, scan; pictures in four directions per tone; draw calls and triangles measured | Ughurlu: to review |
+| Photographed skies (`Tools/Blender/build_mojave_sky.py`, `PerfumeSkyPhoto.shader`), Poly Haven rocks slimmed with baked normal maps (`Tools/Blender/slim_polyhaven_rocks.py`), stone slab and ground detail | Scan (2K texture rule, which caught a first 4K version), pictures, measurements | Ughurlu: to review |
+| Joshua trees, creosote and junipers cut out of NPS photos (`Tools/Blender/make_plant_cards.py`), cut-out and wind in the desert shader | Pictures checked by eye; the wind was not watched moving | Ughurlu: to review |
+| Still life from the ingredient models; the notes changed to the brief's (profile, panel, spec card, coaster, `MojaveGhostTests.cs`); the entrance rebuilt | PlayMode test reads the new notes from the spec card; the room's diff holds only the texts besides Unity's ids | Ughurlu: to review |
+| Credits for every Poly Haven and NPS source, `Docs/perf/phase2.md`, this entry, the status and the guide | Links copied from the download records | Ughurlu: to review |
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |
