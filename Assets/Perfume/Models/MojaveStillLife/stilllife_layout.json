@@ -68,7 +68,7 @@
           0.972064
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.1757,
+        "height_above_tray_m": 0.1314,
         "slot": "S1"
       },
       {
@@ -136,7 +136,7 @@
           0.972064
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.1786,
+        "height_above_tray_m": 0.1619,
         "slot": "S1"
       },
       {
@@ -158,7 +158,7 @@
           0.744923
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.0321,
+        "height_above_tray_m": 0.0325,
         "slot": "S2"
       },
       {
@@ -270,11 +270,11 @@
       "clear_of_return_rock": true,
       "inside_slab_top_with_noise_margin": true,
       "anything_on_left_half": false,
-      "tallest_item_height_above_slab_m": 0.1937,
-      "highest_point_y": 1.1287,
+      "tallest_item_height_above_slab_m": 0.1494,
+      "highest_point_y": 1.0844,
       "closest_gap_between_items_m": {
-        "AmbrettePods-NaseberryHalf_A": 0.0547,
-        "AmbrettePods-NaseberryHalf_B": 0.0123,
+        "AmbrettePods-NaseberryHalf_A": 0.0469,
+        "AmbrettePods-NaseberryHalf_B": 0.0267,
         "NaseberryHalf_A-NaseberryHalf_B": 0.1244
       },
       "passes": true
@@ -286,7 +286,7 @@
       ],
       "z_range": [
         0.8184,
-        1.0602
+        1.0752
       ],
       "inside_lead_box_x0.14-0.62_z0.78-1.10": true,
       "min_horizontal_distance_to_bottle_spot_m": 0.2884,
@@ -295,12 +295,12 @@
       "clear_of_return_rock": true,
       "inside_slab_top_with_noise_margin": true,
       "anything_on_left_half": false,
-      "tallest_item_height_above_slab_m": 0.1966,
-      "highest_point_y": 1.1316,
+      "tallest_item_height_above_slab_m": 0.1799,
+      "highest_point_y": 1.1149,
       "closest_gap_between_items_m": {
-        "Magnolia-Sandalwood": 0.0721,
-        "Magnolia-Violets": 0.0337,
-        "Sandalwood-Violets": 0.0666
+        "Magnolia-Sandalwood": 0.0377,
+        "Magnolia-Violets": 0.0159,
+        "Sandalwood-Violets": 0.0663
       },
       "passes": true
     },

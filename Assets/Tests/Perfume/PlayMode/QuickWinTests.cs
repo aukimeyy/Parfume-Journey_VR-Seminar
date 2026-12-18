@@ -47,6 +47,40 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
+        public IEnumerator ContactShadow_ShowsOnlyWhileTheBottleStands()
+        {
+            var shadow = m_Bottle.GetComponent<ContactShadow>();
+            yield return WaitFor(() => shadow.IsVisible, 2f, "a shadow on the riser");
+            yield return HoldAndEnter();
+            Assert.IsFalse(shadow.IsVisible, "no shadow while held");
+            yield return Let(m_HandA, Grab(m_Bottle));
+            yield return WaitFor(() => m_Bottle.IsAway, 6f, "the bottle on the rock");
+            yield return null;
+            Assert.IsTrue(shadow.IsVisible, "a shadow on the rock");
+        }
+
+        [UnityTest]
+        public IEnumerator Perfume_SloshesWhenTheBottleMoves_AndSettles()
+        {
+            var liquid = m_Bottle.GetComponent<LiquidWobble>();
+            yield return Hold();
+            yield return Wait(2.5f);
+            Assert.Less(liquid.Slope.magnitude, 0.01f, "level while held still");
+            var most = 0f;
+            var start = m_HandA.transform.position;
+            for (var t = 0f; t < 0.3f; t += Time.deltaTime)
+            {
+                m_HandA.transform.position = start + Vector3.right * (0.2f * t / 0.3f);
+                yield return null;
+                most = Mathf.Max(most, liquid.Slope.magnitude);
+            }
+
+            Assert.Greater(most, 0.02f, "the surface leans when the bottle is moved");
+            yield return Wait(3f);
+            Assert.Less(liquid.Slope.magnitude, 0.01f, "and settles");
+        }
+
+        [UnityTest]
         public IEnumerator Label_KeepsItsColourInEveryTone()
         {
             yield return null;

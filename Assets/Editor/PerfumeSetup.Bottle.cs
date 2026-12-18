@@ -154,20 +154,21 @@ public static partial class PerfumeSetup
     static Material GlassMaterial()
     {
         // Phase 4: clear glass with Fresnel reflections, a thick base and a rim glow from the sun (Perfume/BottleGlass).
-        // Until each tone has its own baked reflection, all three tones reflect the studio cube.
+        // It reflects the sky photo of the current tone.
         var glass = new Material(Shader.Find("Perfume/BottleGlass"));
-        var cube = ReflectionCube();
-        glass.SetTexture("_CubeDawn", cube);
-        glass.SetTexture("_CubeMidday", cube);
-        glass.SetTexture("_CubeSunset", cube);
+        glass.SetTexture("_CubeDawn", SkyCube("Dawn", 0f));
+        glass.SetTexture("_CubeMidday", SkyCube("Midday", k_MiddaySkyTurn));
+        glass.SetTexture("_CubeSunset", SkyCube("Sunset", 0f));
         glass.SetFloat("_ToneCubes", 1f);
         glass.EnableKeyword("_TONE_CUBES");
         // Round 1 (shader-artist): hue-neutral clear glass that stays visible against pale skies and walls
         // (BottleVisibilityTests), with a soft sun rim and a brightness floor so it stays the cleanest object in view.
-        glass.SetColor("_Tint", new Color(0.80f, 0.83f, 0.82f, 0.13f));
-        glass.SetColor("_EdgeTint", new Color(0.30f, 0.35f, 0.33f, 0.70f));
-        glass.SetFloat("_EdgeStart", 0.1f);
-        glass.SetColor("_BaseTint", new Color(0.74f, 0.80f, 0.78f, 0.50f));
+        glass.SetColor("_Tint", new Color(0.80f, 0.83f, 0.82f, 0.03f));
+        glass.SetColor("_EdgeTint", new Color(0.30f, 0.35f, 0.33f, 0.55f));
+        glass.SetFloat("_EdgeStart", 0.35f);
+        glass.SetColor("_BaseTint", new Color(0.50f, 0.60f, 0.57f, 0.30f));
+        glass.SetFloat("_BaseLine", 0.6f);
+        glass.SetFloat("_Refraction", 0.3f);
         glass.SetFloat("_F0", 0.05f);
         glass.SetFloat("_Reflectivity", 1f);
         glass.SetFloat("_RimStrength", 0.3f);
@@ -175,7 +176,8 @@ public static partial class PerfumeSetup
         glass.SetFloat("_RimPower", 4f);
         glass.SetFloat("_NeutralLight", 1f);
         glass.SetFloat("_ReflectionHue", 0.3f);
-        glass.SetFloat("_MinLight", 0.7f);
+        glass.SetFloat("_MinLight", 0.35f);
+        glass.SetFloat("_MaxLight", 0.8f);
         glass.SetFloat("_HighlightStrength", 1f);
         glass.renderQueue = 3010;
         return SaveAsset(glass, $"{k_Materials}/MG_Glass.mat");
@@ -206,7 +208,13 @@ public static partial class PerfumeSetup
         // Below the wall thickness over the inner radius (2 mm / 28 mm), or the widened liquid pokes through the glass.
         liquid.SetFloat("_Refraction", 0.06f);
         liquid.SetFloat("_NeutralLight", 1f);
-        liquid.SetFloat("_MinLight", 0.7f);
+        liquid.SetFloat("_MinLight", 0.35f);
+        liquid.SetFloat("_MaxLight", 0.8f);
+        liquid.SetColor("_Color", new Color(0.80f, 0.74f, 0.52f, 0.18f));
+        liquid.SetColor("_SurfaceColor", new Color(0.90f, 0.85f, 0.68f, 0.14f));
+        liquid.SetColor("_EdgeColor", new Color(1f, 0.98f, 0.92f, 0.65f));
+        liquid.SetFloat("_LineWidth", 0.0012f);
+        liquid.SetFloat("_LineShade", 0.3f);
         EditorUtility.SetDirty(liquid);
         // A true glossy black (round 1 review: the cap read mid-grey, because it reflected 35 % of the bright sky).
         var cap = DissolveMaterial("MG_Cap", Hex("#111111"), 0.85f, GroupNever, specular: 1f, reflectivity: 0.08f);
@@ -350,6 +358,17 @@ public static partial class PerfumeSetup
 
         var bottle = root.AddComponent<PerfumeBottle>();
         Set(bottle, "m_Cap", capComp);
+
+        // A soft contact shadow, only while the bottle stands somewhere (off in the prefab, ContactShadow shows it).
+        var contact = PerfumeSetup.Part("Contact Shadow", root.transform, GroundQuad(), BlobShadowMaterial("M_BottleShadow", GroupNever, 0.85f), new Vector3(0f, 0.0015f, 0f), isStatic: false);
+        contact.transform.localScale = new Vector3(0.15f, 1f, 0.15f);
+        contact.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        contact.SetActive(false);
+        var contactShadow = root.AddComponent<ContactShadow>();
+        Set(contactShadow, "m_Bottle", bottle);
+        Set(contactShadow, "m_Shadow", contact);
+        if (!empty)
+            Set(root.AddComponent<LiquidWobble>(), "m_Liquid", Part("Liquid").GetComponent<Renderer>());
         Set(bottle, "m_GlowRenderers", glow.ToArray());
         Set(bottle, "m_Audio", audio);
         Set(bottle, "m_Clink", Clip("Glass_Clink"));

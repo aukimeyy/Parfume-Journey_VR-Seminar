@@ -21,8 +21,11 @@ public static partial class PerfumeSetup
     static Vector3[] SunDirections(WorldLayer[] tones) =>
         tones.Select(t => Quaternion.Euler(t.sunPitch, t.sunYaw + 180f, 0f) * Vector3.back).ToArray();
 
-    /// <summary>The light at each point, from rays against the colliders in the open scene.</summary>
-    static Color[] BakeLight(IReadOnlyList<Vector3> points, IReadOnlyList<Vector3> normals, Vector3[] suns, float skyReach)
+    /// <summary>
+    /// The light at each point, from rays against the colliders in the open scene. With <paramref name="shadowFade"/>, a
+    /// shadow is full when its caster is nearer than x metres and gone beyond y.
+    /// </summary>
+    static Color[] BakeLight(IReadOnlyList<Vector3> points, IReadOnlyList<Vector3> normals, Vector3[] suns, float skyReach, Vector2? shadowFade = null)
     {
         Physics.SyncTransforms();
         var light = new Color[points.Count];
@@ -61,7 +64,12 @@ public static partial class PerfumeSetup
                 for (var tone = 0; tone < 3; tone++)
                 {
                     for (var s = 0; s < k_SunRays; s++)
-                        value[tone] += hits[r++].normal == Vector3.zero ? 1f / k_SunRays : 0f;
+                    {
+                        var hit = hits[r++];
+                        var lit = hit.normal == Vector3.zero ? 1f
+                            : shadowFade is { } fade ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fade.x, fade.y, hit.distance)) : 0f;
+                        value[tone] += lit / k_SunRays;
+                    }
                 }
 
                 for (var s = 0; s < k_SkyRays; s++, r++)
@@ -122,7 +130,8 @@ public static partial class PerfumeSetup
             }
         }
 
-        var light = BakeLight(points, normals, suns, 6f);
+        // With a low sun, bushes 8 m away and more drew long dark lanes across the floor at the visitor's feet.
+        var light = BakeLight(points, normals, suns, 6f, new Vector2(4f, 13f));
         var texture = new Texture2D(pixels, pixels, TextureFormat.RGBA32, false, true);
         for (var y = 0; y < pixels; y++)
         {

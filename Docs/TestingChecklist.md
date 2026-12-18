@@ -10,6 +10,13 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Whole project, 2026-12-19 (Phase 4, waves 1 and 2)
+
+Batch mode on a Mac, no headset. EditMode 67 of 67 passed; PlayMode 60 passed, 0 failed, 11 skipped on purpose; the project scan passed. APK: 126.0 MB, **not installed on a Quest yet**. New test classes:
+`SlotVisibilityTests`, `QuickWinTests` (panel, ring, contact shadow, moving perfume, label, motes), `ScatterPlannerTests`.
+Changed on purpose: `BottleVisibilityTests` allows clear glass but fails if the glass vanishes or, from the side, loses its
+outline; the scan allows 8,000 triangles per bottle (was 3,000).
+
 ## Whole project, 2026-12-18 (Phase 3: hands, spray, test paper)
 
 Local branch `ughurlu/mojave-steps` after `a41b23b`, batch mode, no headset, no simulator. "Press" in these tests is a real

@@ -3,6 +3,9 @@
 // _PerfumeTone blends between them. Objects carry it in their vertex colours, the ground in a texture seen from above
 // (its vertex colours are its tint instead, and its second UV says how much is sand and bare stone, for the detail
 // photos tiled over it). Rocks and the slab may use a normal map.
+// Stones without good UVs (the slab, the plinth) can take their photo and normal map by world position instead
+// (_WORLDTILE): the two sides the surface faces most are sampled and blended, so nothing stretches and no seam shows.
+// Only for things that never move, or the stone would slide through its pattern.
 Shader "Perfume/Desert"
 {
     Properties
@@ -12,6 +15,8 @@ Shader "Perfume/Desert"
         [Toggle(_NORMALMAP)] _UseNormalMap ("Normal map", Float) = 0
         [NoScaleOffset][Normal] _BumpMap ("Normal Map", 2D) = "bump" {}
         _BumpScale ("Normal Strength", Float) = 1
+        [Toggle(_WORLDTILE)] _UseWorldTile ("Photo and normal map by world position (no UVs)", Float) = 0
+        _WorldTile ("Size of one tile by world position (m)", Float) = 0.4
         [Toggle(_GROUND)] _Ground ("Ground (light from the texture)", Float) = 0
         [NoScaleOffset] _DetailMap ("Ground detail: gravel, sand, stone (grey 0.5 = none)", 2D) = "grey" {}
         _DetailTiling ("Ground detail size: near (m), far (m), far share", Vector) = (1.6, 7, 0.35, 0)
@@ -46,12 +51,13 @@ Shader "Perfume/Desert"
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _ALPHATEST
             #pragma shader_feature_local _WIND
+            #pragma shader_feature_local _WORLDTILE
             #pragma shader_feature_local_fragment _EMISSIONMASK
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float4 _BaseColor; float4 _BaseMap_ST; float4 _LightArea; float4 _EmissionColor; float4 _DetailTiling; float4 _Wind; float _Group; float _NoiseScale; float _BumpScale;
+                float4 _BaseColor; float4 _BaseMap_ST; float4 _LightArea; float4 _EmissionColor; float4 _DetailTiling; float4 _Wind; float _Group; float _NoiseScale; float _BumpScale; float _WorldTile;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
@@ -67,7 +73,7 @@ Shader "Perfume/Desert"
                 float2 uv : TEXCOORD2;
                 float fog : TEXCOORD3;
                 half4 color : TEXCOORD4;
-                #if defined(_NORMALMAP)
+                #if defined(_NORMALMAP) && !defined(_WORLDTILE)
                 float4 tangentWS : TEXCOORD5;
                 #endif
                 #if defined(_GROUND)
@@ -94,7 +100,7 @@ Shader "Perfume/Desert"
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 o.color = v.color;
-                #if defined(_NORMALMAP)
+                #if defined(_NORMALMAP) && !defined(_WORLDTILE)
                 o.tangentWS = float4(TransformObjectToWorldDir(v.tangentOS.xyz), v.tangentOS.w * GetOddNegativeScale());
                 #endif
                 #if defined(_GROUND)
@@ -102,12 +108,45 @@ Shader "Perfume/Desert"
                 #endif
                 return o;
             }
+            #if defined(_WORLDTILE)
+            // The flat coordinates of p seen along a world axis (axis is 1 for x, y or z, else 0).
+            float2 AlongAxis(float3 p, float3 axis)
+            {
+                return p.zy * axis.x + p.xz * axis.y + p.xy * axis.z;
+            }
+            // The same the other way round: a slope in those coordinates as a world direction.
+            float3 FromAxis(float2 slope, float3 axis)
+            {
+                return float3(0.0, slope.y, slope.x) * axis.x + float3(slope.x, 0.0, slope.y) * axis.y + float3(slope, 0.0) * axis.z;
+            }
+            #endif
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 PerfumeDissolveClip(_Group, i.positionWS, _NoiseScale);
+                #if defined(_WORLDTILE)
+                // The two world axes the surface faces most. Each weight is measured from the third axis, so a side has
+                // no weight left at the moment it is exchanged for another.
+                float3 facing = abs(normalize(i.normalWS));
+                float3 first = facing.x >= facing.y && facing.x >= facing.z ? float3(1, 0, 0) : (facing.y >= facing.z ? float3(0, 1, 0) : float3(0, 0, 1));
+                float3 second = first.x > 0.5 ? (facing.y >= facing.z ? float3(0, 1, 0) : float3(0, 0, 1))
+                              : (first.y > 0.5 ? (facing.x >= facing.z ? float3(1, 0, 0) : float3(0, 0, 1))
+                                               : (facing.x >= facing.y ? float3(1, 0, 0) : float3(0, 1, 0)));
+                float third = min(facing.x, min(facing.y, facing.z));
+                float2 weight = max(float2(dot(facing, first), dot(facing, second)) - third, float2(0.0001, 0.0));
+                weight *= weight;
+                weight /= weight.x + weight.y;
+                // Mip levels from the position itself, so no line shows where the axes change.
+                float3 tile = i.positionWS / _WorldTile;
+                float3 tileDx = ddx(tile), tileDy = ddy(tile);
+                float2 uv1 = AlongAxis(tile, first), dx1 = AlongAxis(tileDx, first), dy1 = AlongAxis(tileDy, first);
+                float2 uv2 = AlongAxis(tile, second), dx2 = AlongAxis(tileDx, second), dy2 = AlongAxis(tileDy, second);
+                half4 photo = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uv1, dx1, dy1) * weight.x
+                            + SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uv2, dx2, dy2) * weight.y;
+                #else
                 half4 photo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                #endif
                 float3 albedo = photo.rgb * _BaseColor.rgb;
                 #if defined(_ALPHATEST)
                 // A sharp edge one pixel wide, which MSAA turns into soft coverage (alpha to coverage).
@@ -129,7 +168,11 @@ Shader "Perfume/Desert"
                 half4 baked = i.color;
                 #endif
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
-                #if defined(_NORMALMAP)
+                #if defined(_NORMALMAP) && defined(_WORLDTILE)
+                float2 slope1 = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uv1, dx1, dy1), _BumpScale).xy;
+                float2 slope2 = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uv2, dx2, dy2), _BumpScale).xy;
+                n = normalize(n + FromAxis(slope1, first) * weight.x + FromAxis(slope2, second) * weight.y);
+                #elif defined(_NORMALMAP)
                 float3 bent = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                 float3 t = normalize(i.tangentWS.xyz);
                 n = normalize(TransformTangentToWorld(bent, half3x3(t, cross(n, t) * i.tangentWS.w, n)));

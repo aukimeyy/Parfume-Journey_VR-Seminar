@@ -1,0 +1,176 @@
+{
+  "agent": "blender-environment",
+  "delivered": "2026-12-19T00:31",
+  "coordinates": "Same convention as wave 1 (AgentRules); the lead turns each root 180 deg about Y on import, as found in wave 1. Cobble positions use the same convention: turn them the same way.",
+  "rebuild": "Art/Work/blender-environment/run_all.sh (steps 1, 1b, 2, 3, 4)",
+  "files": [
+    {
+      "file": "MojaveGround.fbx",
+      "type": "mesh",
+      "objects": {
+        "Ground_Near": "22696 triangles, 11469 vertices",
+        "Ground_Ring": "6352 triangles, 3416 vertices"
+      },
+      "triangles_per_lod": [
+        29048
+      ],
+      "lods": "none on purpose: the viewer never moves, so a LOD group would always pick the same level",
+      "draw_calls": 2,
+      "material_slot": "M_Mojave_Terrain -> Perfume/Terrain (shader-artist)",
+      "vertex_colours": "RGB = layer shares (R desert pavement, G gravel, B wash sand), sum 1, raw linear values; A = 1. Mean inside 60 m: [0.763, 0.157, 0.08]. The bed now also holds R and G; tuned for _BlendContrast 3.",
+      "uv0": "world x, z in metres (Perfume/Terrain uses world position, so UV0 is only a spare)",
+      "normals": "custom normals computed across both objects (no shading seam at 60 m): import with Normals = Import",
+      "checks": "348 vertices within 6.15 m, largest |y| 0.0; nearest wash-bank vertex 8.79 m from the origin; banks 0.14-0.40 m by construction; heights inside 60 m -0.45..1.10 m; mean height near 200 m 2.49 m",
+      "textures": [
+        {
+          "file": "T_Mojave_Pavement.png",
+          "size": "2048x2048",
+          "kind": "albedo RGB (sRGB) + height in A",
+          "tile_m": 2.0,
+          "mean_srgb": "#76685A",
+          "note": "new source terrain_red_01: tight, angular, varnished pebbles; the old rock_ground photo had footprint marks"
+        },
+        {
+          "file": "T_Mojave_Gravel.png",
+          "size": "1024x1024",
+          "kind": "albedo RGB (sRGB) + height in A",
+          "tile_m": 3.0,
+          "mean_srgb": "#9A8870"
+        },
+        {
+          "file": "T_Mojave_Sand.png",
+          "size": "1024x1024",
+          "kind": "albedo RGB (sRGB) + height in A",
+          "tile_m": 2.0,
+          "mean_srgb": "#9A846C",
+          "note": "sand_03 mixed with fine gravel from rocks_ground_09"
+        },
+        {
+          "file": "T_Mojave_GroundMacro.png",
+          "size": "1024x1024",
+          "kind": "macro colour variation, linear data (sRGB OFF), 0.5 = no change, tiles seamlessly",
+          "world_size_m": 256,
+          "centre": [
+            0,
+            0
+          ]
+        }
+      ],
+      "unity_settings": "Perfume/Terrain: _Tiling = (2, 3, 2, 0) (changed: the new pavement photo is 2 m) (the photos' real sizes); _MacroArea = (0, 0, 256, 0); layer PNGs: 'Alpha Is Transparency' OFF (A is height, not coverage), sRGB ON; macro PNG sRGB OFF, wrap Repeat. The photos were high-passed (blotches larger than a few cm removed) so they do not show a repeating pattern; the macro map carries the large-scale variation.",
+      "placement": "root at the origin",
+      "source": "made in Blender (Art/Work/blender-environment/step1-2). Layer photos graded to the LookTarget midday palette and high-passed.",
+      "source_url": "https://polyhaven.com/a/terrain_red_01 (pavement), https://polyhaven.com/a/rocks_ground_09 (gravel), https://polyhaven.com/a/sand_03 (sand)",
+      "authors": "terrain_red_01: Rob Tuytel; rocks_ground_09: Rob Tuytel; sand_03: Charlotte Baglioni",
+      "licence": "CC0 (Poly Haven)",
+      "known_issues": "Bed patches follow the vertex spacing, so they get coarser with distance."
+    },
+    {
+      "file": "MojaveRange_Near.fbx",
+      "type": "mesh",
+      "objects": "MojaveRange_Near_LOD0, MojaveRange_Near_LOD1 under root MojaveRange_Near",
+      "triangles_per_lod": [
+        7654,
+        3210
+      ],
+      "draw_calls": 1,
+      "placement": "root at the origin; 200-560 m: bajadas from 200 m, foothills at 330-450 m (left -106..-49 deg, right 20..102 deg, behind 140..218 deg, 9-45 m high, a small butte at 25 deg 265 m); open ahead so the wash leads to the canyon notch of the mid range; the foothills now carry knobs, spurs and soft ridges along their crests",
+      "material_slot": "M_Mojave_Ranges",
+      "textures": [
+        {
+          "file": "T_Mojave_Ranges.png",
+          "size": "2048x2048",
+          "kind": "baked albedo (sRGB), shared by all three layers"
+        }
+      ],
+      "source": "made in Blender: spines of rounded domes, domain warp, ridged spurs on the near foothills, stream-power erosion + hillslope diffusion, Gaussian bajada aprons at 55, 140 and 280 m",
+      "licence": "own work (CC0)"
+    },
+    {
+      "file": "MojaveRange_Mid.fbx",
+      "type": "mesh",
+      "objects": "MojaveRange_Mid_LOD0, MojaveRange_Mid_LOD1 under root MojaveRange_Mid",
+      "triangles_per_lod": [
+        2850,
+        1346
+      ],
+      "draw_calls": 1,
+      "placement": "root at the origin; 560-780 m: mid ranges 36-72 m high at 630-720 m all round, a canyon notch at yaw 2 deg where the wash points; the cinder cone (centre (-385, 625), 80 m high, crater 42 m radius, 22 m deep, base radius 175 m, about 32 deg left) lies across this layer and the far one",
+      "material_slot": "M_Mojave_Ranges",
+      "textures": [
+        {
+          "file": "T_Mojave_Ranges.png",
+          "size": "2048x2048",
+          "kind": "baked albedo (sRGB)"
+        }
+      ],
+      "source": "made in Blender",
+      "licence": "own work (CC0)"
+    },
+    {
+      "file": "MojaveRange_Far.fbx",
+      "type": "mesh",
+      "objects": "MojaveRange_Far_LOD0, MojaveRange_Far_LOD1 under root MojaveRange_Far",
+      "triangles_per_lod": [
+        3090,
+        1506
+      ],
+      "draw_calls": 1,
+      "placement": "root at the origin; 780-985 m: a closed ring of far ranges, crest at 890-930 m, tallest ahead (yaw -8 deg, up to 182 m, about 11 deg above eye level), about 75-110 m behind; a low saddle behind the cinder cone so the cone has sky behind it. Everything stays inside 985 m because the camera's far clip is 1000 m (PerfumeSetup.Core.cs).",
+      "material_slot": "M_Mojave_Ranges",
+      "textures": [
+        {
+          "file": "T_Mojave_Ranges.png",
+          "size": "2048x2048",
+          "kind": "baked albedo (sRGB)"
+        }
+      ],
+      "source": "made in Blender",
+      "licence": "own work (CC0)"
+    },
+    {
+      "file": "T_Mojave_Ranges.png",
+      "type": "texture",
+      "size": "2048x2048",
+      "kind": "albedo, sRGB, no lighting baked in (only cavity darkening); wrap U = Repeat, V = Clamp, mipmaps on",
+      "layout": "two 180 deg strips: top half (v 0.5-1) = front, yaw -92..+92 deg; bottom half (v 0-0.5) = back, yaw 88..272 deg; v inside each strip = log(r) from 200 m to 985 m (6 px padding). The meshes are split along yaw +-90 deg (triangulation constraint), so no triangle spans the two strips.",
+      "content": "Albedo with baked, sun-independent shading: sky visibility, curvature (crests lighter, gully floors darker) and valleys cut by five rounds of stream incision, on a 0.9 m map for the near ranges and 2 m beyond about 600 m. The tint towards #7D8AA6 (up to 45 % at 980 m) is applied before the shading. The relief is in the texture only; the meshes do not have it. Bajadas start from the ground colour at the 200 m join (#7E6F5F) and only get darker, apart from faint wash lines and shrub specks.",
+      "source": "made in Blender (step3_textures.py)",
+      "licence": "own work (CC0)",
+      "unity_settings": "sRGB on, wrap U Repeat, V Clamp, mipmaps on, Aniso Level 8 (the slopes are seen at a glance, isotropic filtering blurs them)"
+    },
+    {
+      "file": "wash_cobbles.json",
+      "type": "data",
+      "content": "439 cobbles (361 within 60 m, 222 in the bed, mostly as bars on the inside of bends), none closer than 7.3 m to the origin. Fields x, y (ground height), z, scale (approx. diameter in m, 0.06-0.468), yaw.",
+      "placement": "for the lead's scatter script; sink each cobble about 30 % of its height",
+      "licence": "own work (CC0)"
+    }
+  ],
+  "totals": {
+    "triangles_lod0": "ground 29048 + ranges 13594 = 42642",
+    "triangles_lod1_ranges": 6062,
+    "draw_calls": "5 as delivered (2 ground + 3 ranges)"
+  },
+  "unity_notes": {
+    "fog": "LookTarget values work with these distances: dawn #CDB9B8 linear 20-1800 m, midday #BFD0E2 80-4000 m, sunset #D89A78 30-2400 m. The ranges reach only 985 m (far clip 1000 m), so with midday 80-4000 m the far ranges fade about 23 %; the texture's own blue lift adds the rest.",
+    "lighting": "Ranges: no vertex colours, so the existing BakeIntoVertices per-tone vertex light can write into them. Ground: Perfume/Terrain reads baked light from UV3 (TEXCOORD2) or the top-down light map; the FBX has no UV3, the lead's bake adds it.",
+    "colliders": "MeshCollider on Ground_Near only (teleport/gaze); the ranges need none.",
+    "wash_path": "Mesh and texture follow AgentRules' wash points plus one extra point (18, 585) that leads the wash into the canyon mouth of the mid range; s_WashPath in PerfumeSetup.Mojave.cs can stay as it is."
+  },
+  "previews": [
+    "preview_eye_ahead.png",
+    "preview_eye_ahead_rangesLOD1.png",
+    "preview_eye_ahead_sun242.png",
+    "preview_eye_behind.png",
+    "preview_eye_left60.png",
+    "preview_eye_right60.png",
+    "preview_flat_light.png",
+    "preview_overview.png",
+    "preview_overview_near.png",
+    "preview_wash_close.png",
+    "preview_zoom_centre.png",
+    "preview_zoom_right_foothill.png"
+  ],
+  "preview_setup": "Eevee 16 samples, 1280x960, Standard view transform; eye views from (0, 0, 1.6) with 80 deg horizontal FOV; LookTarget midday sky (#2F6DB5 to #B9CDE0), sun yaw 200 pitch 47 (one view with yaw 242, as LookTarget suggests), linear fog #BFD0E2 80-4000 m by distance from the eye; preview materials mimic Perfume/Terrain (no height blend) and the ranges texture. Exposure is not Unity's.",
+  "revision": "round 2: wash bed darker and mixed (gravel streaks, dark patches), ragged edges, gravel and cobble bars on the inside of bends; valleys and crests baked more strongly into the ranges texture, applied after the distance tint; bajadas in the plain's own colour"
+}

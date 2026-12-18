@@ -111,13 +111,13 @@ MonoBehaviour:
     skyGround: {r: 0.56078434, g: 0.5176471, b: 0.5019608, a: 1}
     stars: 0
     sunColor: {r: 1, g: 0.74, b: 0.55, a: 1}
-    sunIntensity: 1
+    sunIntensity: 1.7
     sunPitch: 6
     sunYaw: 122
-    ambientColor: {r: 0.34, g: 0.44, b: 0.72, a: 1}
+    ambientColor: {r: 0.47, g: 0.56, b: 0.82, a: 1}
     fogColor: {r: 0.7647059, g: 0.74509805, b: 0.7882353, a: 1}
-    fogStart: 20
-    fogEnd: 1800
+    fogStart: 200
+    fogEnd: 2600
     particles:
       shape: 0
       color: {r: 1, g: 0.86, b: 0.76, a: 0.22}
@@ -145,8 +145,8 @@ MonoBehaviour:
     sunYaw: 242
     ambientColor: {r: 0.46, g: 0.53, b: 0.66, a: 1}
     fogColor: {r: 0.7490196, g: 0.8156863, b: 0.8862745, a: 1}
-    fogStart: 80
-    fogEnd: 4000
+    fogStart: 400
+    fogEnd: 5000
     particles:
       shape: 0
       color: {r: 1, g: 0.93, b: 0.8, a: 0.45}
@@ -168,14 +168,14 @@ MonoBehaviour:
     skyHorizon: {r: 0.9490196, g: 0.6627451, b: 0.40784314, a: 1}
     skyGround: {r: 0.43137255, g: 0.34117648, b: 0.3137255, a: 1}
     stars: 0
-    sunColor: {r: 1, g: 0.52, b: 0.2, a: 1}
-    sunIntensity: 1.5
+    sunColor: {r: 1, g: 0.62, b: 0.28, a: 1}
+    sunIntensity: 2
     sunPitch: 8.5
     sunYaw: -70
-    ambientColor: {r: 0.38, g: 0.3, b: 0.52, a: 1}
+    ambientColor: {r: 0.42, g: 0.42, b: 0.58, a: 1}
     fogColor: {r: 0.84705883, g: 0.6039216, b: 0.47058824, a: 1}
-    fogStart: 30
-    fogEnd: 2400
+    fogStart: 200
+    fogEnd: 2800
     particles:
       shape: 0
       color: {r: 1, g: 0.66, b: 0.34, a: 0.6}

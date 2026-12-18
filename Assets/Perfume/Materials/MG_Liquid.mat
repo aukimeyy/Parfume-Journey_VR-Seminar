@@ -26,16 +26,19 @@ Material:
     m_Ints: []
     m_Floats:
     - _Fill: 0.019753445
-    - _MinLight: 0.7
+    - _LineShade: 0.3
+    - _LineWidth: 0.0012
+    - _MaxLight: 0.8
+    - _MinLight: 0.35
     - _NeutralLight: 1
     - _Refraction: 0.06
     - _Smoothness: 0.9
     - _WobbleX: 0
     - _WobbleZ: 0
     m_Colors:
-    - _Color: {r: 0.96999997, g: 0.94, b: 0.8, a: 0.14}
-    - _EdgeColor: {r: 1, g: 0.97999996, b: 0.92, a: 0.45}
+    - _Color: {r: 0.8, g: 0.74, b: 0.52, a: 0.18}
+    - _EdgeColor: {r: 1, g: 0.98, b: 0.92, a: 0.65}
     - _FillCentre: {r: 0, g: 0.030553443, b: 0, a: 0}
-    - _SurfaceColor: {r: 1, g: 0.96999997, b: 0.88, a: 0.32}
+    - _SurfaceColor: {r: 0.9, g: 0.85, b: 0.68, a: 0.14}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

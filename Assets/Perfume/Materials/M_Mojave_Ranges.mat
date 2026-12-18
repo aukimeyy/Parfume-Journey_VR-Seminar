@@ -55,6 +55,8 @@ Material:
     - _UseEmissionMask: 0
     - _UseNormalMap: 0
     - _UseWind: 0
+    - _UseWorldTile: 0
+    - _WorldTile: 0.4
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _DetailTiling: {r: 1.6, g: 7, b: 0.35, a: 0}

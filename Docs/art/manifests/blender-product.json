@@ -1,0 +1,457 @@
+{
+  "agent": "blender-product",
+  "delivered": "2026-12-19T00:32",
+  "files": [
+    {
+      "file": "StillLife_StoneTray.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        1920
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "flat warm grey travertine tray 32 x 23 cm, 1.8 cm thick, the same in every tone. Used in: every tone (the tray); see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "StillLife_AmbrettePods.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        4834
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "dawn's tallest element: a cluster of nine dried ribbed ambrette pods with a cut stem of five more pods leaning on it, a split pod and loose seeds in front (no container). Used in: dawn slot S1; see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "StillLife_NaseberryHalf_A.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        848
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "a halved naseberry (sapodilla), 6.2 cm across: brown skin, pale brown flesh, five black seeds. Used in: dawn slot S2; see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "StillLife_NaseberryHalf_B.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        784
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "the other half: four seeds and one empty seed pocket. Used in: dawn slot S3; see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "StillLife_Magnolia.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        3975
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "midday's tallest element: a short cut magnolia branch lying on the tray on its side shoot, its end turning up to one open bloom (creamy green cone, pale stamens) with five leaves (no container). Used in: midday slot S1; see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "StillLife_Sandalwood.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        2000
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "a split piece of sandalwood 12.5 cm long, blond with broad dark heartwood streaks (sunk into the surface) and end grain, plus a split-off sliver. Used in: midday slot S2; see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "StillLife_Violets.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        2472
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "a small tied bunch of 7 sweet violets with 4 heart-shaped leaves. Used in: midday slot S3; see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "StillLife_CedarBranch.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        3416
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "a cedar branch about 25 cm long with flat fan-like sprays of scale-like foliage. Used in: sunset slot S2; see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "StillLife_Vetiver.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        2744
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "a tied bundle of vetiver roots standing on its splayed roots, 17 cm tall (the sunset group's tallest element). Used in: sunset slot S1; see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "StillLife_MuskDish.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        1268
+      ],
+      "material": "one slot, M_StillLife (all still-life items share it)",
+      "textures": [
+        {
+          "file": "T_StillLife_Albedo.png",
+          "size": "2048x2048",
+          "kind": "albedo (sRGB, opaque)"
+        },
+        {
+          "file": "T_StillLife_Normal.png",
+          "size": "2048x2048",
+          "kind": "normal (OpenGL, green up)"
+        },
+        {
+          "file": "T_StillLife_Mask.png",
+          "size": "2048x2048",
+          "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness"
+        }
+      ],
+      "placement": "a small pale travertine dish 9 cm across with a soft mound of musk; glow in the mask's R channel (centre 1.0 to rim 0.3 on the musk, 0 to 0.32 inside the bowl, 0 elsewhere). Used in: sunset slot S3; see stilllife_layout.json",
+      "draw_calls": "1 (0 extra if the lead merges each tone's items and the tray into one mesh, as AddStillLife does today)",
+      "source": "made from scratch in Blender (Art/Work/blender-product/build_still_life.py); textures painted procedurally",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
+    },
+    {
+      "file": "T_StillLife_Albedo.png",
+      "type": "texture",
+      "size": "2048x2048",
+      "kind": "albedo (sRGB, opaque)",
+      "source": "painted procedurally (numpy) in build_still_life.py",
+      "licence": "own work"
+    },
+    {
+      "file": "T_StillLife_Normal.png",
+      "type": "texture",
+      "size": "2048x2048",
+      "kind": "normal (OpenGL, green up)",
+      "source": "painted procedurally (numpy) in build_still_life.py",
+      "licence": "own work"
+    },
+    {
+      "file": "T_StillLife_Mask.png",
+      "type": "texture",
+      "size": "2048x2048",
+      "kind": "mask (linear): R = glow strength, G = occlusion, B = smoothness",
+      "source": "painted procedurally (numpy) in build_still_life.py",
+      "licence": "own work"
+    },
+    {
+      "file": "stilllife_layout.json",
+      "type": "layout",
+      "placement": "Unity placements per tone (dawn, midday, sunset): tray + 3 items in the same three slots, plus the clearance checks"
+    },
+    {
+      "file": "MojaveGhost.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        7024
+      ],
+      "triangles_per_object": {
+        "GlassBody": 3456,
+        "Liquid": 480,
+        "Collar": 816,
+        "Sprayer": 256,
+        "SprayHole": 32,
+        "Cap": 1920,
+        "Label": 64,
+        "total": 7024
+      },
+      "textures": [
+        {
+          "file": "MG_Label.png",
+          "size": "2048x1024",
+          "kind": "albedo (sRGB): white label, black plain type"
+        }
+      ],
+      "placement": "replaces Assets/Perfume/Models/MojaveGhost/MojaveGhost.fbx: same object names (GlassBody, Liquid, Collar, Sprayer with child SprayHole, Cap with its origin at its seat, Label), same pivot (centre of the glass bottom), label towards Blender -Y",
+      "draw_calls": "7 renderers as today (one material each)",
+      "source": "made in Blender (Art/Work/blender-product/build_bottle.py) from Docs/art/BottleDescription.md and the outer sizes in Docs/validation/trace.json; label type Jost (SIL OFL, Assets/Perfume/Fonts/Jost-Variable.ttf)",
+      "licence": "own work; font SIL Open Font License 1.1",
+      "known_issues": "outer sizes are the photo trace's (the description states none); measure the lab bottle to confirm"
+    },
+    {
+      "file": "MG_Label.png",
+      "type": "texture",
+      "size": "2048x1024",
+      "kind": "albedo",
+      "source": "rendered from plain Jost type in build_bottle.py",
+      "licence": "own work; font SIL OFL 1.1"
+    },
+    {
+      "file": "bottle_measurements.json",
+      "type": "data",
+      "placement": "measured sizes, volumes, triangles and shader hints"
+    },
+    {
+      "file": "ReturnStone.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        2432
+      ],
+      "textures": [
+        {
+          "file": "(none new) Assets/Perfume/Textures/Mojave/T_Mojave_Slab_Diffuse.png / _Normal.png",
+          "kind": "the slab's"
+        }
+      ],
+      "placement": "position [0.0, 0.0, 0.85], euler [0.0, 0, 0.0] (Unity); Top flat at y 0.96 inside a 4 cm radius; a soft groove 0.8 mm deep between r 0.041 and 0.051 m (the engraved circle for the ring glow). At the slab top (y 0.935) it is about 0.42 x 0.35 m, wider than the slab's opening around it (0.34 x 0.28 m). Material: M_Mojave_Slab (UVs follow SlabMesh's mapping).",
+      "draw_calls": "1 (or 0 extra if combined with the slab, same material)",
+      "source": "made in Blender (Art/Work/blender-product/build_stones.py)",
+      "licence": "own work",
+      "known_issues": "the slab's vertex-baked light is not in these meshes; bake them with the slab"
+    },
+    {
+      "file": "PaperRestStone.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        640
+      ],
+      "textures": [
+        {
+          "file": "(none new) Assets/Perfume/Textures/Mojave/T_Mojave_Slab_Diffuse.png / _Normal.png",
+          "kind": "the slab's"
+        }
+      ],
+      "placement": "position [0.3, 0.945, 0.66], euler [0.0, 24.444, 0.0] (Unity); Pivot = top centre of the slot. The slot (13.6 x 2.4 mm, 8 mm deep) runs along the stone's local X, which the yaw of 24.44 deg turns across the visitor's line of sight, like the strip. The stone sinks 1.2 cm into the slab. Material: M_Mojave_Slab.",
+      "draw_calls": "1 (or 0 extra if combined with the slab, same material)",
+      "source": "made in Blender (Art/Work/blender-product/build_stones.py)",
+      "licence": "own work",
+      "known_issues": "the slab's vertex-baked light is not in these meshes; bake them with the slab"
+    },
+    {
+      "file": "stones_layout.json",
+      "type": "layout",
+      "placement": "Unity placements of ReturnStone and PaperRestStone"
+    }
+  ],
+  "previews": [
+    "previews/bottle_beauty.png",
+    "previews/bottle_front_sizes.png",
+    "previews/bottle_on_stone_dawn.png",
+    "previews/bottle_on_stone_midday.png",
+    "previews/bottle_on_stone_sunset.png",
+    "previews/bottle_section.png",
+    "previews/stilllife_dawn_close.png",
+    "previews/stilllife_dawn_eyes.png",
+    "previews/stilllife_dawn_plan.png",
+    "previews/stilllife_dawn_unitylight.png",
+    "previews/stilllife_midday_close.png",
+    "previews/stilllife_midday_eyes.png",
+    "previews/stilllife_midday_plan.png",
+    "previews/stilllife_midday_unitylight.png",
+    "previews/stilllife_sunset_close.png",
+    "previews/stilllife_sunset_eyes.png",
+    "previews/stilllife_sunset_plan.png"
+  ],
+  "preview_context_sources": [
+    {
+      "use": "preview lighting only (not delivered)",
+      "files": "klippad_sunrise_1, goegap, rogland_sunset HDRIs; tiger_rock texture",
+      "source_url": "https://polyhaven.com",
+      "author": "Greg Zaal (HDRIs), Dario Barresi (tiger_rock)",
+      "licence": "CC0"
+    }
+  ],
+  "coordinates_note": "With the project's FBX settings Unity's importer maps Blender (x, y, z) to Unity (-x, z, -y), not (x, z, y) as AgentRules.md says (the bottle prefab's 180 degree turn shows it). All placements in stilllife_layout.json were computed with (-x, z, -y)."
+}

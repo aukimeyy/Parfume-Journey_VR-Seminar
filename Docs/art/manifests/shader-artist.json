@@ -1,0 +1,244 @@
+{
+  "agent": "shader-artist",
+  "delivered": "2026-12-19",
+  "install_to": "Assets/Perfume/Shaders/",
+  "compiled": false,
+  "api_checked_against": "Library/PackageCache/com.unity.render-pipelines.universal@746735fb06f2 (17.3.0), com.unity.render-pipelines.core@9e589b64c45d; see Art/Work/shader-artist/api_checks.txt",
+  "files": [
+    {
+      "file": "PerfumeBottleGlass.shader",
+      "type": "shader",
+      "shader_name": "Perfume/BottleGlass",
+      "note": "BottleGlass.md",
+      "replaces": "Perfume/Glass (MG_Glass)",
+      "render_queue": 3010,
+      "passes": 1,
+      "texture_samples": "1 cubemap (2 in the base block; _TONE_CUBES: 1-2 per lookup)",
+      "script_properties": [],
+      "draw_calls": 0,
+      "source": "written from scratch",
+      "licence": "project code",
+      "known_issues": "round 2 version not compiled; values in FixRound2.md"
+    },
+    {
+      "file": "PerfumeLiquid.shader",
+      "type": "shader",
+      "shader_name": "Perfume/Liquid",
+      "note": "Liquid.md",
+      "replaces": "Perfume/Petal on MG_Liquid",
+      "render_queue": 3000,
+      "passes": 1,
+      "texture_samples": 0,
+      "script_properties": [
+        "_WobbleX",
+        "_WobbleZ",
+        "_Fill"
+      ],
+      "draw_calls": 0,
+      "source": "written from scratch",
+      "licence": "project code",
+      "known_issues": "round 2 version not compiled; values in FixRound2.md"
+    },
+    {
+      "file": "PerfumeTerrain.shader",
+      "type": "shader",
+      "shader_name": "Perfume/Terrain",
+      "note": "Terrain.md",
+      "replaces": "Perfume/Desert with _GROUND (M_Mojave_Ground)",
+      "render_queue": 2000,
+      "passes": 1,
+      "texture_samples": "4 (5 with _BAKED_TEXTURE)",
+      "script_properties": [
+        "_BaseColor",
+        "_EmissionColor"
+      ],
+      "draw_calls": 0,
+      "source": "written from scratch, lighting and dissolve copied from PerfumeDesert.shader",
+      "licence": "project code",
+      "known_issues": "not compiled; default reads baked light from UV3, which the lead's baker must write (else use _BAKED_TEXTURE)"
+    },
+    {
+      "file": "PerfumeVegetation.shader",
+      "type": "shader",
+      "shader_name": "Perfume/Vegetation",
+      "note": "Vegetation.md",
+      "replaces": "Perfume/Desert with _ALPHATEST + _WIND (M_Mojave_PlantPhotos) for grass, flowers, creosote",
+      "render_queue": 2450,
+      "passes": 1,
+      "texture_samples": 1,
+      "script_properties": [
+        "_BaseColor",
+        "_EmissionColor",
+        "_Wind",
+        "_WindDir"
+      ],
+      "draw_calls": 0,
+      "source": "written from scratch, cut-out, wind and lighting based on PerfumeDesert.shader",
+      "licence": "project code",
+      "known_issues": "not compiled; sway weight in vertex colour R needs blender-flora to paint it; baked light then from UV3 or a constant"
+    },
+    {
+      "file": "PerfumeVegetationStatic.shader",
+      "type": "shader",
+      "shader_name": "Perfume/VegetationStatic",
+      "note": "VegetationStatic.md",
+      "replaces": "Perfume/Desert with _ALPHATEST for trees, yucca, cacti, far cards",
+      "render_queue": 2450,
+      "passes": 1,
+      "texture_samples": 1,
+      "script_properties": [
+        "_BaseColor",
+        "_EmissionColor"
+      ],
+      "draw_calls": 0,
+      "source": "written from scratch",
+      "licence": "project code",
+      "known_issues": "not compiled"
+    },
+    {
+      "file": "PerfumeRingGlow.shader",
+      "type": "shader",
+      "shader_name": "Perfume/RingGlow",
+      "note": "RingGlow.md",
+      "replaces": "the white ring marker on the slab",
+      "render_queue": 2960,
+      "passes": 1,
+      "texture_samples": 0,
+      "script_properties": [
+        "_Glow"
+      ],
+      "draw_calls": 1,
+      "source": "written from scratch",
+      "licence": "project code",
+      "known_issues": "not compiled; quad must not be static-batched"
+    },
+    {
+      "file": "PerfumeCommon.hlsl",
+      "type": "shader include",
+      "shader_name": "Perfume/Dissolve (transition inside all Perfume materials)",
+      "note": "Dissolve.md",
+      "replaces": "Assets/Perfume/Shaders/PerfumeCommon.hlsl (whole file, same names and signatures)",
+      "script_properties": [
+        "globals: _PerfumeDissolve, _PerfumeReveal, _PerfumeTone, _PerfumeHazeColor, _PerfumeHead, _PerfumeBloom (unchanged)"
+      ],
+      "draw_calls": 0,
+      "source": "edited copy of the project's PerfumeCommon.hlsl",
+      "licence": "project code",
+      "known_issues": "not compiled; set m_HazeColor and the Core camera background to the same warm white; canvases still fade linearly (script)"
+    },
+    {
+      "file": "PerfumeBlobShadow.shader",
+      "type": "shader",
+      "shader_name": "Perfume/Blob Shadow",
+      "note": "Dissolve.md",
+      "replaces": "Assets/Perfume/Shaders/PerfumeBlobShadow.shader (one line changed)",
+      "render_queue": 2950,
+      "passes": 1,
+      "texture_samples": 0,
+      "script_properties": [],
+      "draw_calls": 0,
+      "source": "edited copy of the project's PerfumeBlobShadow.shader",
+      "licence": "project code",
+      "known_issues": "not compiled"
+    },
+    {
+      "file": "PerfumeMote.shader",
+      "type": "shader",
+      "shader_name": "Perfume/Mote",
+      "note": "Mote.md",
+      "replaces": "URP Particles/Unlit additive in M_Particle_Dot",
+      "render_queue": 3000,
+      "passes": 1,
+      "texture_samples": 0,
+      "script_properties": [],
+      "draw_calls": 0,
+      "source": "written from scratch",
+      "licence": "project code",
+      "known_issues": "not compiled"
+    },
+    {
+      "file": "PerfumeDissolveLit.shader",
+      "type": "shader",
+      "shader_name": "Perfume/Dissolve Lit",
+      "note": "FixRound1.md",
+      "replaces": "Assets/Perfume/Shaders/PerfumeDissolveLit.shader (adds _MinLight, default 0 = unchanged)",
+      "render_queue": 2000,
+      "passes": 2,
+      "texture_samples": "unchanged",
+      "script_properties": [
+        "_BaseColor",
+        "_EmissionColor",
+        "_Smoothness"
+      ],
+      "draw_calls": 0,
+      "source": "edited copy of the project's PerfumeDissolveLit.shader",
+      "licence": "project code",
+      "known_issues": "not compiled; label material: _NeutralLight 1, _MinLight 0.75"
+    },
+    {
+      "file": "PerfumeDesert.shader",
+      "type": "shader",
+      "shader_name": "Perfume/Desert",
+      "note": "FixRound2.md",
+      "replaces": "Assets/Perfume/Shaders/PerfumeDesert.shader (adds _WORLDTILE, default off)",
+      "render_queue": 2000,
+      "passes": 1,
+      "texture_samples": "unchanged; with _WORLDTILE 4 (2 photo, 2 normal)",
+      "script_properties": [
+        "_BaseColor",
+        "_EmissionColor"
+      ],
+      "draw_calls": 0,
+      "source": "edited copy of the project's PerfumeDesert.shader",
+      "licence": "project code",
+      "known_issues": "not compiled; _WORLDTILE only for objects that never move"
+    },
+    {
+      "file": "FixRound2.md",
+      "type": "note"
+    },
+    {
+      "file": "FixRound1.md",
+      "type": "note",
+      "covers": [
+        "PerfumeBottleGlass.shader",
+        "PerfumeLiquid.shader",
+        "PerfumeDissolveLit.shader"
+      ]
+    },
+    {
+      "file": "BottleGlass.md",
+      "type": "note"
+    },
+    {
+      "file": "Liquid.md",
+      "type": "note"
+    },
+    {
+      "file": "Terrain.md",
+      "type": "note"
+    },
+    {
+      "file": "Vegetation.md",
+      "type": "note"
+    },
+    {
+      "file": "VegetationStatic.md",
+      "type": "note"
+    },
+    {
+      "file": "RingGlow.md",
+      "type": "note"
+    },
+    {
+      "file": "Dissolve.md",
+      "type": "note"
+    },
+    {
+      "file": "Mote.md",
+      "type": "note"
+    }
+  ],
+  "previews": [],
+  "round_2": "FixRound2.md: PerfumeBottleGlass.shader, PerfumeLiquid.shader, PerfumeDesert.shader"
+}

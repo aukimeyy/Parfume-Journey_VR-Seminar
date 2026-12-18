@@ -1,5 +1,13 @@
 # Mojave Ghost tryout: status
 
+**Phase 4, waves 1 and 2, handoff (2026-12-19).** New land, plants, stones, bottle with moving perfume, still life, light per
+tone, glow transition, tone panel, hidden empty slots. In simple words: `Docs/WhatWeChanged.md`. Numbers: `Docs/perf/phase4.md`.
+Pictures: `Docs/review/2026-12-19/phase4/wave2_final/`. Agents and their rules: `.claude/agents/`, `Docs/art/`. **Nothing of Phase 4
+has run on a Quest.** Next is wave 3, freezing for the dry run: `Docs/prompts/phase-4-wave3-handoff.md`. Its art review stopped
+after round 2 because of the usage limit, so the round-2 fixes have had no third review.
+Open: start panel in a grey void, simple showroom light, sounds, per-tone look on the headset, the lab bottle's real size, the unused
+Phase 2 desert code and files. Sections further down that describe the Phase 2 desert (W rows) are out of date.
+
 **Phase 3, handoff (2026-12-18).** Hands, spray and the smell moment, committed locally on `ughurlu/mojave-steps` (not
 pushed): 3a grip (the bottle is held where the fingers touch the glass, the hand fades while holding, a 2 s hold when
 tracking drops), 3b press to spray (a fingertip of the other hand presses the top), 3c the test paper and the smell
@@ -63,7 +71,7 @@ Everything in a visit is the same code for all four worlds. What goes into the d
 
 ## Headset checklist for the friend with the Quest
 
-Install `Builds/PerfumeTryout.apk` (built 2026-12-18, 109.0 MB) and use your bare hands, no controllers. Use the ID `T01`, so
+Install `Builds/PerfumeTryout.apk` (built 2026-12-19, 126.0 MB) and use your bare hands, no controllers. Use the ID `T01`, so
 the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame rate) before starting.
 
 1. **Start panel.** Type `T01` with your finger, press OK, press **2**, tick consent, **YES, START**.
@@ -82,6 +90,9 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    hang still for about 2 s and then float home, not fly off.
 6. **Tones.** Press TOP, HEART, BASE on the left panel. In each tone, turn slowly all the way round and note the frame rate
    from the overlay (it should stay at 72) and any stutter.
+   Do the plants or the ground shimmer? Is the tone panel readable without bending down? Are dawn and sunset clearly different?
+   **Perfume:** move and tilt the bottle in front of you: does the liquid swing and settle naturally? Is the glass clear?
+   **Transition:** is the warm white fade comfortable?
 7. **Back to the boutique**, then ENTER again. **Wait until the end** (4 minutes in the desert), press FINISH.
 8. **Take the headset off** for 20 seconds during a visit and put it on again. Does it go on?
 9. **Copy the files** off the headset: `/sdcard/Android/data/com.tum.mgthn0183.perfumetryout/files/`. `T01_W2.csv` should

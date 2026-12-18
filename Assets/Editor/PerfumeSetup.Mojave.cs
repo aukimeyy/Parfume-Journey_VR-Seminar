@@ -775,6 +775,37 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>The photographed skies, made by Tools/Blender/build_mojave_sky.py from Poly Haven's klippad_sunrise_1, goegap, rogland_sunset.</summary>
+    const float k_MiddaySkyTurn = 42f;
+
+    /// <summary>One tone's sky photo as a small cubemap for the bottle's reflections; the ground half is a dim warm grey.</summary>
+    static Cubemap SkyCube(string tone, float turn)
+    {
+        const int size = 64;
+        var strip = new Texture2D(2, 2);
+        strip.LoadImage(File.ReadAllBytes($"{k_Textures}/Sky/T_Sky_Mojave_{tone}.jpg"));
+        strip.wrapModeU = TextureWrapMode.Repeat;
+        strip.wrapModeV = TextureWrapMode.Clamp;
+        var cube = new Cubemap(size, TextureFormat.RGBA32, true) { name = $"C_Sky_{tone}" };
+        foreach (var face in System.Enum.GetValues(typeof(CubemapFace)).Cast<CubemapFace>().Where(f => f != CubemapFace.Unknown))
+        {
+            var pixels = new Color[size * size];
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                var d = CubeDirection(face, (i % size + 0.5f) / size * 2f - 1f, (i / size + 0.5f) / size * 2f - 1f);
+                // The same mapping as Perfume/Sky Photo: from 8 degrees below the horizon to straight up.
+                var up = Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;
+                var sky = strip.GetPixelBilinear(0.5f + Mathf.Atan2(d.x, d.z) / (2f * Mathf.PI) - turn / 360f, Mathf.Clamp01((up + 8f) / 98f));
+                pixels[i] = Color.Lerp(new Color(0.3f, 0.27f, 0.25f), sky, Mathf.InverseLerp(-4f, 1f, up));
+            }
+
+            cube.SetPixels(pixels, face);
+        }
+
+        Object.DestroyImmediate(strip);
+        cube.Apply(true);
+        return SaveAsset(cube, $"{k_Textures}/C_Sky_{tone}.asset");
+    }
+
     static Material PhotoSky()
     {
         Texture2D Strip(string tone)
@@ -799,9 +830,9 @@ public static partial class PerfumeSetup
         m.SetTexture("_SkyDawn", Strip("Dawn"));
         m.SetTexture("_SkyMidday", Strip("Midday"));
         m.SetTexture("_SkySunset", Strip("Sunset"));
-        m.SetVector("_Exposure", new Vector4(1f, 1f, 1f, 0f));
+        m.SetVector("_Exposure", new Vector4(1f, 0.86f, 0.92f, 0f));
         // The midday photo was aligned to a sun at yaw 200; the look target moved that sun to 242.
-        m.SetVector("_Turn", new Vector4(0f, 42f, 0f, 0f));
+        m.SetVector("_Turn", new Vector4(0f, k_MiddaySkyTurn, 0f, 0f));
         m.SetFloat("_Group", GroupWorld);
         return SaveAsset(m, $"{k_Materials}/M_Sky_Mojave_Photo.mat");
     }
@@ -859,7 +890,7 @@ public static partial class PerfumeSetup
         range.enabled = false;
         // At dawn the sun has only reached the mountain tops.
         var heights = ranges.vertices;
-        ranges.colors = ranges.colors.Select((c, i) => new Color(c.r * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(38f, 80f, heights[i].y)), c.g, c.b, c.a)).ToArray();
+        ranges.colors = ranges.colors.Select((c, i) => new Color(c.r * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(18f, 65f, heights[i].y)), c.g, c.b, c.a)).ToArray();
         foreach (var (_, mesh) in stones.Concat(rockMeshes))
             BakeIntoVertices(mesh, Matrix4x4.identity, suns, 1.5f);
         // Plant colours hold their sway, so their light goes into the third UV.
@@ -895,6 +926,11 @@ public static partial class PerfumeSetup
             Part(name, props, SaveMesh(mesh), rockMaterial, Vector3.zero, isStatic: false);
         var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse"), normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true));
         Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = slabMesh;
+        // The stone photo is laid on by world position, 40 cm a tile: sharp at 35 cm, no stretched sides and no seam.
+        slabMaterial.SetFloat("_WorldTile", 0.4f);
+        slabMaterial.SetFloat("_UseWorldTile", 1f);
+        slabMaterial.EnableKeyword("_WORLDTILE");
+        EditorUtility.SetDirty(slabMaterial);
         // The return stone and the paper's stone are cut from the same sandstone as the slab (their UVs continue it).
         foreach (var stoneName in new[] { "Return Rock", "Test Paper Stone" })
         {

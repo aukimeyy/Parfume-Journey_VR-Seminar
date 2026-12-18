@@ -1,0 +1,2421 @@
+{
+ "agent": "blender-flora",
+ "delivered": "2026-12-19T00:32",
+ "units_axes": "metres; FBX exported Y up, -Z forward, bake_space_transform, scale 1 (AgentRules.md settings); LODs are <Name>_LOD0.. children of the root <Name>",
+ "materials": {
+  "M_Flora": "one double-sided alpha-clip vegetation material for all plants, texture T_Flora_Albedo.png; the vegetation shader reads vertex colour R as sway weight",
+  "M_FloraRocks": "one opaque lit material for all rocks, T_FloraRocks_Albedo.png + T_FloraRocks_Normal.png"
+ },
+ "normals": "leaves and sprites carry custom normals bent outwards/upwards (soft foliage shading): import Normals = Import, Tangents = Calculate Mikktspace",
+ "files": [
+  {
+   "file": "Barrel_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    684,
+    220,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.43,
+    0.44,
+    0.59
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "barrel_cactus; 1-3 near boulders or cobbles, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "rigid (no sway); leans south-west like the real ones",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/8a310168-a61a-8347-1ad8-28d22f924197",
+    "https://npgallery.nps.gov/AssetDetail/d903579b-a7c1-4b43-db13-d712f6cded61",
+    "https://npgallery.nps.gov/AssetDetail/d65e2a26-ed6a-ea89-9076-756b77e67cf3"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Round 2: dull green body, red-brown and straw spines only along the ribs, rounder shoulder. The barrels in plant_barrel_rocky-slope.jpg look redder from afar because their spines hide the body."
+  },
+  {
+   "file": "Barrel_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    684,
+    220,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.51,
+    0.55,
+    1.0
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "barrel_cactus; 1-3 near boulders or cobbles, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "rigid (no sway); leans south-west like the real ones",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/8a310168-a61a-8347-1ad8-28d22f924197",
+    "https://npgallery.nps.gov/AssetDetail/d903579b-a7c1-4b43-db13-d712f6cded61",
+    "https://npgallery.nps.gov/AssetDetail/d65e2a26-ed6a-ea89-9076-756b77e67cf3"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Round 2: dull green body, red-brown and straw spines only along the ribs, rounder shoulder. The barrels in plant_barrel_rocky-slope.jpg look redder from afar because their spines hide the body."
+  },
+  {
+   "file": "Barrel_C.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1368,
+    440,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.61,
+    0.44,
+    0.33
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "barrel_cactus; 1-3 near boulders or cobbles, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "rigid (no sway); leans south-west like the real ones",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/8a310168-a61a-8347-1ad8-28d22f924197",
+    "https://npgallery.nps.gov/AssetDetail/d903579b-a7c1-4b43-db13-d712f6cded61",
+    "https://npgallery.nps.gov/AssetDetail/d65e2a26-ed6a-ea89-9076-756b77e67cf3"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Round 2: dull green body, red-brown and straw spines only along the ribs, rounder shoulder. The barrels in plant_barrel_rocky-slope.jpg look redder from afar because their spines hide the body."
+  },
+  {
+   "file": "Cholla_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1914,
+    416,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.67,
+    0.65,
+    1.0
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "cholla; small colonies near rocks, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "rigid (no sway); silvery-gold joints, dark dead lower joints",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/c84bf69f-6ba5-4c71-bf3e-9e8d940b8d8f",
+    "https://npgallery.nps.gov/AssetDetail/3c46fb32-9bf1-4b99-97e7-d343f0241359",
+    "https://npgallery.nps.gov/AssetDetail/613d0596-fdea-4063-bdb2-3cf1c405c616"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Fix round 1: olive-grey joints and straw-gold spines from Docs/art/reference/plant_cholla_backlit.jpg. No spine halo (the glow when backlit); the joints are plain tubes with a spiny texture."
+  },
+  {
+   "file": "Cholla_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1134,
+    196,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.61,
+    0.47,
+    0.57
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "cholla; small colonies near rocks, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "rigid (no sway); silvery-gold joints, dark dead lower joints",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/c84bf69f-6ba5-4c71-bf3e-9e8d940b8d8f",
+    "https://npgallery.nps.gov/AssetDetail/3c46fb32-9bf1-4b99-97e7-d343f0241359",
+    "https://npgallery.nps.gov/AssetDetail/613d0596-fdea-4063-bdb2-3cf1c405c616"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Fix round 1: olive-grey joints and straw-gold spines from Docs/art/reference/plant_cholla_backlit.jpg. No spine halo (the glow when backlit); the joints are plain tubes with a spiny texture."
+  },
+  {
+   "file": "Cholla_C.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1344,
+    436,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.88,
+    0.71,
+    1.4
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "cholla; small colonies near rocks, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "rigid (no sway); silvery-gold joints, dark dead lower joints",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/c84bf69f-6ba5-4c71-bf3e-9e8d940b8d8f",
+    "https://npgallery.nps.gov/AssetDetail/3c46fb32-9bf1-4b99-97e7-d343f0241359",
+    "https://npgallery.nps.gov/AssetDetail/613d0596-fdea-4063-bdb2-3cf1c405c616"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Fix round 1: olive-grey joints and straw-gold spines from Docs/art/reference/plant_cholla_backlit.jpg. No spine halo (the glow when backlit); the joints are plain tubes with a spiny texture."
+  },
+  {
+   "file": "CreosoteFar_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    4
+   ],
+   "lods": 1,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.88,
+    1.88,
+    1.43
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "the only LOD: two crossed cut-out quads",
+   "placement": "creosote_far_cards; 60-200 m with a gradual density fall-off (fix round 1), see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.3), G = phase, B = 0, A = 1",
+   "notes": "far card only (single LOD, 4 triangles); R = 0 at the bottom, 0.3 at the top",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/5f461194-bd54-4d36-a03d-470d42ca437f",
+    "https://npgallery.nps.gov/AssetDetail/d4532173-0aaf-079c-4455-7562fc35cdc9"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Single card LOD only; looks flat from above or from very close."
+  },
+  {
+   "file": "CreosoteFar_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    4
+   ],
+   "lods": 1,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    2.32,
+    2.32,
+    1.92
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "the only LOD: two crossed cut-out quads",
+   "placement": "creosote_far_cards; 60-200 m with a gradual density fall-off (fix round 1), see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.3), G = phase, B = 0, A = 1",
+   "notes": "far card only (single LOD, 4 triangles); R = 0 at the bottom, 0.3 at the top",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/5f461194-bd54-4d36-a03d-470d42ca437f",
+    "https://npgallery.nps.gov/AssetDetail/d4532173-0aaf-079c-4455-7562fc35cdc9"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Single card LOD only; looks flat from above or from very close."
+  },
+  {
+   "file": "CreosoteFar_C.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    4
+   ],
+   "lods": 1,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.4,
+    1.4,
+    1.1
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "the only LOD: two crossed cut-out quads",
+   "placement": "creosote_far_cards; 60-200 m with a gradual density fall-off (fix round 1), see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.3), G = phase, B = 0, A = 1",
+   "notes": "far card only (single LOD, 4 triangles); R = 0 at the bottom, 0.3 at the top",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/5f461194-bd54-4d36-a03d-470d42ca437f",
+    "https://npgallery.nps.gov/AssetDetail/d4532173-0aaf-079c-4455-7562fc35cdc9"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Single card LOD only; looks flat from above or from very close."
+  },
+  {
+   "file": "CreosoteFar_D.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    4
+   ],
+   "lods": 1,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    2.84,
+    2.84,
+    2.11
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "the only LOD: two crossed cut-out quads",
+   "placement": "creosote_far_cards; 60-200 m with a gradual density fall-off (fix round 1), see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.3), G = phase, B = 0, A = 1",
+   "notes": "far card only (single LOD, 4 triangles); R = 0 at the bottom, 0.3 at the top",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/5f461194-bd54-4d36-a03d-470d42ca437f",
+    "https://npgallery.nps.gov/AssetDetail/d4532173-0aaf-079c-4455-7562fc35cdc9"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Single card LOD only; looks flat from above or from very close."
+  },
+  {
+   "file": "Creosote_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1408,
+    434,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.97,
+    1.96,
+    1.57
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "creosote; most common plant, clumps of 2-4, 3-8 m apart, denser near the wash, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.974), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the base, up to 1 at leaf-cluster tips), G = phase",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/23db53e7-160c-4c42-8ca4-214fe2d5a6dd",
+    "https://npgallery.nps.gov/AssetDetail/5f461194-bd54-4d36-a03d-470d42ca437f",
+    "https://npgallery.nps.gov/AssetDetail/d4532173-0aaf-079c-4455-7562fc35cdc9",
+    "https://npgallery.nps.gov/AssetDetail/e2e75b87-155d-451f-6702-319bb960f72d"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Card LOD looks flat from above; sprite leaves can look sparse against a bright sky."
+  },
+  {
+   "file": "Creosote_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1048,
+    334,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.57,
+    1.82,
+    1.29
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "creosote; most common plant, clumps of 2-4, 3-8 m apart, denser near the wash, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.975), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the base, up to 1 at leaf-cluster tips), G = phase",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/23db53e7-160c-4c42-8ca4-214fe2d5a6dd",
+    "https://npgallery.nps.gov/AssetDetail/5f461194-bd54-4d36-a03d-470d42ca437f",
+    "https://npgallery.nps.gov/AssetDetail/d4532173-0aaf-079c-4455-7562fc35cdc9",
+    "https://npgallery.nps.gov/AssetDetail/e2e75b87-155d-451f-6702-319bb960f72d"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Card LOD looks flat from above; sprite leaves can look sparse against a bright sky."
+  },
+  {
+   "file": "Creosote_C.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1544,
+    496,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    2.09,
+    2.3,
+    1.82
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "creosote; most common plant, clumps of 2-4, 3-8 m apart, denser near the wash, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.977), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the base, up to 1 at leaf-cluster tips), G = phase",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/23db53e7-160c-4c42-8ca4-214fe2d5a6dd",
+    "https://npgallery.nps.gov/AssetDetail/5f461194-bd54-4d36-a03d-470d42ca437f",
+    "https://npgallery.nps.gov/AssetDetail/d4532173-0aaf-079c-4455-7562fc35cdc9",
+    "https://npgallery.nps.gov/AssetDetail/e2e75b87-155d-451f-6702-319bb960f72d"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Card LOD looks flat from above; sprite leaves can look sparse against a bright sky."
+  },
+  {
+   "file": "Creosote_D.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1008,
+    286,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.25,
+    1.45,
+    1.04
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "creosote; most common plant, clumps of 2-4, 3-8 m apart, denser near the wash, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.961), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the base, up to 1 at leaf-cluster tips), G = phase",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/23db53e7-160c-4c42-8ca4-214fe2d5a6dd",
+    "https://npgallery.nps.gov/AssetDetail/5f461194-bd54-4d36-a03d-470d42ca437f",
+    "https://npgallery.nps.gov/AssetDetail/d4532173-0aaf-079c-4455-7562fc35cdc9",
+    "https://npgallery.nps.gov/AssetDetail/e2e75b87-155d-451f-6702-319bb960f72d"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Card LOD looks flat from above; sprite leaves can look sparse against a bright sky."
+  },
+  {
+   "file": "Drift_DesertLily.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    24,
+    4
+   ],
+   "lods": 2,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    2.25,
+    1.31,
+    0.53
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "reduced sprite clump (cut-out)",
+   "placement": "spring_flowers (P2); only within 3 m of the wash, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.8), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the ground, 0.8 at the top), G = phase; cull after LOD1 (~25 m)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/6f45a85f-e5cd-419f-b5c3-eadda95c9cd0",
+    "https://npgallery.nps.gov/AssetDetail/4729d440-1dd8-b71b-0b88-9c542f639612"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "P2 quality: desert lily sprites read as thin white sticks beyond ~10 m; ghost flower and desert lily have no photo in mojave-sources (drawn from description)."
+  },
+  {
+   "file": "Drift_GhostFlower.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    48,
+    8
+   ],
+   "lods": 2,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.5,
+    1.01,
+    0.25
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "reduced sprite clump (cut-out)",
+   "placement": "spring_flowers (P2); only within 3 m of the wash, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.8), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the ground, 0.8 at the top), G = phase; cull after LOD1 (~25 m)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/6f45a85f-e5cd-419f-b5c3-eadda95c9cd0",
+    "https://npgallery.nps.gov/AssetDetail/4729d440-1dd8-b71b-0b88-9c542f639612"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "P2 quality: desert lily sprites read as thin white sticks beyond ~10 m; ghost flower and desert lily have no photo in mojave-sources (drawn from description)."
+  },
+  {
+   "file": "Drift_SandVerbena.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    56,
+    8
+   ],
+   "lods": 2,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    2.35,
+    1.59,
+    0.29
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "reduced sprite clump (cut-out)",
+   "placement": "spring_flowers (P2); only within 3 m of the wash, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 0.8), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the ground, 0.8 at the top), G = phase; cull after LOD1 (~25 m)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/6f45a85f-e5cd-419f-b5c3-eadda95c9cd0",
+    "https://npgallery.nps.gov/AssetDetail/4729d440-1dd8-b71b-0b88-9c542f639612"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "P2 quality: desert lily sprites read as thin white sticks beyond ~10 m; ghost flower and desert lily have no photo in mojave-sources (drawn from description)."
+  },
+  {
+   "file": "Galleta_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    10,
+    4
+   ],
+   "lods": 2,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.75,
+    0.68,
+    0.5
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "reduced sprite clump (cut-out)",
+   "placement": "galleta_grass; clusters along the wash and in low spots, hardly any on the open plain, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 1.0), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the ground, 1 at the tips), G = phase; LOD1 is the card (2 crossed quads)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/e56f67e7-1dd8-b71b-0bc5-ce67e956e7ff"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Sprite clump: reads flat when seen from directly above."
+  },
+  {
+   "file": "Galleta_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    12,
+    4
+   ],
+   "lods": 2,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.82,
+    0.82,
+    0.79
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "reduced sprite clump (cut-out)",
+   "placement": "galleta_grass; clusters along the wash and in low spots, hardly any on the open plain, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 1.0), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the ground, 1 at the tips), G = phase; LOD1 is the card (2 crossed quads)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/e56f67e7-1dd8-b71b-0bc5-ce67e956e7ff"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Sprite clump: reads flat when seen from directly above."
+  },
+  {
+   "file": "Galleta_C.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    8,
+    4
+   ],
+   "lods": 2,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.45,
+    0.5,
+    0.31
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "reduced sprite clump (cut-out)",
+   "placement": "galleta_grass; clusters along the wash and in low spots, hardly any on the open plain, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 1.0), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the ground, 1 at the tips), G = phase; LOD1 is the card (2 crossed quads)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/e56f67e7-1dd8-b71b-0bc5-ce67e956e7ff"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Sprite clump: reads flat when seen from directly above."
+  },
+  {
+   "file": "Galleta_D.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    8,
+    4
+   ],
+   "lods": 2,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.79,
+    0.74,
+    0.32
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "reduced sprite clump (cut-out)",
+   "placement": "galleta_grass; clusters along the wash and in low spots, hardly any on the open plain, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 1.0), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the ground, 1 at the tips), G = phase; LOD1 is the card (2 crossed quads)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/e56f67e7-1dd8-b71b-0bc5-ce67e956e7ff"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Sprite clump: reads flat when seen from directly above."
+  },
+  {
+   "file": "Galleta_E.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    10,
+    4
+   ],
+   "lods": 2,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.07,
+    0.68,
+    0.62
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "reduced sprite clump (cut-out)",
+   "placement": "galleta_grass; clusters along the wash and in low spots, hardly any on the open plain, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 1.0), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the ground, 1 at the tips), G = phase; LOD1 is the card (2 crossed quads)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/e56f67e7-1dd8-b71b-0bc5-ce67e956e7ff"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Sprite clump: reads flat when seen from directly above."
+  },
+  {
+   "file": "Galleta_F.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    14,
+    4
+   ],
+   "lods": 2,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    0.68,
+    0.95,
+    0.43
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "reduced sprite clump (cut-out)",
+   "placement": "galleta_grass; clusters along the wash and in low spots, hardly any on the open plain, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = sway weight (max 1.0), G = phase, B = 0, A = 1",
+   "notes": "vertex colour R = sway weight (0 at the ground, 1 at the tips), G = phase; LOD1 is the card (2 crossed quads)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/e56f67e7-1dd8-b71b-0bc5-ce67e956e7ff"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Sprite clump: reads flat when seen from directly above."
+  },
+  {
+   "file": "JoshuaTree_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    328,
+    141,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.12,
+    1.14,
+    2.13
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "joshua_tree; 4-6 in total, mostly left midground, explicit positions in distribution.json, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "1 leaf heads; rigid (no sway)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/74ce5591-2da7-45e4-acd4-5beaeefab8f0",
+    "https://npgallery.nps.gov/AssetDetail/a64e9949-5016-4a3d-a167-0178059fe43a",
+    "https://npgallery.nps.gov/AssetDetail/ca9f7874-155d-4519-3e71-d87097dff502"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Branches are rather long and thin for the old trees (D, E); far card is a front view only."
+  },
+  {
+   "file": "JoshuaTree_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    622,
+    267,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.58,
+    1.79,
+    3.2
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "joshua_tree; 4-6 in total, mostly left midground, explicit positions in distribution.json, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "2 leaf heads; rigid (no sway)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/74ce5591-2da7-45e4-acd4-5beaeefab8f0",
+    "https://npgallery.nps.gov/AssetDetail/a64e9949-5016-4a3d-a167-0178059fe43a",
+    "https://npgallery.nps.gov/AssetDetail/ca9f7874-155d-4519-3e71-d87097dff502"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Branches are rather long and thin for the old trees (D, E); far card is a front view only."
+  },
+  {
+   "file": "JoshuaTree_C.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    2540,
+    1049,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    3.04,
+    2.88,
+    4.38
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "joshua_tree; 4-6 in total, mostly left midground, explicit positions in distribution.json, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "9 leaf heads; rigid (no sway)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/74ce5591-2da7-45e4-acd4-5beaeefab8f0",
+    "https://npgallery.nps.gov/AssetDetail/a64e9949-5016-4a3d-a167-0178059fe43a",
+    "https://npgallery.nps.gov/AssetDetail/ca9f7874-155d-4519-3e71-d87097dff502"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Branches are rather long and thin for the old trees (D, E); far card is a front view only."
+  },
+  {
+   "file": "JoshuaTree_D.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    3562,
+    1527,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    3.32,
+    3.15,
+    4.4
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "joshua_tree; 4-6 in total, mostly left midground, explicit positions in distribution.json, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "12 leaf heads; rigid (no sway)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/74ce5591-2da7-45e4-acd4-5beaeefab8f0",
+    "https://npgallery.nps.gov/AssetDetail/a64e9949-5016-4a3d-a167-0178059fe43a",
+    "https://npgallery.nps.gov/AssetDetail/ca9f7874-155d-4519-3e71-d87097dff502"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Branches are rather long and thin for the old trees (D, E); far card is a front view only."
+  },
+  {
+   "file": "JoshuaTree_E.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    3422,
+    1427,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    3.37,
+    4.22,
+    6.74
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "joshua_tree; 4-6 in total, mostly left midground, explicit positions in distribution.json, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "12 leaf heads; rigid (no sway)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/74ce5591-2da7-45e4-acd4-5beaeefab8f0",
+    "https://npgallery.nps.gov/AssetDetail/a64e9949-5016-4a3d-a167-0178059fe43a",
+    "https://npgallery.nps.gov/AssetDetail/ca9f7874-155d-4519-3e71-d87097dff502"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Branches are rather long and thin for the old trees (D, E); far card is a front view only."
+  },
+  {
+   "file": "Rock_AngularCobble_Basalt_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    158,
+    62,
+    22
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.213,
+    0.212,
+    0.137
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Rock Face\" by Greg Zaal, Dario Barresi, graded Basalt",
+   "source_url": "https://polyhaven.com/a/rock_face",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularCobble_Basalt_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    170,
+    68,
+    24
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.239,
+    0.193,
+    0.119
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Cliff Side\" by James Ray Cock, Jenelle van Heerden, Dario Barresi, graded Basalt",
+   "source_url": "https://polyhaven.com/a/cliff_side",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularCobble_Granite_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    170,
+    68,
+    24
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.243,
+    0.194,
+    0.156
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Rock Face\" by Greg Zaal, Dario Barresi, graded Granite",
+   "source_url": "https://polyhaven.com/a/rock_face",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularCobble_Granite_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    170,
+    68,
+    24
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.28,
+    0.186,
+    0.182
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Cliff Side\" by James Ray Cock, Jenelle van Heerden, Dario Barresi, graded Granite",
+   "source_url": "https://polyhaven.com/a/cliff_side",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularCobble_Tan_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    170,
+    68,
+    24
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.292,
+    0.178,
+    0.197
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Tiger Rock\" by Dario Barresi, graded Tan",
+   "source_url": "https://polyhaven.com/a/tiger_rock",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularCobble_Tan_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    170,
+    68,
+    24
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.271,
+    0.216,
+    0.166
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Rock Face\" by Greg Zaal, Dario Barresi, graded Tan",
+   "source_url": "https://polyhaven.com/a/rock_face",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularPebble_Basalt_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    64,
+    24,
+    12
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.073,
+    0.088,
+    0.05
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Rock Face\" by Greg Zaal, Dario Barresi, graded Basalt",
+   "source_url": "https://polyhaven.com/a/rock_face",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularPebble_Basalt_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    62,
+    24,
+    12
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.075,
+    0.08,
+    0.055
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Cliff Side\" by James Ray Cock, Jenelle van Heerden, Dario Barresi, graded Basalt",
+   "source_url": "https://polyhaven.com/a/cliff_side",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularPebble_Granite_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    64,
+    24,
+    12
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.115,
+    0.078,
+    0.048
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Rock Face\" by Greg Zaal, Dario Barresi, graded Granite",
+   "source_url": "https://polyhaven.com/a/rock_face",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularPebble_Granite_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    64,
+    24,
+    12
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.115,
+    0.093,
+    0.066
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Cliff Side\" by James Ray Cock, Jenelle van Heerden, Dario Barresi, graded Granite",
+   "source_url": "https://polyhaven.com/a/cliff_side",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularPebble_Tan_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    64,
+    24,
+    10
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.089,
+    0.079,
+    0.054
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Tiger Rock\" by Dario Barresi, graded Tan",
+   "source_url": "https://polyhaven.com/a/tiger_rock",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularPebble_Tan_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    64,
+    24,
+    12
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.102,
+    0.074,
+    0.045
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Rock Face\" by Greg Zaal, Dario Barresi, graded Tan",
+   "source_url": "https://polyhaven.com/a/rock_face",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularSmall_Basalt_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    134,
+    52,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.459,
+    0.5,
+    0.293
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Rock Face\" by Greg Zaal, Dario Barresi, graded Basalt",
+   "source_url": "https://polyhaven.com/a/rock_face",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularSmall_Basalt_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    174,
+    68,
+    26
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.511,
+    0.62,
+    0.239
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Cliff Side\" by James Ray Cock, Jenelle van Heerden, Dario Barresi, graded Basalt",
+   "source_url": "https://polyhaven.com/a/cliff_side",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularSmall_Granite_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    254,
+    100,
+    38
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.671,
+    0.558,
+    0.414
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Rock Face\" by Greg Zaal, Dario Barresi, graded Granite",
+   "source_url": "https://polyhaven.com/a/rock_face",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularSmall_Granite_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    258,
+    102,
+    38
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.678,
+    0.62,
+    0.419
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Cliff Side\" by James Ray Cock, Jenelle van Heerden, Dario Barresi, graded Granite",
+   "source_url": "https://polyhaven.com/a/cliff_side",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularSmall_Tan_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    312,
+    124,
+    46
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.772,
+    0.517,
+    0.441
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Tiger Rock\" by Dario Barresi, graded Tan",
+   "source_url": "https://polyhaven.com/a/tiger_rock",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_AngularSmall_Tan_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    260,
+    104,
+    38
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.657,
+    0.627,
+    0.277
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "new_in": "fix round 1",
+   "source": "shape made from scratch in Blender (make_stones.py: fractured ellipsoid, hard edges); surface cut from Poly Haven \"Rock Face\" by Greg Zaal, Dario Barresi, graded Tan",
+   "source_url": "https://polyhaven.com/a/rock_face",
+   "licence": "Own work (shape) + CC0 (Poly Haven texture)",
+   "known_issues": "Texture is a 256 px cell, so the grain is coarse on the 0.5 m stones seen from 1-2 m."
+  },
+  {
+   "file": "Rock_Boulder02.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1800,
+    540,
+    161
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    2.52,
+    1.22,
+    0.86
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Boulder 02\" by Greg Zaal, Rico Cilliers: decimated, normal map baked from the scan, colour graded (granite_grey) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_boulder_02",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Boulder03.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1900,
+    570,
+    170
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    2.41,
+    3.06,
+    1.47
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Boulder 03\" by Jenelle van Heerden, Dario Barresi: decimated, normal map baked from the scan, colour graded (granite_warm) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_boulder_03",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Boulder04.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1898,
+    570,
+    170
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    2.52,
+    2.49,
+    1.88
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Boulder 04\" by Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (grey_tan) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_boulder_04",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Boulder05.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1400,
+    420,
+    126
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    1.36,
+    0.74,
+    0.53
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Boulder 05\" by Jenelle van Heerden, Dario Barresi: decimated, normal map baked from the scan, colour graded (basalt) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_boulder_05",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Boulder06.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1400,
+    420,
+    126
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.67,
+    1.2,
+    0.65
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Boulder 06\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (granite_pale) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_boulder_06",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Cobble01_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    240,
+    72,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.22,
+    0.22,
+    0.15
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Rocks 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (basalt) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_rocks_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Cobble01_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    240,
+    72,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.22,
+    0.16,
+    0.08
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Rocks 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (basalt) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_rocks_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Cobble01_C.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    240,
+    72,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.21,
+    0.16,
+    0.08
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Rocks 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (basalt) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_rocks_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Cobble01_D.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    240,
+    72,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.19,
+    0.15,
+    0.12
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Rocks 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (basalt) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_rocks_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Pebble01_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    100,
+    30,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.08,
+    0.06,
+    0.04
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Stones 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (grey_brown) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_stones_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Pebble01_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    100,
+    30,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.15,
+    0.08,
+    0.08
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Stones 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (grey_brown) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_stones_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Pebble01_C.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    100,
+    30,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.1,
+    0.09,
+    0.06
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Stones 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (grey_brown) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_stones_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Pebble01_D.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    100,
+    30,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.12,
+    0.08,
+    0.04
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Stones 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (grey_brown) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_stones_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Pebble01_E.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    100,
+    30,
+    20
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.11,
+    0.11,
+    0.07
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Stones 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (grey_brown) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_stones_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Small01_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    500,
+    150,
+    44
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.36,
+    0.55,
+    0.25
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Boulders 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (granite_grey) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_boulders_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Rock_Small01_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    500,
+    150,
+    44
+   ],
+   "lods": 3,
+   "material": "M_FloraRocks",
+   "textures": [
+    {
+     "file": "T_FloraRocks_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo (shared rock atlas, AO multiplied in)"
+    },
+    {
+     "file": "T_FloraRocks_Normal.png",
+     "size": "2048x2048",
+     "kind": "tangent-space normal, OpenGL (Y+), import as Normal map"
+    }
+   ],
+   "size_m": [
+    0.34,
+    0.58,
+    0.21
+   ],
+   "pivot": "bottom centre (sink by a fraction of the height)",
+   "placement": "see distribution.json (boulders / small_rocks / cobbles / pebbles)",
+   "draw_calls": 1,
+   "vertex_colour": "none",
+   "source": "Poly Haven \"Namaqualand Boulders 01\" by Greg Zaal, Jenelle van Heerden: decimated, normal map baked from the scan, colour graded (granite_grey) with the scan AO multiplied in",
+   "source_url": "https://polyhaven.com/a/namaqualand_boulders_01",
+   "licence": "CC0 (Poly Haven)",
+   "known_issues": "LOD1/LOD2 reuse the LOD0 normal map (small mismatch at the silhouette)."
+  },
+  {
+   "file": "Yucca_A.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1176,
+    256,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.54,
+    1.57,
+    1.49
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "mojave_yucca; near boulders on the plain, 1-2 together, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "rigid (no sway)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/a9411c67-cdfb-bd5a-e4df-fef8ca1ca766",
+    "https://npgallery.nps.gov/AssetDetail/655975c7-c4c9-b01e-8f6b-2529c0590baa",
+    "https://npgallery.nps.gov/AssetDetail/cb75577d-155d-4519-3e34-adf17fccecae"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Round 2: leaves toned from mint-teal to the yellow-green of the reference photos; leaves are still a little narrow."
+  },
+  {
+   "file": "Yucca_B.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    2352,
+    512,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.78,
+    1.53,
+    2.0
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "mojave_yucca; near boulders on the plain, 1-2 together, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "rigid (no sway)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/a9411c67-cdfb-bd5a-e4df-fef8ca1ca766",
+    "https://npgallery.nps.gov/AssetDetail/655975c7-c4c9-b01e-8f6b-2529c0590baa",
+    "https://npgallery.nps.gov/AssetDetail/cb75577d-155d-4519-3e34-adf17fccecae"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Round 2: leaves toned from mint-teal to the yellow-green of the reference photos; leaves are still a little narrow."
+  },
+  {
+   "file": "Yucca_C.fbx",
+   "type": "mesh",
+   "triangles_per_lod": [
+    1176,
+    256,
+    4
+   ],
+   "lods": 3,
+   "material": "M_Flora",
+   "textures": [
+    {
+     "file": "T_Flora_Albedo.png",
+     "size": "2048x2048",
+     "kind": "albedo + alpha cut-out (shared atlas: left half material cells, right half far cards)"
+    }
+   ],
+   "size_m": [
+    1.4,
+    1.27,
+    0.89
+   ],
+   "pivot": "ground at the plant foot",
+   "last_lod": "two crossed cut-out quads (4 triangles) with an impostor rendered from LOD0",
+   "placement": "mojave_yucca; near boulders on the plain, 1-2 together, see distribution.json",
+   "draw_calls": 1,
+   "vertex_colour": "R = 0 (rigid), G = 0, B = 0, A = 1",
+   "notes": "rigid (no sway)",
+   "source": "made from scratch in Blender (procedural mesh and hand-coded texture); shape and colours taken from the NPS reference photos",
+   "source_url": [
+    "https://npgallery.nps.gov/AssetDetail/a9411c67-cdfb-bd5a-e4df-fef8ca1ca766",
+    "https://npgallery.nps.gov/AssetDetail/655975c7-c4c9-b01e-8f6b-2529c0590baa",
+    "https://npgallery.nps.gov/AssetDetail/cb75577d-155d-4519-3e34-adf17fccecae"
+   ],
+   "licence": "Own work (team project); reference photos Public domain (NPS NPGallery, Full Granting Rights)",
+   "known_issues": "Round 2: leaves toned from mint-teal to the yellow-green of the reference photos; leaves are still a little narrow."
+  },
+  {
+   "file": "T_Flora_Albedo.png",
+   "type": "texture",
+   "size": "2048x2048",
+   "format": "PNG RGBA, sRGB",
+   "used_by": "every plant FBX (material M_Flora)",
+   "import": "sRGB, alpha is transparency, alpha-clip threshold 0.5, mipmaps on with \"Mip Maps Preserve Coverage\" (alpha cutoff 0.5), ASTC 6x6 or 8x8, double-sided cut-out shader",
+   "source": "painted from scratch with numpy (paint_atlas.py); cards rendered from the plant meshes (build_flora.py)",
+   "licence": "Own work (team project)"
+  },
+  {
+   "file": "T_FloraRocks_Albedo.png",
+   "type": "texture",
+   "size": "2048x2048",
+   "format": "PNG, sRGB",
+   "used_by": "every Rock_*.fbx (material M_FloraRocks); cells: Boulder03 and Boulder04 1K, the scanned others 512, the angular stones six 256 cells in the top-right 512 blocks",
+   "import": "sRGB, mipmaps, ASTC; suggested smoothness 0.1-0.15 (no gloss: the old black rocks looked like plastic)",
+   "source": "graded from the Poly Haven 1K diffuse and ARM maps of the assets listed per rock",
+   "source_url": "https://polyhaven.com",
+   "licence": "CC0 (Poly Haven)"
+  },
+  {
+   "file": "T_FloraRocks_Normal.png",
+   "type": "texture",
+   "size": "2048x2048",
+   "format": "PNG, linear",
+   "used_by": "every Rock_*.fbx",
+   "import": "Texture Type: Normal map (OpenGL / Y+, Unity convention), ASTC",
+   "source": "baked in Blender from the Poly Haven high-poly scans onto the slimmed LOD0 meshes",
+   "source_url": "https://polyhaven.com",
+   "licence": "CC0 (Poly Haven)"
+  },
+  {
+   "file": "distribution.json",
+   "type": "data",
+   "used_by": "lead's scatter script",
+   "source": "written by blender-flora",
+   "licence": "Own work (team project)"
+  }
+ ],
+ "previews": [
+  "preview_cacti.jpg",
+  "preview_creosote.jpg",
+  "preview_eye_height.jpg",
+  "preview_farcards.jpg",
+  "preview_grass.jpg",
+  "preview_joshua.jpg",
+  "preview_rocks.jpg",
+  "preview_stones.jpg",
+  "preview_yucca.jpg"
+ ],
+ "preview_notes": "preview_<group>.jpg: Cycles render of LOD0 under the Poly Haven Goegap HDRI (CC0) on Poly Haven Sand 03, reference photos from mojave-sources/nps on top. preview_eye_height.jpg: 1.6 m at the origin looking +Z, rough scatter, LODs/cards by distance. Blender lighting, not the Quest.",
+ "rebuild": "Art/Work/blender-flora/scripts/run_all.sh (waits while 2 or more headless Blender processes run)"
+}

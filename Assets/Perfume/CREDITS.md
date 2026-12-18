@@ -25,3 +25,11 @@ supplied in the brief. The short ingredient descriptions on the coasters are wri
 Skies, rocks and textures: Powered by [Poly Haven](https://polyhaven.com). Originals and the other downloaded
 Poly Haven and NPS files stay outside the project, in `mojave-sources/` next to it (with `info.json` and
 `records.json` listing every source page).
+
+## Phase 4 (December 2026)
+
+Land, plants, stones, still life, bottle and stone plinth were modelled in Blender by the project's AI agents. Per file, with authors
+and licences: `Docs/art/manifests/`. Photo textures and scanned stones used for them are from Poly Haven (CC0):
+[cliff_side](https://polyhaven.com/a/cliff_side), [namaqualand_boulder_02](https://polyhaven.com/a/namaqualand_boulder_02), [namaqualand_boulder_03](https://polyhaven.com/a/namaqualand_boulder_03), [namaqualand_boulder_04](https://polyhaven.com/a/namaqualand_boulder_04), [namaqualand_boulder_05](https://polyhaven.com/a/namaqualand_boulder_05), [namaqualand_boulder_06](https://polyhaven.com/a/namaqualand_boulder_06), [namaqualand_boulders_01](https://polyhaven.com/a/namaqualand_boulders_01), [namaqualand_rocks_01](https://polyhaven.com/a/namaqualand_rocks_01), [namaqualand_stones_01](https://polyhaven.com/a/namaqualand_stones_01), [rock_face](https://polyhaven.com/a/rock_face), [rocks_ground_09](https://polyhaven.com/a/rocks_ground_09), [sand_03](https://polyhaven.com/a/sand_03), [terrain_red_01](https://polyhaven.com/a/terrain_red_01), [tiger_rock](https://polyhaven.com/a/tiger_rock).
+Shapes and colours of the plants follow NPS photos (public domain), listed in `Docs/art/reference/SOURCES.md`; those photos are not in
+the app. The bottle's label text is plain type made for this academic project, not the brand's artwork.

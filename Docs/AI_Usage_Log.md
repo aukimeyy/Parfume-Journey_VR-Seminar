@@ -167,6 +167,21 @@ must be held for the smell moment, XRI's own simulator instead of the Meta XR Si
 
 Changed by hand (Ughurlu): ____
 
+### Session 12 (2026-12-18 to 2026-12-19): Phase 4, art polish with subagents
+
+The user gave the AI two briefs (`Docs/prompts/phase-4-polish.md`, `phase-4-parallel.md`), said "Go" to waves 1 and 2, asked for perfume
+that moves with the bottle, for this state to be finished and pushed, and for a document in simple words.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `art-researcher`: reference board, look target, bottle description | Licence line of each photo page | Ughurlu: to review |
+| `blender-environment`: ranges, ground, wash; `blender-flora`: plants, stones, placement rules; `blender-product`: bottle, still life, stones | Pictures, triangle counts, scripts read by the lead AI | Ughurlu: to review |
+| `shader-artist`: glass, liquid, terrain, plants, ring, transition, stone mode | Compiled in Unity, pictures | Ughurlu: to review |
+| `art-reviewer`: two ranked reviews | – | Ughurlu: to review |
+| Lead AI: building it all into the world, light per tone, quick fixes, moving perfume, tests, `Docs/WhatWeChanged.md` | Tests, scan, pictures next to reference photos | Ughurlu: to review |
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |
