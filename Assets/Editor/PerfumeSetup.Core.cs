@@ -35,6 +35,9 @@ public static partial class PerfumeSetup
         systems.AddComponent<QuestFoveation>();
         var loader = systems.AddComponent<WorldLoader>();
         var worlds = systems.AddComponent<PerfumeWorldManager>();
+        // The transition glow (Phase 4): a warm white, the same as the camera's background, so even the first fade-in
+        // from the empty start space is seamless.
+        Set(worlds, "m_HazeColor", k_GlowColor);
         var session = systems.AddComponent<PerfumeSession>();
         var log = systems.AddComponent<SessionLogger>();
         var gaze = systems.AddComponent<GazeSampler>();

@@ -1,0 +1,118 @@
+// Plants that sway (Phase 4 D: grass, flowers, creosote tips): a cut-out photo or leaf texture with soft MSAA edges
+// (alpha to coverage, like Perfume/Desert's plant cards), drawn from both sides, with a subtle wind sway weighted by
+// the vertex colour's red channel (0 = still, at the foot; 1 = full sway, at the tips).
+// Light as in Perfume/Desert (baked sun shadow per tone in RGB, sky shading in A). The vertex colours carry the sway,
+// so the baked light comes from the mesh's third UV (TEXCOORD2, a Vector4 per vertex) when "Baked light in UV3" is on,
+// otherwise from the constant _UnbakedLight. Dissolves and reveals with the world exactly like Perfume/Desert.
+// The same shader without sway: Perfume/VegetationStatic.
+Shader "Perfume/Vegetation"
+{
+    Properties
+    {
+        _BaseColor ("Base Color", Color) = (1,1,1,1)
+        _BaseMap ("Base Map (alpha: cut-out)", 2D) = "white" {}
+        _Translucency ("Light through the leaves from behind", Range(0,1)) = 0.25
+        [Toggle(_BAKED_UV3)] _BakedUV3 ("Baked light in UV3 (else _UnbakedLight)", Float) = 0
+        _UnbakedLight ("Light when not baked: dawn, midday, sunset sun, sky", Vector) = (1,1,1,0.9)
+        _Wind ("Wind: slow sway (m), quick flutter (m), speed", Vector) = (0.03, 0.006, 1, 0)
+        _WindDir ("Wind direction (x, z)", Vector) = (0.91, 0.41, 0, 0)
+        _Group ("Dissolve Group (1 world, 2-4 spawn groups, 5-7 only at dawn, midday, sunset)", Float) = 1
+        _NoiseScale ("Dissolve Noise Scale", Float) = 7
+        [HDR] _EmissionColor ("Emission", Color) = (0,0,0,1)
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
+        [Toggle] _AlphaToMask ("Soft cut-out edges with MSAA (alpha to coverage)", Float) = 1
+    }
+    SubShader
+    {
+        Tags { "RenderType"="TransparentCutout" "RenderPipeline"="UniversalPipeline" "Queue"="AlphaTest" }
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode"="UniversalForward" }
+            Cull [_Cull]
+            AlphaToMask [_AlphaToMask]
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fog
+            #pragma multi_compile_instancing
+            #pragma shader_feature_local _BAKED_UV3
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "PerfumeCommon.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseColor; float4 _BaseMap_ST; float4 _UnbakedLight; float4 _Wind; float4 _WindDir; float4 _EmissionColor;
+                float _Translucency; float _Group; float _NoiseScale;
+            CBUFFER_END
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                float4 bakedLight : TEXCOORD2;
+                half4 color : COLOR;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                float2 uv : TEXCOORD2;
+                float fog : TEXCOORD3;
+                half4 baked : TEXCOORD4;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            Varyings vert(Attributes v)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(v);
+                UNITY_TRANSFER_INSTANCE_ID(v, o);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+                o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
+                // A slow sway and a quick flutter, out of step from plant to plant and from tip to tip.
+                float t = _Time.y * _Wind.z;
+                float phase = dot(o.positionWS.xz, float2(0.31, 0.17));
+                float sway = sin(t * 1.1 + phase) * _Wind.x + sin(t * 3.7 + phase * 3.0 + v.positionOS.y * 4.0) * _Wind.y;
+                o.positionWS.xz += _WindDir.xy * (v.color.r * sway);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
+                o.fog = ComputeFogFactor(o.positionCS.z);
+                #if defined(_BAKED_UV3)
+                o.baked = half4(v.bakedLight);
+                #else
+                o.baked = half4(_UnbakedLight);
+                #endif
+                return o;
+            }
+
+            half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                PerfumeDissolveClip(_Group, i.positionWS, _NoiseScale);
+                half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                // A sharp edge one pixel wide, which MSAA turns into soft coverage (alpha to coverage).
+                float alpha = saturate((tex.a - 0.5) / max(fwidth(tex.a), 0.0001) + 0.5);
+                clip(alpha - 0.02);
+                float3 albedo = tex.rgb * _BaseColor.rgb;
+
+                float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
+                Light sun = GetMainLight();
+                float sunlit = dot(i.baked.rgb, PerfumeToneWeights());
+                float ndl = dot(n, sun.direction);
+                float direct = (saturate(ndl) + saturate(-ndl) * _Translucency) * sunlit;
+                float3 ambient = SampleSH(n) * (0.8 + 0.3 * n.y) + sun.color * float3(0.14, 0.11, 0.08) * (0.5 - 0.5 * n.y);
+                float3 color = albedo * (sun.color * direct + ambient * i.baked.a) + _EmissionColor.rgb;
+                color = MixFog(color, i.fog);
+                return half4(PerfumeHaze(color, _Group), alpha);
+            }
+            ENDHLSL
+        }
+    }
+}

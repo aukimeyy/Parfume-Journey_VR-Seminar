@@ -19,6 +19,8 @@ namespace Perfume
         [SerializeField] MoodController m_Mood;
         [SerializeField] PerfumeBottle[] m_Bottles;
         [SerializeField, Tooltip("Each bottle's place on the table; a slot whose world is not in the build stays hidden.")] ShowroomSlot[] m_Slots;
+        [SerializeField, Tooltip("World x of the table's centre, the width of one slot and the slots' offset from the centre (the card sits to the right).")]
+        float m_TableX, m_SlotWidth = 0.9f, m_SlotOffset = -0.14f;
 
         readonly List<CanvasGroup> m_Canvases = new List<CanvasGroup>();
         float[] m_LightIntensity;
@@ -65,6 +67,13 @@ namespace Perfume
             }
 
             m_Bottles = m_Bottles.Where(b => b != null && b.gameObject.activeSelf).ToArray();
+
+            // The shown slots move together to the middle of the table, so a lone bottle doesn't stand at its far end.
+            var shown = m_Slots.Where(s => s != null && s.IsShown).ToArray();
+            if (shown.Length == m_Slots.Length)
+                return;
+            for (var i = 0; i < shown.Length; i++)
+                shown[i].Shift(m_TableX + m_SlotOffset + (i - (shown.Length - 1) * 0.5f) * m_SlotWidth - shown[i].CentreX);
         }
 
         /// <summary>Fades the lights and labels (0 gone, 1 there); the surfaces dissolve in their shaders.</summary>
@@ -72,8 +81,10 @@ namespace Perfume
         {
             for (var i = 0; i < m_Lights.Length; i++)
                 m_Lights[i].intensity = m_LightIntensity[i] * visible;
+            // Labels and cards are gone before the view reaches the plain glow (halfway), so none shows through it.
+            var cards = Mathf.Clamp01((visible - 0.5f) * 2f);
             foreach (var group in m_Canvases)
-                group.alpha = visible;
+                group.alpha = cards;
         }
 
         public void ShowBottles(bool shown)

@@ -46,6 +46,8 @@ public static partial class PerfumeSetup
     // Interaction layer 2 ("Bottle"): bottles are on it and sockets accept only it, so a socket never takes a cap.
     const int k_BottleLayer = 2;
     const int k_TeleportLayer = 31;
+    // The warm-white glow the view fades through between the showroom and a world (Perfume/Common.hlsl).
+    static readonly Color k_GlowColor = new Color(0.86f, 0.81f, 0.72f);
 
     const float k_RoomRadius = 3f;
     const float k_CeilingHeight = 3.2f;
@@ -140,8 +142,8 @@ public static partial class PerfumeSetup
         if (camera != null)
         {
             camera.clearFlags = CameraClearFlags.SolidColor;
-            // The haze colour: if anything ever shows the background mid-dissolve it reads as haze, not a hole.
-            camera.backgroundColor = new Color(0.8f, 0.79f, 0.76f);
+            // The transition glow: if anything ever shows the background mid-dissolve it reads as the glow, not a hole.
+            camera.backgroundColor = k_GlowColor;
             var data = camera.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = false;
             data.requiresDepthTexture = false;

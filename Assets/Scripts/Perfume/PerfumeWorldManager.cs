@@ -29,7 +29,7 @@ namespace Perfume
         [SerializeField, Tooltip("T1: seconds to dissolve into a world.")] float m_EnterSeconds = 1.6f;
         [SerializeField, Tooltip("T2: seconds to dissolve back to the entrance.")] float m_ExitSeconds = 1.6f;
         [SerializeField, Range(0f, 0.8f), Tooltip("Peak of the white haze; kept at or below 80 % brightness.")] float m_HazePeak = 0.55f;
-        [SerializeField] Color m_HazeColor = new Color(0.8f, 0.79f, 0.76f);
+        [SerializeField] Color m_HazeColor = new Color(0.86f, 0.81f, 0.72f);
         [SerializeField, Tooltip("Seconds for a layer's spawn group to fade in.")] float m_RevealSeconds = 1.5f;
         [SerializeField, Tooltip("Seconds for the ghost flowers to open when the top layer starts.")] float m_BloomSeconds = 2.2f;
         [SerializeField, Tooltip("M1: seconds to blend between times of day.")] float m_LayerBlendSeconds = 2.5f;

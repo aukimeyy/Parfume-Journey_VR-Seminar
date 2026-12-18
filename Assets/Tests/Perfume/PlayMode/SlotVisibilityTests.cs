@@ -30,6 +30,7 @@ namespace Perfume.Tests
             var texts = Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.None).Select(t => t.text).ToArray();
             Assert.IsFalse(texts.Any(t => t.Contains("Empty slot") || t.Contains("YOUR NAME")), "no placeholder card is visible");
             Assert.AreSame(room.Bottles[0], m_Session.Assigned);
+            Assert.AreEqual(-0.14f, m_Session.Assigned.transform.position.x, 0.01f, "the lone bottle stands in the middle of the table");
         }
 
         [UnityTest]

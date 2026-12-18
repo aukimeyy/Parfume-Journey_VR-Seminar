@@ -148,6 +148,34 @@ public static partial class PerfumeSetup
 
     // ------------------------------------------------------------------ Silent-bug scan
 
+
+    /// <summary>
+    /// Re-imports every shader in Assets/Perfume/Shaders and logs the errors and warnings Unity found, one line each,
+    /// ending with "[Perfume] SHADERS: n with errors". For checking shaders written outside Unity (Phase 4 agents).
+    /// </summary>
+    [MenuItem(k_Menu + "7b Check Perfume Shaders", priority = 71)]
+    public static void CheckShaders()
+    {
+        var withErrors = 0;
+        foreach (var guid in AssetDatabase.FindAssets("t:Shader", new[] { Root + "/Shaders" }))
+        {
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
+            if (shader == null)
+                continue;
+            var messages = ShaderUtil.GetShaderMessages(shader);
+            if (ShaderUtil.ShaderHasError(shader))
+                withErrors++;
+            foreach (var m in messages)
+                Debug.Log($"[Perfume] SHADER {m.severity} {path}:{m.line} {m.message} {m.messageDetails} ({m.platform})");
+            if (messages.Length == 0)
+                Debug.Log($"[Perfume] SHADER OK {path}");
+        }
+
+        Debug.Log($"[Perfume] SHADERS: {withErrors} with errors");
+    }
+
     [MenuItem(k_Menu + "7 Scan for Silent Bugs", priority = 70)]
     public static void ScanMenu()
     {

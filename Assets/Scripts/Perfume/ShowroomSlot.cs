@@ -12,9 +12,11 @@ namespace Perfume
     {
         [SerializeField] PerfumeProfile m_Profile;
         [SerializeField] GameObject[] m_Parts;
+        [SerializeField, Tooltip("World x of the slot's riser, as built.")] float m_CentreX;
 
         public PerfumeProfile Profile => m_Profile;
         public bool IsShown { get; private set; } = true;
+        public float CentreX => m_CentreX;
 
         /// <summary>True when the slot's world is in the build (or there is no registry to ask).</summary>
         public static bool InBuild(WorldRegistry registry, PerfumeProfile profile)
@@ -22,6 +24,17 @@ namespace Perfume
             if (registry == null)
                 return true;
             return profile != null && profile.HasWorld && registry.worlds.Any(w => w.inBuild && w.scenePath == profile.worldScenePath);
+        }
+
+        /// <summary>Moves the whole slot sideways along the table.</summary>
+        public void Shift(float dx)
+        {
+            m_CentreX += dx;
+            foreach (var part in m_Parts)
+            {
+                if (part != null)
+                    part.transform.position += new Vector3(dx, 0f, 0f);
+            }
         }
 
         public void Show(bool shown)

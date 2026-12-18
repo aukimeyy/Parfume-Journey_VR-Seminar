@@ -73,6 +73,10 @@ public static partial class PerfumeSetup
             slot.transform.SetParent(showroomRoot.transform, false);
             Set(slot, "m_Profile", profiles[i]);
             Set(slot, "m_Parts", parts.Cast<Object>().ToArray());
+            Set(slot, "m_CentreX", k_TableCentre.x + x);
+            // A slot may slide to the table's middle when others are hidden, so its parts can't be static-batched.
+            foreach (var go in parts.SelectMany(p => p.GetComponentsInChildren<Transform>(true)).Select(c => c.gameObject))
+                GameObjectUtility.SetStaticEditorFlags(go, GameObjectUtility.GetStaticEditorFlags(go) & ~StaticEditorFlags.BatchingStatic);
             slots.Add(slot);
         }
 
@@ -82,6 +86,9 @@ public static partial class PerfumeSetup
         Set(showroom, "m_Mood", BuildMood(showroomRoot.transform, room));
         Set(showroom, "m_Bottles", bottles.Cast<Object>().ToArray());
         Set(showroom, "m_Slots", slots.Cast<Object>().ToArray());
+        Set(showroom, "m_TableX", k_TableCentre.x);
+        Set(showroom, "m_SlotWidth", k_SlotWidth);
+        Set(showroom, "m_SlotOffset", -0.14f);
 
         SaveScene(scene);
         AssetDatabase.SaveAssets();
