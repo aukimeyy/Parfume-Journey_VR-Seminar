@@ -751,7 +751,8 @@ public static partial class PerfumeSetup
                 for (var i = 0; i < 14; i++)
                 {
                     var size = R(0.005f, 0.011f);
-                    pile.Add(shapes.Round, Place(At(i < 7 ? R(-0.5f, -0.2f) : R(0.2f, 0.52f), R(-0.16f, 0.12f), -0.001f), Quaternion.identity, new Vector3(size, size * 0.55f, size)), 15);
+                    // The right-hand berries stay behind the test paper's rest (x 0.3, z -0.19).
+                    pile.Add(shapes.Round, Place(At(i < 7 ? R(-0.5f, -0.2f) : R(0.2f, 0.52f), i < 7 ? R(-0.16f, 0.12f) : R(-0.1f, 0.12f), -0.001f), Quaternion.identity, new Vector3(size, size * 0.55f, size)), 15);
                 }
 
                 break;

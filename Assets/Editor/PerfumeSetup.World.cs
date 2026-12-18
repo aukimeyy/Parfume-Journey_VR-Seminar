@@ -7,6 +7,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 using Object = UnityEngine.Object;
 
@@ -20,6 +22,8 @@ public static partial class PerfumeSetup
     const string k_WorldRoot = "World Rig";
     // The table socket: table at z 0.85, top 0.92 m, plus the 4 cm acrylic riser.
     static readonly Vector3 k_SocketBase = new Vector3(0f, 0.96f, 0.85f);
+    // The test paper's stone rest: to the right of the bottle, nearer the visitor (top centre).
+    static readonly Vector3 k_PaperRest = new Vector3(0.3f, 0.945f, 0.66f);
 
     [MenuItem(k_Menu + "5 Build Worlds (template + Mojave Ghost)", priority = 50)]
     public static void BuildWorlds()
@@ -35,8 +39,63 @@ public static partial class PerfumeSetup
         s_SlotMaterials.Clear();
         BuildWorldScene(TemplateWorldPath, MojaveProfilePath, null);
         BuildWorldScene(MojaveWorldPath, MojaveProfilePath, PopulateMojave);
+        AddSharedParts();
         Summary("Worlds");
     }
+
+    [MenuItem(k_Menu + "5d Add Shared World Parts to Every World (test paper)", priority = 57)]
+    public static void AddSharedPartsMenu()
+    {
+        if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+        AddSharedParts();
+        Summary("Shared world parts");
+    }
+
+    /// <summary>
+    /// Gives every other world in the registry the parts all worlds share (the test paper on its rest), where they
+    /// are still missing. Adds only, never replaces, so a world a teammate has built keeps everything else.
+    /// </summary>
+    static void AddSharedParts()
+    {
+        var registry = LoadRegistry();
+        if (registry == null)
+        {
+            Note("Shared world parts", "not available", "no world registry yet");
+            return;
+        }
+
+        foreach (var path in registry.worlds.Select(w => w.scenePath).Where(p => p != MojaveWorldPath && p != TemplateWorldPath).Distinct())
+        {
+            var name = Path.GetFileNameWithoutExtension(path);
+            if (!File.Exists(path))
+            {
+                Note($"Shared parts {name}", "not available", "no scene yet");
+                continue;
+            }
+
+            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            var rig = scene.GetRootGameObjects().Select(g => g.GetComponent<WorldRig>()).FirstOrDefault(r => r != null);
+            if (rig == null)
+            {
+                Note($"Shared parts {name}", "not available", "no World Rig");
+                continue;
+            }
+
+            if (rig.transform.Find("Test Paper") != null)
+            {
+                Note($"Shared parts {name}", "already set", "test paper");
+                continue;
+            }
+
+            AddTestPaper(rig.transform, SandstoneMaterial(), BlobShadowMaterial("M_BlobShadow", GroupWorld, 0.42f));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Note($"Shared parts {name}", "set", "test paper and its rest");
+        }
+    }
+
+    static Material SandstoneMaterial() => DissolveMaterial("M_World_Sandstone", Hex("#CDB49A"), 0.12f, GroupWorld, map: SandTexture(), tiling: new Vector2(3f, 3f));
 
     static Scene NewWorldScene(string path)
     {
@@ -104,7 +163,7 @@ public static partial class PerfumeSetup
         }
 
         // Return rock: a sandstone block whose flat top is where the bottle stands, with a soft glowing ring.
-        var rockMat = DissolveMaterial("M_World_Sandstone", Hex("#CDB49A"), 0.12f, GroupWorld, map: SandTexture(), tiling: new Vector2(3f, 3f));
+        var rockMat = SandstoneMaterial();
         var rockMesh = SaveMesh(Blob("ReturnRock", new Vector3(0.5f, 1.15f, 0.42f), 3, 0.12f, k_SocketBase.y));
         var rock = Part("Return Rock", root.transform, rockMesh, rockMat, new Vector3(k_SocketBase.x, 0f, k_SocketBase.z));
         rock.AddComponent<MeshCollider>().sharedMesh = rockMesh;
@@ -132,6 +191,7 @@ public static partial class PerfumeSetup
         var shadowMat = BlobShadowMaterial("M_BlobShadow", GroupWorld, 0.42f);
         var playerBlob = Shadow(root.transform, Vector3.zero, 0.55f, shadowMat, "Player Blob Shadow");
         Shadow(rock.transform, new Vector3(0f, 0.01f, 0f), 0.9f, shadowMat);
+        AddTestPaper(root.transform, rockMat, shadowMat);
 
         Set(rig, "m_Sun", sun);
         Set(rig, "m_Sky", skyRenderer);
@@ -153,6 +213,53 @@ public static partial class PerfumeSetup
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Note($"World {Path.GetFileNameWithoutExtension(path)}", "set", path);
+    }
+
+    /// <summary>
+    /// The test paper on its stone rest (Phase 3c), in every world at the same place: a 12 x 1 cm white strip
+    /// standing upright in the rest's top, its face towards the visitor. Kinematic, picked up with a pinch.
+    /// </summary>
+    static void AddTestPaper(Transform root, Material stone, Material shadow)
+    {
+        var pillar = Lathe("TestPaperRest", new[] { new Vector2(0.045f, 0f), new Vector2(0.045f, k_PaperRest.y - 0.004f), new Vector2(0.04f, k_PaperRest.y), new Vector2(0f, k_PaperRest.y) },
+            4, true, outward: true, rotationDegrees: 45f);
+        var rest = Part("Test Paper Rest", root, SaveMesh(pillar), stone, new Vector3(k_PaperRest.x, 0f, k_PaperRest.z), isStatic: false);
+        rest.AddComponent<BoxCollider>().center = new Vector3(0f, k_PaperRest.y * 0.5f, 0f);
+        rest.GetComponent<BoxCollider>().size = new Vector3(0.064f, k_PaperRest.y, 0.064f);
+        Shadow(rest.transform, new Vector3(k_PaperRest.x, 0.01f, k_PaperRest.z), 0.16f, shadow);
+
+        const float length = 0.12f;
+        var strip = new GameObject("Test Paper");
+        strip.transform.SetParent(root, false);
+        strip.transform.localPosition = new Vector3(k_PaperRest.x, k_PaperRest.y - 0.005f + length * 0.5f, k_PaperRest.z);
+        strip.transform.localRotation = Quaternion.LookRotation(new Vector3(k_PaperRest.x, 0f, k_PaperRest.z));
+        var paper = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        paper.name = "Paper";
+        Object.DestroyImmediate(paper.GetComponent<Collider>());
+        paper.transform.SetParent(strip.transform, false);
+        paper.transform.localScale = new Vector3(0.01f, length, 0.0015f);
+        var renderer = paper.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial = DissolveMaterial("M_World_TestPaper", Hex("#F7F5EE"), 0.05f, GroupWorld);
+        renderer.shadowCastingMode = ShadowCastingMode.Off;
+        var box = strip.AddComponent<BoxCollider>();
+        box.size = new Vector3(0.014f, length, 0.006f);
+        var body = strip.AddComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
+        var grab = strip.AddComponent<XRGrabInteractable>();
+        grab.interactionLayers = 1 << k_DefaultLayer;
+        grab.colliders.Clear();
+        grab.colliders.Add(box);
+        // Instantaneous and kinematic: thin paper must not tunnel or fall; let go, it hangs where the fingers left it.
+        grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+        grab.throwOnDetach = false;
+        grab.useDynamicAttach = true;
+        grab.matchAttachPosition = true;
+        grab.matchAttachRotation = true;
+        grab.snapToColliderVolume = true;
+        var testPaper = strip.AddComponent<TestPaper>();
+        Set(testPaper, "m_Renderer", renderer);
+        Set(testPaper, "m_HalfLength", length * 0.5f);
     }
 
     static Transform Shadow(Transform parent, Vector3 worldPosition, float size, Material material, string name = "Blob Shadow")

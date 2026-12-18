@@ -45,6 +45,9 @@ namespace Perfume
         /// <summary>(event, bottle, layer, hold seconds) for grab, release, enter, tone_change, rest, leave, return and spray. The layer is -1 in the boutique.</summary>
         public event Action<string, PerfumeBottle, int, float> Logged;
 
+        /// <summary>A puff of spray left a bottle's nozzle (its forward is the spray direction); the test paper listens.</summary>
+        public event Action<PerfumeBottle, Transform> Sprayed;
+
         void OnEnable() => m_Worlds.ShowroomLoaded += OnShowroomLoaded;
 
         void OnDisable() => m_Worlds.ShowroomLoaded -= OnShowroomLoaded;
@@ -200,6 +203,7 @@ namespace Perfume
             else if (m_Mood != null)
                 m_Mood.Pulse(bottle.Profile.Layer(0).secondaryColor);
             Logged?.Invoke("spray", bottle, m_Layer, m_HoldSeconds);
+            Sprayed?.Invoke(bottle, nozzle);
         }
 
         void Update()

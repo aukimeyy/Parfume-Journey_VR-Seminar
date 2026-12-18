@@ -31,6 +31,7 @@ namespace Perfume
         [SerializeField] AudioSource m_AmbientB;
         [SerializeField] AudioSource m_SparkleA;
         [SerializeField] AudioSource m_SparkleB;
+        [SerializeField, Tooltip("Seconds the smell moment's swell lasts (rises and falls back).")] float m_SwellSeconds = 4f;
 
         struct Look
         {
@@ -64,6 +65,8 @@ namespace Perfume
         float m_Blend = 1f, m_Duration = 1f;
         bool m_HasLook;
         Transform m_Head;
+        float m_SwellAt = float.NegativeInfinity;
+        bool m_Swelled;
 
         public Transform ReturnRock => m_ReturnRock;
         public Light Sun => m_Sun;
@@ -135,6 +138,8 @@ namespace Perfume
                 m_Particles.Stop();
                 // The showroom takes over fog and ambient light.
                 m_Blend = 1f;
+                m_SwellAt = float.NegativeInfinity;
+                m_Swelled = false;
             }
 
             var keep = 1f - Mathf.Clamp01(t);
@@ -148,6 +153,23 @@ namespace Perfume
         /// <summary>A short puff of the current layer's particles (spray in the world).</summary>
         public void Puff(Vector3 position, Vector3 direction) => m_Particles.Puff(position, direction * 0.4f, 40);
 
+        /// <summary>The smell moment: the current tone grows a little warmer and brighter for a few seconds, with a rise of motes at <paramref name="position"/>.</summary>
+        public void Swell(Vector3 position)
+        {
+            m_SwellAt = Time.time;
+            m_Particles.Puff(position, Vector3.up * 0.15f, 40);
+        }
+
+        /// <summary>0 outside the swell, rising to 1 halfway and back to 0.</summary>
+        public float SwellAmount
+        {
+            get
+            {
+                var t = (Time.time - m_SwellAt) / Mathf.Max(0.1f, m_SwellSeconds);
+                return t >= 0f && t < 1f ? Mathf.Sin(t * Mathf.PI) : 0f;
+            }
+        }
+
         void Update()
         {
             if (m_PlayerBlob != null && m_Head != null)
@@ -156,16 +178,26 @@ namespace Perfume
                 m_PlayerBlob.position = new Vector3(p.x, 0.012f, p.z);
             }
 
-            if (!m_HasLook || m_Blend >= 1f)
+            var swell = SwellAmount;
+            if (!m_HasLook || (m_Blend >= 1f && swell <= 0f && !m_Swelled))
                 return;
 
-            m_Blend = Mathf.Min(1f, m_Blend + Time.deltaTime / m_Duration);
-            var eased = Mathf.SmoothStep(0f, 1f, m_Blend);
-            m_Now = Look.Lerp(m_From, m_To, eased);
-            m_Particles.Step(eased);
-            m_Ambient.Step(eased);
-            m_Sparkle.Step(eased);
-            Apply(m_Now);
+            if (m_Blend < 1f)
+            {
+                m_Blend = Mathf.Min(1f, m_Blend + Time.deltaTime / m_Duration);
+                var eased = Mathf.SmoothStep(0f, 1f, m_Blend);
+                m_Now = Look.Lerp(m_From, m_To, eased);
+                m_Particles.Step(eased);
+                m_Ambient.Step(eased);
+                m_Sparkle.Step(eased);
+            }
+
+            // The swell lifts the sun and warms the ambient light, then lets go (one more frame of the plain look).
+            m_Swelled = swell > 0f;
+            var look = m_Now;
+            look.intensity *= 1f + 0.2f * swell;
+            look.ambient = Color.Lerp(look.ambient, look.ambient * new Color(1.18f, 1.06f, 0.9f), swell);
+            Apply(look);
         }
 
         void Apply(in Look look)

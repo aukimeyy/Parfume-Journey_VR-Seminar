@@ -29,8 +29,8 @@ World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 | `tone_change` | Another tone was chosen on the side panel. Every entry starts on Top, which is not logged | Fragrance | `Top`, `Heart` or `Base` |
 | `rest` | The bottle sits on the rock in the world | Fragrance | Seconds held so far |
 | `return` | The bottle is back on its place in the showroom | Fragrance | Seconds held so far |
-| `spray` | The spray was used | Fragrance | Seconds held so far |
-| `key_moment` | The visitor smells the paper strip. **Not written yet**: that step comes later | Name of the moment | empty |
+| `spray` | One puff: a fingertip of the other hand pressed the bottle's top (held or resting on the rock). At most one per 0.6 s; never in the 0.5 s after a grab or release | Fragrance | Seconds held so far |
+| `key_moment` | The visitor holds the sprayed test paper at the nose: the virtual strip is in a hand, a puff reached it earlier, and it is within 15 cm of the head. Written once; again only after the strip was more than 40 cm from the head for 3 s in a row | `test_paper` | empty |
 | `world_end` | The time in the world is up | Fragrance | Seconds spent inside the world |
 | `answer` | One post-survey answer. **Not written yet**: the survey panels come later | Question id | Answer |
 | `session_end` | The file is closed | empty | `finished` (Finish pressed) or `app_closed` (app closed before that) |
