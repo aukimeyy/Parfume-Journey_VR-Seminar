@@ -269,9 +269,11 @@ namespace Perfume.Tests
             Assert.LessOrEqual(mist.particleCount, 150);
 
             m_Bottle.SprayRequiresCapOff = true;
+            yield return Wait(0.7f);
             Assert.IsFalse(m_Bottle.Spray(), "with the flag set, no spray while the cap is on");
             m_Bottle.Cap.TakeOff(new Vector3(-0.2f, 0f, 0f));
             Assert.IsTrue(m_Bottle.Spray(), "with the flag set, sprays once the cap is off");
+            Assert.IsFalse(m_Bottle.Spray(), "a second puff within 0.6 s is ignored");
             m_Bottle.Cap.SnapOn();
             m_Bottle.SprayRequiresCapOff = false;
             yield return Wait(1.6f);

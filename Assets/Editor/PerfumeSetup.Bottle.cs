@@ -3,6 +3,7 @@ using System.Linq;
 using Perfume;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
@@ -264,6 +265,37 @@ public static partial class PerfumeSetup
         var front = new Vector3(label.bounds.center.x, 0f, label.bounds.center.z).normalized;
         var mist = BuildMist(root.transform, hole.position + front * 0.004f, front);
 
+        // Press to spray: a fingertip pushing the cap's top (or the nozzle with the cap off) 6 mm down.
+        const float travel = 0.006f;
+        var sprayer = Part("Sprayer");
+        var nozzle = sprayer.GetComponent<Renderer>().bounds;
+        var capTop = capTf.GetComponent<Renderer>().bounds.max.y;
+        var press = new GameObject("Press");
+        press.transform.SetParent(root.transform, false);
+        press.transform.localPosition = new Vector3(nozzle.center.x, capTop - travel, nozzle.center.z);
+        var pad = press.AddComponent<BoxCollider>();
+        pad.center = new Vector3(0f, travel * 0.5f, 0f);
+        pad.size = new Vector3(0.026f, travel, 0.026f);
+        var pressable = press.AddComponent<XRSimpleInteractable>();
+        pressable.interactionLayers = 1 << k_DefaultLayer;
+        pressable.colliders.Clear();
+        pressable.colliders.Add(pad);
+        var poke = press.AddComponent<XRPokeFilter>();
+        poke.pokeInteractable = pressable;
+        poke.pokeCollider = pad;
+        poke.pokeConfiguration = new PokeThresholdDatumProperty(new PokeThresholdData
+        {
+            // NegativeY: the fingertip travels down (XRI flips the plain axes: Y would mean a push upwards).
+            pokeDirection = PokeAxis.NegativeY,
+            interactionDepthOffset = 0f,
+            enablePokeAngleThreshold = true,
+            pokeAngleThreshold = 45f,
+        });
+        var pressToSpray = press.AddComponent<PressToSpray>();
+        Set(pressToSpray, "m_CapOnHeight", capTop - travel);
+        Set(pressToSpray, "m_CapOffHeight", nozzle.max.y - travel);
+        Set(pressToSpray, "m_Dip", new Object[] { sprayer, hole });
+
         var glow = new List<Object> { capTf.GetComponent<Renderer>() };
         if (empty)
         {
@@ -285,6 +317,7 @@ public static partial class PerfumeSetup
         Set(bottle, "m_Hiss", Clip("Spray_Hiss"));
         Set(bottle, "m_Mist", mist);
         Set(capComp, "m_Bottle", bottle);
+        Set(pressToSpray, "m_Bottle", bottle);
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
         Object.DestroyImmediate(root);

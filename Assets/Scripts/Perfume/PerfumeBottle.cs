@@ -46,6 +46,8 @@ namespace Perfume
         XRSelectFilterDelegate m_RiserSelect;
         XRGrabInteractable m_Grab;
         TrackedHand m_ReleasingHand;
+        readonly System.Collections.Generic.List<TrackedHand> m_HoldingHands = new System.Collections.Generic.List<TrackedHand>();
+        readonly SprayGuard m_Guard = new SprayGuard();
         Rigidbody m_Body;
         MaterialPropertyBlock m_Block;
         int m_Holds;
@@ -224,7 +226,14 @@ namespace Perfume
             }
 
             CancelReturn();
-            TrackedHand.Of(args.interactorObject)?.SetHolding(true);
+            m_Guard.Handled(Time.time);
+            var hand = TrackedHand.Of(args.interactorObject);
+            if (hand != null)
+            {
+                hand.SetHolding(true);
+                m_HoldingHands.Add(hand);
+            }
+
             var wasHeld = IsHeld;
             m_Holds++;
             SetGlow(false);
@@ -250,8 +259,14 @@ namespace Perfume
             if (IsSocket(args.interactorObject))
                 return;
 
+            m_Guard.Handled(Time.time);
             m_ReleasingHand = TrackedHand.Of(args.interactorObject);
-            m_ReleasingHand?.SetHolding(false);
+            if (m_ReleasingHand != null)
+            {
+                m_ReleasingHand.SetHolding(false);
+                m_HoldingHands.Remove(m_ReleasingHand);
+            }
+
             m_Holds = Mathf.Max(0, m_Holds - 1);
             if (m_Holds > 0)
                 return;
@@ -357,14 +372,27 @@ namespace Perfume
                 m_Body.isKinematic = false;
         }
 
-        void OnActivated(ActivateEventArgs args) => Spray();
-
-        /// <summary>Sprays if held (and, with the flag set, only with the cap off).</summary>
-        public bool Spray()
+        /// <summary>Controller trigger, for development only: a tracked hand never sprays this way.</summary>
+        void OnActivated(ActivateEventArgs args)
         {
-            if (!IsHeld)
-                return false;
+            if (TrackedHand.Of(args.interactorObject) == null)
+                Spray();
+        }
+
+        /// <summary>Controller trigger (development): sprays if held (and, with the flag set, only with the cap off).</summary>
+        public bool Spray() => IsHeld && SprayIfAllowed(null, afterHandling: false);
+
+        /// <summary>
+        /// A fingertip pressed the bottle's top (<see cref="PressToSpray"/>), held or resting. Never for the hand
+        /// holding the bottle, never just after a grab or release, at most once per 0.6 s.
+        /// </summary>
+        public bool Press(TrackedHand by) => !DisplayOnly && IsShown && SprayIfAllowed(by, afterHandling: true);
+
+        bool SprayIfAllowed(TrackedHand by, bool afterHandling)
+        {
             if (m_SprayRequiresCapOff && m_Cap != null && m_Cap.IsOn)
+                return false;
+            if (!m_Guard.TryPress(Time.time, by != null && m_HoldingHands.Contains(by), afterHandling))
                 return false;
 
             if (m_Mist != null)
