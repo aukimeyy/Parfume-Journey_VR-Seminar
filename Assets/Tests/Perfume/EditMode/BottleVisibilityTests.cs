@@ -10,14 +10,21 @@ using UnityEngine.Rendering;
 namespace Perfume.Tests
 {
     /// <summary>
-    /// The glass must stay visible from every side, whatever is behind it. Draws the real bottle from 48 angles and
-    /// counts how much of the glass looks the same as the background. Set PERFUME_REVIEW_DIR to keep the pictures.
+    /// The glass must stay visible from every side, whatever is behind it. Draws the real bottle from 48 angles. Since
+    /// Phase 4 the glass is clear (spec E), so its inside may look like a plain pale background, as real clear glass does;
+    /// what must never happen is the glass vanishing (the Phase 2 bug). So: at most 75 % of the whole glass may look like
+    /// the background from any of the 48 views, and in the side views (pitch -15 to 40, the bottle seen against something
+    /// behind it) its outline must stand out: at most 25 % of the edge band like the background. From straight above or
+    /// below, clear glass over a white surface is close to white, as it really is; the black cap and the label mark the
+    /// bottle there. Set PERFUME_REVIEW_DIR to keep the pictures.
     /// </summary>
     public class BottleVisibilityTests
     {
         const int k_Size = 256;
         const float k_Same = 10f / 255f;
-        const float k_MaxLost = 0.12f;
+        const float k_MaxLost = 0.75f;
+        const float k_MaxEdgeLost = 0.25f;
+        const int k_EdgeBand = 3;
 
         Camera m_Camera;
         RenderTexture m_Target;
@@ -94,8 +101,17 @@ namespace Perfume.Tests
                     var clear = Enumerable.Range(0, full.Length).Where(i => Difference(silhouette[i], empty[i]) > 0.2f && Difference(solids[i], empty[i]) < 0.004f).ToList();
                     Assert.Greater(clear.Count, 1000, $"yaw {yaw}, pitch {pitch}: no glass found");
                     var lost = clear.Count(i => Difference(full[i], empty[i]) < k_Same) / (float)clear.Count;
-                    if (lost > k_MaxLost)
-                        views.Add($"yaw {yaw}, pitch {pitch}: {lost:P0}");
+                    // The edge band: glass pixels within a few pixels of where the glass ends.
+                    bool Inside(int x, int y) => x >= 0 && y >= 0 && x < k_Size && y < k_Size && Difference(silhouette[y * k_Size + x], empty[y * k_Size + x]) > 0.2f;
+                    var edge = clear.Where(i =>
+                    {
+                        int x = i % k_Size, y = i / k_Size;
+                        return !Inside(x + k_EdgeBand, y) || !Inside(x - k_EdgeBand, y) || !Inside(x, y + k_EdgeBand) || !Inside(x, y - k_EdgeBand);
+                    }).ToList();
+                    var edgeLost = edge.Count == 0 ? 0f : edge.Count(i => Difference(full[i], empty[i]) < k_Same) / (float)edge.Count;
+                    var side = pitch >= -15f && pitch <= 40f;
+                    if (lost > k_MaxLost || (side && edgeLost > k_MaxEdgeLost))
+                        views.Add($"yaw {yaw}, pitch {pitch}: {lost:P0} of the glass, {edgeLost:P0} of its outline");
                     sheet.SetPixels(index % 8 * k_Size, (5 - index / 8) * k_Size, k_Size, k_Size, full);
                 }
             }
@@ -105,7 +121,7 @@ namespace Perfume.Tests
                 File.WriteAllBytes(Path.Combine(folder, $"bottle_{background.Replace(' ', '_').ToLowerInvariant()}.jpg"), sheet.EncodeToJPG(88));
             Object.DestroyImmediate(sheet);
             Object.DestroyImmediate(marker);
-            Assert.IsEmpty(views, $"{background}: more than {k_MaxLost:P0} of the glass cannot be told from the background at {string.Join("; ", views)}");
+            Assert.IsEmpty(views, $"{background}: the glass (over {k_MaxLost:P0}) or, from the side, its outline (over {k_MaxEdgeLost:P0}) cannot be told from the background at {string.Join("; ", views)}");
         }
 
         Color[] Shot()

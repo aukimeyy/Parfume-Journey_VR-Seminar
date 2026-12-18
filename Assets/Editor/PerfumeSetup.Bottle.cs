@@ -162,6 +162,21 @@ public static partial class PerfumeSetup
         glass.SetTexture("_CubeSunset", cube);
         glass.SetFloat("_ToneCubes", 1f);
         glass.EnableKeyword("_TONE_CUBES");
+        // Round 1 (shader-artist): hue-neutral clear glass that stays visible against pale skies and walls
+        // (BottleVisibilityTests), with a soft sun rim and a brightness floor so it stays the cleanest object in view.
+        glass.SetColor("_Tint", new Color(0.80f, 0.83f, 0.82f, 0.13f));
+        glass.SetColor("_EdgeTint", new Color(0.30f, 0.35f, 0.33f, 0.70f));
+        glass.SetFloat("_EdgeStart", 0.1f);
+        glass.SetColor("_BaseTint", new Color(0.74f, 0.80f, 0.78f, 0.50f));
+        glass.SetFloat("_F0", 0.05f);
+        glass.SetFloat("_Reflectivity", 1f);
+        glass.SetFloat("_RimStrength", 0.3f);
+        glass.SetFloat("_RimHue", 0.5f);
+        glass.SetFloat("_RimPower", 4f);
+        glass.SetFloat("_NeutralLight", 1f);
+        glass.SetFloat("_ReflectionHue", 0.3f);
+        glass.SetFloat("_MinLight", 0.7f);
+        glass.SetFloat("_HighlightStrength", 1f);
         glass.renderQueue = 3010;
         return SaveAsset(glass, $"{k_Materials}/MG_Glass.mat");
     }
@@ -190,6 +205,8 @@ public static partial class PerfumeSetup
         liquid.SetFloat("_Fill", liquidMesh.extents.y - 0.0005f);
         // Below the wall thickness over the inner radius (2 mm / 28 mm), or the widened liquid pokes through the glass.
         liquid.SetFloat("_Refraction", 0.06f);
+        liquid.SetFloat("_NeutralLight", 1f);
+        liquid.SetFloat("_MinLight", 0.7f);
         EditorUtility.SetDirty(liquid);
         var cap = DissolveMaterial("MG_Cap", new Color(0.039f, 0.039f, 0.039f), 0.95f, GroupNever, specular: 1f, reflectivity: 0.35f);
         var metal = DissolveMaterial("MG_Metal", new Color(0.35f, 0.36f, 0.37f), 0.85f, GroupNever, specular: 0.9f, reflectivity: 0.95f);
@@ -197,6 +214,8 @@ public static partial class PerfumeSetup
             specular: 0.05f, twoSided: true, backPlain: true);
         // The label is the same white with black type in every tone: tones may light it, never recolour it.
         labelMat.SetFloat("_NeutralLight", 1f);
+        // ... and never sinks into shade (round 1: at sunset it was mid-grey, darker than the scene).
+        labelMat.SetFloat("_MinLight", 0.75f);
         EditorUtility.SetDirty(labelMat);
 
         // The solid base: 10 mm of glass above the bottom of the glass mesh (blender-product, 100 ml model).

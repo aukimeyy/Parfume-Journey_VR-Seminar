@@ -324,6 +324,7 @@ public static partial class PerfumeSetup
         readonly List<Vector2> m_Uvs = new List<Vector2>();
         readonly List<Vector4> m_Tangents = new List<Vector4>();
         readonly List<Vector2> m_Sway = new List<Vector2>();
+        readonly List<Color> m_Colors = new List<Color>();
         readonly List<int> m_Triangles = new List<int>();
 
         public void Add(Mesh shape, Matrix4x4 place, int colour)
@@ -336,15 +337,22 @@ public static partial class PerfumeSetup
             m_Triangles.AddRange(shape.triangles.Select(t => t + start));
         }
 
-        /// <summary>A textured model with its own UVs and tangents (for the normal map).</summary>
-        public void AddTextured(Mesh shape, Matrix4x4 place)
+        /// <summary>A textured model with its own UVs and tangents (for the normal map), and its vertex colours if kept.</summary>
+        public void AddTextured(Mesh shape, Matrix4x4 place, bool keepColours = false)
         {
+            if (keepColours)
+            {
+                var colours = shape.colors;
+                m_Colors.AddRange(colours.Length == shape.vertexCount ? colours : Enumerable.Repeat(Color.black, shape.vertexCount));
+            }
+
             var start = m_Vertices.Count;
             var turn = place.inverse.transpose;
             var mirror = place.determinant < 0f ? -1f : 1f;
             m_Vertices.AddRange(shape.vertices.Select(v => place.MultiplyPoint3x4(v)));
             m_Normals.AddRange(shape.normals.Select(n => turn.MultiplyVector(n).normalized));
-            m_Uvs.AddRange(shape.uv);
+            var uv = shape.uv;
+            m_Uvs.AddRange(uv.Length == shape.vertexCount ? uv : new Vector2[shape.vertexCount]);
             m_Tangents.AddRange(shape.tangents.Select(t =>
             {
                 var d = place.MultiplyVector(new Vector3(t.x, t.y, t.z)).normalized;
@@ -382,6 +390,8 @@ public static partial class PerfumeSetup
                 mesh.SetTangents(m_Tangents);
             if (m_Sway.Count == m_Vertices.Count)
                 mesh.SetUVs(1, m_Sway);
+            if (m_Colors.Count == m_Vertices.Count)
+                mesh.SetColors(m_Colors);
             mesh.SetTriangles(m_Triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
@@ -515,9 +525,9 @@ public static partial class PerfumeSetup
         }
     }
 
-    static void AddRock(Pile rocks, Rocks models, Spot s, int index)
+    static void AddRock(Pile rocks, Rocks models, Spot s, int index, Collider land)
     {
-        var ground = new Vector3(s.At.x, MojaveHeight(s.At.x, s.At.y), s.At.y);
+        var ground = new Vector3(s.At.x, GroundAt(land, s.At.x, s.At.y), s.At.y);
         var turn = Quaternion.Euler(0f, s.Yaw, 0f);
         var near = s.At.magnitude < (s.Kind == Kind.Cobble ? 9f : 20f) ? 0 : 1;
         Mesh model;
@@ -790,6 +800,8 @@ public static partial class PerfumeSetup
         m.SetTexture("_SkyMidday", Strip("Midday"));
         m.SetTexture("_SkySunset", Strip("Sunset"));
         m.SetVector("_Exposure", new Vector4(1f, 1f, 1f, 0f));
+        // The midday photo was aligned to a sun at yaw 200; the look target moved that sun to 242.
+        m.SetVector("_Turn", new Vector4(0f, 42f, 0f, 0f));
         m.SetFloat("_Group", GroupWorld);
         return SaveAsset(m, $"{k_Materials}/M_Sky_Mojave_Photo.mat");
     }
@@ -799,50 +811,8 @@ public static partial class PerfumeSetup
         var root = rig.transform;
         root.Find("Sky").GetComponent<MeshRenderer>().sharedMaterial = PhotoSky();
         var suns = SunDirections(AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath).worldLayers);
-        var palette = SaveTexture("T_Mojave_Palette", 64, (u, v) => Hex(s_Palette[(int)(v * 4f) * 4 + (int)(u * 4f)]));
         var props = new GameObject("Landscape").transform;
         props.SetParent(root, false);
-
-        // The plants and rocks in four quarters, so only what lies ahead of the visitor is drawn.
-        var shapes = new Shapes();
-        var rockModels = new Rocks();
-        var layout = MojaveLayout();
-        var quarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
-        var rockQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
-        var cardQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
-        // The plants shown as photo cards still cast their shadows while baking, through their simple shapes.
-        var shadowShapes = new Pile();
-        for (var i = 0; i < layout.Count; i++)
-        {
-            var quarter = (Mathf.RoundToInt(Mathf.Atan2(layout[i].At.x, layout[i].At.y) / (0.5f * Mathf.PI)) + 4) % 4;
-            if (layout[i].Kind is Kind.Face or Kind.Boulder or Kind.Cobble)
-                AddRock(rockQuarters[quarter], rockModels, layout[i], i);
-            else if (HasCard(layout[i].Kind))
-            {
-                AddPlantCard(cardQuarters[quarter], layout[i], i);
-                AddSpot(shadowShapes, shapes, layout[i], i);
-            }
-            else
-                AddSpot(quarters[quarter], shapes, layout[i], i);
-        }
-
-        var meshes = new List<(string name, Mesh mesh)>();
-        var rockMeshes = new List<(string name, Mesh mesh)>();
-        var cardMeshes = new List<(string name, Mesh mesh)>();
-        for (var i = 0; i < 4; i++)
-        {
-            var side = new[] { "Front", "Right", "Behind", "Left" }[i];
-            meshes.Add(($"Plants {side}", quarters[i].ToMesh($"Mojave_Landscape_{i}")));
-            rockMeshes.Add(($"Rocks {side}", rockQuarters[i].ToMesh($"Mojave_Rocks_{i}")));
-            if (!cardQuarters[i].IsEmpty)
-                cardMeshes.Add(($"Plant Photos {side}", cardQuarters[i].ToMesh($"Mojave_PlantCards_{i}")));
-        }
-
-        var slabMesh = SlabMesh();
-        slabMesh.name = "Mojave_Slab";
-        var mountains = MojaveMountains();
-        var ground = MojaveGround();
-        var still = Enumerable.Range(0, 3).Select(StillLifeMesh).ToArray();
 
         // Everything blocks light while baking, with colliders that are thrown away afterwards.
         var blockers = new GameObject("Blockers (baking only)").transform;
@@ -855,23 +825,48 @@ public static partial class PerfumeSetup
             return blocker;
         }
 
-        foreach (var (_, mesh) in meshes.Concat(rockMeshes))
+        // The land (blender-environment): near ground, outer ring, ranges. Things are placed on its collider.
+        var (ground, ring, ranges) = MojaveLand();
+        var land = Blocker(ground);
+        Physics.SyncTransforms();
+        CheckLandTurn(land);
+
+        // The granite rock face behind the visitor stays from Phase 2; plants and stones come from blender-flora.
+        var rockModels = new Rocks();
+        var faces = MojaveLayout().Where(s => s.Kind == Kind.Face).ToList();
+        var faceQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
+        for (var i = 0; i < faces.Count; i++)
+            AddRock(faceQuarters[Quarter(faces[i].At)], rockModels, faces[i], i, land);
+        var plantQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
+        var stoneQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
+        var flora = ScatterFlora(land, plantQuarters, stoneQuarters, faces.Select(f => (f.At, f.Size.x * 0.6f + 1f)).ToList());
+
+        var sides = new[] { "Front", "Right", "Behind", "Left" };
+        var plants = Enumerable.Range(0, 4).Where(i => !plantQuarters[i].IsEmpty).Select(i => ($"Plants {sides[i]}", plantQuarters[i].ToMesh($"Mojave_Plants_{i}"))).ToList();
+        var stones = Enumerable.Range(0, 4).Where(i => !stoneQuarters[i].IsEmpty).Select(i => ($"Stones {sides[i]}", stoneQuarters[i].ToMesh($"Mojave_Stones_{i}"))).ToList();
+        var rockMeshes = Enumerable.Range(0, 4).Where(i => !faceQuarters[i].IsEmpty).Select(i => ($"Rock Face {sides[i]}", faceQuarters[i].ToMesh($"Mojave_Rocks_{i}"))).ToList();
+
+        var slabMesh = SlabMesh();
+        slabMesh.name = "Mojave_Slab";
+        var still = Enumerable.Range(0, 3).Select(StillLifeMesh).ToArray();
+
+        foreach (var (_, mesh) in plants.Concat(stones).Concat(rockMeshes))
             Blocker(mesh);
         Blocker(slabMesh);
-        Blocker(shadowShapes.ToMesh("Mojave_PlantShadows"));
-        var land = Blocker(ground);
-        var range = Blocker(mountains);
+        var range = Blocker(ranges);
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        BakeIntoVertices(mountains, Matrix4x4.identity, suns, 120f);
+        BakeIntoVertices(ranges, Matrix4x4.identity, suns, 120f);
         range.enabled = false;
         // At dawn the sun has only reached the mountain tops.
-        var heights = mountains.vertices;
-        mountains.colors = mountains.colors.Select((c, i) => new Color(c.r * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(38f, 80f, heights[i].y)), c.g, c.b, c.a)).ToArray();
-        foreach (var (_, mesh) in meshes.Concat(rockMeshes))
+        var heights = ranges.vertices;
+        ranges.colors = ranges.colors.Select((c, i) => new Color(c.r * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(38f, 80f, heights[i].y)), c.g, c.b, c.a)).ToArray();
+        foreach (var (_, mesh) in stones.Concat(rockMeshes))
             BakeIntoVertices(mesh, Matrix4x4.identity, suns, 1.5f);
+        // Plant colours hold their sway, so their light goes into the third UV.
+        foreach (var (_, mesh) in plants)
+            BakeIntoUV3(mesh, suns, 1.5f);
         BakeIntoVertices(slabMesh, Matrix4x4.identity, suns, 1.5f);
-        foreach (var (_, mesh) in cardMeshes)
-            mesh.colors = Enumerable.Repeat(new Color(1f, 1f, 1f, 0.9f), mesh.vertexCount).ToArray();
+        BakeIntoUV3(ring, suns, 6f);
         var groundLight = BakeGround("T_Mojave_GroundLight", land, s_BakedCentre, k_BakedSize, 1024, suns);
         foreach (var mesh in still)
         {
@@ -883,29 +878,24 @@ public static partial class PerfumeSetup
         Object.DestroyImmediate(blockers.gameObject);
         Note("Mojave light", "set", $"dawn, midday and sunset baked in {watch.Elapsed.TotalSeconds:0} s");
 
-        var world = DesertMaterial("M_Mojave_Landscape", GroupWorld, palette);
         ground = SaveMesh(ground);
-        var floor = Part("Ground", root, ground, DesertMaterial("M_Mojave_Ground", GroupWorld, null, groundLight, detail: MojaveTexture("T_Mojave_GroundDetail", colour: false)), Vector3.zero, isStatic: false);
-        floor.AddComponent<MeshCollider>().sharedMesh = ground;
-        Part("Mountains", props, SaveMesh(mountains), world, Vector3.zero, isStatic: false);
-        foreach (var (name, mesh) in meshes)
-            Part(name, props, SaveMesh(mesh), world, Vector3.zero, isStatic: false);
+        Part("Ground", root, ground, TerrainMaterial("M_Mojave_Ground", groundLight), Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = ground;
+        Part("Ground Ring", root, SaveMesh(ring), TerrainMaterial("M_Mojave_GroundRing", null), Vector3.zero, isStatic: false);
+        Part("Ranges", props, SaveMesh(ranges), DesertMaterial("M_Mojave_Ranges", GroupWorld, MojaveTexture("T_Mojave_Ranges", size: 2048)), Vector3.zero, isStatic: false);
+        var floraMaterial = FloraMaterial();
+        foreach (var (name, mesh) in plants)
+            Part(name, props, SaveMesh(mesh), floraMaterial, Vector3.zero, isStatic: false);
+        var stoneMaterial = DesertMaterial("M_Mojave_Stones", GroupWorld, MojaveTexture("T_FloraRocks_Albedo", size: 2048),
+            normals: MojaveTexture("T_FloraRocks_Normal", normal: true, size: 2048));
+        foreach (var (name, mesh) in stones)
+            Part(name, props, SaveMesh(mesh), stoneMaterial, Vector3.zero, isStatic: false);
         var rockMaterial = DesertMaterial("M_Mojave_Rocks", GroupWorld, MojaveTexture("T_Mojave_Rocks_Diffuse", size: 2048, clamp: true),
             normals: MojaveTexture("T_Mojave_Rocks_Normal", normal: true, size: 2048, clamp: true));
         foreach (var (name, mesh) in rockMeshes)
             Part(name, props, SaveMesh(mesh), rockMaterial, Vector3.zero, isStatic: false);
-        var plantMaterial = DesertMaterial("M_Mojave_PlantPhotos", GroupWorld, MojaveTexture("T_Mojave_Plants", size: 2048, clamp: true, cutOut: true));
-        plantMaterial.EnableKeyword("_ALPHATEST");
-        plantMaterial.SetFloat("_AlphaTest", 1f);
-        plantMaterial.SetFloat("_AlphaToMask", 1f);
-        plantMaterial.SetFloat("_Cull", 0f);
-        plantMaterial.EnableKeyword("_WIND");
-        plantMaterial.SetFloat("_UseWind", 1f);
-        EditorUtility.SetDirty(plantMaterial);
-        foreach (var (name, mesh) in cardMeshes)
-            Part(name, props, SaveMesh(mesh), plantMaterial, Vector3.zero, isStatic: false);
         var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse"), normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true));
         Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = slabMesh;
+        Note("Mojave flora", "set", flora);
 
         // The still life (Phase 4, blender-product): real-scale models on a basalt tray, one shared atlas. Petals and
         // leaves are single sheets, so both sides are drawn. At sunset the musk glows softly where the mask says.
@@ -928,6 +918,5 @@ public static partial class PerfumeSetup
             Part("Still Life", groups[tone], SaveMesh(still[tone]), material, Vector3.zero, isStatic: false);
         }
 
-        Note("Mojave world", "set", $"{layout.Count} places: " + string.Join(", ", layout.GroupBy(s => s.Kind).Select(g => $"{g.Count()} {g.Key}")));
     }
 }

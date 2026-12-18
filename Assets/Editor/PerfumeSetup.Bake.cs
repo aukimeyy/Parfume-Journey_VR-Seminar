@@ -90,6 +90,18 @@ public static partial class PerfumeSetup
         mesh.colors = BakeLight(points, normals, suns, skyReach);
     }
 
+    /// <summary>
+    /// Writes the baked light into the mesh's third UV (a Vector4 per vertex) and keeps its vertex colours, which hold
+    /// something else: the plants' sway weights, the ground's texture layers.
+    /// </summary>
+    static void BakeIntoUV3(Mesh mesh, Vector3[] suns, float skyReach)
+    {
+        var colours = mesh.colors;
+        BakeIntoVertices(mesh, Matrix4x4.identity, suns, skyReach);
+        mesh.SetUVs(2, mesh.colors.Select(c => new Vector4(c.r, c.g, c.b, c.a)).ToList());
+        mesh.colors = colours;
+    }
+
     /// <summary>The ground's light, seen from above: <paramref name="size"/> metres square around <paramref name="centre"/>.</summary>
     static Texture2D BakeGround(string name, Collider ground, Vector2 centre, float size, int pixels, Vector3[] suns)
     {

@@ -26,6 +26,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Fill: 0.019753445
+    - _MinLight: 0.7
+    - _NeutralLight: 1
     - _Refraction: 0.06
     - _Smoothness: 0.9
     - _WobbleX: 0

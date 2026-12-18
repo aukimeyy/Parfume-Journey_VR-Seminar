@@ -1,6 +1,9 @@
-// Clear bottle glass (Phase 4 E): nearly colourless face-on, a faint green where the glass is seen edge-on, Fresnel
-// reflections of the tone's reflection probe, one sun highlight, a heavy base block that shows the scene bent through
-// it, and a rim glow (Fresnel x the sun's colour) so the bottle stands out without a second light.
+// Clear bottle glass (Phase 4 E): nearly colourless face-on, a neutral grey-green band where the glass is seen edge-on,
+// Fresnel reflections of the tone's reflection probe, one sun highlight, a heavy base block that shows the scene bent
+// through it, and a rim glow (Fresnel x the sun's colour) so the bottle stands out without a second light.
+// Fix round 1: the product is never recoloured by a tone. Light on the glass keeps its brightness and loses its hue
+// (_NeutralLight), never falls below _MinLight, and reflections keep only _ReflectionHue of their colour; only the rim
+// keeps some of the sun's hue (_RimHue). The edge band is wider and darker so the glass stays visible on pale skies.
 // Premultiplied alpha: reflections, highlight and rim keep their full strength where the glass itself is clear.
 // No grab pass and no opaque/depth texture: the liquid's refraction offset is done in Perfume/Liquid's vertex stage.
 // Never dissolves (the bottle lives in Core; display bottles are hidden by PerfumeBottle.SetShown).
@@ -8,19 +11,24 @@ Shader "Perfume/BottleGlass"
 {
     Properties
     {
-        _Tint ("Body tint (alpha: opacity seen face-on)", Color) = (0.95,0.97,0.95,0.04)
-        _EdgeTint ("Edge tint (thick glass seen edge-on)", Color) = (0.62,0.72,0.66,0.32)
-        _BaseTint ("Base block tint (alpha: its opacity)", Color) = (0.72,0.82,0.76,0.42)
+        _Tint ("Body tint (alpha: opacity seen face-on)", Color) = (0.80,0.83,0.82,0.10)
+        _EdgeTint ("Edge tint (thick glass seen edge-on)", Color) = (0.30,0.35,0.33,0.60)
+        _EdgeStart ("Edge band starts (0 face-on .. 1 edge-on)", Range(0,0.8)) = 0.2
+        _BaseTint ("Base block tint (alpha: its opacity)", Color) = (0.74,0.80,0.78,0.50)
         _BaseBottom ("Bottom of the glass (object space y, m)", Float) = 0
         _BaseThickness ("Base block height (m above the bottom)", Float) = 0.012
         _BaseLine ("Bright line on top of the base block", Range(0,1)) = 0.35
         _Smoothness ("Smoothness", Range(0,1)) = 0.96
         _Reflectivity ("Reflection strength", Range(0,1)) = 1
-        _F0 ("Reflectance seen face-on", Range(0,0.2)) = 0.04
+        _F0 ("Reflectance seen face-on", Range(0,0.2)) = 0.05
         _Refraction ("Scene seen through the base block", Range(0,1)) = 0.6
         _HighlightStrength ("Sun highlight", Range(0,2)) = 1
-        _RimStrength ("Rim glow (Fresnel x sun colour)", Range(0,2)) = 0.35
+        _RimStrength ("Rim glow (Fresnel x sun colour)", Range(0,2)) = 0.3
         _RimPower ("Rim width (higher = thinner)", Range(1,8)) = 4
+        _RimHue ("How much of the sun's hue the rim keeps", Range(0,1)) = 0.5
+        _NeutralLight ("Light without colour (tones change brightness, never hue)", Range(0,1)) = 1
+        _ReflectionHue ("How much of the reflections' colour stays", Range(0,1)) = 0.3
+        _MinLight ("Lowest brightness of the light on the glass", Range(0,1)) = 0.7
         [Toggle(_TONE_CUBES)] _ToneCubes ("Blend three tone cubemaps by _PerfumeTone (instead of the reflection probe)", Float) = 0
         [NoScaleOffset] _CubeDawn ("Dawn reflection", Cube) = "black" {}
         [NoScaleOffset] _CubeMidday ("Midday reflection", Cube) = "black" {}
@@ -47,9 +55,10 @@ Shader "Perfume/BottleGlass"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Tint; float4 _EdgeTint; float4 _BaseTint;
-                float _BaseBottom; float _BaseThickness; float _BaseLine;
+                float _EdgeStart; float _BaseBottom; float _BaseThickness; float _BaseLine;
                 float _Smoothness; float _Reflectivity; float _F0; float _Refraction;
-                float _HighlightStrength; float _RimStrength; float _RimPower; float _ToneCubes;
+                float _HighlightStrength; float _RimStrength; float _RimPower; float _RimHue;
+                float _NeutralLight; float _ReflectionHue; float _MinLight; float _ToneCubes;
                 float4 _CubeDawn_HDR; float4 _CubeMidday_HDR; float4 _CubeSunset_HDR;
             CBUFFER_END
             TEXTURECUBE(_CubeDawn); TEXTURECUBE(_CubeMidday); TEXTURECUBE(_CubeSunset);
@@ -71,6 +80,21 @@ Shader "Perfume/BottleGlass"
             half3 DecodeCube(half4 encoded, float4 decode)
             {
                 return decode.x > 0.0 ? DecodeHDREnvironment(encoded, decode) : encoded.rgb;
+            }
+
+            // Keeps brightness, drops hue by amount (0 unchanged, 1 grey).
+            float3 Desaturate(float3 c, float amount)
+            {
+                return lerp(c, Luminance(c).xxx, amount);
+            }
+
+            // Light on the glass: hue removed, never darker than _MinLight.
+            float3 GlassLight(float3 light)
+            {
+                light = Desaturate(light, _NeutralLight);
+                float lum = Luminance(light);
+                float3 hue = lum > 0.001 ? light / lum : float3(1, 1, 1);
+                return hue * max(lum, _MinLight);
             }
 
             // What the glass reflects (or shows through it) along dir.
@@ -121,27 +145,34 @@ Shader "Perfume/BottleGlass"
                 float lineDist = (h - _BaseThickness) / max(_BaseThickness * 0.15, 0.0001);
                 float baseLine = exp(-lineDist * lineDist) * _BaseLine;
 
-                float4 tint = lerp(_Tint, _EdgeTint, grazing * grazing);
+                // Thick glass seen edge-on: a wide, darker band, so the outline reads against pale and dark backgrounds.
+                float edge = smoothstep(_EdgeStart, 0.85, grazing);
+                float4 tint = lerp(_Tint, _EdgeTint, edge);
                 tint = lerp(tint, _BaseTint, base);
 
                 Light sun = GetMainLight();
                 float3 ambient = SampleSH(n);
-                float3 body = tint.rgb * (ambient + sun.color * 0.35) * tint.a;
+                float3 light = GlassLight(ambient + sun.color * 0.35);
+                float3 body = tint.rgb * light * tint.a;
 
-                float3 reflection = Environment(reflect(-viewDir, n), roughness) * fresnel * _Reflectivity;
+                float3 reflectDir = reflect(-viewDir, n);
+                float3 env = Desaturate(Environment(reflectDir, roughness), 1.0 - _ReflectionHue);
+                float3 reflection = env * fresnel * _Reflectivity;
                 float shininess = exp2(10.0 * _Smoothness + 1.0);
-                float3 highlight = sun.color * pow(saturate(dot(n, normalize(sun.direction + viewDir))), shininess) * _HighlightStrength;
+                float3 sunNeutral = Desaturate(sun.color, _NeutralLight);
+                float3 highlight = sunNeutral * pow(saturate(dot(n, normalize(sun.direction + viewDir))), shininess) * _HighlightStrength;
                 float rimMask = pow(grazing, _RimPower);
-                float3 rim = sun.color * rimMask * _RimStrength;
+                float3 rim = Desaturate(sun.color, 1.0 - _RimHue) * rimMask * _RimStrength;
 
-                // Through the base block the scene is bent: the probe along the refracted ray, tinted green.
+                // Through the base block the scene is bent: the probe along the refracted ray, without its hue.
                 float3 inside = 0;
                 UNITY_BRANCH if (base > 0.001)
                 {
                     float3 bent = refract(-viewDir, n, 0.667);
-                    inside = Environment(bent, min(roughness + 0.15, 1.0)) * _BaseTint.rgb * (base * _Refraction * _BaseTint.a);
+                    float3 seen = Desaturate(Environment(bent, min(roughness + 0.15, 1.0)), 1.0 - _ReflectionHue);
+                    inside = seen * _BaseTint.rgb * (base * _Refraction * _BaseTint.a);
                 }
-                float3 lineLight = (ambient + sun.color * 0.5) * baseLine;
+                float3 lineLight = light * baseLine;
 
                 float3 color = body + inside + reflection + highlight + rim + lineLight;
                 float alpha = saturate(tint.a + fresnel * _Reflectivity * 0.5 + rimMask * _RimStrength * 0.25 + baseLine * 0.3);

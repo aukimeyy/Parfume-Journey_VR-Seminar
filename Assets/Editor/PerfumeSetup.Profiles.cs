@@ -120,8 +120,10 @@ public static partial class PerfumeSetup
         {
             label = "Top", spawnGroup = "Top",
             skyTop = Hex("#5C7CA6"), skyHorizon = Hex("#D9B7B4"), skyGround = Hex("#8F8480"), stars = 0f,
-            sunColor = C(1f, 0.62f, 0.5f), sunIntensity = 1.05f, sunPitch = 6f, sunYaw = 122f,
-            ambientColor = C(0.42f, 0.49f, 0.63f), fogColor = C(0.74f, 0.65f, 0.68f).gamma, fogStart = 15f, fogEnd = 2600f,
+            // Phase 4 look target (Docs/art/LookTarget.md): cool blue shadows, pink-grey morning haze.
+            // Round 1 review: dawn and sunset looked alike. Dawn = peach-gold sun, clearly blue shadows.
+            sunColor = C(1f, 0.74f, 0.55f), sunIntensity = 1.0f, sunPitch = 6f, sunYaw = 122f,
+            ambientColor = C(0.34f, 0.44f, 0.72f), fogColor = Hex("#C3BEC9"), fogStart = 20f, fogEnd = 1800f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.86f, 0.76f, 0.22f), speed = 0.05f, size = 0.056f, rate = 5.5f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
             ambientClip = Clip("Mojave_Dawn"), ambientVolume = 0.42f, sparkleClip = Clip("Mojave_Birds"), sparkleVolume = 0.22f,
         },
@@ -129,8 +131,10 @@ public static partial class PerfumeSetup
         {
             label = "Heart", spawnGroup = "Heart",
             skyTop = Hex("#2F62B4"), skyHorizon = Hex("#B4D0E6"), skyGround = Hex("#B3A693"), stars = 0f,
-            sunColor = C(1f, 0.96f, 0.88f), sunIntensity = 1.2f, sunPitch = 47f, sunYaw = 200f,
-            ambientColor = C(0.5f, 0.56f, 0.66f), fogColor = C(0.73f, 0.81f, 0.84f).gamma, fogStart = 60f, fogEnd = 3800f,
+            // The sun behind-right instead of straight behind, so the ranges and plants get modelling (the sky turns with it).
+            // Round 1 review: midday washed out. A stronger sun against a dimmer sky light gives more contrast.
+            sunColor = C(1f, 0.96f, 0.88f), sunIntensity = 1.45f, sunPitch = 47f, sunYaw = 242f,
+            ambientColor = C(0.46f, 0.53f, 0.66f), fogColor = Hex("#BFD0E2"), fogStart = 80f, fogEnd = 4000f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.93f, 0.8f, 0.45f), speed = 0.04f, size = 0.006f, rate = 15f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
             ambientClip = Clip("Mojave_Midday"), ambientVolume = 0.4f, sparkleClip = Clip("Mojave_Bees"), sparkleVolume = 0.16f,
         },
@@ -138,8 +142,10 @@ public static partial class PerfumeSetup
         {
             label = "Base", spawnGroup = "Base",
             skyTop = Hex("#4D6096"), skyHorizon = Hex("#F2A968"), skyGround = Hex("#6E5750"), stars = 0f,
-            sunColor = C(1f, 0.64f, 0.36f), sunIntensity = 1.35f, sunPitch = 13f, sunYaw = -70f,
-            ambientColor = C(0.42f, 0.42f, 0.52f), fogColor = C(0.84f, 0.72f, 0.53f).gamma, fogStart = 25f, fogEnd = 2600f,
+            // A lower, more amber sun and purple shadows, so sunset is clearly not dawn.
+            // Round 1 review: sunset = deep amber light, warm purple shadows.
+            sunColor = C(1f, 0.52f, 0.2f), sunIntensity = 1.5f, sunPitch = 8.5f, sunYaw = -70f,
+            ambientColor = C(0.38f, 0.3f, 0.52f), fogColor = Hex("#D89A78"), fogStart = 30f, fogEnd = 2400f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.66f, 0.34f, 0.6f), speed = 0.1f, size = 0.0065f, rate = 11f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
             ambientClip = Clip("Mojave_Dusk"), ambientVolume = 0.48f, sparkleClip = Clip("Mojave_Crickets"), sparkleVolume = 0.2f,
         },

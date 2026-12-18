@@ -37,6 +37,7 @@ Material:
     - _Cull: 2
     - _Cutoff: 0
     - _Group: 9
+    - _MinLight: 0
     - _NeutralLight: 0
     - _NoiseScale: 7
     - _Reflectivity: 0.95

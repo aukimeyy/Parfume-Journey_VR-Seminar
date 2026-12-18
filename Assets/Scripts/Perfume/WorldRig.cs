@@ -33,6 +33,7 @@ namespace Perfume
         [SerializeField] AudioSource m_SparkleB;
         [SerializeField, Tooltip("Seconds the smell moment's swell lasts (rises and falls back).")] float m_SwellSeconds = 4f;
         [SerializeField, Tooltip("Metres around the line from the eyes to the bottle kept free of motes.")] float m_ClearRadius = 0.3f;
+        [SerializeField, Tooltip("The engraved ring glows while the bottle or the test paper is held this close to it (m).")] float m_RingReach = 0.6f;
 
         struct Look
         {
@@ -68,6 +69,12 @@ namespace Perfume
         Transform m_Head;
         float m_SwellAt = float.NegativeInfinity;
         float m_PuffAt = float.NegativeInfinity;
+        static readonly int s_Glow = Shader.PropertyToID("_Glow");
+        Renderer m_Ring;
+        TestPaper m_Paper;
+        PerfumeSession m_Session;
+        MaterialPropertyBlock m_RingBlock;
+        float m_RingGlow;
         bool m_Swelled;
 
         public Transform ReturnRock => m_ReturnRock;
@@ -90,6 +97,28 @@ namespace Perfume
             m_Sources = new[] { m_AmbientA, m_AmbientB, m_SparkleA, m_SparkleB };
             var camera = Camera.main;
             m_Head = camera != null ? camera.transform : null;
+            var ring = m_ReturnRock != null ? m_ReturnRock.Find("Glow Ring") : null;
+            m_Ring = ring != null ? ring.GetComponent<Renderer>() : null;
+            m_Paper = GetComponentInChildren<TestPaper>(true);
+            m_Session = FindFirstObjectByType<PerfumeSession>();
+            m_RingBlock = new MaterialPropertyBlock();
+        }
+
+        /// <summary>0..1: how much the engraved ring under the bottle spot glows now.</summary>
+        public float RingGlow => m_RingGlow;
+
+        void UpdateRing()
+        {
+            if (m_Ring == null)
+                return;
+            var centre = m_Ring.transform.position;
+            var bottle = m_Session != null ? m_Session.Assigned : null;
+            var near = (bottle != null && bottle.IsHeld && Vector3.Distance(bottle.transform.position, centre) < m_RingReach)
+                       || (m_Paper != null && m_Paper.IsHeld && Vector3.Distance(m_Paper.transform.position, centre) < m_RingReach);
+            m_RingGlow = Mathf.MoveTowards(m_RingGlow, near ? 1f : 0f, Time.deltaTime / 0.4f);
+            m_Ring.GetPropertyBlock(m_RingBlock);
+            m_RingBlock.SetFloat(s_Glow, m_RingGlow);
+            m_Ring.SetPropertyBlock(m_RingBlock);
         }
 
         void OnDestroy()
@@ -183,6 +212,8 @@ namespace Perfume
                 var p = m_Head.position;
                 m_PlayerBlob.position = new Vector3(p.x, 0.012f, p.z);
             }
+
+            UpdateRing();
 
             // No mote floats between the eyes and the bottle on the rock; a spray's or a swell's own motes may, for 4 s.
             if (m_Head != null && m_ReturnRock != null && m_Particles != null && Time.time - m_PuffAt > 4f)

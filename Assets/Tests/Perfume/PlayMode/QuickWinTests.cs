@@ -31,6 +31,22 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
+        public IEnumerator Ring_GlowsOnlyWhileTheBottleIsHeldNearIt()
+        {
+            yield return HoldAndEnter();
+            var rig = m_Session.Worlds.Rig;
+            m_HandA.transform.position = new Vector3(0f, 1.8f, 0.2f);
+            yield return Wait(0.6f);
+            Assert.Less(rig.RingGlow, 0.05f, "held, but far from the ring");
+            m_HandA.transform.position = rig.ReturnRock.position + new Vector3(0f, 1.1f, 0f);
+            yield return Wait(0.8f);
+            Assert.Greater(rig.RingGlow, 0.9f, "held near the ring");
+            yield return Let(m_HandA, Grab(m_Bottle));
+            yield return Wait(0.8f);
+            Assert.Less(rig.RingGlow, 0.05f, "let go: the glow fades");
+        }
+
+        [UnityTest]
         public IEnumerator Label_KeepsItsColourInEveryTone()
         {
             yield return null;

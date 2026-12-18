@@ -431,7 +431,8 @@ public static partial class PerfumeSetup
         // guide: italics render poorly in immersive scenes).
         var tones = WorldCanvas("Tone Panel", root.transform, new Vector2(165f, 240f), spot, Quaternion.identity, true);
         var tonesGroup = tones.gameObject.AddComponent<CanvasGroup>();
-        Panel(tones, board);
+        // A slightly warm grey board: unlit white was the brightest thing in the world and outshone the bottle.
+        Panel(tones, new Color(0.84f, 0.82f, 0.78f, 0.94f));
         var tonesTitle = Text(tones, "Name", "", 15f, FontStyles.Normal, new Vector2(0.07f, 0.9f), new Vector2(0.93f, 0.97f), ink, TextAlignmentOptions.Center);
         tonesTitle.characterSpacing = 6f;
         tonesTitle.enableAutoSizing = true;

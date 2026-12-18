@@ -1,0 +1,95 @@
+"""Turns blender-flora's distribution.json (and blender-environment's wash_cobbles.json) into the flat scatter rules
+the Unity builder reads (Assets/Perfume/Models/MojaveFlora/scatter_rules.json). Run: python3 -I Tools/Art/convert_flora_rules.py"""
+import json, sys
+
+FLORA = 'Art/Incoming/blender-flora/distribution.json'
+COBBLES = 'Art/Incoming/blender-environment/wash_cobbles.json'
+OUT = 'Assets/Perfume/Models/MojaveFlora/scatter_rules.json'
+
+d = json.load(open(FLORA))
+bands = d['distance_bands_m']
+rules, fixed = [], []
+for name, s in d['species'].items():
+    lod = s.get('lod_m', {})
+    # LOD ends in metres from the standing spot, in order; the last LOD is used up to "cull_beyond".
+    ends = [v[1] for k, v in lod.items() if k.startswith('LOD')]
+    cull = lod.get('cull_beyond', ends[-1] if ends else 400)
+    if 'suggested_instances' in s:
+        for i in s['suggested_instances']:
+            fixed.append({'species': name, 'asset': i['asset'], 'x': i['xz'][0], 'z': i['xz'][1], 'scale': i.get('scale', 1),
+                          'yaw': i.get('rotation_y_deg', 0), 'lodEnds': ends, 'cull': cull, 'rock': False})
+        continue
+    dens = s.get('density_per_100m2', {})
+    used = [bands[b] for b in s.get('bands', ['near']) if b in bands]
+    inner = min(b[0] for b in used) if used else 6.15
+    outer = min(max(b[1] for b in used) if used else 50, cull)
+    wash = dens.get('near_wash', dens.get('wash_band_3m', 0))
+    band = 3.0 if 'wash_band_3m' in dens else d['wash']['near_wash_band_m']
+    plain = dens.get('plain', 0)
+    # Budget (lead, after measuring 157k triangles in the front view): plants turn into flat cards sooner.
+    if name == 'creosote':
+        ends = [10, 20, ends[-1]]
+    # Budget and round-1 review (stones too many, too even; 41k of the scene's 161k triangles): lighter detail sooner,
+    # half the loose stones on the open plain. The wash keeps its cobbles.
+    if name == 'boulders':
+        ends = [8, ends[1], ends[-1]]
+    if name == 'small_rocks':
+        ends, plain = [6, ends[1], ends[-1]], plain * 0.5
+    if name == 'cobbles':
+        ends, plain = [5, ends[1], ends[-1]], plain * 0.5
+    if name == 'mojave_yucca':
+        ends = [9, 20, ends[-1]]
+    if name == 'cholla':
+        ends = [7, ends[1], ends[-1]]
+    if name == 'boulders':                      # budget: about 55 boulders out to 120 m instead of about 340 out to 300 m
+        outer = min(outer, 120.0)
+    if 'near_ring_6.15_to_12m' in dens:          # pebbles: a ring of small stones just beyond the standing area
+        plain, wash, outer = dens['near_ring_6.15_to_12m'], dens['near_ring_6.15_to_12m'], 12.0
+    cluster = s.get('cluster', {'size': [1, 1], 'radius_m': 0})
+    scale = s.get('scale') or [min(v[0] for v in s['scale_per_asset'].values()), max(v[1] for v in s['scale_per_asset'].values())]
+    sink = s.get('sink_fraction_of_height')
+    rules.append({
+        'species': name, 'assets': s['assets'], 'weights': s.get('weights', [1] * len(s['assets'])),
+        'spacing': s.get('min_distance_m', 1.0), 'otherSpacing': min(0.8, s.get('min_distance_m', 1.0)),
+        'clusterMin': cluster['size'][0], 'clusterMax': cluster['size'][1], 'clusterRadius': cluster.get('radius_m', 0),
+        'densityWash': wash, 'densityPlain': plain, 'washBand': band, 'innerRadius': inner, 'outerRadius': outer,
+        'scaleMin': scale[0], 'scaleMax': scale[1], 'tiltMax': s.get('tilt_deg', [0, 0])[1],
+        'sinkMin': sink[0] if sink else 0, 'sinkMax': sink[1] if sink else 0,
+        'sinkMetres': (s.get('sink_m') or [0, 0])[1], 'scaleMins': [s['scale_per_asset'][a][0] for a in s['assets']] if 'scale_per_asset' in s else [],
+        'scaleMaxs': [s['scale_per_asset'][a][1] for a in s['assets']] if 'scale_per_asset' in s else [],
+        'lodEnds': ends, 'cull': cull, 'rock': name in ('boulders', 'small_rocks', 'cobbles', 'pebbles'),
+    })
+
+# A density that falls off between two distances (blender-flora's creosote_far_cards): four rings of stepped density,
+# each following base x (1 - smoothstep(start, end, d)) at its middle. The planner's clusters give the patchiness.
+def smoothstep(a, b, x):
+    x = min(1.0, max(0.0, (x - a) / (b - a)))
+    return x * x * (3 - 2 * x)
+
+for rule in list(rules):
+    s = d['species'][rule['species']]
+    fall = s.get('density_falloff')
+    if not fall:
+        continue
+    start, end = fall['start_m'], fall['end_m']
+    # Full density up to where the fall-off starts, then the rings.
+    if rule['innerRadius'] < start:
+        rule['outerRadius'] = start
+    else:
+        rules.remove(rule)
+    step = (end - start) / 4.0
+    for i in range(4):
+        inner, outer = start + i * step, start + (i + 1) * step
+        keep = 1 - smoothstep(start, end, (inner + outer) / 2)
+        ring = dict(rule, species=f"{rule['species']}_{i + 1}", innerRadius=inner, outerRadius=outer,
+                    densityWash=rule['densityWash'] * keep, densityPlain=rule['densityPlain'] * keep)
+        rules.append(ring)
+
+cob = json.load(open(COBBLES))
+items = cob['cobbles'] if isinstance(cob, dict) else cob
+wash_cobbles = [{'x': c['x'], 'y': c['y'], 'z': c['z'], 'scale': c['scale'], 'yaw': c['yaw']} for c in items]
+json.dump({'note': 'Generated by Tools/Art/convert_flora_rules.py from the agents\' files; edit those and run it again.',
+           'rules': rules, 'fixed': fixed, 'washCobbles': wash_cobbles}, open(OUT, 'w'), indent=1)
+print(len(rules), 'rules,', len(fixed), 'fixed,', len(wash_cobbles), 'wash cobbles ->', OUT)
+for r in rules:
+    print(f"  {r['species']:15} {r['innerRadius']:6.2f}-{r['outerRadius']:6.1f} m  wash {r['densityWash']} plain {r['densityPlain']}  lods {r['lodEnds']}")

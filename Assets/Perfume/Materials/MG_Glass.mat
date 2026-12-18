@@ -41,17 +41,22 @@ Material:
     - _BaseBottom: 0
     - _BaseLine: 0.35
     - _BaseThickness: 0.01
-    - _F0: 0.04
+    - _EdgeStart: 0.1
+    - _F0: 0.05
     - _HighlightStrength: 1
+    - _MinLight: 0.7
+    - _NeutralLight: 1
+    - _ReflectionHue: 0.3
     - _Reflectivity: 1
     - _Refraction: 0.6
+    - _RimHue: 0.5
     - _RimPower: 4
-    - _RimStrength: 0.35
+    - _RimStrength: 0.3
     - _Smoothness: 0.96
     - _ToneCubes: 1
     m_Colors:
-    - _BaseTint: {r: 0.72, g: 0.82, b: 0.76, a: 0.42}
-    - _EdgeTint: {r: 0.62, g: 0.72, b: 0.65999997, a: 0.32}
-    - _Tint: {r: 0.95, g: 0.96999997, b: 0.95, a: 0.04}
+    - _BaseTint: {r: 0.74, g: 0.8, b: 0.78, a: 0.5}
+    - _EdgeTint: {r: 0.3, g: 0.35, b: 0.33, a: 0.7}
+    - _Tint: {r: 0.8, g: 0.83, b: 0.82, a: 0.13}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

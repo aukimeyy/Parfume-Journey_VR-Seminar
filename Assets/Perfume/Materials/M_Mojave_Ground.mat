@@ -8,11 +8,11 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_Mojave_Ground
-  m_Shader: {fileID: 4800000, guid: b70ccc02ccc7b4f069b3e1d96c4c8842, type: 3}
+  m_Shader: {fileID: 4800000, guid: 1966cefa75231463b92d57fe2e613c1e, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _GROUND
+  - _BAKED_TEXTURE
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -24,43 +24,42 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
-    - _BaseMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _BumpMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _DetailMap:
-        m_Texture: {fileID: 2800000, guid: 226028642eb6b482e960ed662a5ece39, type: 3}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _EmissionMask:
-        m_Texture: {fileID: 0}
+    - _GravelMap:
+        m_Texture: {fileID: 2800000, guid: fec9dd1d9547f474e807fde7001e595e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LightMap:
         m_Texture: {fileID: 2800000, guid: 302c0ebb48e1345f9a4812f047f73e03, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _MacroMap:
+        m_Texture: {fileID: 2800000, guid: 2246fa86c01f7444ba6cbc1748975c0e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PavementMap:
+        m_Texture: {fileID: 2800000, guid: cc4860fcfcf1747f08457f1eeecba87c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SandMap:
+        m_Texture: {fileID: 2800000, guid: 98c8ad0be0b9b43349a90054f07d726d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AlphaTest: 0
-    - _AlphaToMask: 0
-    - _BumpScale: 1
-    - _Cull: 2
-    - _Ground: 1
+    - _BakedTexture: 1
+    - _BlendContrast: 3
     - _Group: 1
+    - _HeightBlend: 0.5
+    - _MacroStrength: 1
     - _NoiseScale: 7
-    - _UseEmissionMask: 0
-    - _UseNormalMap: 0
-    - _UseWind: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _DetailTiling: {r: 1.6, g: 7, b: 0.35, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _GravelTint: {r: 1, g: 1, b: 1, a: 1}
     - _LightArea: {r: 0, g: 4, b: 44, a: 0}
-    - _Wind: {r: 0.035, g: 0.008, b: 1, a: 0}
+    - _MacroArea: {r: 0, g: 0, b: 256, a: 0}
+    - _PavementTint: {r: 1, g: 1, b: 1, a: 1}
+    - _SandTint: {r: 1, g: 1, b: 1, a: 1}
+    - _Tiling: {r: 1.5, g: 3, b: 2, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

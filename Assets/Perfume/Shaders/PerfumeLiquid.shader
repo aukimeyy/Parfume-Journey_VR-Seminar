@@ -17,6 +17,8 @@ Shader "Perfume/Liquid"
         _WobbleZ ("Wobble Z (slope, set by script)", Range(-0.3,0.3)) = 0
         _Refraction ("Widening seen through the glass", Range(0,0.3)) = 0.1
         _Smoothness ("Smoothness", Range(0,1)) = 0.9
+        _NeutralLight ("Light without colour (tones change brightness, never hue)", Range(0,1)) = 1
+        _MinLight ("Lowest brightness of the light on the liquid", Range(0,1)) = 0.7
     }
     SubShader
     {
@@ -38,6 +40,7 @@ Shader "Perfume/Liquid"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Color; float4 _SurfaceColor; float4 _EdgeColor; float4 _FillCentre;
                 float _Fill; float _WobbleX; float _WobbleZ; float _Refraction; float _Smoothness;
+                float _NeutralLight; float _MinLight;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -100,9 +103,15 @@ Shader "Perfume/Liquid"
                 float3 n = front ? normalize(i.normalWS) : normalize(float3(_WobbleX, 1.0, _WobbleZ));
                 Light sun = GetMainLight();
                 float facing = saturate(dot(n, viewDir));
+                // The product is never recoloured by a tone: the light keeps its brightness, loses its hue, and never
+                // falls below _MinLight.
                 float3 lit = SampleSH(n) + sun.color * (0.45 + 0.55 * saturate(dot(n, sun.direction)));
+                lit = lerp(lit, Luminance(lit).xxx, _NeutralLight);
+                float lum = Luminance(lit);
+                lit = (lum > 0.001 ? lit / lum : float3(1, 1, 1)) * max(lum, _MinLight);
+                float3 sunNeutral = lerp(sun.color, Luminance(sun.color).xxx, _NeutralLight);
                 float shininess = exp2(10.0 * _Smoothness + 1.0);
-                float3 highlight = sun.color * pow(saturate(dot(n, normalize(sun.direction + viewDir))), shininess) * _Smoothness * 0.6;
+                float3 highlight = sunNeutral * pow(saturate(dot(n, normalize(sun.direction + viewDir))), shininess) * _Smoothness * 0.6;
 
                 float4 look = front ? _Color : _SurfaceColor;
                 // A thin bright line just under the surface, where it meets the glass.

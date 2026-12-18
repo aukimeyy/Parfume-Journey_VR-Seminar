@@ -167,9 +167,13 @@ public static partial class PerfumeSetup
         var rockMesh = SaveMesh(Blob("ReturnRock", new Vector3(0.5f, 1.15f, 0.42f), 3, 0.12f, k_SocketBase.y));
         var rock = Part("Return Rock", root.transform, rockMesh, rockMat, new Vector3(k_SocketBase.x, 0f, k_SocketBase.z));
         rock.AddComponent<MeshCollider>().sharedMesh = rockMesh;
-        var ringMat = DissolveMaterial("M_World_ReturnRing", Hex("#FFE8C8"), 0.3f, GroupWorld, emission: new Color(1.3f, 1.05f, 0.75f));
-        var ringMesh = SaveMesh(Lathe("ReturnRing", new[] { new Vector2(0.04f, 0f), new Vector2(0.052f, 0f) }, 40, false, outward: true, facesUp: true));
-        Part("Glow Ring", rock.transform, ringMesh, ringMat, new Vector3(0f, k_SocketBase.y + 0.0015f, 0f), isStatic: false);
+        // Phase 4: an engraved circle in the stone instead of a bright marker; it glows softly only while the bottle or
+        // the test paper is held near it (WorldRig drives _Glow). The groove is drawn by Perfume/RingGlow on a quad.
+        var ringMat = new Material(Shader.Find("Perfume/RingGlow"));
+        ringMat.SetFloat("_Group", GroupWorld);
+        ringMat = SaveAsset(ringMat, $"{k_Materials}/M_World_ReturnRing.mat");
+        var ringMesh = SaveMesh(RingQuad("ReturnRing", 0.046f / 0.8f));
+        Part("Glow Ring", rock.transform, ringMesh, ringMat, new Vector3(0f, k_SocketBase.y + 0.001f, 0f), isStatic: false);
 
         // Particles and sound.
         var dot = ParticleMaterial("M_Particle_Dot", SoftDot());
@@ -260,6 +264,18 @@ public static partial class PerfumeSetup
         var testPaper = strip.AddComponent<TestPaper>();
         Set(testPaper, "m_Renderer", renderer);
         Set(testPaper, "m_HalfLength", length * 0.5f);
+    }
+
+    /// <summary>A flat square facing up, <paramref name="half"/> metres from its centre to each side, UV 0..1.</summary>
+    static Mesh RingQuad(string name, float half)
+    {
+        var mesh = new Mesh { name = name };
+        mesh.SetVertices(new[] { new Vector3(-half, 0f, -half), new Vector3(half, 0f, -half), new Vector3(-half, 0f, half), new Vector3(half, 0f, half) });
+        mesh.SetNormals(Enumerable.Repeat(Vector3.up, 4).ToArray());
+        mesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
+        mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
+        mesh.RecalculateBounds();
+        return mesh;
     }
 
     static Transform Shadow(Transform parent, Vector3 worldPosition, float size, Material material, string name = "Blob Shadow")
