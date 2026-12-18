@@ -1,0 +1,338 @@
+{
+  "units": "metres, Unity world space (Y up, +Z ahead, visitor at the origin, eyes at 1.6 m)",
+  "how_to_place": "Matrix4x4.TRS(position, Quaternion.Euler(euler), Vector3.one * scale) applied to the imported model as it stands when dropped into a scene (exported with bake_space_transform, so the import itself adds no turn). position = the model's pivot (centre of its footprint, at its lowest point before turning).",
+  "slab_top_y": 0.935,
+  "tray_top_y": 0.953,
+  "tray": {
+    "model": "StillLife_StoneTray.fbx",
+    "position": [
+      0.445,
+      0.9345,
+      0.945
+    ],
+    "euler": [
+      0,
+      0.0,
+      0
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": 1.0,
+    "height_above_tray_m": 0.0175
+  },
+  "slots": {
+    "S1": {
+      "role": "tallest element, back right of the tray",
+      "tray_local_xz": [
+        0.055,
+        0.03
+      ]
+    },
+    "S2": {
+      "role": "low element, left half of the tray",
+      "tray_local_xz": [
+        -0.075,
+        -0.015
+      ]
+    },
+    "S3": {
+      "role": "low element, front right of the tray",
+      "tray_local_xz": [
+        0.092,
+        -0.064
+      ]
+    }
+  },
+  "tones": {
+    "dawn": [
+      {
+        "model": "StillLife_AmbrettePods.fbx",
+        "position": [
+          0.5,
+          0.9525,
+          0.975
+        ],
+        "euler": [
+          0,
+          27.15,
+          0
+        ],
+        "quaternion": [
+          0.0,
+          0.234715,
+          0.0,
+          0.972064
+        ],
+        "scale": 1.0,
+        "height_above_tray_m": 0.0811,
+        "slot": "S1"
+      },
+      {
+        "model": "StillLife_NaseberryHalf_A.fbx",
+        "position": [
+          0.37,
+          0.9525,
+          0.93
+        ],
+        "euler": [
+          0,
+          46.7,
+          0
+        ],
+        "quaternion": [
+          0.0,
+          0.396308,
+          0.0,
+          0.918118
+        ],
+        "scale": 1.0,
+        "height_above_tray_m": 0.0308,
+        "slot": "S2"
+      },
+      {
+        "model": "StillLife_NaseberryHalf_B.fbx",
+        "position": [
+          0.537,
+          0.9582,
+          0.881
+        ],
+        "euler": [
+          -38,
+          21.36,
+          0
+        ],
+        "quaternion": [
+          -0.319927,
+          0.175257,
+          0.060346,
+          0.929134
+        ],
+        "scale": 1.0,
+        "height_above_tray_m": 0.047,
+        "slot": "S3"
+      }
+    ],
+    "midday": [
+      {
+        "model": "StillLife_Magnolia.fbx",
+        "position": [
+          0.5,
+          0.9512,
+          0.975
+        ],
+        "euler": [
+          -5,
+          27.15,
+          0
+        ],
+        "quaternion": [
+          -0.042401,
+          0.234492,
+          0.010238,
+          0.971139
+        ],
+        "scale": 1.0,
+        "height_above_tray_m": 0.0606,
+        "slot": "S1"
+      },
+      {
+        "model": "StillLife_Sandalwood.fbx",
+        "position": [
+          0.37,
+          0.9525,
+          0.93
+        ],
+        "euler": [
+          0,
+          83.7,
+          0
+        ],
+        "quaternion": [
+          0.0,
+          0.667151,
+          0.0,
+          0.744923
+        ],
+        "scale": 1.0,
+        "height_above_tray_m": 0.0321,
+        "slot": "S2"
+      },
+      {
+        "model": "StillLife_Violets.fbx",
+        "position": [
+          0.537,
+          0.9525,
+          0.881
+        ],
+        "euler": [
+          0,
+          191.36,
+          0
+        ],
+        "quaternion": [
+          -0.0,
+          -0.995087,
+          -0.0,
+          0.099005
+        ],
+        "scale": 1.0,
+        "height_above_tray_m": 0.0244,
+        "slot": "S3"
+      }
+    ],
+    "sunset": [
+      {
+        "model": "StillLife_Vetiver.fbx",
+        "position": [
+          0.5,
+          0.9525,
+          0.975
+        ],
+        "euler": [
+          0,
+          27.15,
+          0
+        ],
+        "quaternion": [
+          0.0,
+          0.234715,
+          0.0,
+          0.972064
+        ],
+        "scale": 1.0,
+        "height_above_tray_m": 0.171,
+        "slot": "S1"
+      },
+      {
+        "model": "StillLife_CedarBranch.fbx",
+        "position": [
+          0.374,
+          0.9525,
+          0.934
+        ],
+        "euler": [
+          0,
+          73.82,
+          0
+        ],
+        "quaternion": [
+          0.0,
+          0.600578,
+          0.0,
+          0.799566
+        ],
+        "scale": 1.0,
+        "height_above_tray_m": 0.0219,
+        "slot": "S2"
+      },
+      {
+        "model": "StillLife_MuskDish.fbx",
+        "position": [
+          0.537,
+          0.9525,
+          0.881
+        ],
+        "euler": [
+          0,
+          31.36,
+          0
+        ],
+        "quaternion": [
+          0.0,
+          0.270296,
+          0.0,
+          0.962777
+        ],
+        "scale": 1.0,
+        "height_above_tray_m": 0.024,
+        "slot": "S3"
+      }
+    ]
+  },
+  "checks": {
+    "dawn": {
+      "x_range": [
+        0.2844,
+        0.6056
+      ],
+      "z_range": [
+        0.8298,
+        1.0602
+      ],
+      "inside_lead_box_x0.14-0.62_z0.78-1.10": true,
+      "min_horizontal_distance_to_bottle_spot_m": 0.2884,
+      "min_distance_to_test_paper_strip_m": 0.1769,
+      "min_angle_from_eye_to_bottle_line_deg": 13.59,
+      "clear_of_return_rock": true,
+      "inside_slab_top_with_noise_margin": true,
+      "anything_on_left_half": false,
+      "tallest_item_height_above_slab_m": 0.0991,
+      "highest_point_y": 1.0341,
+      "closest_gap_between_items_m": {
+        "AmbrettePods-NaseberryHalf_A": 0.0458,
+        "AmbrettePods-NaseberryHalf_B": 0.0513,
+        "NaseberryHalf_A-NaseberryHalf_B": 0.1111
+      },
+      "passes": true
+    },
+    "midday": {
+      "x_range": [
+        0.2844,
+        0.6056
+      ],
+      "z_range": [
+        0.8184,
+        1.0602
+      ],
+      "inside_lead_box_x0.14-0.62_z0.78-1.10": true,
+      "min_horizontal_distance_to_bottle_spot_m": 0.2884,
+      "min_distance_to_test_paper_strip_m": 0.1769,
+      "min_angle_from_eye_to_bottle_line_deg": 13.59,
+      "clear_of_return_rock": true,
+      "inside_slab_top_with_noise_margin": true,
+      "anything_on_left_half": false,
+      "tallest_item_height_above_slab_m": 0.0786,
+      "highest_point_y": 1.0136,
+      "closest_gap_between_items_m": {
+        "Magnolia-Sandalwood": 0.0317,
+        "Magnolia-Violets": 0.005,
+        "Sandalwood-Violets": 0.0666
+      },
+      "passes": true
+    },
+    "sunset": {
+      "x_range": [
+        0.2844,
+        0.6056
+      ],
+      "z_range": [
+        0.8056,
+        1.0639
+      ],
+      "inside_lead_box_x0.14-0.62_z0.78-1.10": true,
+      "min_horizontal_distance_to_bottle_spot_m": 0.2884,
+      "min_distance_to_test_paper_strip_m": 0.1767,
+      "min_angle_from_eye_to_bottle_line_deg": 13.59,
+      "clear_of_return_rock": true,
+      "inside_slab_top_with_noise_margin": true,
+      "anything_on_left_half": false,
+      "tallest_item_height_above_slab_m": 0.189,
+      "highest_point_y": 1.124,
+      "closest_gap_between_items_m": {
+        "Vetiver-CedarBranch": 0.0108,
+        "Vetiver-MuskDish": 0.0045,
+        "CedarBranch-MuskDish": 0.0542
+      },
+      "passes": true
+    }
+  },
+  "textures": {
+    "albedo": "T_StillLife_Albedo.png (sRGB)",
+    "normal": "T_StillLife_Normal.png (OpenGL, green up; import as Normal map)",
+    "mask": "T_StillLife_Mask.png (linear: R = glow strength 0..1, only the musk dish and its musk; G = occlusion; B = smoothness)"
+  }
+}

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Perfume;
 using UnityEditor;
@@ -335,25 +336,6 @@ public static partial class PerfumeSetup
             m_Triangles.AddRange(shape.triangles.Select(t => t + start));
         }
 
-        /// <summary>One submesh of a model, in one palette colour.</summary>
-        public void AddPart(Mesh shape, int sub, Matrix4x4 place, int colour)
-        {
-            var triangles = shape.GetTriangles(sub);
-            var vertices = shape.vertices;
-            var normals = shape.normals;
-            var turn = place.inverse.transpose;
-            var index = new Dictionary<int, int>();
-            foreach (var v in triangles.Distinct())
-            {
-                index[v] = m_Vertices.Count;
-                m_Vertices.Add(place.MultiplyPoint3x4(vertices[v]));
-                m_Normals.Add(turn.MultiplyVector(normals[v]).normalized);
-                m_Uvs.Add(PaletteUv(colour));
-            }
-
-            m_Triangles.AddRange(triangles.Select(t => index[t]));
-        }
-
         /// <summary>A textured model with its own UVs and tangents (for the normal map).</summary>
         public void AddTextured(Mesh shape, Matrix4x4 place)
         {
@@ -682,101 +664,52 @@ public static partial class PerfumeSetup
         return mesh;
     }
 
-    // The still life's colours: one per material slot of the ingredient models (4 x 4 palette).
-    static readonly string[] s_StillPalette =
-    {
-        "#7A6248", "#5B4A36", "#7A5A3C", "#A8642C", // ambrette pod, stem and scar, naseberry skin, naseberry flesh
-        "#E8D2A8", "#121110", "#F3EEE4", "#E2B9B9", // naseberry centre, seed, magnolia petal, magnolia blush
-        "#55613F", "#B8925A", "#6B4C9A", "#6E4B34", // leaf, cone and stamen, violet petal, bark
-        "#C49A6C", "#B98A5E", "#9C8460", "#DCE6EE", // cut wood, sandalwood, vetiver root, dew
-    };
+    const string k_StillLife = Root + "/Models/MojaveStillLife";
 
-    static int StillColour(string slot) => slot switch
+    [System.Serializable]
+    class StillLifeItem
     {
-        "Ambrette_Pod" => 0,
-        "Ambrette_Stem" or "Nesberry_Scar" => 1,
-        "Nesberry_Skin" => 2,
-        "Nesberry_Flesh" => 3,
-        "Nesberry_Centre" => 4,
-        "Nesberry_Seed" => 5,
-        "Magnolia_Petal" => 6,
-        "Magnolia_Blush" => 7,
-        "Magnolia_Leaf" or "Violet_Leaf" or "Violet_Stem" => 8,
-        "Magnolia_Cone" or "Magnolia_Stamen" or "Violet_Throat" or "Violet_Thread" => 9,
-        "Violet_Petal" => 10,
-        "Magnolia_Branch" or "Cedar_Bark" => 11,
-        "Cedar_End" or "Cedar_Side" or "Sandal_End" => 12,
-        "Sandal_Wood" => 13,
-        _ => throw new System.ArgumentException($"No still-life colour for the material slot '{slot}'."),
-    };
+        public string model;
+        public float[] position;
+        public float[] quaternion;
+        public float scale = 1f;
+    }
 
-    /// <summary>An ingredient model (or one part of it), each material slot in its palette colour.</summary>
-    static void AddModel(Pile pile, string path, Matrix4x4 place, string part = null)
+    [System.Serializable]
+    class StillLifeTones
     {
-        var root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-        foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
-        {
-            if (part != null && filter.name != part)
-                continue;
-            var slots = filter.GetComponent<MeshRenderer>().sharedMaterials;
-            // As the model stands when dropped into a scene: with the import's own turn and scale.
-            var model = filter.transform.localToWorldMatrix;
-            for (var sub = 0; sub < filter.sharedMesh.subMeshCount; sub++)
-                pile.AddPart(filter.sharedMesh, sub, place * model, StillColour(slots[sub].name.Split('.')[0]));
-            var size = Vector3.Scale(filter.sharedMesh.bounds.size, filter.transform.lossyScale);
-            Debug.Log($"[Perfume] still life {System.IO.Path.GetFileNameWithoutExtension(path)}/{filter.name}: {size.x:0.000} x {size.y:0.000} x {size.z:0.000} m before scaling");
-        }
+        public StillLifeItem[] dawn, midday, sunset;
+    }
+
+    [System.Serializable]
+    class StillLifeLayout
+    {
+        public StillLifeItem tray;
+        public StillLifeTones tones;
     }
 
     /// <summary>
-    /// What lies on the slab during one tone, at real size: the notes of the perfume at that time of day.
-    /// Dawn: ambrette pods, two halved naseberries, dew. Midday: an open magnolia, a piece of sandalwood, violets.
-    /// Sunset: a cedar branch and wood, vetiver roots (the glowing musk dish is added on its own).
+    /// What lies on the slab during one tone, at real size, on a basalt tray right of the bottle (the same tray and
+    /// places in every tone; layout by blender-product in stilllife_layout.json). Dawn: ambrette pods, two halved
+    /// naseberries. Midday: an open magnolia, split sandalwood, violets. Sunset: vetiver roots, a cedar branch, the musk
+    /// dish.
     /// </summary>
-    static void AddStillLife(Pile pile, Shapes shapes, int tone)
+    static Mesh StillLifeMesh(int tone)
     {
-        var rng = new System.Random(77 + tone);
-        float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-        // On the slab, left and right of the bottle, in easy view and clear of the line from eye to bottle.
-        Vector3 At(float x, float z, float lift = 0f) => new Vector3(x, 0.937f + lift, k_SocketBase.z + z);
-        Matrix4x4 Put(Vector3 at, float yaw, float scale, float roll = 0f, float pitch = 0f) => Matrix4x4.TRS(at, Quaternion.Euler(pitch, yaw, roll), Vector3.one * scale);
-        var ingredients = k_ModelIngredients;
-        switch (tone)
+        var layout = JsonUtility.FromJson<StillLifeLayout>(File.ReadAllText($"{k_StillLife}/stilllife_layout.json"));
+        var items = new[] { layout.tones.dawn, layout.tones.midday, layout.tones.sunset }[tone];
+        var pile = new Pile();
+        foreach (var item in items.Prepend(layout.tray))
         {
-            case 0:
-                AddModel(pile, $"{k_ModelWorld}/World_AmbrettePods.fbx", Put(At(-0.55f, -0.06f, 0.04f), 12f, 0.62f, -90f));
-                AddModel(pile, $"{ingredients}/Ingredient_Nesberry.fbx", Put(At(0.27f, -0.02f), -20f, 1f), "Nesberry_Half");
-                AddModel(pile, $"{ingredients}/Ingredient_Nesberry.fbx", Put(At(0.4f, -0.09f), 145f, 0.95f), "Nesberry_Half");
-                AddModel(pile, $"{ingredients}/Ingredient_Nesberry.fbx", Put(At(0.48f, 0.06f), 60f, 1f), "Nesberry_Whole");
-                for (var i = 0; i < 14; i++)
-                {
-                    var size = R(0.005f, 0.011f);
-                    // The right-hand berries stay behind the test paper's rest (x 0.3, z -0.19).
-                    pile.Add(shapes.Round, Place(At(i < 7 ? R(-0.5f, -0.2f) : R(0.2f, 0.52f), i < 7 ? R(-0.16f, 0.12f) : R(-0.1f, 0.12f), -0.001f), Quaternion.identity, new Vector3(size, size * 0.55f, size)), 15);
-                }
-
-                break;
-            case 1:
-                AddModel(pile, $"{ingredients}/Ingredient_Magnolia.fbx", Put(At(-0.38f, -0.06f), 30f, 1.3f));
-                AddModel(pile, $"{k_ModelWorld}/World_SandalwoodLog.fbx", Put(At(0.33f, 0.07f), -12f, 0.25f));
-                AddModel(pile, $"{k_ModelWorld}/World_VioletCluster.fbx", Put(At(0.43f, -0.11f), 70f, 1.2f));
-                AddModel(pile, $"{k_ModelWorld}/World_VioletCluster.fbx", Put(At(-0.2f, 0.1f), -40f, 1f));
-                break;
-            default:
-                AddModel(pile, $"{ingredients}/Ingredient_Cedar.fbx", Put(At(-0.3f, 0.08f), 25f, 1f));
-                // A cedar branch: a twig with small sprays of scale leaves.
-                pile.Add(shapes.Stem, Place(At(-0.56f, -0.1f, 0.012f), Quaternion.Euler(0f, -14f, -90f), new Vector3(0.016f, 0.3f, 0.016f)), 11);
-                for (var i = 0; i < 26; i++)
-                {
-                    var along = R(0.02f, 0.29f);
-                    var side = (i % 2 == 0 ? 1f : -1f) * R(0.012f, 0.04f);
-                    pile.Add(shapes.Small, Place(At(-0.56f + along * Mathf.Cos(14f * Mathf.Deg2Rad), -0.1f + along * Mathf.Sin(14f * Mathf.Deg2Rad) + side, 0.008f), Quaternion.Euler(R(-10f, 10f), R(0f, 360f), 0f), new Vector3(R(0.03f, 0.05f), 0.01f, R(0.008f, 0.014f))), 8);
-                }
-                // Vetiver roots: a loose bundle of thin, pale roots.
-                for (var i = 0; i < 18; i++)
-                    pile.Add(shapes.Stem, Place(At(0.43f + R(-0.02f, 0.02f), -0.08f + R(-0.025f, 0.025f), 0.006f), Quaternion.Euler(R(-12f, 12f), R(-25f, 25f), 90f + R(-8f, 8f)), new Vector3(0.0045f, R(0.13f, 0.2f), 0.0045f)), 14);
-                break;
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{item.model}");
+            var place = Matrix4x4.TRS(new Vector3(item.position[0], item.position[1], item.position[2]),
+                new Quaternion(item.quaternion[0], item.quaternion[1], item.quaternion[2], item.quaternion[3]), Vector3.one * item.scale);
+            // As the model stands when dropped into a scene: with the import's own turn and scale.
+            foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
+                pile.AddTextured(filter.sharedMesh, place * filter.transform.localToWorldMatrix);
         }
+
+        return pile.ToMesh($"Mojave_StillLife_{tone}");
     }
 
     // ------------------------------------------------------------------ Building and baking
@@ -867,7 +800,6 @@ public static partial class PerfumeSetup
         root.Find("Sky").GetComponent<MeshRenderer>().sharedMaterial = PhotoSky();
         var suns = SunDirections(AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath).worldLayers);
         var palette = SaveTexture("T_Mojave_Palette", 64, (u, v) => Hex(s_Palette[(int)(v * 4f) * 4 + (int)(u * 4f)]));
-        var stillPalette = SaveTexture("T_Mojave_StillPalette", 64, (u, v) => Hex(s_StillPalette[(int)(v * 4f) * 4 + (int)(u * 4f)]));
         var props = new GameObject("Landscape").transform;
         props.SetParent(root, false);
 
@@ -910,12 +842,7 @@ public static partial class PerfumeSetup
         slabMesh.name = "Mojave_Slab";
         var mountains = MojaveMountains();
         var ground = MojaveGround();
-        var still = Enumerable.Range(0, 3).Select(tone =>
-        {
-            var pile = new Pile();
-            AddStillLife(pile, shapes, tone);
-            return pile.ToMesh($"Mojave_StillLife_{tone}");
-        }).ToArray();
+        var still = Enumerable.Range(0, 3).Select(StillLifeMesh).ToArray();
 
         // Everything blocks light while baking, with colliders that are thrown away afterwards.
         var blockers = new GameObject("Blockers (baking only)").transform;
@@ -980,22 +907,26 @@ public static partial class PerfumeSetup
         var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse"), normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true));
         Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = slabMesh;
 
+        // The still life (Phase 4, blender-product): real-scale models on a basalt tray, one shared atlas. Petals and
+        // leaves are single sheets, so both sides are drawn. At sunset the musk glows softly where the mask says.
+        var stillAlbedo = MojaveTexture("T_StillLife_Albedo", size: 2048);
+        var stillNormal = MojaveTexture("T_StillLife_Normal", normal: true, size: 2048);
+        var stillMask = MojaveTexture("T_StillLife_Mask", colour: false, size: 2048);
         for (var tone = 0; tone < 3; tone++)
         {
-            // Petals and leaves are single sheets: draw both sides.
-            var material = DesertMaterial($"M_Mojave_StillLife_{tone}", GroupOnlyTop + tone, stillPalette);
+            var material = DesertMaterial($"M_Mojave_StillLife_{tone}", GroupOnlyTop + tone, stillAlbedo, normals: stillNormal,
+                emission: tone == 2 ? new Color(1.25f, 0.68f, 0.3f) : (Color?)null);
             material.SetFloat("_Cull", 0f);
+            if (tone == 2)
+            {
+                material.SetTexture("_EmissionMask", stillMask);
+                material.SetFloat("_UseEmissionMask", 1f);
+                material.EnableKeyword("_EMISSIONMASK");
+            }
+
             EditorUtility.SetDirty(material);
             Part("Still Life", groups[tone], SaveMesh(still[tone]), material, Vector3.zero, isStatic: false);
         }
-
-        // Musk: a small dish with a warm glow, at sunset only.
-        var glow = DesertMaterial("M_Mojave_DishGlow", GroupOnlyTop + 2, palette, emission: new Color(1.5f, 0.75f, 0.25f));
-        var dish = new Pile();
-        dish.Add(Lathe("Dish", new[] { new Vector2(0f, 0.006f), new Vector2(0.032f, 0.008f), new Vector2(0.045f, 0.028f) }, 24, false, outward: false, facesUp: true), Matrix4x4.Translate(new Vector3(0.27f, 0.937f, k_SocketBase.z - 0.02f)), 11);
-        var dishMesh = dish.ToMesh("Mojave_Dish");
-        dishMesh.colors = Enumerable.Repeat(Color.white, dishMesh.vertexCount).ToArray();
-        Part("Musk Dish", groups[2], SaveMesh(dishMesh), glow, Vector3.zero, isStatic: false);
 
         Note("Mojave world", "set", $"{layout.Count} places: " + string.Join(", ", layout.GroupBy(s => s.Kind).Select(g => $"{g.Count()} {g.Key}")));
     }

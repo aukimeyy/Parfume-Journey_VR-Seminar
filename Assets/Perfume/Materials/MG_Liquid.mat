@@ -8,13 +8,13 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: MG_Liquid
-  m_Shader: {fileID: 4800000, guid: e152c64085c7c4f639874b6462a80604, type: 3}
+  m_Shader: {fileID: 4800000, guid: d4694c294644b4a6cadf450df5af0f46, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
+  m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: 3000
   stringTagMap: {}
@@ -22,19 +22,18 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs:
-    - _BaseMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
+    m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _ClosedScale: 0.18
-    - _Group: 9
-    - _NoiseScale: 9
-    - _Translucency: 0.2
-    - _UseBloom: 0
+    - _Fill: 0.019753445
+    - _Refraction: 0.06
+    - _Smoothness: 0.9
+    - _WobbleX: 0
+    - _WobbleZ: 0
     m_Colors:
-    - _BaseColor: {r: 0.9529412, g: 0.9372549, b: 0.8392157, a: 0.25}
+    - _Color: {r: 0.96999997, g: 0.94, b: 0.8, a: 0.14}
+    - _EdgeColor: {r: 1, g: 0.97999996, b: 0.92, a: 0.45}
+    - _FillCentre: {r: 0, g: 0.030553443, b: 0, a: 0}
+    - _SurfaceColor: {r: 1, g: 0.96999997, b: 0.88, a: 0.32}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

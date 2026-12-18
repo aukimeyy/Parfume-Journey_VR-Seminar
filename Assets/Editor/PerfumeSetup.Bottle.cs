@@ -153,10 +153,15 @@ public static partial class PerfumeSetup
     /// <summary>The glass of every bottle. <c>BottleVisibilityTests</c> checks that it never disappears.</summary>
     static Material GlassMaterial()
     {
-        var glass = new Material(Shader.Find("Perfume/Glass"));
-        glass.SetColor("_Tint", new Color(0.62f, 0.66f, 0.55f, 0.2f));
-        glass.SetColor("_EdgeTint", new Color(0.2f, 0.25f, 0.18f, 0.55f));
-        glass.SetTexture("_ReflCube", ReflectionCube());
+        // Phase 4: clear glass with Fresnel reflections, a thick base and a rim glow from the sun (Perfume/BottleGlass).
+        // Until each tone has its own baked reflection, all three tones reflect the studio cube.
+        var glass = new Material(Shader.Find("Perfume/BottleGlass"));
+        var cube = ReflectionCube();
+        glass.SetTexture("_CubeDawn", cube);
+        glass.SetTexture("_CubeMidday", cube);
+        glass.SetTexture("_CubeSunset", cube);
+        glass.SetFloat("_ToneCubes", 1f);
+        glass.EnableKeyword("_TONE_CUBES");
         glass.renderQueue = 3010;
         return SaveAsset(glass, $"{k_Materials}/MG_Glass.mat");
     }
@@ -178,7 +183,14 @@ public static partial class PerfumeSetup
             modelGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
         var glass = GlassMaterial();
-        var liquid = PetalMaterial("MG_Liquid", new Color(0xF3 / 255f, 0xEF / 255f, 0xD6 / 255f, 0.25f), GroupNever, null, 0.2f, queueOffset: 0);
+        // The liquid stays level when the bottle tilts (Perfume/Liquid): the plane through its centre, at its upright top.
+        var liquidMesh = Part("Liquid").GetComponent<MeshFilter>().sharedMesh.bounds;
+        var liquid = SaveAsset(new Material(Shader.Find("Perfume/Liquid")) { renderQueue = 3000 }, $"{k_Materials}/MG_Liquid.mat");
+        liquid.SetVector("_FillCentre", liquidMesh.center);
+        liquid.SetFloat("_Fill", liquidMesh.extents.y - 0.0005f);
+        // Below the wall thickness over the inner radius (2 mm / 28 mm), or the widened liquid pokes through the glass.
+        liquid.SetFloat("_Refraction", 0.06f);
+        EditorUtility.SetDirty(liquid);
         var cap = DissolveMaterial("MG_Cap", new Color(0.039f, 0.039f, 0.039f), 0.95f, GroupNever, specular: 1f, reflectivity: 0.35f);
         var metal = DissolveMaterial("MG_Metal", new Color(0.35f, 0.36f, 0.37f), 0.85f, GroupNever, specular: 0.9f, reflectivity: 0.95f);
         var labelMat = DissolveMaterial("MG_Label", Color.white, 0.1f, GroupNever, map: AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Models/MojaveGhost/MG_Label.png"),
@@ -187,6 +199,10 @@ public static partial class PerfumeSetup
         labelMat.SetFloat("_NeutralLight", 1f);
         EditorUtility.SetDirty(labelMat);
 
+        // The solid base: 10 mm of glass above the bottom of the glass mesh (blender-product, 100 ml model).
+        glass.SetFloat("_BaseBottom", Part("GlassBody").GetComponent<MeshFilter>().sharedMesh.bounds.min.y);
+        glass.SetFloat("_BaseThickness", 0.010f);
+        EditorUtility.SetDirty(glass);
         Part("GlassBody").GetComponent<Renderer>().sharedMaterial = glass;
         Part("Liquid").GetComponent<Renderer>().sharedMaterial = liquid;
         Part("Collar").GetComponent<Renderer>().sharedMaterial = metal;

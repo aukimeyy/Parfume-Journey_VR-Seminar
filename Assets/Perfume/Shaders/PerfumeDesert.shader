@@ -20,6 +20,8 @@ Shader "Perfume/Desert"
         _Group ("Dissolve Group (1 world, 5-7 only at dawn, midday, sunset)", Float) = 1
         _NoiseScale ("Dissolve Noise Scale", Float) = 7
         [HDR] _EmissionColor ("Emission", Color) = (0,0,0,1)
+        [Toggle(_EMISSIONMASK)] _UseEmissionMask ("Emission only where the mask's red channel is", Float) = 0
+        [NoScaleOffset] _EmissionMask ("Emission mask (R: strength)", 2D) = "white" {}
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
         [Toggle(_ALPHATEST)] _AlphaTest ("Cut-out plant photo (alpha)", Float) = 0
         [Toggle(_WIND)] _UseWind ("Sway in the wind (second UV x = how much)", Float) = 0
@@ -44,6 +46,7 @@ Shader "Perfume/Desert"
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _ALPHATEST
             #pragma shader_feature_local _WIND
+            #pragma shader_feature_local_fragment _EMISSIONMASK
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "PerfumeCommon.hlsl"
@@ -54,6 +57,7 @@ Shader "Perfume/Desert"
             TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
             TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap);
+            TEXTURE2D(_EmissionMask); SAMPLER(sampler_EmissionMask);
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; float2 uv : TEXCOORD0; float2 mix : TEXCOORD1; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings
             {
@@ -134,7 +138,12 @@ Shader "Perfume/Desert"
                 float direct = saturate(dot(n, sun.direction)) * dot(baked.rgb, PerfumeToneWeights());
                 // Sky light from above, and a little sunlight thrown back up by the ground.
                 float3 ambient = SampleSH(n) * (0.8 + 0.3 * n.y) + sun.color * float3(0.14, 0.11, 0.08) * (0.5 - 0.5 * n.y);
-                float3 color = albedo * (sun.color * direct + ambient * baked.a) + _EmissionColor.rgb;
+                float3 emission = _EmissionColor.rgb;
+                #if defined(_EMISSIONMASK)
+                // A soft glow gradient painted into the mask (the musk in its dish), not a flat glowing surface.
+                emission *= SAMPLE_TEXTURE2D(_EmissionMask, sampler_EmissionMask, i.uv).r;
+                #endif
+                float3 color = albedo * (sun.color * direct + ambient * baked.a) + emission;
                 color = MixFog(color, i.fog);
                 return half4(PerfumeHaze(color, _Group), alpha);
             }
