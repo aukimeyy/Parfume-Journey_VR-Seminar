@@ -151,6 +151,7 @@ public static partial class PerfumeSetup
 
         ConfigureLocomotion(origin);
         ConfigureHaptics(origin);
+        ConfigureHands(origin);
         EditorUtility.SetDirty(origin);
         return origin;
     }
@@ -186,6 +187,38 @@ public static partial class PerfumeSetup
 
         var kept = origin.GetComponentsInChildren<LocomotionProvider>(true).Where(p => p.enabled).Select(p => p.GetType().Name).Distinct();
         Note("Locomotion", "set", "enabled: " + string.Join(", ", kept) + "; snap turn 45 degrees");
+    }
+
+    /// <summary>
+    /// Both tracked hands: our own calm, slightly translucent material (the sample's files stay untouched) and a
+    /// <see cref="TrackedHand"/> on the hand's root, which fades the hand while it holds something and reports
+    /// lost tracking to the held object.
+    /// </summary>
+    static void ConfigureHands(XROrigin origin)
+    {
+        var material = new Material(Shader.Find("Perfume/Hand"));
+        material.renderQueue = 3020;
+        material = SaveAsset(material, $"{k_Materials}/M_Hand.mat");
+        var modality = origin.GetComponentInChildren<XRInputModalityManager>(true);
+        foreach (var hand in modality == null ? new GameObject[0] : new[] { modality.leftHand, modality.rightHand })
+        {
+            if (hand == null)
+                continue;
+            var tracking = hand.GetComponentInChildren<UnityEngine.XR.Hands.XRHandTrackingEvents>(true);
+            var skins = hand.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach (var skin in skins)
+            {
+                skin.sharedMaterials = new[] { material };
+                skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                EditorUtility.SetDirty(skin);
+            }
+
+            var tracked = hand.GetComponent<TrackedHand>() ?? hand.AddComponent<TrackedHand>();
+            Set(tracked, "m_Tracking", tracking);
+            Set(tracked, "m_Renderers", skins.Cast<Object>());
+            var interactors = hand.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Interactors.IXRInteractor>(true).Length;
+            Note($"Hand '{hand.name}'", "set", $"{skins.Length} skinned mesh(es) with M_Hand, tracking events {(tracking != null ? "found" : "MISSING")}, {interactors} interactor(s) below it");
+        }
     }
 
     /// <summary>Controllers only; tracked hands have no haptics.</summary>

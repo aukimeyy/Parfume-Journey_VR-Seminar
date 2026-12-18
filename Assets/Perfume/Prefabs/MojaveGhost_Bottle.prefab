@@ -5939,7 +5939,7 @@ MonoBehaviour:
   m_ParentInteractableObject: {fileID: 0}
   m_AttachTransform: {fileID: 1790622810650324432}
   m_SecondaryAttachTransform: {fileID: 0}
-  m_UseDynamicAttach: 0
+  m_UseDynamicAttach: 1
   m_MatchAttachPosition: 1
   m_MatchAttachRotation: 1
   m_SnapToColliderVolume: 1
@@ -5952,7 +5952,7 @@ MonoBehaviour:
   m_AngularVelocityDamping: 1
   m_AngularVelocityScale: 1
   m_TrackPosition: 1
-  m_SmoothPosition: 1
+  m_SmoothPosition: 0
   m_SmoothPositionAmount: 8
   m_TightenPosition: 0.1
   m_TrackRotation: 1
@@ -6102,7 +6102,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Perfume.Runtime::Perfume.PerfumeBottle
   m_Profile: {fileID: 0}
-  m_Session: {fileID: 0}
   m_HomeSocket: {fileID: 0}
   m_Cap: {fileID: 3941522368306393835}
   m_SprayRequiresCapOff: 0
@@ -6117,6 +6116,7 @@ MonoBehaviour:
   m_MistParticles: 110
   m_ReturnDelay: 1
   m_ReturnSeconds: 0.9
+  m_LostHandSeconds: 2
 --- !u!1 &8616317481827946080
 GameObject:
   m_ObjectHideFlags: 0

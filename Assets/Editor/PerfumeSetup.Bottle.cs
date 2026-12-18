@@ -213,7 +213,15 @@ public static partial class PerfumeSetup
         var grab = root.AddComponent<XRGrabInteractable>();
         grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
         grab.throwOnDetach = false;
-        grab.smoothPosition = true;
+        // A hand holds the bottle where its fingers touched it (dynamic attach, kept on the glass), not by the
+        // middle of the glass, so the fingers rest on the surface. No smoothing: the bottle must not trail the hand.
+        // Sockets still seat it by the fixed attach point.
+        grab.useDynamicAttach = true;
+        grab.matchAttachPosition = true;
+        grab.matchAttachRotation = true;
+        grab.snapToColliderVolume = true;
+        grab.smoothPosition = false;
+        grab.smoothRotation = false;
         grab.attachTransform = attach;
         grab.interactionLayers = (1 << k_DefaultLayer) | (1 << k_BottleLayer);
         grab.colliders.Clear();

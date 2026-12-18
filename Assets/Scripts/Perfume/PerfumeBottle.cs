@@ -38,11 +38,14 @@ namespace Perfume
         [Header("Return when dropped")]
         [SerializeField] float m_ReturnDelay = 1f;
         [SerializeField] float m_ReturnSeconds = 0.9f;
+        [SerializeField, Tooltip("Seconds a bottle stays still where it was when the holding hand lost tracking, before it floats to its place.")]
+        float m_LostHandSeconds = 2f;
 
         PerfumeSession m_Session;
         XRHoverFilterDelegate m_RiserHover;
         XRSelectFilterDelegate m_RiserSelect;
         XRGrabInteractable m_Grab;
+        TrackedHand m_ReleasingHand;
         Rigidbody m_Body;
         MaterialPropertyBlock m_Block;
         int m_Holds;
@@ -221,6 +224,7 @@ namespace Perfume
             }
 
             CancelReturn();
+            TrackedHand.Of(args.interactorObject)?.SetHolding(true);
             var wasHeld = IsHeld;
             m_Holds++;
             SetGlow(false);
@@ -246,6 +250,8 @@ namespace Perfume
             if (IsSocket(args.interactorObject))
                 return;
 
+            m_ReleasingHand = TrackedHand.Of(args.interactorObject);
+            m_ReleasingHand?.SetHolding(false);
             m_Holds = Mathf.Max(0, m_Holds - 1);
             if (m_Holds > 0)
                 return;
@@ -266,8 +272,29 @@ namespace Perfume
                 yield break;
             if (m_Session != null)
                 m_Session.OnReleased(this);
-            if (!m_Grab.isSelected && (m_AwaySocket != null || m_HomeSocket != null))
-                m_Return = StartCoroutine(ReturnHome(m_ReturnDelay));
+            if (m_Grab.isSelected || (m_AwaySocket == null && m_HomeSocket == null))
+                yield break;
+
+            // The hand vanished rather than let go: keep the bottle where it was for a moment, then float it home.
+            var lost = m_ReleasingHand != null && m_ReleasingHand.LostWithin(0.25f);
+            if (lost)
+                Freeze();
+            else if (m_Body != null)
+                m_Body.isKinematic = false;
+            m_Return = StartCoroutine(ReturnHome(lost ? m_LostHandSeconds : m_ReturnDelay));
+        }
+
+        /// <summary>True while the bottle hangs still after its hand lost tracking.</summary>
+        public bool IsFrozen { get; private set; }
+
+        void Freeze()
+        {
+            IsFrozen = true;
+            if (m_Body == null)
+                return;
+            m_Body.isKinematic = true;
+            m_Body.linearVelocity = Vector3.zero;
+            m_Body.angularVelocity = Vector3.zero;
         }
 
         /// <summary>Waits, then floats the bottle to its socket (the world's rock while away) and seats it there.</summary>
@@ -279,6 +306,7 @@ namespace Perfume
                 if (IsHeld || m_Grab.isSelected)
                 {
                     m_Return = null;
+                    IsFrozen = false;
                     yield break;
                 }
 
@@ -286,6 +314,8 @@ namespace Perfume
                 yield return null;
             }
 
+            // The wait is over: from here on the bottle floats, it no longer hangs still.
+            IsFrozen = false;
             var socket = m_AwaySocket != null ? m_AwaySocket : m_HomeSocket;
             var target = socket.attachTransform != null ? socket.attachTransform : socket.transform;
             var attach = m_Grab.attachTransform != null ? m_Grab.attachTransform : transform;
@@ -322,6 +352,7 @@ namespace Perfume
                 return;
             StopCoroutine(m_Return);
             m_Return = null;
+            IsFrozen = false;
             if (m_Body != null)
                 m_Body.isKinematic = false;
         }
