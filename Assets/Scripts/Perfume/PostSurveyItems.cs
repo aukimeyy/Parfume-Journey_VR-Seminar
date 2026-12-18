@@ -2,21 +2,23 @@ using System.Collections.Generic;
 
 namespace Perfume
 {
-    /// <summary>One question of the post-survey in the headset: one panel, one answer.</summary>
+    /// <summary>One question of the post-survey in the headset: one table row, one answer.</summary>
     public readonly struct SurveyItem
     {
         /// <summary>Written to the CSV as the object of the answer line, e.g. pi_1.</summary>
         public readonly string Code;
-        /// <summary>Shown above the question, e.g. "Buying perfume online".</summary>
+        /// <summary>Title of the table; items in a row with the same section share one screen.</summary>
         public readonly string Section;
         public readonly string Question;
         /// <summary>The answer buttons, left to right. Their values are FirstValue, FirstValue + 1, ...</summary>
         public readonly string[] Options;
         public readonly int FirstValue;
-        /// <summary>Words under the first and the last button (empty when the buttons carry words).</summary>
+        /// <summary>Words for the first and the last answer (empty when every answer is a word).</summary>
         public readonly string LowLabel, HighLabel;
+        /// <summary>The word for every answer, shown as table headings; null when only the ends have words.</summary>
+        public readonly string[] Headings;
 
-        public SurveyItem(string code, string section, string question, string[] options, int firstValue, string low, string high)
+        public SurveyItem(string code, string section, string question, string[] options, int firstValue, string low, string high, string[] headings = null)
         {
             Code = code;
             Section = section;
@@ -25,13 +27,14 @@ namespace Perfume
             FirstValue = firstValue;
             LowLabel = low;
             HighLabel = high;
+            Headings = headings;
         }
 
         public int Value(int option) => FirstValue + option;
     }
 
     /// <summary>
-    /// The questions of the post-survey, in the order they are shown. The wording of wtb_* and att_* must stay
+    /// The questions of the post-survey, in the order they are shown, one table per section. The wording of wtb_* and att_* must stay
     /// identical to the pre-survey on the laptop (H1 compares them), and the symptoms identical to the
     /// pre-survey's symptom list. To change a question, change it here and in Qualtrics.
     /// </summary>
@@ -43,13 +46,14 @@ namespace Perfume
         static readonly string[] k_Seven = { "1", "2", "3", "4", "5", "6", "7" };
         static readonly string[] k_Symptom = { "None", "Slight", "Moderate", "Severe" };
 
-        const string k_Disagree = "Strongly disagree";
-        const string k_Agree = "Strongly agree";
-        const string k_Symptoms = "How You Feel Right Now\nPlease indicate whether you currently experience this symptom.";
+        // Same seven words as the pre-survey's agreement tables in Qualtrics.
+        static readonly string[] k_AgreeWords = { "Strongly disagree", "Disagree", "Somewhat disagree", "Neither agree nor disagree", "Somewhat agree", "Agree", "Strongly agree" };
 
-        static SurveyItem Agree(string code, string section, string question) => new SurveyItem(code, section, question, k_Seven, 1, k_Disagree, k_Agree);
+        const string k_Symptoms = "How You Feel Right Now\nPlease indicate whether you currently experience each symptom.";
+
+        static SurveyItem Agree(string code, string section, string question) => new SurveyItem(code, section, question, k_Seven, 1, k_AgreeWords[0], k_AgreeWords[6], k_AgreeWords);
         static SurveyItem Seven(string code, string section, string question, string low, string high) => new SurveyItem(code, section, question, k_Seven, 1, low, high);
-        static SurveyItem Symptom(string code, string symptom) => new SurveyItem(code, k_Symptoms, symptom, k_Symptom, 0, "", "");
+        static SurveyItem Symptom(string code, string symptom) => new SurveyItem(code, k_Symptoms, symptom, k_Symptom, 0, "", "", k_Symptom);
 
         public static readonly IReadOnlyList<SurveyItem> All = new[]
         {
@@ -58,7 +62,6 @@ namespace Perfume
             Agree("pi_3", "The perfume you just experienced", "My willingness to buy this perfume is high."),
             Agree("fit", "The perfume and the world", "The environment fits this perfume."),
             Agree("ing_like", "The perfume and the world", "I like the ingredients (notes) of this perfume."),
-            Seven("pleasure", "The perfume and the world", "How do you feel right now?", "Very unpleasant", "Very pleasant"),
             Agree("wtb_1", "Buying perfume online", "I would be willing to buy a perfume online without smelling it in a store first."),
             Agree("wtb_2", "Buying perfume online", "I would feel confident choosing a perfume in an online shop."),
             Agree("wtb_3", "Buying perfume online", "Buying perfume online is a good option for me."),
@@ -79,5 +82,25 @@ namespace Perfume
 
         /// <summary>Most answer buttons any question has; the panel is built with this many.</summary>
         public const int MaxOptions = 7;
+        /// <summary>Most questions on one screen; the panel is built with this many rows.</summary>
+        public const int MaxRows = 5;
+
+        /// <summary>The screens: which items of <see cref="All"/> each one shows.</summary>
+        public static readonly IReadOnlyList<(int First, int Count)> Pages = MakePages();
+
+        static List<(int, int)> MakePages()
+        {
+            var pages = new List<(int, int)>();
+            var first = 0;
+            for (var i = 1; i <= All.Count; i++)
+            {
+                if (i < All.Count && All[i].Section == All[first].Section)
+                    continue;
+                pages.Add((first, i - first));
+                first = i;
+            }
+
+            return pages;
+        }
     }
 }

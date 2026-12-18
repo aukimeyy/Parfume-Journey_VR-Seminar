@@ -9,11 +9,11 @@ namespace Perfume
     /// <summary>
     /// The post-survey in the headset. It opens by itself once the participant leaves the perfume world with
     /// Back and the showroom is showing again; the bottles are hidden from then on, so nobody re-enters a
-    /// world mid-survey. One question per panel (<see cref="PostSurveyItems"/>): no answer is selected when a
-    /// question first appears, and choosing one is the only way forward: it lights up briefly and the next
-    /// question follows by itself. Back returns to the question before, with its answer lit. Every answer is
-    /// written straight to the participant's CSV as event "answer", object = item code, value = the chosen
-    /// number; a question answered again after Back gets another line, and the last line counts.
+    /// world mid-survey. One table per section (<see cref="PostSurveyItems"/>): no answer is selected when a
+    /// table first appears, and Next stays locked until every row is answered; until Next, another click changes
+    /// an answer. Back returns to the table before, with its answers lit. Next writes the answers to the
+    /// participant's CSV, one line each, as event "answer", object = item code, value = the chosen number; an answer changed
+    /// after Back gets another line, and the last line counts.
     /// </summary>
     public class PostSurveyPanel : MonoBehaviour
     {
@@ -32,13 +32,11 @@ namespace Perfume
         [SerializeField] GameObject m_Question;
         [SerializeField] TMP_Text m_Progress;
         [SerializeField] TMP_Text m_Section;
-        [SerializeField] TMP_Text m_QuestionText;
-        [SerializeField] Button[] m_Options;
-        [SerializeField] TMP_Text m_Low;
-        [SerializeField] TMP_Text m_High;
+        [SerializeField] TMP_Text[] m_Headings;
+        [SerializeField] SurveyRow[] m_Rows;
         [SerializeField] TMP_Text m_Hint;
         [SerializeField] Button m_Back;
-        [SerializeField, Tooltip("Seconds the chosen answer stays lit before the next question; clicks are ignored meanwhile.")] float m_AdvanceDelay = 0.5f;
+        [SerializeField] Button m_Next;
 
         [Header("End")]
         [SerializeField] GameObject m_End;
@@ -47,19 +45,21 @@ namespace Perfume
         [Header("Look")]
         [SerializeField] Color m_OptionColor = new Color(0.914f, 0.898f, 0.871f);
         [SerializeField] Color m_ChosenColor = new Color(0.788f, 0.647f, 0.478f);
-        [SerializeField, Tooltip("Left and right edge of the row of answer buttons (0-1 of the panel width).")] Vector2 m_RowEdges = new Vector2(0.05f, 0.95f);
-        [SerializeField, Tooltip("Gap between answer buttons (0-1 of the panel width).")] float m_Gap = 0.012f;
+        [SerializeField, Tooltip("Left and right edge of the answer columns (0-1 of the panel width).")] Vector2 m_Columns = new Vector2(0.35f, 0.97f);
+        [SerializeField, Tooltip("Gap between answer columns (0-1 of the panel width).")] float m_Gap = 0.01f;
+        [SerializeField, Tooltip("Bottom and top of the table's rows (0-1 of the panel height).")] Vector2 m_Table = new Vector2(0.18f, 0.7f);
+        [SerializeField, Tooltip("Tallest row (0-1 of the panel height).")] float m_MaxRow = 0.16f;
 
         [Header("Placement")]
-        [SerializeField, Tooltip("Metres in front of the eyes.")] float m_Distance = 0.65f;
+        [SerializeField, Tooltip("Metres in front of the eyes.")] float m_Distance = 0.7f;
         [SerializeField, Tooltip("Metres below eye height.")] float m_Drop = 0.1f;
         [SerializeField, Tooltip("Degrees the visitor may turn away before the panel moves in front again.")] float m_FollowAfter = 50f;
 
         Step m_Step = Step.Waiting;
-        int m_Index;
-        int m_Choice = -1;
-        int[] m_Answers;
-        bool m_Advancing;
+        int m_Page;
+        // Per item: the answer button lit on screen, and the one already in the CSV (-1 = none).
+        int[] m_Choices;
+        int[] m_Written;
         Transform m_Head;
         float m_Yaw;
         bool m_Placed;
@@ -67,24 +67,27 @@ namespace Perfume
 
         public Step Current => m_Step;
         public bool Shown => m_Panel != null && m_Panel.gameObject.activeSelf;
-        /// <summary>Index into <see cref="PostSurveyItems.All"/> of the question on screen.</summary>
-        public int Index => m_Index;
-        /// <summary>The answer button chosen for the question on screen, or -1.</summary>
-        public int Choice => m_Choice;
-        /// <summary>An answer was just chosen and the next question is about to appear.</summary>
-        public bool Advancing => m_Advancing;
-        public bool CanGoBack => m_Back != null && m_Back.gameObject.activeSelf && !m_Advancing;
+        /// <summary>Index into <see cref="PostSurveyItems.Pages"/> of the table on screen.</summary>
+        public int Page => m_Page;
+        /// <summary>The answer button chosen for an item of <see cref="PostSurveyItems.All"/>, or -1.</summary>
+        public int ChoiceOf(int item) => m_Choices[item];
+        public bool CanGoOn => m_Next != null && m_Next.interactable;
+        public bool CanGoBack => m_Back != null && m_Back.gameObject.activeSelf;
 
         void Awake()
         {
-            for (var i = 0; i < m_Options.Length; i++)
+            for (var r = 0; r < m_Rows.Length; r++)
             {
-                var option = i;
-                m_Options[i].onClick.AddListener(() => Choose(option));
+                for (var i = 0; i < m_Rows[r].Options.Length; i++)
+                {
+                    var (row, option) = (r, i);
+                    m_Rows[r].Options[i].onClick.AddListener(() => Choose(row, option));
+                }
             }
 
             m_Start.onClick.AddListener(StartQuestions);
             m_Back.onClick.AddListener(Back);
+            m_Next.onClick.AddListener(Next);
             m_IntroText.text = PostSurveyItems.Intro;
             m_EndText.text = PostSurveyItems.End;
             m_Panel.gameObject.SetActive(false);
@@ -139,95 +142,127 @@ namespace Perfume
             if (m_Step != Step.Intro)
                 return;
             m_Step = Step.Asking;
-            m_Index = 0;
-            m_Answers = new int[PostSurveyItems.All.Count];
-            for (var i = 0; i < m_Answers.Length; i++)
-                m_Answers[i] = -1;
+            m_Page = 0;
+            m_Choices = new int[PostSurveyItems.All.Count];
+            m_Written = new int[PostSurveyItems.All.Count];
+            for (var i = 0; i < m_Choices.Length; i++)
+                m_Choices[i] = m_Written[i] = -1;
             m_Intro.SetActive(false);
             m_Question.SetActive(true);
-            ShowItem();
+            ShowPage();
         }
 
-        void ShowItem()
+        void ShowPage()
         {
-            var item = PostSurveyItems.All[m_Index];
-            m_Progress.text = $"{m_Index + 1} / {PostSurveyItems.All.Count}";
-            m_Section.text = item.Section;
-            m_QuestionText.text = item.Question;
-            m_Low.text = item.LowLabel;
-            m_High.text = item.HighLabel;
+            var (first, count) = PostSurveyItems.Pages[m_Page];
+            m_Progress.text = $"Part {m_Page + 1} of {PostSurveyItems.Pages.Count}";
+            m_Section.text = PostSurveyItems.All[first].Section;
 
-            // Lay the buttons out evenly over the row, as many as this question has answers.
-            var count = Mathf.Min(item.Options.Length, m_Options.Length);
-            var width = (m_RowEdges.y - m_RowEdges.x - m_Gap * (count - 1)) / count;
-            for (var i = 0; i < m_Options.Length; i++)
+            // The first row's scale heads the table; a row with another scale shows its own end words.
+            var headings = PostSurveyItems.All[first].Headings;
+            for (var i = 0; i < m_Headings.Length; i++)
             {
-                var used = i < count;
-                m_Options[i].gameObject.SetActive(used);
+                var used = headings != null && i < headings.Length;
+                m_Headings[i].gameObject.SetActive(used);
                 if (!used)
                     continue;
-                var rect = (RectTransform)m_Options[i].transform;
-                var left = m_RowEdges.x + i * (width + m_Gap);
-                rect.anchorMin = new Vector2(left, rect.anchorMin.y);
-                rect.anchorMax = new Vector2(left + width, rect.anchorMax.y);
-                m_Options[i].GetComponentInChildren<TMP_Text>().text = item.Options[i];
+                var column = SurveyRow.Column(i, headings.Length, m_Columns, m_Gap);
+                var rect = m_Headings[i].rectTransform;
+                rect.anchorMin = new Vector2(column.x, rect.anchorMin.y);
+                rect.anchorMax = new Vector2(column.y, rect.anchorMax.y);
+                m_Headings[i].text = headings[i];
             }
 
-            // Unanswered questions start blank; after Back the earlier answer is lit.
-            m_Choice = m_Answers[m_Index];
-            m_Hint.text = m_Choice >= 0 ? "Your earlier answer is marked. Choose it again or pick another." : "Choose an answer to continue.";
-            m_Back.gameObject.SetActive(m_Index > 0);
+            var height = Mathf.Min((m_Table.y - m_Table.x) / count, m_MaxRow);
+            for (var r = 0; r < m_Rows.Length; r++)
+            {
+                m_Rows[r].gameObject.SetActive(r < count);
+                if (r >= count)
+                    continue;
+                var rect = (RectTransform)m_Rows[r].transform;
+                rect.anchorMin = new Vector2(0f, m_Table.y - (r + 1) * height);
+                rect.anchorMax = new Vector2(1f, m_Table.y - r * height);
+                var item = PostSurveyItems.All[first + r];
+                m_Rows[r].Show(item, headings != null && item.Headings == headings, m_Columns, m_Gap);
+            }
+
+            m_Back.gameObject.SetActive(m_Page > 0);
             Paint();
         }
 
-        /// <summary>Answers the question on screen: writes it to the CSV, lights it up and moves on by itself.</summary>
-        public void Choose(int option)
+        /// <summary>Selects an answer in a row of the table on screen; another click changes it.</summary>
+        public void Choose(int row, int option)
         {
-            if (m_Step != Step.Asking || m_Advancing || option < 0 || option >= PostSurveyItems.All[m_Index].Options.Length)
+            if (m_Step != Step.Asking)
+                return;
+            var (first, count) = PostSurveyItems.Pages[m_Page];
+            if (row < 0 || row >= count || option < 0 || option >= PostSurveyItems.All[first + row].Options.Length)
+                return;
+            m_Choices[first + row] = option;
+            Paint();
+        }
+
+        /// <summary>Rows of the table on screen that still have no answer.</summary>
+        int OpenRows()
+        {
+            var (first, count) = PostSurveyItems.Pages[m_Page];
+            var open = 0;
+            for (var i = first; i < first + count; i++)
+            {
+                if (m_Choices[i] < 0)
+                    open++;
+            }
+
+            return open;
+        }
+
+        /// <summary>Writes the answers of the table and shows the next one, or the end after the last.</summary>
+        public void Next()
+        {
+            if (m_Step != Step.Asking || OpenRows() > 0)
                 return;
 
-            var item = PostSurveyItems.All[m_Index];
-            m_Choice = option;
-            m_Answers[m_Index] = option;
-            Write("answer", item.Code, item.Value(option).ToString(CultureInfo.InvariantCulture));
-            m_Hint.text = "";
-            Paint();
-            StartCoroutine(Advance());
-        }
-
-        /// <summary>Clicks are ignored during the delay, so a double click never answers the next question.</summary>
-        IEnumerator Advance()
-        {
-            m_Advancing = true;
-            yield return new WaitForSeconds(m_AdvanceDelay);
-            m_Advancing = false;
-            m_Index++;
-            if (m_Index < PostSurveyItems.All.Count)
+            var (first, count) = PostSurveyItems.Pages[m_Page];
+            for (var i = first; i < first + count; i++)
             {
-                ShowItem();
-                yield break;
+                // Going forward again after Back adds a line only for the answers that were changed.
+                if (m_Written[i] == m_Choices[i])
+                    continue;
+                var item = PostSurveyItems.All[i];
+                m_Written[i] = m_Choices[i];
+                Write("answer", item.Code, item.Value(m_Choices[i]).ToString(CultureInfo.InvariantCulture));
+            }
+
+            if (m_Page + 1 < PostSurveyItems.Pages.Count)
+            {
+                m_Page++;
+                ShowPage();
+                return;
             }
 
             m_Step = Step.Done;
-            m_Choice = -1;
             m_Question.SetActive(false);
             m_End.SetActive(true);
             Write("survey_end", "", "");
         }
 
-        /// <summary>Returns to the question before, to correct a wrong click.</summary>
+        /// <summary>Returns to the table before, to correct a wrong click.</summary>
         public void Back()
         {
-            if (m_Step != Step.Asking || m_Advancing || m_Index == 0)
+            if (m_Step != Step.Asking || m_Page == 0)
                 return;
-            m_Index--;
-            ShowItem();
+            m_Page--;
+            ShowPage();
         }
 
         void Paint()
         {
-            for (var i = 0; i < m_Options.Length; i++)
-                m_Options[i].targetGraphic.color = i == m_Choice ? m_ChosenColor : m_OptionColor;
+            var (first, count) = PostSurveyItems.Pages[m_Page];
+            for (var r = 0; r < count; r++)
+                m_Rows[r].Paint(m_Choices[first + r], m_OptionColor, m_ChosenColor);
+            var open = OpenRows();
+            m_Next.interactable = open == 0;
+            m_Hint.text = open == 0 ? "Press Next to continue." : open == 1 ? "1 answer left" : $"{open} answers left";
         }
 
         void Write(string evt, string obj, string value)

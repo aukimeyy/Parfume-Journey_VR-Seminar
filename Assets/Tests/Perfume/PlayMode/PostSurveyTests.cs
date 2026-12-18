@@ -10,7 +10,7 @@ namespace Perfume.Tests
 {
     /// <summary>
     /// The post-survey panel in the real PerfumeRoom: it opens after leaving the world, hides the bottles, has no
-    /// default answer, moves on only when a question is answered, and writes every answer to the participant's CSV.
+    /// default answer, keeps Next locked until every row of a table is answered, and writes every answer to the participant's CSV.
     /// </summary>
     public class PostSurveyTests : PerfumeRoomFixture
     {
@@ -41,23 +41,32 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
-        public IEnumerator EveryQuestion_NoDefault_MovesOnOnlyWhenAnswered_AnswerWrittenToCsv()
+        public IEnumerator EveryTable_NoDefault_NextLockedUntilAllRowsAnswered_AnswersWrittenToCsv()
         {
             yield return StartQuestions();
-            Assert.IsFalse(m_Survey.CanGoBack, "no Back on the first question");
-            yield return Wait(1f);
-            Assert.AreEqual(0, m_Survey.Index, "waits for an answer");
+            Assert.IsFalse(m_Survey.CanGoBack, "no Back on the first table");
 
-            for (var i = 0; i < PostSurveyItems.All.Count; i++)
+            for (var p = 0; p < PostSurveyItems.Pages.Count; p++)
             {
-                var item = PostSurveyItems.All[i];
-                Assert.AreEqual(i, m_Survey.Index);
-                Assert.AreEqual(-1, m_Survey.Choice, $"{item.Code}: no answer selected when it appears");
-                Press($"Option {item.Options.Length}");
-                // A double click must not change this answer or answer the next question.
-                Press("Option 1");
-                Assert.AreEqual(item.Options.Length - 1, m_Survey.Choice, $"{item.Code}: second click ignored");
-                yield return WaitFor(() => !m_Survey.Advancing, 2f, $"{item.Code}: moves on by itself");
+                var (first, count) = PostSurveyItems.Pages[p];
+                Assert.AreEqual(p, m_Survey.Page);
+                // Last row first: the order of answering must not matter.
+                for (var r = count - 1; r >= 0; r--)
+                {
+                    var item = PostSurveyItems.All[first + r];
+                    Assert.AreEqual(-1, m_Survey.ChoiceOf(first + r), $"{item.Code}: no answer selected when it appears");
+                    Assert.IsFalse(m_Survey.CanGoOn, $"{item.Code}: Next locked while it is open");
+                    m_Survey.Next();
+                    Assert.AreEqual(p, m_Survey.Page, $"{item.Code}: cannot be skipped");
+                    // Another click changes the answer.
+                    Press($"Row {r + 1} Option 1");
+                    Press($"Row {r + 1} Option {item.Options.Length}");
+                }
+
+                yield return null;
+                Assert.AreEqual(p, m_Survey.Page, "stays until Next");
+                Press("Next Button");
+                yield return null;
             }
 
             Assert.AreEqual(PostSurveyPanel.Step.Done, m_Survey.Current);
@@ -76,21 +85,25 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
-        public IEnumerator Back_ShowsEarlierAnswer_CorrectionIsTheLastLine()
+        public IEnumerator Back_ShowsEarlierAnswers_OnlyTheCorrectionAddsALine()
         {
             yield return StartQuestions();
-            Press("Option 2");
-            yield return WaitFor(() => m_Survey.Index == 1, 2f, "second question");
+            for (var r = 1; r <= 3; r++)
+                Press($"Row {r} Option 2");
+            Press("Next Button");
+            Assert.AreEqual(1, m_Survey.Page);
             Assert.IsTrue(m_Survey.CanGoBack);
             Press("Back Button");
-            Assert.AreEqual(0, m_Survey.Index);
-            Assert.AreEqual(1, m_Survey.Choice, "earlier answer lit");
-            Press("Option 6");
-            yield return WaitFor(() => m_Survey.Index == 1, 2f, "second question again");
-            Assert.AreEqual(-1, m_Survey.Choice, "the next question is still blank");
+            Assert.AreEqual(0, m_Survey.Page);
+            for (var i = 0; i < 3; i++)
+                Assert.AreEqual(1, m_Survey.ChoiceOf(i), "earlier answer lit");
+            Press("Row 2 Option 6");
+            Press("Next Button");
+            Assert.AreEqual(1, m_Survey.Page);
+            Assert.IsFalse(m_Survey.CanGoOn, "the next table is still blank");
 
-            var values = Log().Where(l => l[3] == "answer" && l[4] == "pi_1").Select(l => l[5]).ToArray();
-            CollectionAssert.AreEqual(new[] { "2", "6" }, values, "the correction is the last line");
+            var lines = Log().Where(l => l[3] == "answer").Select(l => $"{l[4]}={l[5]}").ToArray();
+            CollectionAssert.AreEqual(new[] { "pi_1=2", "pi_2=2", "pi_3=2", "pi_2=6" }, lines, "the correction is the last line");
         }
 
         IEnumerator StartQuestions()

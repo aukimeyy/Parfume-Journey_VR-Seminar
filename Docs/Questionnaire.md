@@ -177,50 +177,46 @@ Scale: 1 = Strongly disagree; 7 = Strongly agree.
 2. The likelihood that I would buy this perfume is high.
 3. My willingness to buy this perfume is high.
 
-### Panels 5–7: The perfume and the world
+### Panels 5–6: The perfume and the world
 
 Scale: 1 = Strongly disagree; 7 = Strongly agree.
 
 4. The environment fits this perfume.
 5. I like the ingredients (notes) of this perfume.
 
-Scale: 1 = Very unpleasant; 7 = Very pleasant.
-
-6. How do you feel right now?
-
-### Panels 8–10: Buying perfume online
+### Panels 7–9: Buying perfume online
 
 Scale: 1 = Strongly disagree; 7 = Strongly agree.
 
-7. I would be willing to buy a perfume online without smelling it in a store first.
-8. I would feel confident choosing a perfume in an online shop.
-9. Buying perfume online is a good option for me.
+6. I would be willing to buy a perfume online without smelling it in a store first.
+7. I would feel confident choosing a perfume in an online shop.
+8. Buying perfume online is a good option for me.
 
-### Panels 11–13: Your impression of BYREDO
+### Panels 10–12: Your impression of BYREDO
 
 Scale: 1 = Strongly disagree; 7 = Strongly agree.
 
-10. I have a positive opinion of BYREDO.
-11. I like BYREDO.
-12. BYREDO is an appealing brand to me.
+9. I have a positive opinion of BYREDO.
+10. I like BYREDO.
+11. BYREDO is an appealing brand to me.
 
-### Panels 14–17: The virtual world
+### Panels 13–16: The virtual world
 
-13. In the virtual world I had a sense of "being there".  
+12. In the virtual world I had a sense of "being there".  
    (1 = Not at all; 7 = Very much)
 
-14. I felt present in the virtual space.  
+13. I felt present in the virtual space.  
    (1 = Did not feel present; 7 = Felt present)
 
-15. I was completely captivated by the virtual world.  
+14. I was completely captivated by the virtual world.  
    (1 = Fully disagree; 7 = Fully agree)
 
-16. How real did the virtual world seem to you?  
+15. How real did the virtual world seem to you?  
    (1 = Completely unreal; 7 = Completely real)
 
-### Panel 18: How you feel right now
+### Panel 17: How you feel right now
 
-17. Please indicate how much each symptom affects you right now.  
+16. Please indicate how much each symptom affects you right now.  
    (None / Slight / Moderate / Severe)
 
 | Symptom | None | Slight | Moderate | Severe |
@@ -231,6 +227,6 @@ Scale: 1 = Strongly disagree; 7 = Strongly agree.
 | Headache | ○ | ○ | ○ | ○ |
 | Dizziness (eyes closed) | ○ | ○ | ○ | ○ |
 
-### Panel 19: End
+### Panel 18: End
 
 Thank you! You have completed the study. Please wait. A team member will help you take off the headset.
