@@ -25,7 +25,12 @@ so it checks your perfume instead of an empty slot.
    into the perfume's world.
 3. A panel at your left lists **TOP**, **HEART** and **BASE**, with each tone's notes. Press one to see that tone.
    Choosing heart also keeps the top objects, and choosing base shows all three groups.
-4. Putting the bottle down doesn't end the visit: it rests on the glowing rock in front of you (or floats there by
+4. To spray, press the top of the bottle (the cap, or the nozzle once the cap is off) straight down with a fingertip
+   of your **other** hand. It works while you hold the bottle and while it stands on the rock. To the right of the rock
+   a white **test paper** stands on a small stone. Spray it, pick it up with a pinch and bring it to your nose: that
+   is the smell moment, and the session file gets a `key_moment` line. Let go of the paper and it floats back to its
+   stone.
+5. Putting the bottle down doesn't end the visit: it rests on the glowing rock in front of you (or floats there by
    itself if you let go), and you can pick it up again. To go back, press **BACK TO THE BOUTIQUE**. Once the boutique
    is back, the bottle returns to its own place on the table.
 
@@ -67,7 +72,9 @@ Don't edit Mojave Ghost's files, the template world (`PerfumeWorld_Template.unit
    Anything placed directly under **World Rig** (not inside a Spawn group) is always there, for example ground,
    rocks or hills.
 3. Drag your models into the right group. The visitor stands at the centre (0, 0, 0) and looks along +Z. The glowing
-   **Return Rock** (where the bottle rests) is 0.85 m in front of them, so keep the area around it clear.
+   **Return Rock** (where the bottle rests) is 0.85 m in front of them, so keep the area around it clear. The same
+   goes for the **Test Paper** on its small stone **Test Paper Rest** (x 0.3, z 0.66, to the right of the rock): every
+   world has them in the same place, so don't move or delete them, and leave about 10 cm free around the strip.
 4. Change the sky, sun, fog, particles and sound of each tone in your profile, under **World Layers**: element 0
    is top, 1 is heart and 2 is base. Every field has a tooltip. To add sounds, drop a looping `.wav` into
    **Ambient Clip**.
@@ -146,6 +153,10 @@ kind of thing (one sheet for all rocks, one for all plant photos) keeps the draw
 `blender -b --python <script> -- <source folder> <output folder>`.
 
 ## Rules that keep merging easy
+
+- The parts all worlds share (the return rock, the test paper and its rest) stay where the template puts them, because
+  the world is the study's only difference. If your world is missing the test paper, choose **Tools > Perfume Tryout >
+  5d Add Shared World Parts to Every World**: it adds what is missing and changes nothing else.
 
 - Never run **Build All**. It rebuilds Mojave Ghost's world and many shared files. **6 Build Entrance** is the only
   rebuild you need.
