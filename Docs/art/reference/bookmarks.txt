@@ -1,0 +1,17 @@
+*/1_front: midday_cinder-cones_joshua-yucca.jpg
+*/2_left60: volcanic_cinder-cones_lava-flow.jpg
+*/3_right60: midday_bajada_joshua-yucca.jpg
+*/4_slab: ground_gravel-and-plants_collage.jpg
+*/5_bottle:
+*/6_back: midday_lanfair-valley_mesa-bajada.jpg
+tone_1_dawn/1_front: dawn_joshua_morning-fog.jpg
+tone_1_dawn/2_left60: dawn_boulders_blue-hour.jpg
+tone_1_dawn/3_right60: dawn_cholla_sunrise-sky.jpg
+tone_1_dawn/6_back: lowsun_eagle-mtn_pinto-basin.jpg
+tone_2_midday/1_front: midday_cinder-cones_joshua-yucca.jpg
+tone_2_midday/2_left60: volcanic_cinder-cone_yucca.jpg
+tone_2_midday/3_right60: midday_ivanpah-valley_joshua.jpg
+tone_3_sunset/1_front: sunset_malapai-hill_joshua.jpg
+tone_3_sunset/2_left60: sunset_cholla-garden_afterglow.jpg
+tone_3_sunset/3_right60: sunset_new-york-mtns_alpenglow.jpg
+tone_3_sunset/6_back: sunset_cottonwood_last-light.jpg
