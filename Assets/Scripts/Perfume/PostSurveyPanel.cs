@@ -10,8 +10,10 @@ namespace Perfume
     /// The post-survey in the headset. It opens by itself once the participant leaves the perfume world with
     /// Back and the showroom is showing again; the bottles are hidden from then on, so nobody re-enters a
     /// world mid-survey. One question per panel (<see cref="PostSurveyItems"/>): no answer is selected when a
-    /// question appears, and Next stays locked until one is chosen. Every answer is written straight to the
-    /// participant's CSV as event "answer", object = item code, value = the chosen number.
+    /// question first appears, and choosing one is the only way forward: it lights up briefly and the next
+    /// question follows by itself. Back returns to the question before, with its answer lit. Every answer is
+    /// written straight to the participant's CSV as event "answer", object = item code, value = the chosen
+    /// number; a question answered again after Back gets another line, and the last line counts.
     /// </summary>
     public class PostSurveyPanel : MonoBehaviour
     {
@@ -35,7 +37,8 @@ namespace Perfume
         [SerializeField] TMP_Text m_Low;
         [SerializeField] TMP_Text m_High;
         [SerializeField] TMP_Text m_Hint;
-        [SerializeField] Button m_Next;
+        [SerializeField] Button m_Back;
+        [SerializeField, Tooltip("Seconds the chosen answer stays lit before the next question; clicks are ignored meanwhile.")] float m_AdvanceDelay = 0.5f;
 
         [Header("End")]
         [SerializeField] GameObject m_End;
@@ -55,6 +58,8 @@ namespace Perfume
         Step m_Step = Step.Waiting;
         int m_Index;
         int m_Choice = -1;
+        int[] m_Answers;
+        bool m_Advancing;
         Transform m_Head;
         float m_Yaw;
         bool m_Placed;
@@ -66,7 +71,9 @@ namespace Perfume
         public int Index => m_Index;
         /// <summary>The answer button chosen for the question on screen, or -1.</summary>
         public int Choice => m_Choice;
-        public bool CanGoOn => m_Next != null && m_Next.interactable;
+        /// <summary>An answer was just chosen and the next question is about to appear.</summary>
+        public bool Advancing => m_Advancing;
+        public bool CanGoBack => m_Back != null && m_Back.gameObject.activeSelf && !m_Advancing;
 
         void Awake()
         {
@@ -77,7 +84,7 @@ namespace Perfume
             }
 
             m_Start.onClick.AddListener(StartQuestions);
-            m_Next.onClick.AddListener(Next);
+            m_Back.onClick.AddListener(Back);
             m_IntroText.text = PostSurveyItems.Intro;
             m_EndText.text = PostSurveyItems.End;
             m_Panel.gameObject.SetActive(false);
@@ -133,6 +140,9 @@ namespace Perfume
                 return;
             m_Step = Step.Asking;
             m_Index = 0;
+            m_Answers = new int[PostSurveyItems.All.Count];
+            for (var i = 0; i < m_Answers.Length; i++)
+                m_Answers[i] = -1;
             m_Intro.SetActive(false);
             m_Question.SetActive(true);
             ShowItem();
@@ -163,32 +173,39 @@ namespace Perfume
                 m_Options[i].GetComponentInChildren<TMP_Text>().text = item.Options[i];
             }
 
-            m_Choice = -1;
+            // Unanswered questions start blank; after Back the earlier answer is lit.
+            m_Choice = m_Answers[m_Index];
+            m_Hint.text = m_Choice >= 0 ? "Your earlier answer is marked. Choose it again or pick another." : "Choose an answer to continue.";
+            m_Back.gameObject.SetActive(m_Index > 0);
             Paint();
         }
 
-        /// <summary>Selects an answer for the question on screen; another click changes it.</summary>
+        /// <summary>Answers the question on screen: writes it to the CSV, lights it up and moves on by itself.</summary>
         public void Choose(int option)
         {
-            if (m_Step != Step.Asking || option < 0 || option >= PostSurveyItems.All[m_Index].Options.Length)
-                return;
-            m_Choice = option;
-            Paint();
-        }
-
-        /// <summary>Writes the chosen answer and moves on. Does nothing while no answer is chosen.</summary>
-        public void Next()
-        {
-            if (m_Step != Step.Asking || m_Choice < 0)
+            if (m_Step != Step.Asking || m_Advancing || option < 0 || option >= PostSurveyItems.All[m_Index].Options.Length)
                 return;
 
             var item = PostSurveyItems.All[m_Index];
-            Write("answer", item.Code, item.Value(m_Choice).ToString(CultureInfo.InvariantCulture));
+            m_Choice = option;
+            m_Answers[m_Index] = option;
+            Write("answer", item.Code, item.Value(option).ToString(CultureInfo.InvariantCulture));
+            m_Hint.text = "";
+            Paint();
+            StartCoroutine(Advance());
+        }
+
+        /// <summary>Clicks are ignored during the delay, so a double click never answers the next question.</summary>
+        IEnumerator Advance()
+        {
+            m_Advancing = true;
+            yield return new WaitForSeconds(m_AdvanceDelay);
+            m_Advancing = false;
             m_Index++;
             if (m_Index < PostSurveyItems.All.Count)
             {
                 ShowItem();
-                return;
+                yield break;
             }
 
             m_Step = Step.Done;
@@ -198,12 +215,19 @@ namespace Perfume
             Write("survey_end", "", "");
         }
 
+        /// <summary>Returns to the question before, to correct a wrong click.</summary>
+        public void Back()
+        {
+            if (m_Step != Step.Asking || m_Advancing || m_Index == 0)
+                return;
+            m_Index--;
+            ShowItem();
+        }
+
         void Paint()
         {
             for (var i = 0; i < m_Options.Length; i++)
                 m_Options[i].targetGraphic.color = i == m_Choice ? m_ChosenColor : m_OptionColor;
-            m_Next.interactable = m_Choice >= 0;
-            m_Hint.text = m_Choice >= 0 ? "" : "Please choose an answer.";
         }
 
         void Write(string evt, string obj, string value)

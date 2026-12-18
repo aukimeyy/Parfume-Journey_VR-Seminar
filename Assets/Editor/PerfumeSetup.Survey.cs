@@ -47,7 +47,7 @@ public static partial class PerfumeSetup
 
     /// <summary>
     /// Survey panel, 40 x 30 cm: intro with Start; then progress, section, question, up to 7 answer buttons with
-    /// the scale's end words under them, and Next; then the thank-you screen.
+    /// the scale's end words under them, and Back (choosing an answer moves on by itself); then the thank-you screen.
     /// </summary>
     static PostSurveyPanel BuildPostSurveyPanel(Transform parent, PerfumeSession session, StudyLog log)
     {
@@ -90,8 +90,8 @@ public static partial class PerfumeSetup
         var low = Text(question, "Low Label", "", 7.5f, FontStyles.Normal, new Vector2(0.05f, 0.24f), new Vector2(0.4f, 0.32f), soft, TextAlignmentOptions.Left);
         var high = Text(question, "High Label", "", 7.5f, FontStyles.Normal, new Vector2(0.6f, 0.24f), new Vector2(0.95f, 0.32f), soft, TextAlignmentOptions.Right);
         var hint = Text(question, "Hint", "", 7f, FontStyles.Italic, new Vector2(0.05f, 0.17f), new Vector2(0.95f, 0.23f), soft, TextAlignmentOptions.Center);
-        var (next, _, nextLabel) = UIButton(question, "Next Button", "NEXT", new Vector2(0.35f, 0.04f), new Vector2(0.65f, 0.15f), sand, ink, 12f);
-        nextLabel.characterSpacing = 8f;
+        var (back, _, backLabel) = UIButton(question, "Back Button", "BACK", new Vector2(0.05f, 0.04f), new Vector2(0.27f, 0.14f), pale, ink, 9f);
+        backLabel.characterSpacing = 8f;
         question.gameObject.SetActive(false);
 
         // End.
@@ -113,12 +113,12 @@ public static partial class PerfumeSetup
         Set(panel, "m_Low", low);
         Set(panel, "m_High", high);
         Set(panel, "m_Hint", hint);
-        Set(panel, "m_Next", next);
+        Set(panel, "m_Back", back);
         Set(panel, "m_End", end.gameObject);
         Set(panel, "m_EndText", endText);
         Set(panel, "m_OptionColor", pale);
         Set(panel, "m_ChosenColor", sand);
-        Note("Post-survey panel", "set", $"40 x 30 cm, opens after Back from the world: {PostSurveyItems.All.Count} questions, one per panel, no default answer, Next locked until chosen, answers to the CSV");
+        Note("Post-survey panel", "set", $"40 x 30 cm, opens after Back from the world: {PostSurveyItems.All.Count} questions, one per panel, no default answer, moves on by itself once answered, Back to correct, answers to the CSV");
         return panel;
     }
 }

@@ -45,7 +45,7 @@ namespace Perfume
 
         const string k_Disagree = "Strongly disagree";
         const string k_Agree = "Strongly agree";
-        const string k_Symptoms = "How you feel right now: how much does this symptom affect you right now?";
+        const string k_Symptoms = "How You Feel Right Now\nPlease indicate whether you currently experience this symptom.";
 
         static SurveyItem Agree(string code, string section, string question) => new SurveyItem(code, section, question, k_Seven, 1, k_Disagree, k_Agree);
         static SurveyItem Seven(string code, string section, string question, string low, string high) => new SurveyItem(code, section, question, k_Seven, 1, low, high);
@@ -69,16 +69,12 @@ namespace Perfume
             Seven("ipq_sp", "The virtual world", "I felt present in the virtual space.", "Did not feel present", "Felt present"),
             Seven("ipq_inv", "The virtual world", "I was completely captivated by the virtual world.", "Fully disagree", "Fully agree"),
             Seven("ipq_real", "The virtual world", "How real did the virtual world seem to you?", "Completely unreal", "Completely real"),
-            Symptom("vrsq_post_1", "General discomfort"),
-            Symptom("vrsq_post_2", "Fatigue"),
-            Symptom("vrsq_post_3", "Eye strain"),
-            Symptom("vrsq_post_4", "Difficulty focusing"),
-            Symptom("vrsq_post_5", "Headache"),
-            Symptom("vrsq_post_6", "Fullness of the head"),
-            Symptom("vrsq_post_7", "Blurred vision"),
-            Symptom("vrsq_post_8", "Dizziness (eyes closed)"),
-            Symptom("vrsq_post_9", "Vertigo"),
-            Symptom("nausea_post", "Nausea"),
+            // Same five symptoms, same order and wording as the pre-survey's symptom table (sym_pre_1-5).
+            Symptom("sym_post_1", "General discomfort"),
+            Symptom("sym_post_2", "Nausea"),
+            Symptom("sym_post_3", "Eye strain"),
+            Symptom("sym_post_4", "Headache"),
+            Symptom("sym_post_5", "Dizziness (eyes closed)"),
         };
 
         /// <summary>Most answer buttons any question has; the panel is built with this many.</summary>

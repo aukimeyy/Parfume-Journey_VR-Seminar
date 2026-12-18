@@ -14,8 +14,7 @@ namespace Perfume.Tests
             var expected = new[]
             {
                 "pi_1", "pi_2", "pi_3", "fit", "ing_like", "pleasure", "wtb_1", "wtb_2", "wtb_3", "att_1", "att_2", "att_3",
-                "ipq_g1", "ipq_sp", "ipq_inv", "ipq_real", "vrsq_post_1", "vrsq_post_2", "vrsq_post_3", "vrsq_post_4",
-                "vrsq_post_5", "vrsq_post_6", "vrsq_post_7", "vrsq_post_8", "vrsq_post_9", "nausea_post",
+                "ipq_g1", "ipq_sp", "ipq_inv", "ipq_real", "sym_post_1", "sym_post_2", "sym_post_3", "sym_post_4", "sym_post_5",
             };
             CollectionAssert.AreEqual(expected, codes);
         }
@@ -25,7 +24,7 @@ namespace Perfume.Tests
         {
             foreach (var item in PostSurveyItems.All)
             {
-                var symptom = item.Code.StartsWith("vrsq") || item.Code.StartsWith("nausea");
+                var symptom = item.Code.StartsWith("sym_");
                 Assert.AreEqual(symptom ? 4 : 7, item.Options.Length, item.Code);
                 Assert.AreEqual(symptom ? 0 : 1, item.Value(0), item.Code);
                 Assert.AreEqual(symptom ? 3 : 7, item.Value(item.Options.Length - 1), item.Code);
