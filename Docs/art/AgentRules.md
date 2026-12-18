@@ -37,7 +37,10 @@ this file holds what stays the same.
   installed (`sips` and `afconvert` are).
 - **One Blender process per agent at a time** (the lead allows at most two at once). The Mac is a MacBook Air M2 with 8 GB
   shared with Unity: keep a Blender run under about 1.5 GB, render previews at 1280 × 960 or less with few samples.
-- Blender is Z up: Blender (x, y, z) is Unity (x, z, y), so Blender +Y is "ahead". Export FBX like the existing scripts in
+- Blender is Z up. With the export settings below, Unity's FBX importer maps Blender (x, y, z) to Unity (-x, z, -y): a
+  180° turn about the vertical, not a mirror (confirmed by blender-product from the bottle prefab; wave 1 used the wrong
+  mapping, Unity (x, z, y), and the lead turns those imports by 180°). So model "ahead" (Unity +Z) along Blender -Y, and
+  Unity +X (the participant's right) along Blender -X. Export FBX like the existing scripts in
   `Tools/Blender/`: `apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y",
   bake_space_transform=True, mesh_smooth_type="FACE", add_leaf_bones=False, path_mode="STRIP", embed_textures=False`.
 - Name LODs `<Name>_LOD0`, `<Name>_LOD1`, ... as children of one root object, so Unity makes a LOD group from them.
