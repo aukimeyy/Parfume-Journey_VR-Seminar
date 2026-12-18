@@ -157,6 +157,44 @@ namespace Perfume
                 system.Play();
         }
 
+        ParticleSystem.Particle[] m_Buffer;
+
+        /// <summary>
+        /// Ends, within 0.4 s, every mote inside a tube of <paramref name="radius"/> around the line from
+        /// <paramref name="a"/> to <paramref name="b"/> (the eyes and the bottle), so none floats between them. The
+        /// motes fade out at the end of their life, so they vanish softly instead of popping.
+        /// </summary>
+        public void KeepClear(Vector3 a, Vector3 b, float radius)
+        {
+            KeepClear(m_In, a, b, radius);
+            KeepClear(m_Out, a, b, radius);
+        }
+
+        void KeepClear(ParticleSystem system, Vector3 a, Vector3 b, float radius)
+        {
+            if (system == null || system.particleCount == 0)
+                return;
+            if (m_Buffer == null || m_Buffer.Length < system.main.maxParticles)
+                m_Buffer = new ParticleSystem.Particle[system.main.maxParticles];
+            var count = system.GetParticles(m_Buffer);
+            var ab = b - a;
+            var length = Mathf.Max(ab.sqrMagnitude, 1e-6f);
+            var changed = false;
+            for (var i = 0; i < count; i++)
+            {
+                var p = m_Buffer[i].position;
+                var t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / length);
+                if ((a + ab * t - p).sqrMagnitude < radius * radius && m_Buffer[i].remainingLifetime > 0.4f)
+                {
+                    m_Buffer[i].remainingLifetime = 0.4f;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+                system.SetParticles(m_Buffer, count);
+        }
+
         /// <summary>A short burst at a point, using the active preset (spray in a world).</summary>
         public void Puff(Vector3 position, Vector3 velocity, int count)
         {

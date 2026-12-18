@@ -32,6 +32,7 @@ namespace Perfume
         [SerializeField] AudioSource m_SparkleA;
         [SerializeField] AudioSource m_SparkleB;
         [SerializeField, Tooltip("Seconds the smell moment's swell lasts (rises and falls back).")] float m_SwellSeconds = 4f;
+        [SerializeField, Tooltip("Metres around the line from the eyes to the bottle kept free of motes.")] float m_ClearRadius = 0.3f;
 
         struct Look
         {
@@ -66,6 +67,7 @@ namespace Perfume
         bool m_HasLook;
         Transform m_Head;
         float m_SwellAt = float.NegativeInfinity;
+        float m_PuffAt = float.NegativeInfinity;
         bool m_Swelled;
 
         public Transform ReturnRock => m_ReturnRock;
@@ -151,12 +153,16 @@ namespace Perfume
         }
 
         /// <summary>A short puff of the current layer's particles (spray in the world).</summary>
-        public void Puff(Vector3 position, Vector3 direction) => m_Particles.Puff(position, direction * 0.4f, 40);
+        public void Puff(Vector3 position, Vector3 direction)
+        {
+            m_PuffAt = Time.time;
+            m_Particles.Puff(position, direction * 0.4f, 40);
+        }
 
         /// <summary>The smell moment: the current tone grows a little warmer and brighter for a few seconds, with a rise of motes at <paramref name="position"/>.</summary>
         public void Swell(Vector3 position)
         {
-            m_SwellAt = Time.time;
+            m_SwellAt = m_PuffAt = Time.time;
             m_Particles.Puff(position, Vector3.up * 0.15f, 40);
         }
 
@@ -177,6 +183,10 @@ namespace Perfume
                 var p = m_Head.position;
                 m_PlayerBlob.position = new Vector3(p.x, 0.012f, p.z);
             }
+
+            // No mote floats between the eyes and the bottle on the rock; a spray's or a swell's own motes may, for 4 s.
+            if (m_Head != null && m_ReturnRock != null && m_Particles != null && Time.time - m_PuffAt > 4f)
+                m_Particles.KeepClear(m_Head.position, m_ReturnRock.position + Vector3.up * 1.0f, m_ClearRadius);
 
             var swell = SwellAmount;
             if (!m_HasLook || (m_Blend >= 1f && swell <= 0f && !m_Swelled))

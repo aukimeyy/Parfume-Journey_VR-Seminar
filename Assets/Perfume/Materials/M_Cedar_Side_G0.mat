@@ -37,6 +37,7 @@ Material:
     - _Cull: 0
     - _Cutoff: 0
     - _Group: 0
+    - _NeutralLight: 0
     - _NoiseScale: 7
     - _Reflectivity: 0
     - _Smoothness: 0.25

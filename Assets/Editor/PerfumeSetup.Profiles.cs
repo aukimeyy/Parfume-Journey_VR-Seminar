@@ -122,7 +122,7 @@ public static partial class PerfumeSetup
             skyTop = Hex("#5C7CA6"), skyHorizon = Hex("#D9B7B4"), skyGround = Hex("#8F8480"), stars = 0f,
             sunColor = C(1f, 0.62f, 0.5f), sunIntensity = 1.05f, sunPitch = 6f, sunYaw = 122f,
             ambientColor = C(0.42f, 0.49f, 0.63f), fogColor = C(0.74f, 0.65f, 0.68f).gamma, fogStart = 15f, fogEnd = 2600f,
-            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.84f, 0.88f, 0.28f), speed = 0.05f, size = 0.14f, rate = 9f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.86f, 0.76f, 0.22f), speed = 0.05f, size = 0.056f, rate = 5.5f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
             ambientClip = Clip("Mojave_Dawn"), ambientVolume = 0.42f, sparkleClip = Clip("Mojave_Birds"), sparkleVolume = 0.22f,
         },
         new WorldLayer
@@ -131,7 +131,7 @@ public static partial class PerfumeSetup
             skyTop = Hex("#2F62B4"), skyHorizon = Hex("#B4D0E6"), skyGround = Hex("#B3A693"), stars = 0f,
             sunColor = C(1f, 0.96f, 0.88f), sunIntensity = 1.2f, sunPitch = 47f, sunYaw = 200f,
             ambientColor = C(0.5f, 0.56f, 0.66f), fogColor = C(0.73f, 0.81f, 0.84f).gamma, fogStart = 60f, fogEnd = 3800f,
-            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(0.96f, 0.93f, 1f, 0.7f), speed = 0.04f, size = 0.012f, rate = 26f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.93f, 0.8f, 0.45f), speed = 0.04f, size = 0.006f, rate = 15f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
             ambientClip = Clip("Mojave_Midday"), ambientVolume = 0.4f, sparkleClip = Clip("Mojave_Bees"), sparkleVolume = 0.16f,
         },
         new WorldLayer
@@ -140,7 +140,7 @@ public static partial class PerfumeSetup
             skyTop = Hex("#4D6096"), skyHorizon = Hex("#F2A968"), skyGround = Hex("#6E5750"), stars = 0f,
             sunColor = C(1f, 0.64f, 0.36f), sunIntensity = 1.35f, sunPitch = 13f, sunYaw = -70f,
             ambientColor = C(0.42f, 0.42f, 0.52f), fogColor = C(0.84f, 0.72f, 0.53f).gamma, fogStart = 25f, fogEnd = 2600f,
-            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.6f, 0.25f), speed = 0.1f, size = 0.016f, rate = 18f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.66f, 0.34f, 0.6f), speed = 0.1f, size = 0.0065f, rate = 11f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
             ambientClip = Clip("Mojave_Dusk"), ambientVolume = 0.48f, sparkleClip = Clip("Mojave_Crickets"), sparkleVolume = 0.2f,
         },
     };

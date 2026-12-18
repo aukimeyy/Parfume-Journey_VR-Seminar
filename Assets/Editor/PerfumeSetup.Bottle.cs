@@ -183,6 +183,9 @@ public static partial class PerfumeSetup
         var metal = DissolveMaterial("MG_Metal", new Color(0.35f, 0.36f, 0.37f), 0.85f, GroupNever, specular: 0.9f, reflectivity: 0.95f);
         var labelMat = DissolveMaterial("MG_Label", Color.white, 0.1f, GroupNever, map: AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Models/MojaveGhost/MG_Label.png"),
             specular: 0.05f, twoSided: true, backPlain: true);
+        // The label is the same white with black type in every tone: tones may light it, never recolour it.
+        labelMat.SetFloat("_NeutralLight", 1f);
+        EditorUtility.SetDirty(labelMat);
 
         Part("GlassBody").GetComponent<Renderer>().sharedMaterial = glass;
         Part("Liquid").GetComponent<Renderer>().sharedMaterial = liquid;

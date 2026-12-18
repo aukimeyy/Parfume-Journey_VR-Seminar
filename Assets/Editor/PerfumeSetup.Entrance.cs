@@ -58,19 +58,30 @@ public static partial class PerfumeSetup
         var bottlesRoot = new GameObject(k_BottlesRoot).transform;
 
         var bottles = new List<PerfumeBottle>();
+        var showroomRoot = new GameObject(k_ShowroomRoot);
+        var slots = new List<ShowroomSlot>();
         for (var i = 0; i < profiles.Count; i++)
         {
             // The card sits right of each bottle, so slots shift left by half the card's reach.
             var x = profiles.Count == 1 ? 0f : -s_TableWidth / 2f + k_SlotWidth * (i + 0.5f) - 0.14f;
+            int tableBefore = table.childCount, bottlesBefore = bottlesRoot.childCount;
             bottles.Add(BuildSlot(profiles[i], x, table, bottlesRoot));
+            // Everything this slot added to the table and the bottles root belongs to it (shown only when its world is built).
+            var parts = Enumerable.Range(tableBefore, table.childCount - tableBefore).Select(c => table.GetChild(c).gameObject)
+                .Concat(Enumerable.Range(bottlesBefore, bottlesRoot.childCount - bottlesBefore).Select(c => bottlesRoot.GetChild(c).gameObject));
+            var slot = new GameObject($"Slot {profiles[i].displayName}").AddComponent<ShowroomSlot>();
+            slot.transform.SetParent(showroomRoot.transform, false);
+            Set(slot, "m_Profile", profiles[i]);
+            Set(slot, "m_Parts", parts.Cast<Object>().ToArray());
+            slots.Add(slot);
         }
 
-        var showroomRoot = new GameObject(k_ShowroomRoot);
         var showroom = showroomRoot.AddComponent<Showroom>();
         Set(showroom, "m_Roots", new Object[] { room.transform, table });
         Set(showroom, "m_Lights", room.GetComponentsInChildren<Light>(true).Cast<Object>().ToArray());
         Set(showroom, "m_Mood", BuildMood(showroomRoot.transform, room));
         Set(showroom, "m_Bottles", bottles.Cast<Object>().ToArray());
+        Set(showroom, "m_Slots", slots.Cast<Object>().ToArray());
 
         SaveScene(scene);
         AssetDatabase.SaveAssets();
@@ -404,12 +415,14 @@ public static partial class PerfumeSetup
         promptTitle.enableAutoSizing = true;
         promptTitle.fontSizeMin = 12f;
         promptTitle.fontSizeMax = 20f;
-        Text(prompt, "Question", "Step into its world?", 10f, FontStyles.Italic, new Vector2(0.06f, 0.45f), new Vector2(0.94f, 0.62f), soft, TextAlignmentOptions.Center);
+        Text(prompt, "Question", "Step into its world?", 10f, FontStyles.Normal, new Vector2(0.06f, 0.45f), new Vector2(0.94f, 0.62f), soft, TextAlignmentOptions.Center);
         var (enter, _, enterLabel) = UIButton(prompt, "Enter Button", "ENTER", new Vector2(0.22f, 0.1f), new Vector2(0.78f, 0.4f), sand, ink, 13f);
         enterLabel.characterSpacing = 12f;
 
-        // Tones: 22 x 32 cm, at the visitor's side.
-        var tones = WorldCanvas("Tone Panel", root.transform, new Vector2(220f, 320f), spot, Quaternion.identity, true);
+        // Tones: 16.5 x 24 cm, below eye height on the slab's left side (placed by PerfumeMenu). Sizes in mm; the notes
+        // cover at least the angle they did on the old, larger panel at 0.62 m, and nothing is italic (Meta's typography
+        // guide: italics render poorly in immersive scenes).
+        var tones = WorldCanvas("Tone Panel", root.transform, new Vector2(165f, 240f), spot, Quaternion.identity, true);
         var tonesGroup = tones.gameObject.AddComponent<CanvasGroup>();
         Panel(tones, board);
         var tonesTitle = Text(tones, "Name", "", 15f, FontStyles.Normal, new Vector2(0.07f, 0.9f), new Vector2(0.93f, 0.97f), ink, TextAlignmentOptions.Center);
@@ -417,7 +430,7 @@ public static partial class PerfumeSetup
         tonesTitle.enableAutoSizing = true;
         tonesTitle.fontSizeMin = 9f;
         tonesTitle.fontSizeMax = 15f;
-        Text(tones, "Hint", "CHOOSE A TONE", 7f, FontStyles.Normal, new Vector2(0.07f, 0.85f), new Vector2(0.93f, 0.9f), soft, TextAlignmentOptions.Center).characterSpacing = 14f;
+        Text(tones, "Hint", "CHOOSE A TONE", 7.5f, FontStyles.Normal, new Vector2(0.07f, 0.85f), new Vector2(0.93f, 0.9f), soft, TextAlignmentOptions.Center).characterSpacing = 14f;
         var names = new[] { "TOP", "HEART", "BASE" };
         var buttons = new Object[3];
         var backgrounds = new Object[3];
@@ -426,20 +439,20 @@ public static partial class PerfumeSetup
         for (var i = 0; i < 3; i++)
         {
             var top = 0.82f - i * 0.22f;
-            var (button, image, label) = UIButton(tones, $"Tone {names[i]}", names[i], new Vector2(0.07f, top - 0.2f), new Vector2(0.93f, top), pale, ink, 13f);
+            var (button, image, label) = UIButton(tones, $"Tone {names[i]}", names[i], new Vector2(0.07f, top - 0.2f), new Vector2(0.93f, top), pale, ink, 12f);
             Stretch(label.rectTransform, new Vector2(0.05f, 0.5f), new Vector2(0.95f, 0.92f));
             label.characterSpacing = 12f;
-            var noteText = Text(button.transform, "Notes", "", 7.5f, FontStyles.Italic, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.5f), ink, TextAlignmentOptions.Center);
+            var noteText = Text(button.transform, "Notes", "", 8.5f, FontStyles.Normal, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.5f), ink, TextAlignmentOptions.Center);
             noteText.enableAutoSizing = true;
-            noteText.fontSizeMin = 5.5f;
-            noteText.fontSizeMax = 7.5f;
+            noteText.fontSizeMin = 7f;
+            noteText.fontSizeMax = 8.5f;
             buttons[i] = button;
             backgrounds[i] = image;
             labels[i] = label;
             notes[i] = noteText;
         }
 
-        var (leave, _, leaveLabel) = UIButton(tones, "Back Button", "BACK TO THE BOUTIQUE", new Vector2(0.12f, 0.04f), new Vector2(0.88f, 0.13f), sand, ink, 7.5f);
+        var (leave, _, leaveLabel) = UIButton(tones, "Back Button", "BACK TO THE BOUTIQUE", new Vector2(0.08f, 0.035f), new Vector2(0.92f, 0.13f), sand, ink, 8.5f);
         leaveLabel.characterSpacing = 6f;
 
         Set(menu, "m_Session", session);
@@ -453,7 +466,7 @@ public static partial class PerfumeSetup
         Set(menu, "m_ToneLabels", labels);
         Set(menu, "m_ToneNotes", notes);
         Set(menu, "m_LeaveButton", leave);
-        Note("Menu", "set", "Enter prompt (24 x 12 cm, 55 cm in front while holding a bottle), tone panel (22 x 32 cm, 38 degrees to the left inside a world)");
+        Note("Menu", "set", "Enter prompt (24 x 12 cm, 55 cm in front while holding a bottle), tone panel (16.5 x 24 cm, below eye height left of the slab inside a world)");
         return menu;
     }
 

@@ -16,6 +16,7 @@ Shader "Perfume/Dissolve Lit"
         [NoScaleOffset] _ReflCube ("Reflection Cubemap", Cube) = "black" {}
         _Reflectivity ("Reflectivity", Range(0,1)) = 0
         _BackPlain ("Back faces untextured", Float) = 0
+        _NeutralLight ("Light without colour (labels: tones change brightness, never hue)", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -48,6 +49,7 @@ Shader "Perfume/Dissolve Lit"
                 float _Cutoff;
                 float _Reflectivity;
                 float _BackPlain;
+                float _NeutralLight;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURECUBE(_ReflCube); SAMPLER(sampler_ReflCube);
@@ -105,7 +107,11 @@ Shader "Perfume/Dissolve Lit"
                     spec += c * pow(saturate(dot(n, normalize(l.direction + viewDir))), shininess) * _Specular * _Smoothness;
                 }
                 #endif
-                float3 color = albedo * (diffuse + SampleSH(n)) + spec + _EmissionColor.rgb + _EdgeColor.rgb * edge;
+                float3 light = diffuse + SampleSH(n);
+                // A label keeps its colours in every tone: the light keeps its brightness and loses its hue.
+                light = lerp(light, Luminance(light).xxx, _NeutralLight);
+                spec = lerp(spec, Luminance(spec).xxx, _NeutralLight);
+                float3 color = albedo * light + spec + _EmissionColor.rgb + _EdgeColor.rgb * edge;
                 if (_Reflectivity > 0.001)
                 {
                     float fresnel = 0.25 + 0.75 * pow(1.0 - saturate(dot(n, viewDir)), 4.0);
@@ -132,7 +138,7 @@ Shader "Perfume/Dissolve Lit"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor; float4 _BaseMap_ST; float _Smoothness; float _Specular; float4 _EmissionColor;
-                float _Group; float _NoiseScale; float4 _EdgeColor; float _Cutoff; float _Reflectivity; float _BackPlain;
+                float _Group; float _NoiseScale; float4 _EdgeColor; float _Cutoff; float _Reflectivity; float _BackPlain; float _NeutralLight;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };

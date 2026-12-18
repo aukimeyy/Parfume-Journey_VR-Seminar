@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,12 +18,14 @@ namespace Perfume
         [SerializeField] Light[] m_Lights;
         [SerializeField] MoodController m_Mood;
         [SerializeField] PerfumeBottle[] m_Bottles;
+        [SerializeField, Tooltip("Each bottle's place on the table; a slot whose world is not in the build stays hidden.")] ShowroomSlot[] m_Slots;
 
         readonly List<CanvasGroup> m_Canvases = new List<CanvasGroup>();
         float[] m_LightIntensity;
 
         public MoodController Mood => m_Mood;
         public PerfumeBottle[] Bottles => m_Bottles;
+        public ShowroomSlot[] Slots => m_Slots;
 
         void Awake()
         {
@@ -31,6 +34,8 @@ namespace Perfume
                 SceneManager.LoadScene(SessionManager.ScenePath);
                 return;
             }
+
+            HideUnbuiltSlots(SessionManager.Instance.Registry);
 
             foreach (var root in m_Roots)
             {
@@ -46,6 +51,20 @@ namespace Perfume
             for (var i = 0; i < m_Lights.Length; i++)
                 m_LightIntensity[i] = m_Lights[i].intensity;
             SetVisible(0f);
+        }
+
+        /// <summary>Hides every slot whose world is not in the build; their bottles leave the list the session uses.</summary>
+        void HideUnbuiltSlots(WorldRegistry registry)
+        {
+            if (m_Slots == null)
+                return;
+            foreach (var slot in m_Slots)
+            {
+                if (slot != null)
+                    slot.Show(ShowroomSlot.InBuild(registry, slot.Profile));
+            }
+
+            m_Bottles = m_Bottles.Where(b => b != null && b.gameObject.activeSelf).ToArray();
         }
 
         /// <summary>Fades the lights and labels (0 gone, 1 there); the surfaces dissolve in their shaders.</summary>

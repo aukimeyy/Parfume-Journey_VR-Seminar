@@ -6,10 +6,11 @@ namespace Perfume
 {
     /// <summary>
     /// The two floating panels. Holding a bottle in the boutique shows the prompt in front of the
-    /// visitor: the perfume's name and an Enter button. Inside its world a panel at the visitor's side
-    /// lists the three tones (top, heart, base) with their notes, plus a button back to the boutique.
-    /// Both face the visitor; the side panel follows when they turn well away from it. Point with the
-    /// free hand's ray and pull its trigger, or touch a button with a finger.
+    /// visitor: the perfume's name and an Enter button. Inside its world a small panel lists the three
+    /// tones (top, heart, base) with their notes, plus a button back to the boutique. It stands in the same
+    /// place in every world, below eye height on the slab's left side, turned up towards the standing spot
+    /// like a tablet on a stand, so it never covers the horizon or the bottle. Point with the free hand's
+    /// ray and pull its trigger, or touch a button with a finger.
     /// </summary>
     public class PerfumeMenu : MonoBehaviour
     {
@@ -34,16 +35,13 @@ namespace Perfume
         [SerializeField] Color m_ToneChosen = new Color(0.16f, 0.15f, 0.14f, 0.96f);
         [SerializeField] Color m_InkIdle = new Color(0.12f, 0.11f, 0.1f);
         [SerializeField] Color m_InkChosen = new Color(0.98f, 0.97f, 0.95f);
-        [SerializeField, Tooltip("Degrees to the left of where the visitor faces.")] float m_SideAngle = 38f;
-        [SerializeField] float m_SideDistance = 0.62f;
-        [SerializeField] float m_SideDrop = 0.2f;
-        [SerializeField, Tooltip("Degrees the visitor may turn away before the side panel follows.")] float m_FollowAfter = 60f;
-        [SerializeField, Tooltip("Degrees per second while following.")] float m_FollowSpeed = 120f;
+        [SerializeField, Tooltip("Where the tone panel stands in every world (the visitor starts at the origin, eyes at 1.6 m, looking along +Z).")]
+        Vector3 m_TonesAt = new Vector3(-0.35f, 1.2f, 0.4f);
+        [SerializeField, Tooltip("The point the tone panel turns to face: the eyes at the standing spot.")]
+        Vector3 m_TonesFacing = new Vector3(0f, 1.6f, 0f);
         [SerializeField] float m_FadeSeconds = 0.25f;
 
         Transform m_Head;
-        float m_SideYaw;
-        bool m_Following;
         int m_ShownLayer = -2;
 
         public bool PromptShown => m_Prompt != null && m_Prompt.gameObject.activeSelf && m_Prompt.interactable;
@@ -51,6 +49,7 @@ namespace Perfume
         public Button EnterButton => m_EnterButton;
         public Button LeaveButton => m_LeaveButton;
         public Button ToneButton(int layer) => m_ToneButtons[layer];
+        public Transform TonePanel => m_Tones.transform;
 
         void Awake()
         {
@@ -96,34 +95,15 @@ namespace Perfume
                     m_ToneNotes[i].text = notes != null && notes.Length > 0 ? string.Join(", ", notes) : "no notes yet";
                 }
 
-                m_SideYaw = PanelPlacement.Yaw(m_Head) - m_SideAngle;
-                m_Following = false;
+                m_Tones.transform.SetPositionAndRotation(m_TonesAt, Quaternion.LookRotation(m_TonesAt - m_TonesFacing, Vector3.up));
                 m_ShownLayer = -2;
             }
-
-            if (wantTones)
-                FollowSide();
 
             if (wantTones && m_Session.Layer != m_ShownLayer)
                 Highlight(m_Session.Layer);
 
             Fade(m_Prompt, wantPrompt);
             Fade(m_Tones, wantTones);
-        }
-
-        void FollowSide()
-        {
-            var target = PanelPlacement.Yaw(m_Head) - m_SideAngle;
-            if (Mathf.Abs(Mathf.DeltaAngle(m_SideYaw, target)) > m_FollowAfter)
-                m_Following = true;
-            if (m_Following)
-            {
-                m_SideYaw = Mathf.MoveTowardsAngle(m_SideYaw, target, m_FollowSpeed * Time.unscaledDeltaTime);
-                if (Mathf.Abs(Mathf.DeltaAngle(m_SideYaw, target)) < 2f)
-                    m_Following = false;
-            }
-
-            PanelPlacement.Place(m_Tones.transform, m_Head, m_SideYaw, m_SideDistance, m_SideDrop);
         }
 
         void Highlight(int layer)

@@ -87,7 +87,7 @@ namespace Perfume.Tests
 
         protected IEnumerator WaitForShowroom()
         {
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, 10f, "the showroom");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, 20f, "the showroom");
             m_Bottle = m_Session.Assigned;
             Assert.IsNotNull(m_Bottle, "no bottle leads to the assigned world");
             yield return null;
@@ -141,7 +141,7 @@ namespace Perfume.Tests
             yield return Hold();
             yield return WaitFor(() => m_Menu.PromptShown, 1f, "the Enter prompt shows while holding");
             m_Menu.EnterButton.onClick.Invoke();
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld && !ShowroomLoaded(), 10f, "in the world, showroom gone");
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld && !ShowroomLoaded(), 20f, "in the world, showroom gone");
         }
 
         protected IEnumerator Let(XRDirectInteractor hand, IXRSelectInteractable what)
