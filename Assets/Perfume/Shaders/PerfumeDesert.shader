@@ -22,6 +22,8 @@ Shader "Perfume/Desert"
         [HDR] _EmissionColor ("Emission", Color) = (0,0,0,1)
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
         [Toggle(_ALPHATEST)] _AlphaTest ("Cut-out plant photo (alpha)", Float) = 0
+        [Toggle(_WIND)] _UseWind ("Sway in the wind (second UV x = how much)", Float) = 0
+        _Wind ("Wind: slow sway (m), quick flutter (m), speed", Vector) = (0.035, 0.008, 1, 0)
         [Toggle] _AlphaToMask ("Soft cut-out edges with MSAA (alpha to coverage)", Float) = 0
     }
     SubShader
@@ -41,11 +43,12 @@ Shader "Perfume/Desert"
             #pragma shader_feature_local _GROUND
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _ALPHATEST
+            #pragma shader_feature_local _WIND
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float4 _BaseColor; float4 _BaseMap_ST; float4 _LightArea; float4 _EmissionColor; float4 _DetailTiling; float _Group; float _NoiseScale; float _BumpScale;
+                float4 _BaseColor; float4 _BaseMap_ST; float4 _LightArea; float4 _EmissionColor; float4 _DetailTiling; float4 _Wind; float _Group; float _NoiseScale; float _BumpScale;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
@@ -76,6 +79,12 @@ Shader "Perfume/Desert"
                 UNITY_TRANSFER_INSTANCE_ID(v, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
+                #if defined(_WIND)
+                // A slow sway and a quick flutter, out of step from plant to plant; the foot stays put.
+                float t = _Time.y * _Wind.z;
+                float phase = dot(o.positionWS.xz, float2(0.31, 0.17));
+                o.positionWS.xz += float2(1.0, 0.45) * v.mix.x * (sin(t * 1.1 + phase) * _Wind.x + sin(t * 3.7 + phase * 3.0) * _Wind.y);
+                #endif
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);

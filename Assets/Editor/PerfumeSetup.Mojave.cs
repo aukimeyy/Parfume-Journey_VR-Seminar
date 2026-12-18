@@ -322,6 +322,7 @@ public static partial class PerfumeSetup
         readonly List<Vector3> m_Vertices = new List<Vector3>(), m_Normals = new List<Vector3>();
         readonly List<Vector2> m_Uvs = new List<Vector2>();
         readonly List<Vector4> m_Tangents = new List<Vector4>();
+        readonly List<Vector2> m_Sway = new List<Vector2>();
         readonly List<int> m_Triangles = new List<int>();
 
         public void Add(Mesh shape, Matrix4x4 place, int colour)
@@ -371,7 +372,7 @@ public static partial class PerfumeSetup
         }
 
         /// <summary>A photo of a plant on a card standing at <paramref name="foot"/>, turned to face the standing spot.</summary>
-        public void AddCard(Vector3 foot, float width, float height, PlantCard card, bool mirror)
+        public void AddCard(Vector3 foot, float width, float height, PlantCard card, bool mirror, float sway)
         {
             var start = m_Vertices.Count;
             var facing = new Vector3(-foot.x, 0f, -foot.z).normalized;
@@ -383,6 +384,7 @@ public static partial class PerfumeSetup
             m_Normals.AddRange(Enumerable.Repeat(Vector3.up, 4));
             float u0 = mirror ? card.Uv.z : card.Uv.x, u1 = mirror ? card.Uv.x : card.Uv.z;
             m_Uvs.AddRange(new[] { new Vector2(u0, card.Uv.y), new Vector2(u1, card.Uv.y), new Vector2(u0, card.Uv.w), new Vector2(u1, card.Uv.w) });
+            m_Sway.AddRange(new[] { Vector2.zero, Vector2.zero, new Vector2(sway, 0f), new Vector2(sway, 0f) });
             m_Triangles.AddRange(new[] { start, start + 2, start + 1, start + 1, start + 2, start + 3 });
         }
 
@@ -396,6 +398,8 @@ public static partial class PerfumeSetup
             mesh.SetUVs(0, m_Uvs);
             if (m_Tangents.Count == m_Vertices.Count)
                 mesh.SetTangents(m_Tangents);
+            if (m_Sway.Count == m_Vertices.Count)
+                mesh.SetUVs(1, m_Sway);
             mesh.SetTriangles(m_Triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
@@ -511,19 +515,19 @@ public static partial class PerfumeSetup
             case Kind.Joshua:
             {
                 var height = s.Size.y * 1.15f;
-                cards.AddCard(foot, height * s_JoshuaCard.Aspect, height, s_JoshuaCard, mirror);
+                cards.AddCard(foot, height * s_JoshuaCard.Aspect, height, s_JoshuaCard, mirror, 0.3f);
                 break;
             }
             case Kind.Juniper:
             {
                 var width = s.Size.x * 1.2f;
-                cards.AddCard(foot, width, width / s_JuniperCard.Aspect, s_JuniperCard, mirror);
+                cards.AddCard(foot, width, width / s_JuniperCard.Aspect, s_JuniperCard, mirror, 0f);
                 break;
             }
             default:
             {
                 var width = s.Size.x * 1.15f;
-                cards.AddCard(foot, width, width / s_CreosoteCard.Aspect, s_CreosoteCard, mirror);
+                cards.AddCard(foot, width, width / s_CreosoteCard.Aspect, s_CreosoteCard, mirror, s.Kind == Kind.Creosote ? 1f : 0f);
                 break;
             }
         }
@@ -967,6 +971,8 @@ public static partial class PerfumeSetup
         plantMaterial.SetFloat("_AlphaTest", 1f);
         plantMaterial.SetFloat("_AlphaToMask", 1f);
         plantMaterial.SetFloat("_Cull", 0f);
+        plantMaterial.EnableKeyword("_WIND");
+        plantMaterial.SetFloat("_UseWind", 1f);
         EditorUtility.SetDirty(plantMaterial);
         foreach (var (name, mesh) in cardMeshes)
             Part(name, props, SaveMesh(mesh), plantMaterial, Vector3.zero, isStatic: false);
