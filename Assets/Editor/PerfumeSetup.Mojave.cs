@@ -881,7 +881,7 @@ public static partial class PerfumeSetup
         ground = SaveMesh(ground);
         Part("Ground", root, ground, TerrainMaterial("M_Mojave_Ground", groundLight), Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = ground;
         Part("Ground Ring", root, SaveMesh(ring), TerrainMaterial("M_Mojave_GroundRing", null), Vector3.zero, isStatic: false);
-        Part("Ranges", props, SaveMesh(ranges), DesertMaterial("M_Mojave_Ranges", GroupWorld, MojaveTexture("T_Mojave_Ranges", size: 2048)), Vector3.zero, isStatic: false);
+        Part("Ranges", props, SaveMesh(ranges), DesertMaterial("M_Mojave_Ranges", GroupWorld, RangesTexture()), Vector3.zero, isStatic: false);
         var floraMaterial = FloraMaterial();
         foreach (var (name, mesh) in plants)
             Part(name, props, SaveMesh(mesh), floraMaterial, Vector3.zero, isStatic: false);
@@ -895,6 +895,18 @@ public static partial class PerfumeSetup
             Part(name, props, SaveMesh(mesh), rockMaterial, Vector3.zero, isStatic: false);
         var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse"), normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true));
         Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = slabMesh;
+        // The return stone and the paper's stone are cut from the same sandstone as the slab (their UVs continue it).
+        foreach (var stoneName in new[] { "Return Rock", "Test Paper Stone" })
+        {
+            var stone = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(c => c.name == stoneName);
+            if (stone == null)
+                continue;
+            // The slab's material reads its light from the vertices: bake the sun into these two as well.
+            var mesh = stone.GetComponent<MeshFilter>().sharedMesh;
+            BakeIntoVertices(mesh, stone.localToWorldMatrix, suns, 1.5f);
+            EditorUtility.SetDirty(mesh);
+            stone.GetComponent<MeshRenderer>().sharedMaterial = slabMaterial;
+        }
         Note("Mojave flora", "set", flora);
 
         // The still life (Phase 4, blender-product): real-scale models on a basalt tray, one shared atlas. Petals and

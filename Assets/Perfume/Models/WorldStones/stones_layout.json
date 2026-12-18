@@ -1,0 +1,67 @@
+{
+  "ReturnStone": {
+    "model": "ReturnStone.fbx",
+    "position": [
+      0.0,
+      0.0,
+      0.85
+    ],
+    "euler": [
+      0.0,
+      0,
+      0.0
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": 1.0,
+    "triangles": 2432,
+    "unity_bounds_min": [
+      -0.2714,
+      0.0,
+      0.6373
+    ],
+    "unity_bounds_max": [
+      0.2508,
+      0.96,
+      1.0631
+    ],
+    "top_y_under_bottle": 0.96,
+    "notes": "Top flat at y 0.96 inside a 4 cm radius; a soft groove 0.8 mm deep between r 0.041 and 0.051 m (the engraved circle for the ring glow). At the slab top (y 0.935) it is about 0.42 x 0.35 m, wider than the slab's opening around it (0.34 x 0.28 m). Material: M_Mojave_Slab (UVs follow SlabMesh's mapping)."
+  },
+  "PaperRestStone": {
+    "model": "PaperRestStone.fbx",
+    "position": [
+      0.3,
+      0.945,
+      0.66
+    ],
+    "euler": [
+      0.0,
+      24.444,
+      0.0
+    ],
+    "quaternion": [
+      0.0,
+      0.2117,
+      0.0,
+      0.977335
+    ],
+    "scale": 1.0,
+    "triangles": 640,
+    "unity_bounds_min": [
+      0.2677,
+      0.923,
+      0.6295
+    ],
+    "unity_bounds_max": [
+      0.3335,
+      0.945,
+      0.6936
+    ],
+    "notes": "Pivot = top centre of the slot. The slot (13.6 x 2.4 mm, 8 mm deep) runs along the stone's local X, which the yaw of 24.44 deg turns across the visitor's line of sight, like the strip. The stone sinks 1.2 cm into the slab. Material: M_Mojave_Slab."
+  }
+}

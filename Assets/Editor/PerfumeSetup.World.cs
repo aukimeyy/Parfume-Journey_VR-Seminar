@@ -82,16 +82,19 @@ public static partial class PerfumeSetup
                 continue;
             }
 
-            if (rig.transform.Find("Test Paper") != null)
+            if (rig.transform.Find("Test Paper") != null && rig.transform.Find("Test Paper Stone") != null)
             {
                 Note($"Shared parts {name}", "already set", "test paper");
                 continue;
             }
 
-            AddTestPaper(rig.transform, SandstoneMaterial(), BlobShadowMaterial("M_BlobShadow", GroupWorld, 0.42f));
+            if (rig.transform.Find("Test Paper") == null)
+                AddTestPaper(rig.transform, SandstoneMaterial(), BlobShadowMaterial("M_BlobShadow", GroupWorld, 0.42f));
+            else
+                AddPaperStone(rig.transform, SandstoneMaterial());
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Note($"Shared parts {name}", "set", "test paper and its rest");
+            Note($"Shared parts {name}", "set", "test paper, its rest and stone");
         }
     }
 
@@ -164,7 +167,9 @@ public static partial class PerfumeSetup
 
         // Return rock: a sandstone block whose flat top is where the bottle stands, with a soft glowing ring.
         var rockMat = SandstoneMaterial();
-        var rockMesh = SaveMesh(Blob("ReturnRock", new Vector3(0.5f, 1.15f, 0.42f), 3, 0.12f, k_SocketBase.y));
+        // Phase 4 (blender-product): a natural sandstone plinth, top flat at 0.96 with a soft engraved groove for the ring
+        // glow. Saved under the old asset name, so every world that uses the return rock gets it.
+        var rockMesh = SaveMesh(StoneMesh("ReturnStone", "ReturnRock"));
         var rock = Part("Return Rock", root.transform, rockMesh, rockMat, new Vector3(k_SocketBase.x, 0f, k_SocketBase.z));
         rock.AddComponent<MeshCollider>().sharedMesh = rockMesh;
         // Phase 4: an engraved circle in the stone instead of a bright marker; it glows softly only while the bottle or
@@ -231,6 +236,7 @@ public static partial class PerfumeSetup
         rest.AddComponent<BoxCollider>().center = new Vector3(0f, k_PaperRest.y * 0.5f, 0f);
         rest.GetComponent<BoxCollider>().size = new Vector3(0.064f, k_PaperRest.y, 0.064f);
         Shadow(rest.transform, new Vector3(k_PaperRest.x, 0.01f, k_PaperRest.z), 0.16f, shadow);
+        AddPaperStone(root, stone);
 
         const float length = 0.12f;
         var strip = new GameObject("Test Paper");
@@ -276,6 +282,24 @@ public static partial class PerfumeSetup
         mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
         mesh.RecalculateBounds();
         return mesh;
+    }
+
+    const string k_WorldStones = Root + "/Models/WorldStones";
+
+    /// <summary>A stone model by blender-product (Models/WorldStones), as one mesh around its pivot, saved as <paramref name="name"/>.</summary>
+    static Mesh StoneMesh(string model, string name)
+    {
+        var filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_WorldStones}/{model}.fbx").GetComponentsInChildren<MeshFilter>(true).First();
+        var pile = new Pile();
+        pile.AddTextured(filter.sharedMesh, filter.transform.localToWorldMatrix);
+        return pile.ToMesh(name);
+    }
+
+    /// <summary>The small natural stone the test paper stands in (a slot across the line of sight), on top of its rest.</summary>
+    static void AddPaperStone(Transform root, Material stone)
+    {
+        var go = Part("Test Paper Stone", root, SaveMesh(StoneMesh("PaperRestStone", "TestPaperStone")), stone, k_PaperRest, isStatic: false);
+        go.transform.localRotation = Quaternion.Euler(0f, 24.444f, 0f);
     }
 
     static Transform Shadow(Transform parent, Vector3 worldPosition, float size, Material material, string name = "Blob Shadow")

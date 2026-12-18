@@ -68,51 +68,51 @@
           0.972064
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.0811,
+        "height_above_tray_m": 0.1757,
         "slot": "S1"
       },
       {
         "model": "StillLife_NaseberryHalf_A.fbx",
         "position": [
           0.37,
-          0.9525,
+          0.9553,
           0.93
         ],
         "euler": [
-          0,
+          -24,
           46.7,
           0
         ],
         "quaternion": [
-          0.0,
-          0.396308,
-          0.0,
-          0.918118
+          -0.190887,
+          0.387647,
+          0.082397,
+          0.898055
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.0308,
+        "height_above_tray_m": 0.0459,
         "slot": "S2"
       },
       {
         "model": "StillLife_NaseberryHalf_B.fbx",
         "position": [
           0.537,
-          0.9582,
+          0.9943,
           0.881
         ],
         "euler": [
-          -38,
+          162,
           21.36,
           0
         ],
         "quaternion": [
-          -0.319927,
-          0.175257,
-          0.060346,
-          0.929134
+          0.970573,
+          0.028996,
+          -0.183074,
+          0.153724
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.047,
+        "height_above_tray_m": 0.0431,
         "slot": "S3"
       }
     ],
@@ -121,22 +121,22 @@
         "model": "StillLife_Magnolia.fbx",
         "position": [
           0.5,
-          0.9512,
+          0.9525,
           0.975
         ],
         "euler": [
-          -5,
+          0,
           27.15,
           0
         ],
         "quaternion": [
-          -0.042401,
-          0.234492,
-          0.010238,
-          0.971139
+          0.0,
+          0.234715,
+          0.0,
+          0.972064
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.0606,
+        "height_above_tray_m": 0.1786,
         "slot": "S1"
       },
       {
@@ -270,12 +270,12 @@
       "clear_of_return_rock": true,
       "inside_slab_top_with_noise_margin": true,
       "anything_on_left_half": false,
-      "tallest_item_height_above_slab_m": 0.0991,
-      "highest_point_y": 1.0341,
+      "tallest_item_height_above_slab_m": 0.1937,
+      "highest_point_y": 1.1287,
       "closest_gap_between_items_m": {
-        "AmbrettePods-NaseberryHalf_A": 0.0458,
-        "AmbrettePods-NaseberryHalf_B": 0.0513,
-        "NaseberryHalf_A-NaseberryHalf_B": 0.1111
+        "AmbrettePods-NaseberryHalf_A": 0.0547,
+        "AmbrettePods-NaseberryHalf_B": 0.0123,
+        "NaseberryHalf_A-NaseberryHalf_B": 0.1244
       },
       "passes": true
     },
@@ -295,11 +295,11 @@
       "clear_of_return_rock": true,
       "inside_slab_top_with_noise_margin": true,
       "anything_on_left_half": false,
-      "tallest_item_height_above_slab_m": 0.0786,
-      "highest_point_y": 1.0136,
+      "tallest_item_height_above_slab_m": 0.1966,
+      "highest_point_y": 1.1316,
       "closest_gap_between_items_m": {
-        "Magnolia-Sandalwood": 0.0317,
-        "Magnolia-Violets": 0.005,
+        "Magnolia-Sandalwood": 0.0721,
+        "Magnolia-Violets": 0.0337,
         "Sandalwood-Violets": 0.0666
       },
       "passes": true
@@ -311,7 +311,7 @@
       ],
       "z_range": [
         0.8056,
-        1.0639
+        1.0602
       ],
       "inside_lead_box_x0.14-0.62_z0.78-1.10": true,
       "min_horizontal_distance_to_bottle_spot_m": 0.2884,
@@ -323,8 +323,8 @@
       "tallest_item_height_above_slab_m": 0.189,
       "highest_point_y": 1.124,
       "closest_gap_between_items_m": {
-        "Vetiver-CedarBranch": 0.0108,
-        "Vetiver-MuskDish": 0.0045,
+        "Vetiver-CedarBranch": 0.0103,
+        "Vetiver-MuskDish": 0.0031,
         "CedarBranch-MuskDish": 0.0542
       },
       "passes": true

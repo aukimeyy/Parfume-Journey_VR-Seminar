@@ -208,7 +208,8 @@ public static partial class PerfumeSetup
         liquid.SetFloat("_NeutralLight", 1f);
         liquid.SetFloat("_MinLight", 0.7f);
         EditorUtility.SetDirty(liquid);
-        var cap = DissolveMaterial("MG_Cap", new Color(0.039f, 0.039f, 0.039f), 0.95f, GroupNever, specular: 1f, reflectivity: 0.35f);
+        // A true glossy black (round 1 review: the cap read mid-grey, because it reflected 35 % of the bright sky).
+        var cap = DissolveMaterial("MG_Cap", Hex("#111111"), 0.85f, GroupNever, specular: 1f, reflectivity: 0.08f);
         var metal = DissolveMaterial("MG_Metal", new Color(0.35f, 0.36f, 0.37f), 0.85f, GroupNever, specular: 0.9f, reflectivity: 0.95f);
         var labelMat = DissolveMaterial("MG_Label", Color.white, 0.1f, GroupNever, map: AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Models/MojaveGhost/MG_Label.png"),
             specular: 0.05f, twoSided: true, backPlain: true);

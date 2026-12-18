@@ -204,7 +204,7 @@ public static partial class PerfumeSetup
         m.SetTexture("_SandMap", MojaveTexture("T_Mojave_Sand"));
         m.SetTexture("_MacroMap", MojaveTexture("T_Mojave_GroundMacro", colour: false));
         // Tile sizes and macro area from blender-environment's manifest.
-        m.SetVector("_Tiling", new Vector4(1.5f, 3f, 2f, 0f));
+        m.SetVector("_Tiling", new Vector4(2f, 3f, 2f, 0f));
         m.SetVector("_MacroArea", new Vector4(0f, 0f, 256f, 0f));
         m.SetFloat("_Group", GroupWorld);
         if (bakedLight != null)
@@ -216,6 +216,20 @@ public static partial class PerfumeSetup
         }
 
         return SaveAsset(m, $"{k_Materials}/{name}.mat");
+    }
+
+    /// <summary>The ranges' baked texture, sharp on slopes seen side-on (anisotropic filtering 8).</summary>
+    static Texture2D RangesTexture()
+    {
+        var texture = MojaveTexture("T_Mojave_Ranges", size: 2048);
+        var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(texture));
+        if (importer.anisoLevel != 8)
+        {
+            importer.anisoLevel = 8;
+            importer.SaveAndReimport();
+        }
+
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GetAssetPath(texture));
     }
 
     /// <summary>Plants: one cut-out atlas, sway from vertex colour R, baked light from UV3.</summary>
