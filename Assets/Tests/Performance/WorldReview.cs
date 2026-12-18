@@ -304,6 +304,129 @@ namespace Performance.Tests
             Object.Destroy(sheet);
         }
 
+        static readonly string[] k_Bookmarks = { "1_front", "2_left60", "3_right60", "4_slab", "5_bottle", "6_back" };
+
+        /// <summary>
+        /// Phase 4 A2, the camera bookmarks: six fixed views per tone from the standing spot at eye height (front
+        /// horizon, 60° left, 60° right, the slab from 45° above, the bottle at 35 cm, back towards the rock face),
+        /// saved as PNG, plus one contact sheet per tone with each view beside its reference photo. The references
+        /// come from <c>Docs/art/reference/bookmarks.txt</c>, lines like <c>*/1_front: file.jpg</c> or
+        /// <c>tone_1_dawn/1_front: file.jpg</c>; a view without one gets a dark panel. Run by name after every
+        /// sub-phase, with PERFUME_REVIEW_DIR set to <c>Docs/review/&lt;date&gt;/&lt;subphase&gt;</c>.
+        /// </summary>
+        [UnityTest, Explicit("Writes pictures; run by name"), Timeout(1800000)]
+        public IEnumerator Capture_Bookmarks()
+        {
+            var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
+            Directory.CreateDirectory(folder);
+            yield return Begin();
+            var session = Object.FindFirstObjectByType<PerfumeSession>();
+            Assert.IsTrue(m_Visit.Begin("T01", 2, true, out var message), message);
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
+            Grab(session.Assigned);
+            yield return Frames(10);
+            session.Enter();
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld && SceneManager.sceneCount == 2, "the world, alone with Core");
+            m_Interactor.interactionManager.SelectExit((IXRSelectInteractor)m_Interactor, session.Assigned.GetComponent<XRGrabInteractable>());
+            yield return WaitFor(() => session.Assigned.IsAway, "the rock");
+            m_Frame = new Texture2D(k_Width, k_Height, TextureFormat.RGBA32, false);
+            var references = BookmarkReferences();
+            var bottle = session.Assigned.transform.position + Vector3.up * 0.055f;
+            for (var tone = 0; tone < 3; tone++)
+            {
+                session.ChooseLayer(tone);
+                yield return Seconds(4f);
+                var sheet = new Texture2D(4 * k_Width / 2, 3 * k_Height / 2, TextureFormat.RGBA32, false);
+                for (var view = 0; view < k_Bookmarks.Length; view++)
+                {
+                    (m_Yaw, m_Pitch) = view switch { 1 => (-60f, 4f), 2 => (60f, 4f), 3 => (0f, 45f), 5 => (180f, 4f), _ => (0f, 2f) };
+                    m_Camera.fieldOfView = view == 4 ? 40f : 70f;
+                    yield return Seconds(0.25f);
+                    if (view == 4)
+                    {
+                        // 35 cm from the bottle, from the visitor's side, slightly above.
+                        var eye = bottle + new Vector3(0f, 0.12f, -0.33f).normalized * 0.35f;
+                        m_Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(bottle - eye));
+                    }
+
+                    Capture();
+                    var name = $"{k_ToneFiles[tone]}_{k_Bookmarks[view]}";
+                    File.WriteAllBytes(Path.Combine(folder, name + ".png"), m_Frame.EncodeToPNG());
+                    int cx = view % 2 * k_Width, cy = (2 - view / 2) * k_Height / 2;
+                    Blit(m_Frame, sheet, cx, cy);
+                    references.TryGetValue($"{k_ToneFiles[tone]}/{k_Bookmarks[view]}", out var reference);
+                    if (reference == null)
+                        references.TryGetValue($"*/{k_Bookmarks[view]}", out reference);
+                    Blit(reference, sheet, cx + k_Width / 2, cy);
+                }
+
+                File.WriteAllBytes(Path.Combine(folder, $"sheet_{k_ToneFiles[tone]}.jpg"), sheet.EncodeToJPG(85));
+                Object.Destroy(sheet);
+            }
+
+            m_Camera.fieldOfView = 70f;
+            foreach (var reference in references.Values.Distinct())
+                Object.Destroy(reference);
+        }
+
+        /// <summary>The reference photos named in Docs/art/reference/bookmarks.txt, by "tone/view" or "*/view".</summary>
+        static Dictionary<string, Texture2D> BookmarkReferences()
+        {
+            var found = new Dictionary<string, Texture2D>();
+            var list = "Docs/art/reference/bookmarks.txt";
+            if (!File.Exists(list))
+                return found;
+            var loaded = new Dictionary<string, Texture2D>();
+            foreach (var line in File.ReadAllLines(list))
+            {
+                var parts = line.Split(new[] { ':' }, 2);
+                if (line.TrimStart().StartsWith("#") || parts.Length != 2)
+                    continue;
+                var file = Path.Combine("Docs/art/reference", parts[1].Trim());
+                if (!File.Exists(file))
+                    continue;
+                if (!loaded.TryGetValue(file, out var texture))
+                {
+                    texture = new Texture2D(2, 2);
+                    texture.LoadImage(File.ReadAllBytes(file));
+                    loaded[file] = texture;
+                }
+
+                found[parts[0].Trim()] = texture;
+            }
+
+            return found;
+        }
+
+        /// <summary>Draws <paramref name="source"/> scaled to fill a half-size cell (cropping the longer side); dark grey without a source.</summary>
+        static void Blit(Texture2D source, Texture2D sheet, int x, int y)
+        {
+            int w = k_Width / 2, h = k_Height / 2;
+            var pixels = new Color32[w * h];
+            float sx = 1f, sy = 1f;
+            if (source != null)
+            {
+                var cell = (float)w / h;
+                var image = (float)source.width / source.height;
+                if (image > cell)
+                    sx = cell / image;
+                else
+                    sy = image / cell;
+            }
+
+            for (var j = 0; j < h; j++)
+            {
+                for (var i = 0; i < w; i++)
+                {
+                    pixels[j * w + i] = source == null
+                        ? new Color32(38, 36, 34, 255)
+                        : (Color32)source.GetPixelBilinear(0.5f + ((i + 0.5f) / w - 0.5f) * sx, 0.5f + ((j + 0.5f) / h - 0.5f) * sy);
+                }
+            }
+
+            sheet.SetPixels32(x, y, w, h, pixels);
+        }
+
         /// <summary>
         /// A made-up visit at normal speed, for a look at the session file: every event that exists so far.
         /// (While a video is recorded, game time and real time differ, so that file would mislead.)
