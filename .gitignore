@@ -47,3 +47,6 @@ Thumbs.db
 
 # Review recordings are large; the stills next to them are committed
 Docs/review/**/*.mp4
+
+# Phase 4 agent hand-off folders: deliveries and work files stay outside git; the lead imports into Assets/.
+/Art/
