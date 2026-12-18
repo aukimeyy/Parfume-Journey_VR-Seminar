@@ -202,7 +202,7 @@ namespace Performance.Tests
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var menu = Object.FindFirstObjectByType<PerfumeMenu>();
             var panel = Object.FindFirstObjectByType<ParticipantIdPanel>();
-            m_Visit.WorldSeconds = 26f;
+            m_Visit.WorldSeconds = 38f;
 
             yield return Film(1.5f);
             foreach (var key in "T01")
@@ -245,6 +245,7 @@ namespace Performance.Tests
             }
 
             yield return Film(0.5f, 0f, 8f);
+            yield return SmellThePaper(session, s => Film(s), () => Shoot(folder, "smell_moment"));
             yield return FilmUntil(() => m_Visit.Ended, "the end of the visit");
             yield return Film(2f);
             Shoot(folder, "end_panel");
@@ -293,6 +294,13 @@ namespace Performance.Tests
                 m_Camera.fieldOfView = 80f;
             }
 
+            var paper = Object.FindFirstObjectByType<TestPaper>().transform.position;
+            var look = Quaternion.LookRotation(paper - m_Camera.transform.position).eulerAngles;
+            (m_Yaw, m_Pitch) = (look.y, Mathf.DeltaAngle(0f, look.x));
+            m_Camera.fieldOfView = 34f;
+            yield return Seconds(0.2f);
+            Capture();
+            Shoot(folder, "paper_rest");
             Object.Destroy(sheet);
         }
 
@@ -306,7 +314,7 @@ namespace Performance.Tests
             var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
             Directory.CreateDirectory(folder);
             yield return Begin();
-            m_Visit.WorldSeconds = 8f;
+            m_Visit.WorldSeconds = 20f;
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var menu = Object.FindFirstObjectByType<PerfumeMenu>();
             var log = Object.FindFirstObjectByType<SessionLogger>();
@@ -322,7 +330,7 @@ namespace Performance.Tests
             yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
             yield return Seconds(1f);
             menu.ToneButton(1).onClick.Invoke();
-            session.Assigned.Spray();
+            yield return SmellThePaper(session, Seconds, null);
             yield return Seconds(1f);
             m_Interactor.interactionManager.SelectExit((IXRSelectInteractor)m_Interactor, session.Assigned.GetComponent<XRGrabInteractable>());
             yield return WaitFor(() => session.Assigned.IsAway, "the rock");
@@ -421,6 +429,50 @@ namespace Performance.Tests
         void Shoot(string folder, string name) => File.WriteAllBytes(Path.Combine(folder, name + ".jpg"), m_Frame.EncodeToJPG(88));
 
         // ---------- shared ----------
+
+        /// <summary>
+        /// The test paper: a second stand-in hand picks it up, holds it 12 cm in front of the held bottle's nozzle, a
+        /// puff goes off (the development trigger: a stand-in hand cannot press with a fingertip), then the strip comes
+        /// to the eyes for the smell moment and is let go.
+        /// </summary>
+        IEnumerator SmellThePaper(PerfumeSession session, Func<float, IEnumerator> pause, Action atTheNose)
+        {
+            var paper = Object.FindFirstObjectByType<TestPaper>();
+            var grab = paper.GetComponent<XRGrabInteractable>();
+            var manager = Object.FindFirstObjectByType<XRInteractionManager>();
+            var hand = new GameObject("Review Hand B");
+            hand.transform.position = paper.transform.position;
+            hand.AddComponent<SphereCollider>().isTrigger = true;
+            var interactor = hand.AddComponent<XRDirectInteractor>();
+            manager.SelectEnter((IXRSelectInteractor)interactor, grab);
+            yield return pause(0.5f);
+
+            IEnumerator Bring(Vector3 target, float seconds)
+            {
+                var from = hand.transform.position;
+                var to = from + target - paper.transform.position;
+                for (var i = 1; i <= 12; i++)
+                {
+                    hand.transform.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, i / 12f));
+                    yield return pause(seconds / 12f);
+                }
+            }
+
+            var nozzle = session.Assigned.GetComponentInChildren<ParticleSystem>().transform;
+            yield return Bring(nozzle.position + nozzle.forward * 0.12f, 1f);
+            Assert.IsTrue(session.Assigned.Spray(), "a puff at the paper");
+            yield return pause(1f);
+            Assert.IsTrue(paper.IsSprayed, "the puff reached the paper");
+            var head = m_Camera.transform;
+            yield return Bring(head.position + head.forward * 0.1f - head.up * 0.03f, 1.2f);
+            yield return pause(1f);
+            Assert.AreEqual(1, paper.KeyMoments, "the smell moment");
+            atTheNose?.Invoke();
+            yield return pause(0.5f);
+            manager.SelectExit((IXRSelectInteractor)interactor, grab);
+            yield return pause(2f);
+            Object.Destroy(hand);
+        }
 
         IEnumerator Begin()
         {

@@ -1,5 +1,15 @@
 # Mojave Ghost tryout: status
 
+**Phase 3, handoff (2026-12-18).** Hands, spray and the smell moment, committed locally on `ughurlu/mojave-steps` (not
+pushed): 3a grip (the bottle is held where the fingers touch the glass, the hand fades while holding, a 2 s hold when
+tracking drops), 3b press to spray (a fingertip of the other hand presses the top), 3c the test paper and the smell
+moment (`key_moment,test_paper` in the session file), 3d the same shared parts in all four worlds (menu 5d and a test).
+Pictures: `Docs/review/2026-12-18/phase3/`. Numbers: `Docs/perf/phase3.md`. **Nothing of Phase 3 has run on a Quest or
+with real hands**: the tests use stand-in interactors that are moved by code. 3e (flowers where the spray lands) was left
+out, as agreed. Found and not fixed: the template's return-rock blob shadow is placed at the standing spot (0, 0), not under
+the rock (`Shadow()` takes a world position, the call passes a local one); at sunset the vetiver roots overlap the strip as
+seen from the standing spot. Phase 4 (polish) is next, and starts with the agent files and a plan, then waits for a go.
+
 **Phase 2, handoff (2026-12-18).** The new rocky Mojave is built and committed locally on `ughurlu/mojave-steps` (not
 pushed). In order: bottle glass fix; blockout with baked light for three tones; photographed skies; Poly Haven rocks, stone
 slab and textured ground; Joshua trees, creosote and junipers from NPS photos; still life from the ingredient models with the
@@ -35,7 +45,13 @@ everything, including shared files; teammates use **6 Build Entrance** instead (
    - Heart, midday (magnolia, sandalwood, violet): high sun, deep blue sky; an open magnolia, sandalwood and violets.
    - Base, sunset (cedarwood, musk, vetiver): gold light and long shadows; cedar, vetiver roots and a small dish with a
      warm glow for musk.
-5. The trigger sprays a mist with a hiss, plus a puff of the current tone's particles.
+5. To spray, press the top of the bottle (the cap, or the nozzle with the cap off) straight down about 6 mm with a
+   fingertip of the **other** hand: a mist with a hiss, plus a puff of the current tone's particles. It works held or
+   resting on the rock. The hand holding the bottle can't spray it, and a brush from the side doesn't count.
+   A white test paper stands on a small stone to the right of the rock. Spray it (it turns damp with a short shimmer),
+   pick it up with a pinch and bring it to your nose: that is the smell moment. The session file gets a `key_moment`
+   line, the tone swells a little warmer for about 4 s and the strip glows while it is at your face. Let go, and it
+   floats back to its stone.
 6. Putting the bottle on the sandstone rock in front of you, or letting go (it floats to the rock after
    1 s), only rests it there: the world stays. **Back to the boutique** on the panel is the only way out.
    It dissolves the desert back into the boutique (T2) and unloads it, and the bottle floats back to its riser.
@@ -47,26 +63,30 @@ Everything in a visit is the same code for all four worlds. What goes into the d
 
 ## Headset checklist for the friend with the Quest
 
-Install `Builds/PerfumeTryout.apk` (built 2026-12-18, 109.2 MB) and use your bare hands, no controllers. Use the ID `T01`, so
-the files are recognisable as tests.
+Install `Builds/PerfumeTryout.apk` (built 2026-12-18, 109.0 MB) and use your bare hands, no controllers. Use the ID `T01`, so
+the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame rate) before starting.
 
-1. **Start panel.** Does it stand in front of you at a good distance? Type `T01` with your finger, press OK. Press **3**: it
-   should say "World 3 is not in this build yet". Press **2**. **YES, START** should only work after the consent tick.
-2. **Boutique.** Does it fade in without a black flash? Try to pick up the other three bottles: they must not move or glow.
-3. **Pick up Mojave Ghost** with a pinch or fist. Turn it, pass it to the other hand. Does the ENTER card appear?
-4. **ENTER.** Is the dissolve comfortable? Does it stutter, especially in the first second of the desert? Does the bottle
-   stay in your hand?
-5. **The desert.** Do the far mountains fade softly into the sky? Look at the Joshua trees and bushes up close: do their
-   edges shimmer or flicker? Do the bushes sway gently? Do the rocks behind you look solid (no white cracks)? Look at the
-   still life on the slab in each tone: can you tell what the things are? Does the bottle glass look whole from every side?
-6. **Tones.** Press TOP, HEART, BASE on the left panel. Can you read it? Let go of the bottle: it should float to the rock.
-7. **Back to the boutique.** How long does it take until something happens after the press? Pick the bottle up, ENTER again.
-8. **Wait until the end** (4 minutes in the desert). The end panel should appear in front of you. Press FINISH: the start
-   panel should come back. Run `T01` with world 2 again.
-9. **Smoothness.** In each tone, turn slowly all the way round. Note any spot where it stutters.
-10. **Take the headset off** for 20 seconds during a visit and put it on again. Does it go on?
-11. **Copy the files** off the headset: `/sdcard/Android/data/com.tum.mgthn0183.perfumetryout/files/`. There should be
-    `T01_W2.csv` and `T01_W2_2.csv`. Send both, and write down anything that looked or felt odd.
+1. **Start panel.** Type `T01` with your finger, press OK, press **2**, tick consent, **YES, START**.
+2. **Grip, each hand.** Pick up Mojave Ghost with a pinch, then with the other hand. Do your fingers stay on the glass
+   (not sunk into it)? Does the bottle follow your hand without lagging behind? Does your hand fade while holding and come
+   back when you let go? Press ENTER.
+3. **Press to spray, 10 times.** Hold the bottle in one hand and press the cap's top straight down with the index finger of
+   the other hand, 10 times. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
+   (while picking up, letting go or passing the bottle between hands). Take the cap off and press the nozzle 3 times. Put
+   the bottle on the rock and press its top 3 times.
+4. **Test paper.** Pick up the bottle, hold it about 10 cm from the white strip on the stone to the right of the rock, and
+   spray. Does the strip turn a little darker with a short shimmer? Pick up the strip with a pinch and bring it to your
+   nose. Does the world turn a little warmer and the strip glow? Let go of the strip: does it float back to its stone?
+   Do it once more after holding the strip away from your face for a few seconds.
+5. **Lost hand.** While holding the strip or the bottle, hide that hand behind your back for a moment. The object should
+   hang still for about 2 s and then float home, not fly off.
+6. **Tones.** Press TOP, HEART, BASE on the left panel. In each tone, turn slowly all the way round and note the frame rate
+   from the overlay (it should stay at 72) and any stutter.
+7. **Back to the boutique**, then ENTER again. **Wait until the end** (4 minutes in the desert), press FINISH.
+8. **Take the headset off** for 20 seconds during a visit and put it on again. Does it go on?
+9. **Copy the files** off the headset: `/sdcard/Android/data/com.tum.mgthn0183.perfumetryout/files/`. `T01_W2.csv` should
+   contain `spray` lines and at least one `key_moment,test_paper` line. Send the files with your counts from step 3 and
+   anything that looked or felt odd.
 
 ## Stills (editor, 1.6 m eye height, 60° camera; the headset sees wider)
 
@@ -103,10 +123,12 @@ the world shots is held by a stand-in hand to the right.
 | Code | Action | Controller | Hands |
 |---|---|---|---|
 | I1 | Pick up the bottle (the Enter card appears) | Grip | Pinch or fist |
-| I2 | Spray | Trigger while holding | Not available |
+| I2 | Spray | Trigger while holding (development only) | Press the bottle's top down with a fingertip of the other hand, held or on the rock |
 | I3 | Take the cap off | Grip with the other hand, while the bottle is held | Pinch with the other hand |
 | I4 | Move, turn | Thumbstick teleport, 45° snap turn | Point and pinch |
 | I5 | Put down (stays in the world) | Put the bottle on the rock, or let go (floats there after 1 s) | Same |
+| I7 | Test paper: spray it, smell it | Grip the strip, bring it to the face | Pinch the strip, bring it within 15 cm of the face |
+| I8 | Hand while holding | | Fades to 35 % so the bottle's glass stays visible; back to 85 % after letting go |
 | I6 | Enter, choose a tone, go back | Point at ENTER, TOP/HEART/BASE or Back with the other hand, trigger | Touch it with a finger |
 
 ### M: layers
@@ -179,8 +201,8 @@ reuse the layout.
 | Automated tests (`Perfume.Tests`) | See `Docs/TestingChecklist.md` for the latest run and counts |
 | Silent-bug scan (**7 Scan for Silent Bugs**) | No `SCAN FAIL` on 2026-12-17; it now also checks Core, the registry, the build's scene list and the fog settings of the worlds |
 | Project Validation (Android, OpenXR) | 0 errors, 2 warnings (2026-12-07): the same SSAO notice, reported by OpenXR and by Meta Quest Support, for a renderer the tryout does not use |
-| Development APK | `Builds/PerfumeTryout.apk`, 109.2 MB, 0 errors (2026-12-18, Phase 2). **Not installed on a Quest yet** |
-| Draw calls, measured (Mojave Ghost) | 21–29 draw calls, 13–16 SetPass calls and 67k–79k triangles per view in all three tones (`Docs/perf/phase2.md`) |
+| Development APK | `Builds/PerfumeTryout.apk`, 109.0 MB, 0 errors, 2 warnings (2026-12-18, Phase 3). **Not installed on a Quest yet** |
+| Draw calls, measured (Mojave Ghost) | 21–29 draw calls, 13–16 SetPass calls and 67k–79k triangles per view in all three tones, unchanged by Phase 3 (`Docs/perf/phase3.md`; the test paper is below these views) |
 | Particles (Mojave Ghost) | 500 at most in the world systems (limit 800), each system ≤ 300; peak 650 on screen in the test with mist |
 | Memory | 17.9 MB of textures loaded in the world (≤ 2048, ASTC, mipmaps); 6.4 MB of meshes in the build. The headset figure needs a device memory capture. |
 
@@ -206,7 +228,13 @@ reuse the layout.
 | Comfort of the dissolve and haze | Not yet | Needs you in the headset |
 | Wind sway of plants | Not yet | Shader only; not watched moving |
 | Sounds | Not yet | Generated by script; nobody has listened to them yet |
-| Hand tracking: grab bottle, take the cap off | Not yet | Not tried by a person |
+| Grip: held at the glass where the fingers touch, no trailing | Verified in the Editor | PlayMode test (`GripTests`), stand-in interactor |
+| Hand fades while holding, returns after | Verified in the Editor | PlayMode test; not seen on real hands |
+| Lost tracking: the bottle or the strip hangs still 2 s, then floats home | Verified in the Editor | PlayMode tests (tracking loss simulated) |
+| Press to spray: a downward fingertip press sprays once, a sideways brush does not, the holding hand cannot, none on grab or release | Verified in the Editor | PlayMode tests with a real XRI poke interactor moved by code (`PressToSprayTests`) |
+| Test paper: a puff reaches it, smell moment logged once, swell, glow, floats home | Verified in the Editor | PlayMode tests in the Mojave world (`TestPaperTests`); EditMode logic tests |
+| Same shared parts in all four worlds | Verified | EditMode test (`WorldTemplateTests`) |
+| Hand tracking: grab bottle, take the cap off, press to spray, pick up the strip | Not yet | Not tried by a person |
 
 ## Estimated values and how they were found
 

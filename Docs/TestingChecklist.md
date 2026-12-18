@@ -1,7 +1,7 @@
 # Testing checklist
 
 This file covers all three tracks. The ESSENCE and showroom results below are from 2026-11-23; the latest whole-project
-run is from 2026-12-17 (Unity 6000.3.26f1, macOS, batch mode). Everything a person still has to approve
+run is from 2026-12-18 (Unity 6000.3.26f1, macOS, batch mode). Everything a person still has to approve
 or check on a Quest 3 is collected in the **Human sign-off and headset checklist** at the end.
 
 Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (build)** = verified by a headless build.
@@ -9,6 +9,20 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
+
+## Whole project, 2026-12-18 (Phase 3: hands, spray, test paper)
+
+Local branch `ughurlu/mojave-steps` after `a41b23b`, batch mode, no headset, no simulator. "Press" in these tests is a real
+XRI poke interactor moved through the scene by code, a little every frame; it is not a tracked finger.
+
+| Suite | Before (Phase 2) | After |
+|---|---|---|
+| EditMode, all assemblies | 49 of 49 passed | 62 of 62 passed (new: `SprayGuardTests` 4, `SmellMomentTests` 8, `WorldTemplateTests` 1) |
+| PlayMode, all assemblies | 37 passed, 0 failed, 10 skipped on purpose | 52 passed, 0 failed, 10 skipped on purpose (new: `GripTests` 4, `PressToSprayTests` 5, `TestPaperTests` 6) |
+| **7 Scan for Silent Bugs** | All checks passed | All checks passed |
+| Review runs (by name) | – | `Measure_World` 4/4, `Photograph_MojaveGhost`, `Sample_SessionFile` (writes `key_moment,test_paper`), `Record_MojaveGhostVisit`: all passed; output in `Docs/review/2026-12-18/phase3/` |
+| **8 Build Quest APK (development)** | 109.2 MB | 109.0 MB, 0 errors, 2 warnings. **Not installed on a Quest yet** |
+| **DEVICE** | – | Grip with real hands, press to spray (hit and miss counts), the test paper, 72 fps per tone: see the headset checklist in `Docs/STATUS_MojaveGhost.md` |
 
 ## Whole project, 2026-12-17 (one world at a time)
 

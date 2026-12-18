@@ -150,6 +150,23 @@ real assets. The work is on the local branch `ughurlu/mojave-steps`; nothing was
 
 Changed by hand (Ughurlu): ____
 
+### Session 11 (2026-12-18): Phase 3, hands, spray and the smell moment
+
+The user said "start phase 4 after finishing 3" and then "Go, as recommended" to the AI's Phase 3 plan (`Docs/prompts/phase-3.md`):
+grip with dynamic attach and a fading hand, the other hand presses the nozzle, the cap's top counts as the nozzle, the strip
+must be held for the smell moment, XRI's own simulator instead of the Meta XR Simulator. The work is on the local branch
+`ughurlu/mojave-steps`; nothing was pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| 3a grip: dynamic attach on the bottle, our own hand material (`PerfumeHand.shader`, `M_Hand.mat`), `TrackedHand.cs` (fade while holding, lost tracking), a 2 s hold after lost tracking (`PerfumeBottle.cs`, `PerfumeSetup.Bottle.cs`, `PerfumeSetup.Room.cs`) | `GripTests.cs` (4), EditMode, PlayMode, scan | Ughurlu: to review |
+| 3b press to spray: `PressToSpray.cs` (XRI poke on the bottle's top), `SprayGuard.cs` (holding hand, 0.5 s after handling, 0.6 s cooldown) | `SprayGuardTests.cs` (4), `PressToSprayTests.cs` (5) with a real XRI poke interactor moved by code | Ughurlu: to review |
+| 3c test paper and smell moment: `TestPaper.cs`, `SmellMoment.cs` (spray hit and the moment's rule), `WorldRig.Swell`, `PerfumeSession.Sprayed`, the strip and its rest in the template (`PerfumeSetup.World.cs`), the Mojave berries moved | `SmellMomentTests.cs` (8), `TestPaperTests.cs` (6, in the Mojave world, reading the real session file) | Ughurlu: to review |
+| 3d menu 5d (adds the shared parts to every world, adds only) and `WorldTemplateTests.cs` | The test, and 5d run twice (second run changed no file) | Ughurlu: to review |
+| Review runs (`WorldReview.cs`: the strip in the pictures, the video and the sample file), `Docs/perf/phase3.md`, DataDictionary (`spray`, `key_moment`), AddYourPerfume, this entry, the status | Runs listed in `Docs/TestingChecklist.md` | Ughurlu: to review |
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |
@@ -173,6 +190,9 @@ Changed by hand (Ughurlu): ____
 | 12-10 | `CaptureStills` and `PerformanceBaseline` rewrote `Docs/stills` and `Docs/perf` on every test run | `git status` after a run | Both run only when asked for by name |
 | 12-17 | The worlds' linear fog was left out of every APK so far, because no saved scene had it switched on | Counting shader variants in the build log | Fog is on in every world scene's saved settings; the scan checks it. Not yet seen on a headset |
 | 12-17 | The first baseline counted some views without the held bottle (49 instead of 58 draw calls) | Numbers jumped between tones for no reason | The script waits until the bottle has arrived; the old version was measured again |
+| 12-18 | The press target took upward pushes only: XRI's `PokeAxis.Y` means a finger travelling up, a downward press needs `NegativeY` | New press test failed; the poke filter's state logged frame by frame showed the angle check failing | `NegativeY`, with a note in the builder |
+| 12-18 | A bottle whose hand lost tracking stayed marked "hanging still" while it floated home | New grip test | The mark clears when the float starts |
+| 12-18 | Unloading the world while the strip was held logged an error (a coroutine on an inactive object) | Next test's setup failed on the error | Nothing floats home while the strip is inactive |
 
 ## Human vs. AI ownership
 
