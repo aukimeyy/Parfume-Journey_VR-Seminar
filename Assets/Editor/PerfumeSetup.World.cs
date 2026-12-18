@@ -81,7 +81,8 @@ public static partial class PerfumeSetup
 
         // W1: sand floor, flat where the visitor can walk or teleport (radius 6 m).
         var populated = populate != null;
-        var sand = DissolveMaterial("M_World_Sand", Hex("#E2D3B8"), 0.08f, GroupWorld, map: SandTexture(), tiling: new Vector2(40f, 40f), specular: 0.05f);
+        var sand = DissolveMaterial("M_World_Sand", Color.white, 0.08f, GroupWorld, map: DesertTexture($"{k_Textures}/Desert/sand_03/sand_03_Diffuse_2k.jpg"), tiling: new Vector2(4f, 4f), specular: 0.05f);
+        UsePbr(sand, $"{k_Textures}/Desert/sand_03/sand_03_nor_gl_2k.jpg", $"{k_Textures}/Desert/sand_03/sand_03_Rough_2k.jpg", $"{k_Textures}/Desert/sand_03/sand_03_AO_2k.jpg");
         var groundMesh = SaveMesh(TerrainDisc(populated ? "Terrain_Mojave" : "Terrain_Template", populated ? 70f : 25f, populated));
         var ground = Part("Ground", root.transform, groundMesh, sand, Vector3.zero);
         ground.AddComponent<MeshCollider>().sharedMesh = groundMesh;
@@ -102,7 +103,8 @@ public static partial class PerfumeSetup
         }
 
         // Return rock: a sandstone block whose flat top is where the bottle stands, with a soft glowing ring.
-        var rockMat = DissolveMaterial("M_World_Sandstone", Hex("#CDB49A"), 0.12f, GroupWorld, map: SandTexture(), tiling: new Vector2(3f, 3f));
+        var rockMat = DissolveMaterial("M_World_Sandstone", Color.white, 0.12f, GroupWorld, map: DesertTexture($"{Root}/Models/Desert/rock_boulder_dry/textures/rock_boulder_dry_diff_2k.jpg"), tiling: new Vector2(3f, 3f));
+        UsePbr(rockMat, $"{Root}/Models/Desert/rock_boulder_dry/textures/rock_boulder_dry_nor_gl_2k.jpg", $"{Root}/Models/Desert/rock_boulder_dry/textures/rock_boulder_dry_arm_2k.jpg", $"{Root}/Models/Desert/rock_boulder_dry/textures/rock_boulder_dry_arm_2k.jpg");
         var rockMesh = SaveMesh(Blob("ReturnRock", new Vector3(0.5f, 1.15f, 0.42f), 3, 0.12f, k_SocketBase.y));
         var rock = Part("Return Rock", root.transform, rockMesh, rockMat, new Vector3(k_SocketBase.x, 0f, k_SocketBase.z));
         rock.AddComponent<MeshCollider>().sharedMesh = rockMesh;
@@ -273,9 +275,9 @@ public static partial class PerfumeSetup
         log.transform.SetPositionAndRotation(new Vector3(0.62f, 0f, 1.12f), Quaternion.Euler(0f, 70f, 0f));
         Shadow(g, new Vector3(0.62f, 0.01f, 1.12f), 1.0f, WithGroup(shadow, GroupHeart));
 
-        // Base (dusk): a small cedar, cedar logs, soft white musk veils.
+        // Base (dusk): a Utah juniper (a Mojave cousin of cedar), cedar logs, soft white musk veils.
         g = groups[2];
-        var cedar = ModelInstance($"{k_ModelWorld}/World_CedarTree.fbx", GroupBase, g);
+        var cedar = ModelInstance($"{k_ModelWorld}/World_UtahJuniper.fbx", GroupBase, g);
         cedar.transform.SetPositionAndRotation(new Vector3(-3.6f, TerrainHeight(-3.6f, 5.4f), 5.4f), Quaternion.identity);
         cedar.transform.localScale = Vector3.one * 1.3f;
         Shadow(g, new Vector3(-3.6f, 0.01f, 5.4f), 2.4f, WithGroup(shadow, GroupBase));
@@ -434,6 +436,43 @@ public static partial class PerfumeSetup
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         return mesh;
+    }
+
+    // Poly Haven CC0 photo textures (2K), see Docs/AssetAttributions.md. Fails loudly if a file is missing.
+    // Sets the Poly Haven PBR maps on a Perfume/Dissolve Lit material. Normal maps are imported as normal maps;
+    // roughness and occlusion as linear data. Roughness is read from green and occlusion from red,
+    // so a packed ARM texture can serve both.
+    static void UsePbr(Material material, string normalPath, string roughPath, string occlusionPath)
+    {
+        ImportAs(normalPath, TextureImporterType.NormalMap, true);
+        ImportAs(roughPath, TextureImporterType.Default, false);
+        ImportAs(occlusionPath, TextureImporterType.Default, false);
+        material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath));
+        material.SetTexture("_RoughMap", AssetDatabase.LoadAssetAtPath<Texture2D>(roughPath));
+        material.SetTexture("_OcclusionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(occlusionPath));
+        material.SetFloat("_PBRMaps", 1f);
+        EditorUtility.SetDirty(material);
+        AssetDatabase.SaveAssets();
+    }
+
+    static void ImportAs(string path, TextureImporterType type, bool sRGB)
+    {
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null)
+            throw new System.IO.FileNotFoundException($"Desert texture missing: {path}");
+        if (importer.textureType == type && importer.sRGBTexture == sRGB)
+            return;
+        importer.textureType = type;
+        importer.sRGBTexture = sRGB;
+        importer.SaveAndReimport();
+    }
+
+    static Texture2D DesertTexture(string path)
+    {
+        var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (texture == null)
+            throw new System.IO.FileNotFoundException($"Desert texture missing: {path}");
+        return texture;
     }
 
     static Texture2D SandTexture() => SaveTexture("T_Sand", 128, (u, v) =>

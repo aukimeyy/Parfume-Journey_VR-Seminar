@@ -14,6 +14,11 @@ assets and its use of the Byredo Mojave Ghost stimulus are listed in `Assets/Per
 | Font: LiberationSans SDF (`Assets/TextMesh Pro`) | TextMeshPro Essential Resources shipped with Unity | SIL Open Font License 1.1 |
 | `Assets/Samples/XR Interaction Toolkit/3.3.2` (rig, input actions, controller models, XR Device Simulator) | Unity XR Interaction Toolkit samples | Unity Companion License |
 | UI sprites `Background`, `UISprite` | Unity built-in resources | Unity Companion License |
+| `Assets/Perfume/Textures/Desert/sand_03` (2K diffuse, normal, roughness, AO), used for the Mojave sand floor | Poly Haven, https://polyhaven.com/a/sand_03 (author as listed on the page) | CC0 |
+| `Assets/Perfume/Textures/Desert/mud_cracked_dry_03` (2K), downloaded, not yet used | Poly Haven, https://polyhaven.com/a/mud_cracked_dry_03 (Dimitrios Savva) | CC0 |
+| `Assets/Perfume/Models/Desert/rock_boulder_dry` (2K glTF and textures); diffuse map used for the Mojave sandstone return rock | Poly Haven, https://polyhaven.com/a/rock_boulder_dry (author as listed on the page) | CC0 |
+| `Assets/Perfume/Models/Desert/rock_face_03` (2K glTF and textures), downloaded, not yet used | Poly Haven, https://polyhaven.com/a/rock_face_03 (Rico Cilliers) | CC0 |
+| `Assets/Perfume/Models/Desert/rock_boulder_cracked` (2K glTF and textures), downloaded, not yet used | Poly Haven, https://polyhaven.com/a/rock_boulder_cracked (author as listed on the page) | CC0 |
 
 Fragrance note names (Bergamot, Jasmine, Cedarwood, ...) are generic ingredient terms. "ESSENCE" and the generated perfume
 names are working titles; no trademark search has been done. No commercial brand logo is used.

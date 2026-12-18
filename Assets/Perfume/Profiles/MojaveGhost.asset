@@ -111,8 +111,8 @@ MonoBehaviour:
     skyGround: {r: 0.7882353, g: 0.63529414, b: 0.54901963, a: 1}
     stars: 0
     sunColor: {r: 1, g: 0.74, b: 0.55, a: 1}
-    sunIntensity: 0.75
-    sunPitch: 8
+    sunIntensity: 1.1
+    sunPitch: 20
     sunYaw: 55
     ambientColor: {r: 0.6, g: 0.62, b: 0.72, a: 1}
     fogColor: {r: 0.95, g: 0.78, b: 0.7, a: 1}

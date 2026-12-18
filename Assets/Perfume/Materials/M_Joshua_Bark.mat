@@ -27,17 +27,31 @@ Material:
         m_Texture: {fileID: 2800000, guid: 5d46f541d76d94a14afafc976015d053, type: 3}
         m_Scale: {x: 2, y: 6}
         m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OcclusionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _ReflCube:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RoughMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _BackPlain: 0
+    - _BumpScale: 1
     - _Cull: 2
     - _Cutoff: 0
     - _Group: 1
     - _NoiseScale: 7
+    - _PBRMaps: 0
     - _Reflectivity: 0
     - _Smoothness: 0.1
     - _Specular: 0.25
