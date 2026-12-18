@@ -88,6 +88,26 @@ public static partial class PerfumeSetup
         Summary("Mojave Ghost tones");
     }
 
+    /// <summary>Puts the default notes, ingredient names and spec card back on the Mojave Ghost profile, keeping its models and tones.</summary>
+    [MenuItem(k_Menu + "3d Update Mojave Ghost Notes", priority = 33)]
+    public static void UpdateMojaveNotes()
+    {
+        var profile = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath);
+        var fresh = MojaveGhost();
+        profile.topNotes = fresh.topNotes;
+        profile.heartNotes = fresh.heartNotes;
+        profile.baseNotes = fresh.baseNotes;
+        for (var i = 0; i < fresh.ingredients.Length && i < profile.ingredients.Length; i++)
+            fresh.ingredients[i].prefab = profile.ingredients[i].prefab;
+        profile.ingredients = fresh.ingredients;
+        profile.specCard = fresh.specCard;
+        Object.DestroyImmediate(fresh);
+        EditorUtility.SetDirty(profile);
+        AssetDatabase.SaveAssets();
+        Note("Mojave Ghost notes", "set", "top, heart, base, ingredients, spec card");
+        Summary("Mojave Ghost notes");
+    }
+
     /// <summary>
     /// Dawn, midday and sunset. Sun heights and the fog (the colour of each photographed sky at the horizon) match
     /// the skies made by Tools/Blender/build_mojave_sky.py. The visitor looks north: the sun rises on their right, stands behind them at
@@ -131,9 +151,10 @@ public static partial class PerfumeSetup
         p.name = "MojaveGhost";
         p.displayName = "Mojave Ghost";
         p.tagline = "The ghost flower, a rare bloom of the Mojave Desert.";
-        p.topNotes = new[] { "Ambrette", "Jamaican Nesberry" };
-        p.heartNotes = new[] { "Violet", "Magnolia", "Sandalwood" };
-        p.baseNotes = new[] { "Chantilly Musk", "Crisp Amber", "Cedarwood" };
+        // The notes as the study gives them (Phase 2 brief), also on the panels and the spec card.
+        p.topNotes = new[] { "Ambrette", "Naseberry" };
+        p.heartNotes = new[] { "Magnolia", "Sandalwood", "Violet" };
+        p.baseNotes = new[] { "Cedarwood", "Musk", "Vetiver" };
         p.worldScenePath = MojaveWorldPath;
         p.showBox = false;
 
@@ -147,7 +168,7 @@ public static partial class PerfumeSetup
 
         p.ingredients = new[]
         {
-            new IngredientDisplay { name = "Jamaican Nesberry", layer = "TOP", description = "ripe, honeyed, caramel fruit" },
+            new IngredientDisplay { name = "Naseberry", layer = "TOP", description = "ripe, honeyed, caramel fruit" },
             new IngredientDisplay { name = "Violet", layer = "HEART", description = "powdery, soft, green" },
             new IngredientDisplay { name = "Magnolia", layer = "HEART", description = "creamy, airy, lemony" },
             new IngredientDisplay { name = "Cedarwood", layer = "BASE", description = "dry, warm, pencil wood" },
@@ -163,9 +184,9 @@ public static partial class PerfumeSetup
                 new SpecRow { label = "Fragrance family", value = "Woody · floral · musky, unisex" },
                 new SpecRow { label = "Launched", value = "2014 · <b>Perfumer:</b> Jérôme Epinette" },
                 new SpecRow { label = "Inspiration", value = "The ghost flower, a rare bloom of the Mojave Desert" },
-                new SpecRow { label = "Top notes", value = "Ambrette, Jamaican Nesberry" },
-                new SpecRow { label = "Heart notes", value = "Violet, Magnolia, Sandalwood" },
-                new SpecRow { label = "Base notes", value = "Chantilly Musk, Crisp Amber, Cedarwood" },
+                new SpecRow { label = "Top notes", value = "Ambrette, Naseberry" },
+                new SpecRow { label = "Heart notes", value = "Magnolia, Sandalwood, Violet" },
+                new SpecRow { label = "Base notes", value = "Cedarwood, Musk, Vetiver" },
                 new SpecRow { label = "Intensity", value = "Medium · <b>Sizes:</b> 50 ml, 100 ml" },
             },
             ingredients = "Alcohol, Parfum (Fragrance), Aqua (Water), Butyl Methoxydibenzoylmethane, Ethylhexyl Methoxycinnamate, Alpha-Isomethyl Ionone, Farnesol, Cinnamal, BHT.",

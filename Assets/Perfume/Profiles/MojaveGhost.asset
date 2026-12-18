@@ -16,15 +16,15 @@ MonoBehaviour:
   tagline: The ghost flower, a rare bloom of the Mojave Desert.
   topNotes:
   - Ambrette
-  - Jamaican Nesberry
+  - Naseberry
   heartNotes:
-  - Violet
   - Magnolia
   - Sandalwood
+  - Violet
   baseNotes:
-  - Chantilly Musk
-  - Crisp Amber
   - Cedarwood
+  - Musk
+  - Vetiver
   top:
     label: Neutral
     primaryColor: {r: 0.9137255, g: 0.89411765, b: 0.8627451, a: 1}
@@ -195,7 +195,7 @@ MonoBehaviour:
   bottlePrefab: {fileID: 8546027600378292251, guid: 2621cb79d217f489199473cf7869e8d5, type: 3}
   ingredients:
   - prefab: {fileID: 121030364812869818, guid: 0cd6798c89648492284acd88064dfedc, type: 3}
-    name: Jamaican Nesberry
+    name: Naseberry
     layer: TOP
     description: ripe, honeyed, caramel fruit
   - prefab: {fileID: 3873246483727333696, guid: ffe9480f4f65648b7be62900897c76a0, type: 3}
@@ -222,11 +222,11 @@ MonoBehaviour:
     - label: Inspiration
       value: The ghost flower, a rare bloom of the Mojave Desert
     - label: Top notes
-      value: Ambrette, Jamaican Nesberry
+      value: Ambrette, Naseberry
     - label: Heart notes
-      value: Violet, Magnolia, Sandalwood
+      value: Magnolia, Sandalwood, Violet
     - label: Base notes
-      value: Chantilly Musk, Crisp Amber, Cedarwood
+      value: Cedarwood, Musk, Vetiver
     - label: Intensity
       value: "Medium \xB7 <b>Sizes:</b> 50 ml, 100 ml"
     ingredients: Alcohol, Parfum (Fragrance), Aqua (Water), Butyl Methoxydibenzoylmethane,

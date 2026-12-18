@@ -33,7 +33,7 @@ namespace Perfume.Tests
             var text = string.Join("\n", card.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text));
             StringAssert.Contains("MOJAVE GHOST", text);
             StringAssert.Contains("Jérôme Epinette", text);
-            StringAssert.Contains("Chantilly Musk", text);
+            StringAssert.Contains("Cedarwood, Musk, Vetiver", text);
             Assert.AreEqual(4, Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t => t.name.StartsWith("Coaster ")), "four ingredient coasters");
             yield return null;
         }
