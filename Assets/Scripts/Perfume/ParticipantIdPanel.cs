@@ -5,10 +5,10 @@ using UnityEngine.UI;
 namespace Perfume
 {
     /// <summary>
-    /// The first thing in the headset, set up by the experimenter: the participant's ID from the pre-survey,
-    /// then the world code, then a check screen with both and the tick that the consent form is signed. Only
-    /// "Yes, start" begins the visit, so nothing is logged and nothing loads before that. Touch a key with a
-    /// finger, or point at it and pinch.
+    /// The first thing in the headset: a panel with an on-screen keypad where the participant (or the
+    /// researcher) enters the personal ID from the pre-survey. The boutique only loads once the ID is
+    /// entered and confirmed, so nothing is logged without an ID. Touch a key with a finger, or point at it
+    /// and pinch.
     /// </summary>
     public class ParticipantIdPanel : MonoBehaviour
     {
@@ -24,19 +24,9 @@ namespace Perfume
         [SerializeField] Button m_Delete;
         [SerializeField] Button m_Ok;
 
-        [Header("World")]
-        [SerializeField] GameObject m_World;
-        [SerializeField, Tooltip("One per registry entry, in the same order.")] Button[] m_WorldButtons;
-        [SerializeField] TMP_Text m_WorldMessage;
-        [SerializeField] Button m_WorldBack;
-
         [Header("Check")]
         [SerializeField] GameObject m_Check;
         [SerializeField] TMP_Text m_CheckId;
-        [SerializeField] TMP_Text m_CheckWorld;
-        [SerializeField] TMP_Text m_CheckMessage;
-        [SerializeField] Button m_Consent;
-        [SerializeField] GameObject m_ConsentTick;
         [SerializeField] Button m_Yes;
         [SerializeField] Button m_Change;
 
@@ -49,22 +39,17 @@ namespace Perfume
         const string k_HintInvalid = "Not complete yet: 1 letter and 2 numbers, e.g. P01";
 
         string m_Typed = string.Empty;
-        int m_Code;
-        bool m_ConsentSigned;
         Transform m_Head;
         float m_Yaw;
         bool m_Placed;
 
         public bool Shown => m_Panel != null && m_Panel.gameObject.activeSelf;
         public string Typed => m_Typed;
-        public string WorldMessage => m_WorldMessage.text;
-        public string CheckMessage => m_CheckMessage.text;
-        public bool ChoosingWorld => m_World.activeSelf;
+        public string Hint => m_Hint.text;
         public bool Checking => m_Check.activeSelf;
         public Button OkButton => m_Ok;
-        public Button WorldButton(int index) => m_WorldButtons[index];
-        public Button ConsentButton => m_Consent;
         public Button StartButton => m_Yes;
+        public Button ChangeButton => m_Change;
 
         void Awake()
         {
@@ -75,15 +60,7 @@ namespace Perfume
             }
 
             m_Delete.onClick.AddListener(Delete);
-            m_Ok.onClick.AddListener(ShowWorlds);
-            for (var i = 0; i < m_WorldButtons.Length; i++)
-            {
-                var index = i;
-                m_WorldButtons[i].onClick.AddListener(() => ChooseWorld(m_Manager.Registry.worlds[index].code));
-            }
-
-            m_WorldBack.onClick.AddListener(ShowEntry);
-            m_Consent.onClick.AddListener(() => SetConsent(!m_ConsentSigned));
+            m_Ok.onClick.AddListener(ShowCheck);
             m_Yes.onClick.AddListener(Confirm);
             m_Change.onClick.AddListener(ShowEntry);
             m_Manager.Started += Close;
@@ -138,54 +115,29 @@ namespace Perfume
             m_Ok.interactable = valid;
         }
 
-        void ShowOnly(GameObject step)
-        {
-            m_Entry.SetActive(step == m_Entry);
-            m_World.SetActive(step == m_World);
-            m_Check.SetActive(step == m_Check);
-        }
-
         void ShowEntry()
         {
-            ShowOnly(m_Entry);
+            m_Entry.SetActive(true);
+            m_Check.SetActive(false);
             Refresh();
         }
 
-        void ShowWorlds()
+        void ShowCheck()
         {
             if (!ParticipantSession.IsValid(m_Typed))
                 return;
-            m_WorldMessage.text = string.Empty;
-            ShowOnly(m_World);
-        }
-
-        /// <summary>A world code was pressed: on to the check screen, or a message if that world cannot be used.</summary>
-        public void ChooseWorld(int code)
-        {
-            var world = m_Manager.Registry.Choose(code, out var message);
-            m_WorldMessage.text = message;
-            if (world == null)
-                return;
-            m_Code = code;
             m_CheckId.text = m_Typed;
-            m_CheckWorld.text = $"World {world.code}: {world.fragranceName}";
-            m_CheckMessage.text = string.Empty;
-            SetConsent(false);
-            ShowOnly(m_Check);
+            m_Entry.SetActive(false);
+            m_Check.SetActive(true);
         }
 
-        void SetConsent(bool signed)
-        {
-            m_ConsentSigned = signed;
-            m_ConsentTick.SetActive(signed);
-            m_Yes.interactable = signed;
-        }
-
-        /// <summary>Starts the visit; the panel closes and the showroom comes in.</summary>
+        /// <summary>Starts the visit with the typed ID; the panel closes and the boutique comes in. Says why if it cannot start.</summary>
         void Confirm()
         {
-            if (!m_Manager.Begin(m_Typed, m_Code, m_ConsentSigned, out var message))
-                m_CheckMessage.text = message;
+            if (m_Manager.Begin(m_Typed, out var message))
+                return;
+            ShowEntry();
+            m_Hint.text = message;
         }
 
         void Close() => m_Panel.gameObject.SetActive(false);

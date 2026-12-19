@@ -5,9 +5,9 @@ using UnityEngine.SceneManagement;
 namespace Perfume
 {
     /// <summary>
-    /// Runs one visit from the start panel to the end: checks the ID and world code, opens the session file,
+    /// Runs one visit from the start panel to the end: checks the ID, opens the session file,
     /// brings in the showroom (the assigned world then loads behind it), counts the time inside the world and
-    /// ends the visit when it is up. The time stands still while the visitor is back in the boutique. The same
+    /// opens the post-survey when it is up. The time stands still while the visitor is back in the boutique. The same
     /// for all four worlds; only the registry entry differs. Lives in Core.
     /// </summary>
     public class SessionManager : MonoBehaviour
@@ -18,7 +18,7 @@ namespace Perfume
         [SerializeField] PerfumeWorldManager m_Worlds;
         [SerializeField] PerfumeSession m_Session;
         [SerializeField] SessionLogger m_Log;
-        [SerializeField] EndPanel m_EndPanel;
+        [SerializeField] PostSurveyPanel m_Survey;
         [SerializeField, Tooltip("Seconds a visitor spends inside the world, the same for every world.")] float m_WorldSeconds = 240f;
         [SerializeField, Tooltip("The worlds' shaders, prepared while the visitor is in the showroom. Made by 6a Build Core.")] ShaderVariantCollection m_Shaders;
 
@@ -48,11 +48,18 @@ namespace Perfume
                 Instance = null;
         }
 
+        /// <summary>Starts the visit in the one world that is ready in this build.</summary>
+        public bool Begin(string id, out string message)
+        {
+            var world = m_Registry.OnlyReady(out message);
+            return world != null && Begin(id, world.code, out message);
+        }
+
         /// <summary>
-        /// Starts the visit. Only after the experimenter has confirmed that the consent form is signed. Returns
-        /// false with a message for the panel if something is wrong; nothing has happened then.
+        /// Starts the visit. Returns false with a message for the panel if something is wrong; nothing has
+        /// happened then. Consent is given in the pre-survey, before the headset.
         /// </summary>
-        public bool Begin(string id, int code, bool consentSigned, out string message)
+        public bool Begin(string id, int code, out string message)
         {
             message = string.Empty;
             if (Running)
@@ -60,12 +67,6 @@ namespace Perfume
             var world = m_Registry.Choose(code, out message);
             if (world == null)
                 return false;
-            if (!consentSigned)
-            {
-                message = "Tick that the consent form is signed first";
-                return false;
-            }
-
             if (!ParticipantSession.IsValid(id))
             {
                 message = "The ID needs 1 letter and 2 numbers, e.g. P01";
@@ -81,7 +82,6 @@ namespace Perfume
             World = world;
             ParticipantSession.Begin(id);
             m_Log.Write("session_start", world.fragranceName, System.DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture));
-            m_Log.Write("consent", "form", "signed");
             m_Session.AssignedWorld = world.scenePath;
             m_Worlds.Open(world.scenePath);
             StartCoroutine(WarmUpShaders());
@@ -117,10 +117,10 @@ namespace Perfume
         {
             m_Log.Write("world_end", World.fragranceName, WorldTime.ToString("F1", System.Globalization.CultureInfo.InvariantCulture));
             m_Session.End();
-            m_EndPanel.Show();
+            m_Survey.Open();
         }
 
-        /// <summary>End panel's button: closes the file and goes back to the start panel for the next visitor.</summary>
+        /// <summary>The researcher's button after the survey: closes the file and goes back to the start panel for the next visitor.</summary>
         public void Finish()
         {
             if (!Ended || m_Finishing)

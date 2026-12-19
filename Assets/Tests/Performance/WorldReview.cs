@@ -213,15 +213,8 @@ namespace Performance.Tests
 
             Shoot(folder, "start_1_id");
             panel.OkButton.onClick.Invoke();
-            yield return Film(0.8f);
-            panel.WorldButton(2).onClick.Invoke();
             yield return Film(1.5f);
-            Shoot(folder, "start_2_world_not_in_build");
-            panel.WorldButton(1).onClick.Invoke();
-            yield return Film(0.8f);
-            panel.ConsentButton.onClick.Invoke();
-            yield return Film(0.8f);
-            Shoot(folder, "start_3_check");
+            Shoot(folder, "start_2_check");
             panel.StartButton.onClick.Invoke();
             yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
             yield return Film(1.5f, -25f, 22f);
@@ -248,8 +241,30 @@ namespace Performance.Tests
             yield return SmellThePaper(session, s => Film(s), () => Shoot(folder, "smell_moment"));
             yield return FilmUntil(() => m_Visit.Ended, "the end of the visit");
             yield return Film(2f);
-            Shoot(folder, "end_panel");
+            Shoot(folder, "survey_0_intro");
+            var survey = Object.FindFirstObjectByType<PostSurveyPanel>();
+            PressButton(survey, "Start Button");
+            for (var page = 0; page < PostSurveyItems.Pages.Count; page++)
+            {
+                yield return Film(0.5f);
+                for (var row = 0; row < PostSurveyItems.Pages[page].Count; row++)
+                {
+                    survey.Choose(row, (row + page) % 4);
+                    yield return Film(0.3f);
+                }
+
+                Shoot(folder, $"survey_{page + 1}");
+                PressButton(survey, "Next Button");
+            }
+
+            yield return Film(1.5f);
+            Shoot(folder, "survey_end");
+            var log = Object.FindFirstObjectByType<SessionLogger>();
+            log.Close("finished");
+            File.Copy(log.FilePath, Path.Combine(folder, "T01_W2.csv"), true);
         }
+
+        static void PressButton(PostSurveyPanel survey, string name) => survey.GetComponentsInChildren<UnityEngine.UI.Button>(true).Single(b => b.name == name).onClick.Invoke();
 
         /// <summary>
         /// One sheet per tone from the standing spot, with the bottle on the rock: ahead and right above, behind and
@@ -262,7 +277,7 @@ namespace Performance.Tests
             Directory.CreateDirectory(folder);
             yield return Begin();
             var session = Object.FindFirstObjectByType<PerfumeSession>();
-            Assert.IsTrue(m_Visit.Begin("T01", 2, true, out var message), message);
+            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
             yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
             Grab(session.Assigned);
             yield return Frames(10);
@@ -321,7 +336,7 @@ namespace Performance.Tests
             Directory.CreateDirectory(folder);
             yield return Begin();
             var session = Object.FindFirstObjectByType<PerfumeSession>();
-            Assert.IsTrue(m_Visit.Begin("T01", 2, true, out var message), message);
+            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
             yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
             Grab(session.Assigned);
             yield return Frames(10);
@@ -441,7 +456,7 @@ namespace Performance.Tests
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var menu = Object.FindFirstObjectByType<PerfumeMenu>();
             var log = Object.FindFirstObjectByType<SessionLogger>();
-            Assert.IsTrue(m_Visit.Begin("T01", 2, true, out var message), message);
+            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
             yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
             var toBottle = Quaternion.LookRotation(session.Assigned.transform.position + Vector3.up * 0.05f - m_Camera.transform.position).eulerAngles;
             (m_Yaw, m_Pitch) = (toBottle.y, toBottle.x);
@@ -476,7 +491,7 @@ namespace Performance.Tests
             yield return Begin();
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var menu = Object.FindFirstObjectByType<PerfumeMenu>();
-            Assert.IsTrue(m_Visit.Begin("T01", 2, true, out var message), message);
+            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
             yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
             Grab(session.Assigned);
             yield return Frames(10);

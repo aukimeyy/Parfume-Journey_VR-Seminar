@@ -2,13 +2,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Perfume;
-using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 /// <summary>
@@ -54,8 +52,8 @@ public static partial class PerfumeSetup
         Set(manager, "m_Log", log);
         Set(manager, "m_Shaders", BuildShaderCollection());
         BuildMenu(systems.transform, session);
-        BuildParticipantPanel(systems.transform, manager, registry);
-        Set(manager, "m_EndPanel", BuildEndPanel(systems.transform, manager));
+        BuildParticipantPanel(systems.transform, manager);
+        Set(manager, "m_Survey", BuildPostSurveyPanel(systems.transform, manager, session, log));
 
         // Core brings no lighting of its own: no lights, sky or fog, only a plain grey so the hands are visible
         // at the start panel. The showroom and the worlds bring theirs.
@@ -67,26 +65,6 @@ public static partial class PerfumeSetup
         SaveScene(scene);
         UpdateSceneList();
         Summary("Core");
-    }
-
-    /// <summary>What the visitor sees when the time is up, 28 x 16 cm; the post-survey replaces it later.</summary>
-    static EndPanel BuildEndPanel(Transform parent, SessionManager manager)
-    {
-        var root = new GameObject("End Panel");
-        root.transform.SetParent(parent, false);
-        var panel = root.AddComponent<EndPanel>();
-        var ink = Hex("#1F1C19");
-        var canvas = WorldCanvas("End Of Visit", root.transform, new Vector2(280f, 160f), new Vector3(0f, 1.4f, 0.7f), Quaternion.identity, true);
-        var group = canvas.gameObject.AddComponent<CanvasGroup>();
-        Panel(canvas, Hex("#FAF8F4"));
-        Text(canvas, "Title", "THANK YOU", 18f, FontStyles.Normal, new Vector2(0.05f, 0.7f), new Vector2(0.95f, 0.9f), ink, TextAlignmentOptions.Center).characterSpacing = 8f;
-        Text(canvas, "Message", "Your visit has ended. Please tell the researcher.", 10f, FontStyles.Normal, new Vector2(0.05f, 0.45f), new Vector2(0.95f, 0.68f), Hex("#6E665C"), TextAlignmentOptions.Center);
-        var (finish, _, label) = UIButton(canvas, "Finish Button", "FINISH (RESEARCHER)", new Vector2(0.25f, 0.1f), new Vector2(0.75f, 0.33f), Hex("#E9E5DE"), ink, 8f);
-        label.characterSpacing = 4f;
-        Set(panel, "m_Manager", manager);
-        Set(panel, "m_Panel", group);
-        Set(panel, "m_Finish", finish);
-        return panel;
     }
 
     // ------------------------------------------------------------------ Registry and scene list

@@ -106,7 +106,7 @@ namespace Perfume
         /// <summary>The moment the visitor smells the paper strip; called by that step once it exists.</summary>
         public void WriteKeyMoment(string what) => Write("key_moment", what);
 
-        /// <summary>One answer of the post-survey; called by the survey panels once they exist.</summary>
+        /// <summary>One answer of the post-survey.</summary>
         public void WriteAnswer(string question, string answer) => Write("answer", question, answer);
 
         /// <summary>Writes session_end and closes the file. The reason is "finished" or why the visit stopped early.</summary>

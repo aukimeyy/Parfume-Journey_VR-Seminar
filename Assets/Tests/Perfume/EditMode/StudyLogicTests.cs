@@ -41,7 +41,22 @@ namespace Perfume.Tests
             Assert.AreEqual("World 3 is not in this build yet", message);
             Assert.IsNull(registry.Choose(7, out message));
             Assert.AreEqual("There is no world 7. Choose 2, 3.", message);
+
+            Assert.AreEqual(2, registry.OnlyReady(out message).code);
+            Assert.IsEmpty(message);
+            registry.worlds[1].inBuild = true;
+            Assert.IsNull(registry.OnlyReady(out message), "never a guess between two worlds");
+            Assert.AreEqual("More than one world is ready: 2, 3. Tick only one", message);
+            registry.worlds[0].inBuild = registry.worlds[1].inBuild = false;
+            Assert.IsNull(registry.OnlyReady(out message));
+            Assert.AreEqual("No fragrance world is ready in this build", message);
             Object.DestroyImmediate(registry);
+        }
+
+        [Test]
+        public void Registry_HasExactlyOneReadyWorld()
+        {
+            Assert.IsNotNull(Registry().OnlyReady(out var message), message);
         }
 
         [Test]

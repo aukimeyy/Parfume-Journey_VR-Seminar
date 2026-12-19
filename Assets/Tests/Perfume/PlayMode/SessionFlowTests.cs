@@ -47,7 +47,7 @@ namespace Perfume.Tests
 
             yield return WaitFor(() => m_Visit.Ended, 8f, "the time runs out");
             Assert.AreEqual(1, m_Worlds.MaxWorldsLoaded, "never more than one world");
-            Assert.IsTrue(Object.FindFirstObjectByType<EndPanel>().Shown, "the end panel");
+            Assert.IsTrue(Object.FindFirstObjectByType<PostSurveyPanel>().Shown, "the post-survey");
             yield return WaitFor(() => !m_Menu.TonesShown, 1f, "no tone panel any more");
             m_Session.Leave();
             m_Session.ChooseLayer(2);
@@ -56,8 +56,7 @@ namespace Perfume.Tests
             Assert.AreEqual($"T01_W{code}.csv", Path.GetFileName(m_Log.FilePath));
             var rows = Rows();
             Assert.AreEqual("session_start", rows[0].evt);
-            Assert.AreEqual("consent", rows[1].evt);
-            foreach (var once in new[] { "session_start", "world_start", "world_end", "grab", "enter" })
+            foreach (var once in new[] { "session_start", "world_start", "world_end", "grab", "enter", "survey_start" })
                 Assert.AreEqual(1, Count(rows, once), once);
             Assert.Greater(Count(rows, "gaze"), 4, "gaze twice a second");
             Assert.IsTrue(rows.Where(r => r.evt == "gaze").All(r => r.value == "0" || r.value == "1"));
@@ -65,28 +64,29 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
-        public IEnumerator StartPanel_AsksForIdWorldAndConsent()
+        public IEnumerator StartPanel_AsksForTheIdOnly_AndOpensTheReadyWorld()
         {
             var panel = Object.FindFirstObjectByType<ParticipantIdPanel>();
-            m_Visit.Registry.Find(3).inBuild = false;
-            foreach (var key in "T01")
+            foreach (var key in "7T0")
                 panel.Type(key);
+            Assert.AreEqual("T0", panel.Typed, "a letter first, then numbers");
+            Assert.IsFalse(panel.OkButton.interactable, "not complete yet");
+            panel.Type('1');
             panel.OkButton.onClick.Invoke();
-            Assert.IsTrue(panel.ChoosingWorld);
-
-            panel.WorldButton(2).onClick.Invoke();
-            Assert.AreEqual("World 3 is not in this build yet", panel.WorldMessage);
-            Assert.IsTrue(panel.ChoosingWorld, "and the panel stays where it is");
-
-            panel.WorldButton(1).onClick.Invoke();
             Assert.IsTrue(panel.Checking);
-            Assert.IsFalse(panel.StartButton.interactable, "no start without the consent tick");
+            panel.ChangeButton.onClick.Invoke();
+            Assert.IsFalse(panel.Checking, "back to the keypad");
+            panel.OkButton.onClick.Invoke();
+
+            // The fixture switches all four worlds on; the panel must not guess which one is meant.
             panel.StartButton.onClick.Invoke();
             Assert.IsFalse(m_Visit.Running);
+            StringAssert.StartsWith("More than one world is ready", panel.Hint);
             Assert.IsFalse(Directory.Exists(LogFolder), "nothing is written before the start");
 
-            panel.ConsentButton.onClick.Invoke();
-            Assert.IsTrue(panel.StartButton.interactable);
+            foreach (var world in m_Visit.Registry.worlds)
+                world.inBuild = world.code == 2;
+            panel.OkButton.onClick.Invoke();
             panel.StartButton.onClick.Invoke();
             Assert.IsTrue(m_Visit.Running);
             Assert.IsFalse(panel.Shown);
@@ -164,7 +164,7 @@ namespace Perfume.Tests
             m_Log.WriteAnswer("Q1", "5");
             var first = m_Log.FilePath;
             var old = m_Visit;
-            Object.FindFirstObjectByType<EndPanel>().FinishButton.onClick.Invoke();
+            Object.FindFirstObjectByType<PostSurveyPanel>().FinishButton.onClick.Invoke();
             yield return WaitFor(() => old == null, 10f, "Core starts again");
             yield return null;
             var lines = File.ReadAllLines(first);

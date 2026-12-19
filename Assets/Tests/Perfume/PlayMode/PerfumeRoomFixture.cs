@@ -81,7 +81,7 @@ namespace Perfume.Tests
 
         protected IEnumerator StartVisit(int code)
         {
-            Assert.IsTrue(m_Visit.Begin("T01", code, true, out var message), $"the visit did not start: {message}");
+            Assert.IsTrue(m_Visit.Begin("T01", code, out var message), $"the visit did not start: {message}");
             yield return WaitForShowroom();
         }
 

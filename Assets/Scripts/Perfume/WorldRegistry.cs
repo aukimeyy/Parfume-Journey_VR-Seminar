@@ -8,7 +8,7 @@ namespace Perfume
     [Serializable]
     public class WorldEntry
     {
-        [Tooltip("The number the experimenter types.")] public int code;
+        [Tooltip("The world's number in the study and in the data file's name.")] public int code;
         public string fragranceName = "";
         [Tooltip("Must be the World Scene Path of the perfume's profile; that is how the bottle is found.")] public string scenePath = "";
         [Tooltip("Tick when the world is ready for participants, then run Tools > Perfume Tryout > 6c Update Build Scene List.")] public bool inBuild;
@@ -36,6 +36,19 @@ namespace Perfume
             else
                 message = string.Empty;
             return message.Length == 0 ? entry : null;
+        }
+
+        /// <summary>
+        /// The one world that is ready. The start panel asks for the ID only, so a build must have exactly one;
+        /// otherwise null with a message, rather than a participant in the wrong world.
+        /// </summary>
+        public WorldEntry OnlyReady(out string message)
+        {
+            var ready = worlds.Where(w => w != null && w.inBuild).ToArray();
+            message = ready.Length == 1 ? string.Empty
+                : ready.Length == 0 ? "No fragrance world is ready in this build"
+                : $"More than one world is ready: {string.Join(", ", ready.Select(w => w.code))}. Tick only one";
+            return ready.Length == 1 ? ready[0] : null;
         }
     }
 }
