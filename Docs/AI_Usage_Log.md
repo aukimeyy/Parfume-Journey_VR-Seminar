@@ -182,6 +182,18 @@ that moves with the bottle, for this state to be finished and pushed, and for a 
 
 Changed by hand (Ughurlu): ____
 
+### Session 13 (2026-12-20): Kripa's ID panel and post-survey merged
+
+The user asked the AI to take over Kripa's latest push, delete our own ID panel and make both work together.
+
+| What | Who made it | How the AI checked it | Team review |
+|---|---|---|---|
+| ID panel, post-survey panel, its 20 questions and their tests, `Docs/Questionnaire.md` | Kripa (branch `questionnaire-panels`) | Read in full | Kripa: to review the adapted version |
+| Fitting both into Core and our visit: the survey opens when the time is up, answers go into the one session file, hand wording, FINISH button, one ready world per build | AI | Tests, scan, recorded visit | Ughurlu: to review |
+| Removed: our world-code and consent steps, end panel, Kripa's `StudyLog` | AI | Tests, scan | Ughurlu: to review |
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

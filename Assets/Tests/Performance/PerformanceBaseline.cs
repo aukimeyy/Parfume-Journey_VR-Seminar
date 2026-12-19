@@ -174,7 +174,7 @@ namespace Performance.Tests
             Assert.IsNotNull(worlds, "Perfume: PerfumeWorldManager missing");
             Assert.IsNotNull(session, "Perfume: PerfumeSession missing");
             SessionLogger.Folder = Path.Combine(Application.temporaryCachePath, "PerfumeReview");
-            Assert.IsTrue(SessionManager.Instance.Begin("T01", 2, true, out var message), message);
+            Assert.IsTrue(SessionManager.Instance.Begin("T01", 2, out var message), message);
             yield return WaitFor(() => worlds.Current == PerfumeWorldManager.State.Entrance, 10f, "the showroom");
             var bottle = session.Assigned;
 

@@ -82,7 +82,7 @@ namespace Performance.Tests
             m_Visit.Registry = Object.Instantiate(m_Visit.Registry);
             m_Visit.Registry.Find(code).inBuild = true;
             var session = Object.FindFirstObjectByType<PerfumeSession>();
-            Assert.IsTrue(m_Visit.Begin("T01", code, true, out var message), message);
+            Assert.IsTrue(m_Visit.Begin("T01", code, out var message), message);
             yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
             Grab(session.Assigned);
             yield return Frames(10);

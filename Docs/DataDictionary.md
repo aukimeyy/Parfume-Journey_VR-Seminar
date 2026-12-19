@@ -20,8 +20,7 @@ World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 
 | `event` | When | `object` | `value` |
 |---|---|---|---|
-| `session_start` | "Yes, start" on the start panel | Fragrance of the world code | Start time in UTC, ISO 8601 |
-| `consent` | Right after it: the experimenter ticked that the paper consent form is signed | `form` | `signed` |
+| `session_start` | "Yes, start" on the start panel | Fragrance of the world in this build | Start time in UTC, ISO 8601 |
 | `gaze` | Twice a second, from the showroom until the time is up | Fragrance of the visitor's bottle | 1 if the head points at the bottle, else 0 |
 | `grab`, `release` | The bottle is picked up, let go | Fragrance | Seconds held so far in this round |
 | `enter`, `leave` | ENTER pressed, "Back to the boutique" pressed | Fragrance | Seconds held so far |
@@ -32,8 +31,14 @@ World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 | `spray` | One puff: a fingertip of the other hand pressed the bottle's top (held or resting on the rock). At most one per 0.6 s; never in the 0.5 s after a grab or release | Fragrance | Seconds held so far |
 | `key_moment` | The visitor holds the sprayed test paper at the nose: the virtual strip is in a hand, a puff reached it earlier, and it is within 15 cm of the head. Written once; again only after the strip was more than 40 cm from the head for 3 s in a row | `test_paper` | empty |
 | `world_end` | The time in the world is up | Fragrance | Seconds spent inside the world |
-| `answer` | One post-survey answer. **Not written yet**: the survey panels come later | Question id | Answer |
+| `survey_start` | The post-survey opened, right after `world_end` | empty | empty |
+| `answer` | NEXT was pressed: one line per question of that table. If someone goes back and changes an answer, it gets another line and **the last line counts** | Question code, e.g. `pi_1` | 1–7, symptoms 0–3 |
+| `survey_end` | All 20 questions are answered | empty | empty |
 | `session_end` | The file is closed | empty | `finished` (Finish pressed) or `app_closed` (app closed before that) |
+
+Question codes of the post-survey, in order (wording: `PostSurveyItems.cs` and `Docs/Questionnaire.md`): `pi_1`–`pi_3` purchase
+intention, `fit`, `ing_like`, `wtb_1`–`wtb_3` willingness to buy online, `att_1`–`att_3` attitude to BYREDO, `ipq_g1`, `ipq_sp`,
+`ipq_inv`, `ipq_real` presence, `sym_post_1`–`sym_post_5` symptoms (0 none, 1 slight, 2 moderate, 3 severe).
 
 Good to know for the analysis:
 
@@ -45,6 +50,8 @@ Good to know for the analysis:
 - **No `session_end`** means the app was stopped from outside (empty battery, or killed while the headset was off).
   Everything up to that moment is in the file.
 - **If the file cannot be created** (storage full), the start panel says so and the visit does not start.
+- **Consent is not in this file.** It is given in the Qualtrics pre-survey; the ID links the two.
+- **No `survey_end`** means the survey was not finished; the answers up to the last NEXT are there.
 - The files hold no names, voice, camera images or IP addresses.
 
 # Part 2: ESSENCE (earlier concept)

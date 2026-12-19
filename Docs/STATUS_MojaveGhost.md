@@ -1,5 +1,14 @@
 # Mojave Ghost tryout: status
 
+**Kripa's panels merged (2026-12-20).** Branch `questionnaire-panels` is merged into `ughurlu/mojave-steps`. Kripa's ID panel
+replaces ours (no world code and no consent tick any more: consent is in the Qualtrics pre-survey), and Kripa's post-survey replaces
+the end panel. Adapted: both live in Core, the survey opens when the 4 minutes are up (not after Back), answers go into our one
+file per visit (`StudyLog` is gone), and "press the trigger" became "touch or pinch" because participants use their hands.
+**A build must have exactly one world ticked In Build**, because nobody chooses a world in the headset any more; with two, the start
+panel refuses to start. How to pick the world once a second one is ready is still to be decided. Pictures:
+`Docs/review/2026-12-20/kripa_panels/`. Tests: EditMode 71 of 71; PlayMode 63 passed, 0 failed, 11 skipped on purpose; scan passed.
+Not tried on a Quest.
+
 **Phase 4, waves 1 and 2, handoff (2026-12-19).** New land, plants, stones, bottle with moving perfume, still life, light per
 tone, glow transition, tone panel, hidden empty slots. In simple words: `Docs/WhatWeChanged.md`. Numbers: `Docs/perf/phase4.md`.
 Pictures: `Docs/review/2026-12-19/phase4/wave2_final/`. Agents and their rules: `.claude/agents/`, `Docs/art/`. **Nothing of Phase 4
@@ -36,9 +45,9 @@ everything, including shared files; teammates use **6 Build Entrance** instead (
 
 ## What a visit looks like
 
-0. The app starts on the start panel in an empty grey space. The experimenter types the participant ID, chooses the world
-   code, checks both, ticks that the consent form is signed and presses **YES, START**. Only Mojave Ghost (code 2) is in the
-   build; the others answer "World 3 is not in this build yet".
+0. The app starts on the start panel in an empty grey space. The participant (or the experimenter) types the ID from the
+   pre-survey, presses OK, checks it and presses **YES, START**. The visit leads to the one world that is in the build, Mojave
+   Ghost (code 2).
 1. The boutique fades in: warm off-white walls and a long white table 0.85 m ahead. Mojave Ghost is on the left, on a clear
    riser, with four ingredients on stone coasters and a spec card. Three empty bottles (Perfume 2–4) wait for the rest of
    the group. Only the bottle of the assigned world can be picked up; the others are for display.
@@ -64,17 +73,18 @@ everything, including shared files; teammates use **6 Build Entrance** instead (
    1 s), only rests it there: the world stays. **Back to the boutique** on the panel is the only way out.
    It dissolves the desert back into the boutique (T2) and unloads it, and the bottle floats back to its riser.
    Picking it up again leads back to the same world.
-7. After 4 minutes inside the world (time in the boutique doesn't count) a panel says the visit has ended. The post-survey
-   will take its place. **FINISH (RESEARCHER)** closes the data file and opens the start panel for the next participant.
+7. After 4 minutes inside the world (time in the boutique doesn't count) the bottle disappears and the post-survey opens:
+   20 questions in 6 tables, no answer chosen beforehand, NEXT locked until a table is complete, BACK to correct. On the
+   thank-you screen **FINISH (RESEARCHER)** closes the data file and opens the start panel for the next participant.
 
 Everything in a visit is the same code for all four worlds. What goes into the data file: `Docs/DataDictionary.md`.
 
 ## Headset checklist for the friend with the Quest
 
-Install `Builds/PerfumeTryout.apk` (built 2026-12-19, 126.0 MB) and use your bare hands, no controllers. Use the ID `T01`, so
+Install `Builds/PerfumeTryout.apk` (built 2026-12-20, 126.1 MB) and use your bare hands, no controllers. Use the ID `T01`, so
 the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame rate) before starting.
 
-1. **Start panel.** Type `T01` with your finger, press OK, press **2**, tick consent, **YES, START**.
+1. **Start panel.** Type `T01` with your finger, press OK, then **YES, START**.
 2. **Grip, each hand.** Pick up Mojave Ghost with a pinch, then with the other hand. Do your fingers stay on the glass
    (not sunk into it)? Does the bottle follow your hand without lagging behind? Does your hand fade while holding and come
    back when you let go? Press ENTER.
@@ -93,10 +103,12 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    Do the plants or the ground shimmer? Is the tone panel readable without bending down? Are dawn and sunset clearly different?
    **Perfume:** move and tilt the bottle in front of you: does the liquid swing and settle naturally? Is the glass clear?
    **Transition:** is the warm white fade comfortable?
-7. **Back to the boutique**, then ENTER again. **Wait until the end** (4 minutes in the desert), press FINISH.
+7. **Back to the boutique**, then ENTER again. **Wait until the end** (4 minutes in the desert). The survey opens by itself:
+   answer it once by touching the buttons and once by pointing and pinching. Can you read everything? Do you hit the answer you
+   mean? Correct one answer with BACK. Then press FINISH.
 8. **Take the headset off** for 20 seconds during a visit and put it on again. Does it go on?
 9. **Copy the files** off the headset: `/sdcard/Android/data/com.tum.mgthn0183.perfumetryout/files/`. `T01_W2.csv` should
-   contain `spray` lines and at least one `key_moment,test_paper` line. Send the files with your counts from step 3 and
+   contain `spray` lines, 20 `answer` lines (plus corrections) and at least one `key_moment,test_paper` line. Send the files with your counts from step 3 and
    anything that looked or felt odd.
 
 ## Stills (editor, 1.6 m eye height, 60° camera; the headset sees wider)
@@ -157,7 +169,7 @@ the world shots is held by a stand-in hand to the right.
 |---|---|---|
 | T1 | Entrance → world dissolve | 1.6 s; starts on ENTER, the assigned world is preloaded during the showroom |
 | T2 | World → entrance dissolve | 1.6 s; starts on **Back to the boutique**, once the boutique has loaded again |
-| T7 | Time in the world | 240 s, then the end panel (`World Seconds` on `SessionManager` in `Core.unity`) |
+| T7 | Time in the world | 240 s, then the post-survey (`World Seconds` on `SessionManager` in `Core.unity`) |
 | T3 | Haze peak | 0.55 of the haze colour `#CCC9C2` (limit 0.8), at mid-dissolve |
 | T4 | Spawn group fade-in | 1.5 s per group; groups stay once shown |
 | T5 | Ghost flower bloom | 2.2 s from 18 % to full size, when the top layer starts |

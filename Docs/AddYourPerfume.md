@@ -17,7 +17,7 @@ so it checks your perfume instead of an empty slot.
 
 ## How it works in the headset
 
-0. The experimenter enters the participant ID and the world code on the start panel. Only that world's bottle can be
+0. The participant enters the ID from the pre-survey on the start panel. Only that world's bottle can be
    picked up; the other three stand on the table for display.
 1. Pick up the bottle (grip, or pinch with your hand). A card with the perfume's name and an **ENTER** button appears
    in front of you.
@@ -97,8 +97,9 @@ Name, notes, card text and world changes don't need this step.
 
 ## Step 4: try it
 
-- **In the Editor:** open `Assets/Scenes/Core.unity` and press Play. On the start panel type `T01`, press OK, choose your
-  world code, tick the consent line and press YES, START. The XR Interaction Simulator lets you grab and click with the
+- **In the Editor:** open `Assets/Scenes/Core.unity` and press Play. On the start panel type `T01`, press OK and
+  YES, START. It opens the one world ticked **In Build** (step 5), so tick yours and untick the others while you test; don't
+  commit that. The XR Interaction Simulator lets you grab and click with the
   mouse and keyboard.
 - **On a Quest:** **Tools > Perfume Tryout > 8 Build Quest APK (development)**, then install it as `Docs/ProjectGuide.md`
   explains.
@@ -117,7 +118,8 @@ Name, notes, card text and world changes don't need this step.
 | 3 | Blanche | `Perfume3_World` |
 | 4 | Rose of No Man's Land | `Perfume4_World` |
 
-1. Tick **In Build** on your entry. Until then the start panel says "World 3 is not in this build yet".
+1. Tick **In Build** on your entry and untick the others. The ID panel doesn't ask for a world, so a build holds exactly one; with
+   two ticked, the start panel says "More than one world is ready" and doesn't start.
 2. Run **Tools > Perfume Tryout > 6c Update Build Scene List**. It puts Core, the showroom and the ticked worlds into
    the APK.
 3. Run **7 Scan for Silent Bugs**.

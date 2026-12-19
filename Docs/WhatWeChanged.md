@@ -1,9 +1,9 @@
 # What we changed, and how it works
 
-In simple words, for the whole team. State: 19 December 2026, branch `ughurlu/mojave-steps`. Nothing described here has been
+In simple words, for the whole team. State: 20 December 2026, branch `ughurlu/mojave-steps`. Nothing described here has been
 tried on a Quest headset yet; it was tested in Unity on a Mac.
 
-**Short version.** The app now runs a complete study visit: start panel, boutique, one fragrance world, end panel, and a data
+**Short version.** The app now runs a complete study visit: start panel, boutique, one fragrance world, survey, and a data
 file. Mojave Ghost has a new desert, a new bottle with moving perfume, a test paper for the smell moment, and three times of day
 that look clearly different. The other three worlds have the same rules and the same shared objects, but no content yet.
 
@@ -11,18 +11,19 @@ that look clearly different. The other three worlds have the same rules and the 
 
 | Step | What the participant sees | What happens behind it |
 |---|---|---|
-| Start | The experimenter types the ID and the world code and ticks the consent | The app opens one data file, for example `P07_W2.csv` |
-| Boutique | A table with the one bottle that belongs to the chosen world | That world loads quietly in the background |
+| Start | The participant types the ID from the pre-survey (Kripa's panel) | The app opens one data file, for example `P07_W2.csv` |
+| Boutique | A table with the one bottle that belongs to the world in this build | That world loads quietly in the background |
 | Enter | Pick up the bottle, press ENTER; the room fades into a warm white glow and the desert appears from it | The boutique is removed from memory. There are never two worlds at once |
 | World | Desert, stone slab, bottle, test paper, and a small panel with TOP, HEART, BASE | Each tone changes sun, sky, haze, sounds, drifting motes and the still life |
 | Spray and smell | Press the bottle's top, spray the paper strip, bring it to the nose | `spray` and `key_moment` are written to the data file |
-| End | After 4 minutes a panel says the visit is over | The file is closed; FINISH opens the start panel for the next person |
+| Survey | After 4 minutes the bottle disappears and Kripa's post-survey opens: 20 questions in 6 tables | Every answer becomes a line in the same data file |
+| End | A thank-you screen | FINISH (for the researcher) closes the file and opens the start panel for the next person |
 
 ## 2. The app's structure
 - **Before:** everything was in one scene. **Now:** a small scene called Core always stays loaded (hands, panels, data file), and the
   boutique and the worlds are loaded and removed around it. This saves memory and lets each of us work in our own world scene.
-- **World list:** one list says which code opens which world and whether it is "in the build". A world that is not ticked cannot be
-  started, and its empty bottle place no longer shows on the table. If only one bottle is left, it moves to the middle.
+- **World list:** one list says which code opens which world and whether it is "in the build". **Exactly one world may
+  be ticked**, because nobody picks a world in the headset any more. A world that is not ticked cannot be started, and its empty bottle place no longer shows on the table. If only one bottle is left, it moves to the middle.
 - **Scenes are made by code.** Menu **Tools > Perfume Tryout** rebuilds them. So change the builder, not the scene by hand, or the
   next rebuild will undo your change.
 
@@ -100,7 +101,7 @@ from Poly Haven (free to use). Plant colours and shapes follow public-domain pho
 - **Not tested on a Quest:** smoothness, colours, comfort, and whether grabbing and pressing feel right with real hands.
 - The start panel still floats in a plain grey space, and the boutique's light is still simple.
 - The sounds are generated, and nobody has reviewed them yet.
-- The survey in the headset is not built; the end panel stands in its place.
+- How the right world is chosen once a second world is finished. The ID panel asks only for the ID.
 - The other three worlds are empty starter scenes.
 - Unused files of the older desert are still in the project. They are not part of the app.
 
