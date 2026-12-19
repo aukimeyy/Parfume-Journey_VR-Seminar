@@ -16,7 +16,7 @@ that look clearly different. The other three worlds have the same rules and the 
 | Enter | Pick up the bottle, press ENTER; the room fades into a warm white glow and the desert appears from it | The boutique is removed from memory. There are never two worlds at once |
 | World | Desert, stone slab, bottle, test paper, and a small panel with TOP, HEART, BASE | Each tone changes sun, sky, haze, sounds, drifting motes and the still life |
 | Spray and smell | Press the bottle's top, spray the paper strip, bring it to the nose | `spray` and `key_moment` are written to the data file |
-| Survey | After 4 minutes the bottle disappears and Kripa's post-survey opens: 20 questions in 6 tables | Every answer becomes a line in the same data file |
+| Survey | "Back to the boutique", or 4 minutes are up: the boutique returns and Kripa's post-survey opens there, 20 questions in 6 tables | The visit is over, so there is no second trip into the desert. Every answer becomes a line in the same data file |
 | End | A thank-you screen | FINISH (for the researcher) closes the file and opens the start panel for the next person |
 
 ## 2. The app's structure

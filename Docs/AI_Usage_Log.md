@@ -189,7 +189,7 @@ The user asked the AI to take over Kripa's latest push, delete our own ID panel 
 | What | Who made it | How the AI checked it | Team review |
 |---|---|---|---|
 | ID panel, post-survey panel, its 20 questions and their tests, `Docs/Questionnaire.md` | Kripa (branch `questionnaire-panels`) | Read in full | Kripa: to review the adapted version |
-| Fitting both into Core and our visit: the survey opens when the time is up, answers go into the one session file, hand wording, FINISH button, one ready world per build | AI | Tests, scan, recorded visit | Ughurlu: to review |
+| Fitting both into Core and our visit: the survey opens in the boutique after Back or when the time is up (the user's decision), answers go into the one session file, hand wording, FINISH button, one ready world per build | AI | Tests, scan, recorded visit | Ughurlu: to review |
 | Removed: our world-code and consent steps, end panel, Kripa's `StudyLog` | AI | Tests, scan | Ughurlu: to review |
 
 Changed by hand (Ughurlu): ____

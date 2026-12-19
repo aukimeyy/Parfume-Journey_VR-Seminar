@@ -83,7 +83,7 @@ public static partial class PerfumeSetup
         Set(panel, "m_Finish", finish);
         Set(panel, "m_OptionColor", pale);
         Set(panel, "m_ChosenColor", sand);
-        Note("Post-survey panel", "set", $"56 x 38 cm, opens when the time in the world is up: {PostSurveyItems.All.Count} questions in {PostSurveyItems.Pages.Count} tables, no default answer, Next locked until every row is answered, Back to correct, answers to the session file");
+        Note("Post-survey panel", "set", $"56 x 38 cm, opens back in the boutique after the world: {PostSurveyItems.All.Count} questions in {PostSurveyItems.Pages.Count} tables, no default answer, Next locked until every row is answered, Back to correct, answers to the session file");
         return panel;
     }
 

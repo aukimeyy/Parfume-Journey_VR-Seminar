@@ -94,9 +94,11 @@ namespace Perfume
                 m_Routine = StartCoroutine(Run());
         }
 
-        /// <summary>Returns to the showroom.</summary>
-        public void Exit()
+        /// <summary>Returns to the showroom; after the last time the world is not loaded again.</summary>
+        public void Exit(bool last = false)
         {
+            if (last)
+                m_AssignedWorld = null;
             m_Pending = null;
             m_ExitRequested = true;
             if (m_Routine == null && Current == State.InWorld)
@@ -234,6 +236,7 @@ namespace Perfume
                 yield break;
             }
 
+            m_Room.ShowCards = m_AssignedWorld != null;
             m_Room.ShowBottles(false);
             ShowroomLoaded?.Invoke(m_Room);
             var switched = false;
@@ -269,7 +272,7 @@ namespace Perfume
             Shader.SetGlobalVector(s_Reveal, m_RevealValue);
             Shader.SetGlobalFloat(s_Bloom, 0f);
             Current = State.Entrance;
-            if (m_Pending == null)
+            if (m_Pending == null && m_AssignedWorld != null)
                 m_Loader.Preload(m_AssignedWorld);
         }
 

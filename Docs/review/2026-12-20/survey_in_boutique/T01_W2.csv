@@ -1,0 +1,56 @@
+time,event,object,value
+0.002,session_start,Mojave Ghost,2026-12-19T20:36:38Z
+0.219,gaze,Mojave Ghost,0
+0.725,gaze,Mojave Ghost,0
+0.952,grab,Mojave Ghost,0.00
+1.230,gaze,Mojave Ghost,0
+1.451,enter,Mojave Ghost,2.00
+1.730,gaze,Mojave Ghost,0
+2.018,world_start,Mojave Ghost,
+2.238,gaze,Mojave Ghost,0
+2.746,gaze,Mojave Ghost,0
+3.255,gaze,Mojave Ghost,0
+3.758,gaze,Mojave Ghost,0
+4.265,gaze,Mojave Ghost,0
+4.360,tone_change,Mojave Ghost,Heart
+4.767,gaze,Mojave Ghost,0
+5.274,gaze,Mojave Ghost,0
+5.779,gaze,Mojave Ghost,0
+6.283,gaze,Mojave Ghost,0
+6.618,tone_change,Mojave Ghost,Base
+6.785,gaze,Mojave Ghost,0
+7.287,gaze,Mojave Ghost,0
+7.794,gaze,Mojave Ghost,0
+8.300,gaze,Mojave Ghost,0
+8.808,gaze,Mojave Ghost,0
+9.315,gaze,Mojave Ghost,0
+9.455,spray,Mojave Ghost,29.47
+9.816,gaze,Mojave Ghost,0
+9.990,key_moment,test_paper,
+10.324,gaze,Mojave Ghost,0
+10.827,gaze,Mojave Ghost,0
+11.154,world_end,Mojave Ghost,31.5
+11.154,leave,Mojave Ghost,35.17
+11.834,survey_start,,
+12.638,answer,pi_1,1
+12.638,answer,pi_2,2
+12.638,answer,pi_3,3
+12.902,answer,fit,2
+12.902,answer,ing_like,3
+13.231,answer,wtb_1,3
+13.231,answer,wtb_2,4
+13.231,answer,wtb_3,1
+13.579,answer,att_1,4
+13.579,answer,att_2,1
+13.579,answer,att_3,2
+13.991,answer,ipq_g1,1
+13.991,answer,ipq_sp,2
+13.991,answer,ipq_inv,3
+13.991,answer,ipq_real,4
+14.460,answer,sym_post_1,1
+14.460,answer,sym_post_2,2
+14.460,answer,sym_post_3,3
+14.460,answer,sym_post_4,0
+14.460,answer,sym_post_5,1
+14.461,survey_end,,
+14.810,session_end,,finished

@@ -77,7 +77,7 @@ namespace Perfume
 
             var state = m_Session.Worlds.Current;
             var active = m_Session.Active;
-            var wantPrompt = active != null && active.IsHeld && !m_Session.Entered && state == PerfumeWorldManager.State.Entrance;
+            var wantPrompt = active != null && active.IsHeld && !m_Session.Entered && !m_Session.Ended && state == PerfumeWorldManager.State.Entrance;
             // Only once the world is fully there: the panel belongs to the world, not to the glow between.
             var wantTones = active != null && m_Session.Entered && !m_Session.Ended && state == PerfumeWorldManager.State.InWorld;
 

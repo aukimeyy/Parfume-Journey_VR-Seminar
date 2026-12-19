@@ -16,7 +16,7 @@ Runtime code is the assembly `Perfume.Runtime` (namespace `Perfume`) in `Assets/
 |---|---|---|---|
 | 1 | `PerfumeProfile`, `PerfumeShelf` | Data per perfume: notes, world scene and three `WorldLayer`s, bottle prefab, ingredients, spec card. The shelf lists the bottles on the table, in order | `top`/`heart`/`@base` (`MoodLayer`) are a fallback: used only when a profile has no world, and for the spray colour pulse in the boutique |
 | 2 | `WorldRegistry` | The study's worlds: code, fragrance name, scene, and whether the world is in this build | A bottle belongs to the entry with the same scene path as its profile. Codes must not change once data is collected |
-| 3 | `SessionManager` | One visit from the start panel to the end: checks, log file, showroom, the 240 s in the world, post-survey | The time only counts inside the world. `world_start` and `world_end` are written once |
+| 3 | `SessionManager` | One visit from the start panel to the end: checks, log file, showroom, the 240 s in the world, post-survey | Leaving the world, by Back or because the time is up, ends the visit. `world_start` and `world_end` are written once |
 | 4 | `WorldLoader` | Loads and unloads scenes, one at a time; holds the assigned world back until ENTER | A held-back load blocks every other load in Unity, so it must be activated or dropped first |
 | 5 | `PerfumeWorldManager` | The way from the showroom to the world and back, with the dissolve | Never two worlds. Only materials using the Perfume shaders dissolve |
 | 6 | `Showroom` | The showroom scene's side: what dissolves, its lights, mood and bottles | Starts hidden; the world manager shows it |
@@ -35,8 +35,8 @@ Core (always loaded: rig, hands, UI input, session, loader, log, panels; no ligh
  start panel: ID
    -> + Showroom (PerfumeRoom)             assigned world loads in the background, held back
    -> ENTER: + world, dissolve, - Showroom                        the 240 s count from here
-        -> Back: + Showroom, dissolve, - world                    the 240 s stand still
-        -> time up: post-survey -> Finish -> Core starts again for the next visitor
+        -> Back, or time up: + Showroom, dissolve, - world        the visit ends (world_end)
+             -> post-survey in the boutique -> Finish -> Core starts again for the next visitor
 ```
 
 - **The bottle.** The assigned bottle moves into Core when the showroom loads, so it stays in the hand when the showroom

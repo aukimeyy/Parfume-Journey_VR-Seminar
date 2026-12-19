@@ -10,11 +10,12 @@ namespace Perfume.Tests
 {
     /// <summary>
     /// A whole visit, for every world code: start panel, showroom, Enter, world, time up. Also what goes into
-    /// the session file, the way back to the boutique, and starting the next visitor.
+    /// the session file, the way back to the boutique and starting the next visitor.
     /// </summary>
     public class SessionFlowTests : PerfumeRoomFixture
     {
         protected override int WorldCode => 0;
+        protected override bool LeavingEndsTheVisit => true;
 
         /// <summary>The file's lines as (event, object, value), without the header.</summary>
         (string evt, string obj, string value)[] Rows()
@@ -47,16 +48,22 @@ namespace Perfume.Tests
 
             yield return WaitFor(() => m_Visit.Ended, 8f, "the time runs out");
             Assert.AreEqual(1, m_Worlds.MaxWorldsLoaded, "never more than one world");
-            Assert.IsTrue(Object.FindFirstObjectByType<PostSurveyPanel>().Shown, "the post-survey");
-            yield return WaitFor(() => !m_Menu.TonesShown, 1f, "no tone panel any more");
-            m_Session.Leave();
-            m_Session.ChooseLayer(2);
-            Assert.IsTrue(m_Session.Entered && m_Session.Layer == 0, "nothing leads anywhere after the end");
+            var survey = Object.FindFirstObjectByType<PostSurveyPanel>();
+            Assert.IsFalse(survey.Shown, "not in the world");
+            yield return WaitFor(() => survey.Shown, 20f, "the post-survey");
+            Assert.AreEqual(PerfumeWorldManager.State.Entrance, m_Worlds.Current, "back in the boutique");
+            Assert.AreEqual(ScenePath, SceneManager.GetActiveScene().path);
+            yield return null;
+            Assert.IsFalse(m_Menu.TonesShown || m_Menu.PromptShown, "only the survey");
+            m_Session.Enter();
+            yield return Wait(0.5f);
+            Assert.AreEqual(PerfumeWorldManager.State.Entrance, m_Worlds.Current, "nothing leads back in");
+            Assert.IsNull(m_Worlds.Loader.HeldPath, "and the world is not loaded again");
 
             Assert.AreEqual($"T01_W{code}.csv", Path.GetFileName(m_Log.FilePath));
             var rows = Rows();
             Assert.AreEqual("session_start", rows[0].evt);
-            foreach (var once in new[] { "session_start", "world_start", "world_end", "grab", "enter", "survey_start" })
+            foreach (var once in new[] { "session_start", "world_start", "world_end", "grab", "enter", "leave", "survey_start" })
                 Assert.AreEqual(1, Count(rows, once), once);
             Assert.Greater(Count(rows, "gaze"), 4, "gaze twice a second");
             Assert.IsTrue(rows.Where(r => r.evt == "gaze").All(r => r.value == "0" || r.value == "1"));
@@ -95,37 +102,10 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
-        public IEnumerator BackToTheBoutique_StopsTheClock_AndOnlyLeadsBackToTheSameWorld()
-        {
-            yield return StartVisit(2);
-            m_Visit.WorldSeconds = 1000f;
-            yield return HoldAndEnter();
-            yield return Wait(1f);
-            m_Menu.LeaveButton.onClick.Invoke();
-            yield return WaitForShowroom();
-            var stopped = m_Visit.WorldTime;
-            Assert.Greater(stopped, 0.9f);
-            yield return Wait(1.5f);
-            Assert.AreEqual(stopped, m_Visit.WorldTime, "the time in the world stands still in the boutique");
-            Assert.AreEqual(3, Bottles().Count(b => b.DisplayOnly), "the other bottles still lead nowhere");
-            yield return WaitFor(() => m_Worlds.Loader.IsPreloaded, 10f, "the same world waits again");
-
-            yield return WaitFor(() => m_Menu.PromptShown, 1f, "still in hand, so the prompt is back");
-            m_Menu.EnterButton.onClick.Invoke();
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, 10f, "in the world again");
-            yield return Wait(0.5f);
-            Assert.Greater(m_Visit.WorldTime, stopped, "and the time goes on");
-            var rows = Rows();
-            Assert.AreEqual(1, Count(rows, "world_start"), "one start");
-            Assert.AreEqual(2, Count(rows, "enter"));
-            Assert.AreEqual(1, Count(rows, "leave"));
-            Assert.AreEqual(0, Count(rows, "world_end"));
-        }
-
-        [UnityTest]
         public IEnumerator BackInTheBoutique_TheBottleFindsItsRiser()
         {
             yield return StartVisit(2);
+            m_Visit.enabled = false;
             for (var round = 0; round < 3; round++)
             {
                 yield return HoldAndEnter();
@@ -159,7 +139,7 @@ namespace Perfume.Tests
             yield return StartVisit(2);
             m_Visit.WorldSeconds = 0.5f;
             yield return HoldAndEnter();
-            yield return WaitFor(() => m_Visit.Ended, 4f, "the time runs out");
+            yield return WaitFor(() => Object.FindFirstObjectByType<PostSurveyPanel>().Shown, 20f, "the time runs out");
             m_Log.WriteKeyMoment("test strip");
             m_Log.WriteAnswer("Q1", "5");
             var first = m_Log.FilePath;

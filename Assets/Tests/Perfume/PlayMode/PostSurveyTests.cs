@@ -9,11 +9,13 @@ using UnityEngine.UI;
 namespace Perfume.Tests
 {
     /// <summary>
-    /// The post-survey panel in a real visit: it opens when the time in the world is up, hides the bottle, has no
+    /// The post-survey panel in a real visit: it opens back in the boutique, hides the bottle, has no
     /// default answer, keeps Next locked until every row of a table is answered, and writes every answer to the visit's file.
     /// </summary>
     public class PostSurveyTests : PerfumeRoomFixture
     {
+        protected override bool LeavingEndsTheVisit => true;
+
         PostSurveyPanel m_Survey;
 
         [UnitySetUp]
@@ -25,23 +27,35 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
-        public IEnumerator TimeUp_OpensTheSurvey_HidesTheBottle_BackToTheBoutiqueDoesNot()
+        public IEnumerator BackToTheBoutique_EndsTheVisit_AndOpensTheSurveyThere([Values(true, false)] bool holding)
         {
             m_Visit.WorldSeconds = 1000f;
-            Assert.IsFalse(m_Survey.Shown, "hidden in the boutique");
             yield return HoldAndEnter();
-            m_Menu.LeaveButton.onClick.Invoke();
-            yield return WaitForShowroom();
-            yield return Wait(0.5f);
-            Assert.IsFalse(m_Survey.Shown, "a look back at the boutique is not the end");
+            yield return Wait(1f);
+            Assert.IsFalse(m_Survey.Shown, "hidden in the world");
+            if (!holding)
+            {
+                yield return Let(m_HandA, Grab(m_Bottle));
+                yield return WaitFor(() => m_Bottle.IsAway, 4f, "on the rock");
+            }
 
-            yield return WaitFor(() => m_Menu.PromptShown, 1f, "still in hand, so the prompt is back");
-            m_Menu.EnterButton.onClick.Invoke();
-            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld, 10f, "in the world again");
-            m_Visit.WorldSeconds = 0f;
-            yield return WaitFor(() => m_Survey.Shown, 2f, "the survey opens when the time is up");
+            m_Menu.LeaveButton.onClick.Invoke();
+            while (m_Worlds.Current != PerfumeWorldManager.State.Entrance)
+            {
+                Assert.IsFalse(m_Survey.Shown, "not during the way back");
+                yield return null;
+            }
+
+            yield return WaitFor(() => m_Survey.Shown, 1f, "the survey opens in the boutique");
             Assert.AreEqual(PostSurveyPanel.Step.Intro, m_Survey.Current);
             Assert.IsFalse(m_Bottle.IsShown, "the bottle is out of the way");
+            foreach (var card in Object.FindObjectsByType<SpecCardView>(FindObjectsSortMode.None))
+                Assert.AreEqual(0f, card.GetComponentInParent<Canvas>().GetComponent<CanvasGroup>().alpha, "no card asks to pick it up");
+            yield return Wait(2f);
+            Assert.IsFalse(m_Bottle.IsShown, "and stays away");
+            Assert.IsFalse(m_Menu.PromptShown, "no way back in, even with the bottle still in the hand");
+            var end = Log().Single(l => l[1] == "world_end");
+            Assert.That(float.Parse(end[3], System.Globalization.CultureInfo.InvariantCulture), Is.InRange(0.9f, 8f), "the time in the world, not the full four minutes");
         }
 
         [UnityTest]

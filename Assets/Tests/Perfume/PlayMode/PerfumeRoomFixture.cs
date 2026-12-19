@@ -36,6 +36,9 @@ namespace Perfume.Tests
         /// <summary>The world code the visit starts with; 0 stops at the start panel.</summary>
         protected virtual int WorldCode => 2;
 
+        /// <summary>Leaving the world ends a visit and opens the survey. Handling tests go in and out many times, so it is off for them.</summary>
+        protected virtual bool LeavingEndsTheVisit => false;
+
         protected static string LogFolder => Path.Combine(Application.temporaryCachePath, "PerfumeTestLogs");
 
         [UnitySetUp]
@@ -82,6 +85,7 @@ namespace Perfume.Tests
         protected IEnumerator StartVisit(int code)
         {
             Assert.IsTrue(m_Visit.Begin("T01", code, out var message), $"the visit did not start: {message}");
+            m_Visit.enabled = LeavingEndsTheVisit;
             yield return WaitForShowroom();
         }
 

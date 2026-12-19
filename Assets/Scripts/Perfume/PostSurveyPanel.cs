@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace Perfume
 {
     /// <summary>
-    /// The post-survey in the headset. The session manager opens it when the time in the fragrance world is up;
-    /// the bottle is hidden from then on, so it does not stand in front of the answers. One table per section (<see cref="PostSurveyItems"/>): no answer is selected when a
+    /// The post-survey in the headset. The session manager opens it once the visitor is back in the boutique; the
+    /// bottle is hidden from then on. One table per section (<see cref="PostSurveyItems"/>): no answer is selected when a
     /// table first appears, and Next stays locked until every row is answered; until Next, another click changes
     /// an answer. Back returns to the table before, with its answers lit. Next writes the answers to the
     /// participant's CSV, one line each, as event "answer", object = item code, value = the chosen number; an answer changed

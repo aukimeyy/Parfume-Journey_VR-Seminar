@@ -2,11 +2,12 @@
 
 **Kripa's panels merged (2026-12-20).** Branch `questionnaire-panels` is merged into `ughurlu/mojave-steps`. Kripa's ID panel
 replaces ours (no world code and no consent tick any more: consent is in the Qualtrics pre-survey), and Kripa's post-survey replaces
-the end panel. Adapted: both live in Core, the survey opens when the 4 minutes are up (not after Back), answers go into our one
+the end panel. Adapted: both live in Core, the survey opens in the boutique after Back or
+when the 4 minutes are up (both end the visit; nobody can go into the desert a second time), answers go into our one
 file per visit (`StudyLog` is gone), and "press the trigger" became "touch or pinch" because participants use their hands.
 **A build must have exactly one world ticked In Build**, because nobody chooses a world in the headset any more; with two, the start
 panel refuses to start. How to pick the world once a second one is ready is still to be decided. Pictures:
-`Docs/review/2026-12-20/kripa_panels/`. Tests: EditMode 71 of 71; PlayMode 63 passed, 0 failed, 11 skipped on purpose; scan passed.
+`Docs/review/2026-12-20/survey_in_boutique/`. Tests: EditMode 71 of 71; PlayMode 63 passed, 0 failed, 10 skipped on purpose; scan passed.
 Not tried on a Quest.
 
 **Phase 4, waves 1 and 2, handoff (2026-12-19).** New land, plants, stones, bottle with moving perfume, still life, light per
@@ -70,18 +71,18 @@ everything, including shared files; teammates use **6 Build Entrance** instead (
    line, the tone swells a little warmer for about 4 s and the strip glows while it is at your face. Let go, and it
    floats back to its stone.
 6. Putting the bottle on the sandstone rock in front of you, or letting go (it floats to the rock after
-   1 s), only rests it there: the world stays. **Back to the boutique** on the panel is the only way out.
-   It dissolves the desert back into the boutique (T2) and unloads it, and the bottle floats back to its riser.
-   Picking it up again leads back to the same world.
-7. After 4 minutes inside the world (time in the boutique doesn't count) the bottle disappears and the post-survey opens:
-   20 questions in 6 tables, no answer chosen beforehand, NEXT locked until a table is complete, BACK to correct. On the
-   thank-you screen **FINISH (RESEARCHER)** closes the data file and opens the start panel for the next participant.
+   1 s), only rests it there: the world stays.
+7. **Back to the boutique** on the panel ends the time in the desert; after 4 minutes the app goes back by itself. The desert
+   dissolves into the boutique (T2) and is unloaded, the bottle and its card disappear, and the post-survey opens there: 20 questions in 6
+   tables, no answer chosen beforehand, NEXT locked until a table is complete, BACK to correct. There is no way back into the
+   desert. On the thank-you screen **FINISH (RESEARCHER)** closes the data file and opens the start panel for the next
+   participant.
 
 Everything in a visit is the same code for all four worlds. What goes into the data file: `Docs/DataDictionary.md`.
 
 ## Headset checklist for the friend with the Quest
 
-Install `Builds/PerfumeTryout.apk` (built 2026-12-20, 126.1 MB) and use your bare hands, no controllers. Use the ID `T01`, so
+Install `Builds/PerfumeTryout.apk` (built 2026-12-20, 94.9 MB; older ones were bigger only because of unused space in the file) and use your bare hands, no controllers. Use the ID `T01`, so
 the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame rate) before starting.
 
 1. **Start panel.** Type `T01` with your finger, press OK, then **YES, START**.
@@ -103,7 +104,8 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    Do the plants or the ground shimmer? Is the tone panel readable without bending down? Are dawn and sunset clearly different?
    **Perfume:** move and tilt the bottle in front of you: does the liquid swing and settle naturally? Is the glass clear?
    **Transition:** is the warm white fade comfortable?
-7. **Back to the boutique**, then ENTER again. **Wait until the end** (4 minutes in the desert). The survey opens by itself:
+7. **Back to the boutique.** The survey should open there by itself. In a second visit, don't press Back: after 4 minutes the app
+   should go back and open the survey on its own. In the survey,
    answer it once by touching the buttons and once by pointing and pinching. Can you read everything? Do you hit the answer you
    mean? Correct one answer with BACK. Then press FINISH.
 8. **Take the headset off** for 20 seconds during a visit and put it on again. Does it go on?
@@ -169,7 +171,7 @@ the world shots is held by a stand-in hand to the right.
 |---|---|---|
 | T1 | Entrance → world dissolve | 1.6 s; starts on ENTER, the assigned world is preloaded during the showroom |
 | T2 | World → entrance dissolve | 1.6 s; starts on **Back to the boutique**, once the boutique has loaded again |
-| T7 | Time in the world | 240 s, then the post-survey (`World Seconds` on `SessionManager` in `Core.unity`) |
+| T7 | Time in the world | at most 240 s, then back to the boutique and the post-survey (`World Seconds` on `SessionManager` in `Core.unity`) |
 | T3 | Haze peak | 0.55 of the haze colour `#CCC9C2` (limit 0.8), at mid-dissolve |
 | T4 | Spawn group fade-in | 1.5 s per group; groups stay once shown |
 | T5 | Ghost flower bloom | 2.2 s from 18 % to full size, when the top layer starts |

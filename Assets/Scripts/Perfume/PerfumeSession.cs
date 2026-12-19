@@ -37,7 +37,7 @@ namespace Perfume
         public int Layer => m_Layer;
         /// <summary>The visitor pressed Enter for the active bottle and has not gone back yet.</summary>
         public bool Entered => m_Entered;
-        /// <summary>The visit's time is up: the panels are gone and nothing leads anywhere any more.</summary>
+        /// <summary>The visit is over: the bottle leads nowhere any more.</summary>
         public bool Ended { get; private set; }
         public PerfumeWorldManager Worlds => m_Worlds;
         public XRSocketInteractor WorldReturn => m_WorldReturn;
@@ -114,7 +114,7 @@ namespace Perfume
         /// <summary>Enter button: steps into the held bottle's world, starting on the top tone.</summary>
         public void Enter()
         {
-            if (m_Active == null || m_Entered || m_Worlds.Current != PerfumeWorldManager.State.Entrance)
+            if (m_Active == null || m_Entered || Ended || m_Worlds.Current != PerfumeWorldManager.State.Entrance)
                 return;
 
             if (m_BackToTable != null)
@@ -151,11 +151,11 @@ namespace Perfume
             m_Entered = false;
             Logged?.Invoke("leave", m_Active, m_Layer, m_HoldSeconds);
             m_Layer = -1;
-            m_Worlds.Exit();
+            m_Worlds.Exit(last: Ended);
             m_BackToTable = StartCoroutine(BackToTable(m_Active));
         }
 
-        /// <summary>The visit's time is up. The world stays around the visitor; tones and the way back are off.</summary>
+        /// <summary>The visit is over; called while the visitor leaves the world.</summary>
         public void End() => Ended = true;
 
         /// <summary>Waits for the entrance, then sends a bottle left on the rock back to the table.</summary>

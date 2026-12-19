@@ -7,8 +7,8 @@ namespace Perfume
     /// <summary>
     /// Runs one visit from the start panel to the end: checks the ID, opens the session file,
     /// brings in the showroom (the assigned world then loads behind it), counts the time inside the world and
-    /// opens the post-survey when it is up. The time stands still while the visitor is back in the boutique. The same
-    /// for all four worlds; only the registry entry differs. Lives in Core.
+    /// ends it when the visitor goes back to the boutique, or takes them back when the time is up; the post-survey
+    /// opens there. The same for all four worlds; only the registry entry differs. Lives in Core.
     /// </summary>
     public class SessionManager : MonoBehaviour
     {
@@ -41,6 +41,10 @@ namespace Perfume
             Instance = this;
             ParticipantSession.Reset();
         }
+
+        void OnEnable() => m_Session.Logged += OnSessionLogged;
+
+        void OnDisable() => m_Session.Logged -= OnSessionLogged;
 
         void OnDestroy()
         {
@@ -110,13 +114,23 @@ namespace Perfume
 
             WorldTime += Time.deltaTime;
             if (WorldTime >= m_WorldSeconds)
-                EndVisit();
+                m_Session.Leave();
         }
 
-        void EndVisit()
+        /// <summary>Leaving the world, by the back button or because the time is up, ends the visit; nothing leads back in.</summary>
+        void OnSessionLogged(string evt, PerfumeBottle bottle, int layer, float holdSeconds)
         {
+            if (evt != "leave" || !Running || Ended)
+                return;
             m_Log.Write("world_end", World.fragranceName, WorldTime.ToString("F1", System.Globalization.CultureInfo.InvariantCulture));
             m_Session.End();
+            StartCoroutine(OpenSurveyInTheBoutique());
+        }
+
+        IEnumerator OpenSurveyInTheBoutique()
+        {
+            while (m_Worlds.Current != PerfumeWorldManager.State.Entrance)
+                yield return null;
             m_Survey.Open();
         }
 

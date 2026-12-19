@@ -28,6 +28,8 @@ namespace Perfume
         public MoodController Mood => m_Mood;
         public PerfumeBottle[] Bottles => m_Bottles;
         public ShowroomSlot[] Slots => m_Slots;
+        /// <summary>Off for the survey after the visit: the card would still ask to pick up the bottle.</summary>
+        public bool ShowCards { get; set; } = true;
 
         void Awake()
         {
@@ -82,7 +84,7 @@ namespace Perfume
             for (var i = 0; i < m_Lights.Length; i++)
                 m_Lights[i].intensity = m_LightIntensity[i] * visible;
             // Labels and cards are gone before the view reaches the plain glow (halfway), so none shows through it.
-            var cards = Mathf.Clamp01((visible - 0.5f) * 2f);
+            var cards = ShowCards ? Mathf.Clamp01((visible - 0.5f) * 2f) : 0f;
             foreach (var group in m_Canvases)
                 group.alpha = cards;
         }

@@ -202,7 +202,6 @@ namespace Performance.Tests
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var menu = Object.FindFirstObjectByType<PerfumeMenu>();
             var panel = Object.FindFirstObjectByType<ParticipantIdPanel>();
-            m_Visit.WorldSeconds = 38f;
 
             yield return Film(1.5f);
             foreach (var key in "T01")
@@ -239,10 +238,11 @@ namespace Performance.Tests
 
             yield return Film(0.5f, 0f, 8f);
             yield return SmellThePaper(session, s => Film(s), () => Shoot(folder, "smell_moment"));
-            yield return FilmUntil(() => m_Visit.Ended, "the end of the visit");
+            menu.LeaveButton.onClick.Invoke();
+            var survey = Object.FindFirstObjectByType<PostSurveyPanel>();
+            yield return FilmUntil(() => survey.Shown, "the survey in the boutique");
             yield return Film(2f);
             Shoot(folder, "survey_0_intro");
-            var survey = Object.FindFirstObjectByType<PostSurveyPanel>();
             PressButton(survey, "Start Button");
             for (var page = 0; page < PostSurveyItems.Pages.Count; page++)
             {
@@ -452,7 +452,6 @@ namespace Performance.Tests
             var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
             Directory.CreateDirectory(folder);
             yield return Begin();
-            m_Visit.WorldSeconds = 20f;
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var menu = Object.FindFirstObjectByType<PerfumeMenu>();
             var log = Object.FindFirstObjectByType<SessionLogger>();
@@ -473,43 +472,10 @@ namespace Performance.Tests
             m_Interactor.interactionManager.SelectExit((IXRSelectInteractor)m_Interactor, session.Assigned.GetComponent<XRGrabInteractable>());
             yield return WaitFor(() => session.Assigned.IsAway, "the rock");
             menu.LeaveButton.onClick.Invoke();
+            yield return WaitFor(() => Object.FindFirstObjectByType<PostSurveyPanel>().Shown, "the survey in the boutique");
             yield return WaitFor(() => session.Active == null, "the bottle's place on the table");
-            Grab(session.Assigned);
-            yield return Seconds(1f);
-            menu.EnterButton.onClick.Invoke();
-            yield return WaitFor(() => m_Visit.Ended, "the end of the visit");
             log.Close("finished");
             File.Copy(log.FilePath, Path.Combine(folder, Path.GetFileName(log.FilePath)), true);
-        }
-
-        /// <summary>The way back: from the world to the boutique and in again, as a visitor may do.</summary>
-        [UnityTest, Explicit("Writes an MP4; run by name"), Timeout(1800000)]
-        public IEnumerator Record_BackToTheBoutique()
-        {
-            var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
-            Directory.CreateDirectory(folder);
-            yield return Begin();
-            var session = Object.FindFirstObjectByType<PerfumeSession>();
-            var menu = Object.FindFirstObjectByType<PerfumeMenu>();
-            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
-            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
-            Grab(session.Assigned);
-            yield return Frames(10);
-            session.Enter();
-            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
-            StartVideo(Path.Combine(folder, "back.mp4"));
-            yield return Film(2f, 0f, 10f);
-            menu.LeaveButton.onClick.Invoke();
-            yield return FilmUntil(() => SceneManager.GetSceneByPath(Showroom.ScenePath).isLoaded, "the showroom behind the world");
-            yield return Film(session.Worlds.ExitSeconds * 0.5f);
-            Shoot(folder, "back_half");
-            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the boutique");
-            yield return Film(1.5f, 0f, 14f);
-            Shoot(folder, "back_showroom");
-            menu.EnterButton.onClick.Invoke();
-            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world again");
-            yield return Film(1.5f);
-            Shoot(folder, "back_in_world");
         }
 
         void StartVideo(string path)
