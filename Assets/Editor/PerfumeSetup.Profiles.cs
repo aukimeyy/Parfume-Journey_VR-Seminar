@@ -101,25 +101,25 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>
-    /// Cedar smells dry, cool and neutral-sharp: in the desert the air turns a little clean, cool and sharp. The sun cools a
-    /// little, the shadows deepen slightly (less ambient light), the fog moves out and cools, a few very fine pale motes hang
-    /// round the branch, and one clean tone sounds. Before the first pick-up it pulses a cool pale white every 2 s at sunset,
-    /// unlike the bottle's steady warm hover glow. Vetiver and musk will be further entries.
+    /// In Mojave Ghost the cedar adds a dry, warm note (the team's reading, 2026-12-21): the desert gets warmer and drier.
+    /// The sun turns golden and a little stronger, the shadows warm, the sky photo and the fog turn amber, and the fog comes
+    /// a little closer like a dry heat haze; a few fine amber dust motes hang round the branch, and one soft wooden note
+    /// sounds. Before the first pick-up it pulses a soft amber every 2 s at sunset, unlike the bottle's steady pale hover
+    /// glow. Vetiver and musk will be further entries.
     /// </summary>
     static IngredientResponse[] MojaveResponses() => new[]
     {
         new IngredientResponse
         {
             name = "Cedar",
-            // Since the headset test of 2026-12-20 (too faint): two to three times stronger, and the sky photo, most of the
-            // view, cools too.
-            sunTint = C(0.82f, 0.95f, 1.15f), sunIntensity = 1f,
-            ambientTint = C(0.72f, 0.8f, 0.95f),
-            skyTint = C(0.86f, 0.95f, 1.1f),
-            fogTint = C(0.85f, 0.95f, 1.12f), fogDistance = 1.5f, blendSeconds = 2f,
-            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(0.92f, 0.96f, 1f, 0.45f), speed = 0.02f, size = 0.006f, rate = 3f, lifetime = 8f, direction = new Vector3(0.2f, 1f, 0.1f), spread = 0.015f, emitHeight = 0.12f },
+            // As strong as the cool version the Quest test asked for (2026-12-20: too faint), turned warm and dry.
+            sunTint = C(1f, 0.9f, 0.72f), sunIntensity = 1.1f,
+            ambientTint = C(1.05f, 0.9f, 0.72f),
+            skyTint = C(1.08f, 0.94f, 0.76f),
+            fogTint = C(1.08f, 0.94f, 0.76f), fogDistance = 0.8f, blendSeconds = 2f,
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.8f, 0.5f, 0.5f), speed = 0.015f, size = 0.007f, rate = 3f, lifetime = 8f, direction = new Vector3(0.2f, 1f, 0.1f), spread = 0.012f, emitHeight = 0.12f },
             sound = Clip("Cedar_Tone"), soundVolume = 0.35f,
-            glowColor = C(0.07f, 0.08f, 0.08f), glowPeriod = 2f,
+            glowColor = C(0.1f, 0.065f, 0.025f), glowPeriod = 2f,
         },
     };
 

@@ -10,7 +10,7 @@ namespace Perfume.Tests
 {
     /// <summary>
     /// Base notes step 3, in the Mojave world at sunset with the stand-in hand of <see cref="CedarGrabTests"/>: the first
-    /// fist pick-up of the cedar turns the light and fog over about 2 s, raises a few motes and sounds once; the hint
+    /// fist pick-up of the cedar warms the light, sky and fog over about 2 s, raises a few motes and sounds once; the hint
     /// glow shows only at sunset before it, and never after; the response holds through tone changes and under the
     /// smell moment's swell.
     /// </summary>
@@ -101,16 +101,19 @@ namespace Perfume.Tests
 
             yield return PickUp();
             yield return Wait(0.9f);
-            var partway = Sun.r;
-            Assert.Less(partway, sunset.sunColor.r - 0.005f, "the sun has begun to cool");
-            Assert.Greater(partway, sunset.sunColor.r * m_Data.sunTint.r + 0.005f, "but not all at once");
+            // Golden: the blue of the sun goes down (by any colour the profile gives, it moves from the tone's towards the tinted).
+            var partway = Sun.b;
+            var target = sunset.sunColor.b * m_Data.sunTint.b;
+            Assert.Greater(Mathf.Abs(sunset.sunColor.b - target), 0.01f, "the profile changes the sun's blue");
+            Assert.Greater(Mathf.Abs(partway - sunset.sunColor.b), 0.003f, "the sun has begun to change");
+            Assert.Greater(Mathf.Abs(partway - target), 0.003f, "but not all at once");
 
             yield return Wait(1.6f);
-            AreClose(Rgb(sunset.sunColor * m_Data.sunTint), Sun, "after 2 s: the cooled sun");
-            AreClose(Rgb(sunset.ambientColor * m_Data.ambientTint), RenderSettings.ambientLight, "darker, cooler ambient");
-            AreClose(Rgb(sunset.fogColor * m_Data.fogTint), RenderSettings.fogColor, "cooler fog");
-            AreClose(Rgb(m_Data.skyTint), SkyTint, "a cooler sky");
-            Assert.AreEqual(sunset.fogEnd * m_Data.fogDistance, RenderSettings.fogEndDistance, 1f, "clearer air");
+            AreClose(Rgb(sunset.sunColor * m_Data.sunTint), Sun, "after 2 s: the golden sun");
+            AreClose(Rgb(sunset.ambientColor * m_Data.ambientTint), RenderSettings.ambientLight, "warmer shadows");
+            AreClose(Rgb(sunset.fogColor * m_Data.fogTint), RenderSettings.fogColor, "warmer fog");
+            AreClose(Rgb(m_Data.skyTint), SkyTint, "a warmer sky");
+            Assert.AreEqual(sunset.fogEnd * m_Data.fogDistance, RenderSettings.fogEndDistance, 1f, "the dry haze: fog at the profile's distance");
             Assert.AreEqual(sunset.fogStart * m_Data.fogDistance, RenderSettings.fogStartDistance, 1f);
 
             Assert.AreEqual(1, m_Cedar.SoundsPlayed, "one sound");
@@ -191,10 +194,10 @@ namespace Perfume.Tests
                 m_Session.ChooseLayer(index);
                 yield return Wait(4f);
                 var tone = Tone(index);
-                AreClose(Rgb(tone.sunColor * m_Data.sunTint), Sun, $"tone {index}: its sun, cooled");
-                AreClose(Rgb(tone.fogColor * m_Data.fogTint), RenderSettings.fogColor, $"tone {index}: its fog, cooled");
-                Assert.AreEqual(tone.fogEnd * m_Data.fogDistance, RenderSettings.fogEndDistance, 1f, $"tone {index}: clearer");
-                AreClose(Rgb(m_Data.skyTint), SkyTint, $"tone {index}: its sky, cooled");
+                AreClose(Rgb(tone.sunColor * m_Data.sunTint), Sun, $"tone {index}: its sun, warmed");
+                AreClose(Rgb(tone.fogColor * m_Data.fogTint), RenderSettings.fogColor, $"tone {index}: its fog, warmed");
+                Assert.AreEqual(tone.fogEnd * m_Data.fogDistance, RenderSettings.fogEndDistance, 1f, $"tone {index}: the dry haze");
+                AreClose(Rgb(m_Data.skyTint), SkyTint, $"tone {index}: its sky, warmed");
                 Assert.IsFalse(m_Cedar.IsGlowing, $"tone {index}: no glow after the pick-up");
             }
 
@@ -210,20 +213,20 @@ namespace Perfume.Tests
             var sunset = Tone(2);
             var held = m_Session.Worlds.Rig.Sun.intensity;
             Assert.AreEqual(sunset.sunIntensity * m_Data.sunIntensity, held, 1e-3f);
-            var cooled = Sun;
+            var warmed = Sun;
 
             m_Session.Worlds.Rig.Swell(m_Cedar.transform.position);
             var top = 0f;
             for (var t = 0f; t < 4.5f; t += Time.deltaTime)
             {
                 top = Mathf.Max(top, m_Session.Worlds.Rig.Sun.intensity);
-                AreClose(cooled, Sun, "the cooled sun colour holds through the swell", 1e-3f);
+                AreClose(warmed, Sun, "the warmed sun colour holds through the swell", 1e-3f);
                 yield return null;
             }
 
             Assert.AreEqual(held * 1.2f, top, held * 0.02f, "the swell lifts the sun by a fifth at its height");
             Assert.AreEqual(held, m_Session.Worlds.Rig.Sun.intensity, 1e-3f, "then lets go back to the response's light");
-            Assert.AreEqual(sunset.fogEnd * m_Data.fogDistance, RenderSettings.fogEndDistance, 1f, "the clearer air holds");
+            Assert.AreEqual(sunset.fogEnd * m_Data.fogDistance, RenderSettings.fogEndDistance, 1f, "the dry haze holds");
         }
     }
 }

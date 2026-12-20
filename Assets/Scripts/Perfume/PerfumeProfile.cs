@@ -143,7 +143,7 @@ namespace Perfume
         [Range(0f, 1f)] public float soundVolume = 0.35f;
 
         [Header("Hint glow (before the first pick-up, while its tone shows)")]
-        [ColorUsage(false, true)] public Color glowColor = new Color(0.07f, 0.08f, 0.08f);
+        [ColorUsage(false, true)] public Color glowColor = new Color(0.1f, 0.065f, 0.025f);
         [Tooltip("Seconds per pulse.")] public float glowPeriod = 2f;
     }
 

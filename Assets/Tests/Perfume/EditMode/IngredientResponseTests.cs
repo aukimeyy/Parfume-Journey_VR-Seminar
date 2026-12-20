@@ -25,17 +25,17 @@ namespace Perfume.Tests
         }
 
         [Test]
-        public void Mojave_HasTheCedarsResponse_CoolerClearerAir_FewMotes_OneSound_ACoolSlowGlow()
+        public void Mojave_HasTheCedarsResponse_DryWarmAir_FewMotes_OneSound_AWarmSlowGlow()
         {
             var c = Cedar();
-            Assert.Less(c.sunTint.r, 1f, "the sun cools: less red");
-            Assert.Greater(c.sunTint.b, 1f, "the sun cools: more blue");
-            Assert.Less(c.ambientTint.maxColorComponent, 1f, "less ambient light: the shadows get more contrast");
-            Assert.Greater(c.ambientTint.b, c.ambientTint.r, "and cooler");
-            Assert.Greater(c.skyTint.b, c.skyTint.r, "the sky cools: most of the view");
-            Assert.Less(c.skyTint.r, 0.95f, "enough to be seen (the first values were too faint on the Quest)");
-            Assert.Greater(c.fogDistance, 1f, "the air clears: the fog moves out");
-            Assert.Greater(c.fogTint.b, c.fogTint.r, "and cools");
+            Assert.Less(c.sunTint.b, c.sunTint.r, "the sun turns golden: less blue than red");
+            Assert.GreaterOrEqual(c.sunIntensity, 1f, "and no weaker");
+            Assert.Less(c.ambientTint.b, c.ambientTint.r, "the shadows warm");
+            Assert.Less(c.skyTint.b, c.skyTint.r, "the sky warms: most of the view");
+            Assert.Less(c.skyTint.b, 0.85f, "enough to be seen (the first, cool values were too faint on the Quest)");
+            Assert.Less(c.fogTint.b, c.fogTint.r, "the fog warms");
+            Assert.That(c.fogDistance, Is.InRange(0.6f, 1f), "a dry heat haze: the fog comes a little closer");
+            Assert.Less(c.particles.color.b, c.particles.color.r, "amber dust");
             Assert.That(c.blendSeconds, Is.InRange(1.5f, 2.5f), "about 2 s");
 
             Assert.Greater(c.particles.rate, 0f, "a few motes");
@@ -48,7 +48,7 @@ namespace Perfume.Tests
 
             Assert.That(c.glowPeriod, Is.InRange(1.5f, 2.5f), "a slow pulse of about 2 s");
             Assert.Less(c.glowColor.maxColorComponent, 0.2f, "low");
-            Assert.Greater(c.glowColor.b, c.glowColor.r, "cool, unlike the bottle's warm hover glow (0.25, 0.22, 0.18)");
+            Assert.Less(c.glowColor.b, c.glowColor.r * 0.5f, "amber, far more saturated than the bottle's pale hover glow (0.25, 0.22, 0.18)");
         }
 
         [Test]
