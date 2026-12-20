@@ -228,7 +228,7 @@ namespace Perfume.Tests
         // ------------------------------------------------------------------ Cap and spray
 
         [UnityTest]
-        public IEnumerator Cap_ComesOff_AndSnapsBackWithin2cm()
+        public IEnumerator Cap_ComesOff_SnapsBackWithin2cm_ElseFallsAndStaysOff()
         {
             var cap = m_Bottle.Cap;
             var capGrab = cap.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
@@ -245,15 +245,20 @@ namespace Perfume.Tests
             Assert.IsTrue(cap.IsOn, "snaps on within 2 cm");
             Assert.Less(Vector3.Distance(cap.transform.position, cap.Seat.position), 0.001f);
 
-            // Released far away it floats back on its own.
+            // Released away from the seat it does not snap or float back: it is a loose, falling object with no parent.
             m_HandB.transform.position = cap.Seat.position + new Vector3(-0.3f, 0.1f, 0f);
             m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, capGrab);
             yield return null;
             cap.transform.position = m_HandB.transform.position;
+            var released = cap.transform.position;
             yield return Let(m_HandB, capGrab);
-            Assert.IsFalse(cap.IsOn, "far away it stays off at first");
-            yield return WaitFor(() => cap.IsOn, 3f, "floats back onto the bottle");
-            Assert.Less(Vector3.Distance(cap.transform.position, cap.Seat.position), 0.001f);
+            Assert.IsFalse(cap.IsOn, "released away from the seat it stays off");
+            Assert.IsTrue(cap.IsLoose, "a dynamic body once let go");
+            Assert.IsNull(cap.transform.parent, "not parented back to the bottle");
+            Assert.Less(Vector3.Distance(released, cap.transform.position), 0.01f, "it starts falling from where the hand left it");
+            yield return Wait(0.5f);
+            Assert.IsFalse(cap.IsOn, "no snap-back");
+            Assert.Less(cap.transform.position.y, released.y - 0.02f, "it falls");
         }
 
         [UnityTest]

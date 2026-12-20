@@ -283,16 +283,21 @@ public static partial class PerfumeSetup
         audio.minDistance = 0.3f;
         audio.maxDistance = 6f;
 
-        // Cap: separate grab (only while the bottle is held), magnetic seat, kinematic while on.
+        // Cap: separate grab (taken off only while the bottle is held), magnetic seat, kinematic while on, falls once let go.
         var capTf = Part("Cap");
         var seat = new GameObject("CapSeat").transform;
         seat.SetParent(root.transform, false);
         seat.SetPositionAndRotation(capTf.position, capTf.rotation);
         capTf.SetParent(root.transform, true);
         var capCollider = FitBox(capTf.gameObject);
+        // Kinematic while seated (it rides on the bottle); PerfumeCap makes it dynamic once it is let go off the bottle.
+        // Light, interpolated, and with continuous collision, so the small cap never falls through a thin table top.
         var capBody = capTf.gameObject.AddComponent<Rigidbody>();
+        capBody.mass = 0.03f;
         capBody.isKinematic = true;
         capBody.useGravity = false;
+        capBody.interpolation = RigidbodyInterpolation.Interpolate;
+        capBody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
         var capGrab = capTf.gameObject.AddComponent<XRGrabInteractable>();
         capGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
         capGrab.throwOnDetach = false;

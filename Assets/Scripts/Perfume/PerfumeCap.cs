@@ -7,8 +7,9 @@ namespace Perfume
 {
     /// <summary>
     /// The magnetic cap: while the bottle is held, the other hand can pinch it off (it lifts straight
-    /// off, no thread). Brought within 2 cm of its seat it snaps back on. Let go anywhere else, it
-    /// floats back after a moment, so it cannot get lost in a world.
+    /// off, no thread). Brought within 2 cm of its seat it snaps back on. Let go anywhere else, it becomes a
+    /// normal physical object where the hand left it: it falls onto the table, rock or ground and stays there,
+    /// and a pinch picks it up again from there, bottle held or not.
     /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
     public class PerfumeCap : MonoBehaviour
@@ -89,9 +90,29 @@ namespace Perfume
                 return;
             if (Vector3.Distance(transform.position, m_Seat.position) <= m_SnapDistance)
                 SnapOn();
-            else if (gameObject.activeInHierarchy)
-                m_Return = StartCoroutine(ReturnLater());
+            else
+                Drop();
         }
+
+        /// <summary>
+        /// The cap is off and nobody holds it: a dynamic body with gravity, at the pose the hand left it (no parent,
+        /// no snapping), so it falls onto whatever is below and stays where it lands.
+        /// </summary>
+        void Drop()
+        {
+            IsOn = false;
+            transform.SetParent(null, true);
+            if (m_Body == null)
+                return;
+            m_Body.isKinematic = false;
+            m_Body.useGravity = true;
+            m_Body.linearVelocity = Vector3.zero;
+            m_Body.angularVelocity = Vector3.zero;
+            m_Body.WakeUp();
+        }
+
+        /// <summary>The cap is a falling, physical object (off and not held).</summary>
+        public bool IsLoose => !IsOn && m_Body != null && !m_Body.isKinematic && !m_Grab.isSelected;
 
         /// <summary>Puts the cap back on its seat (also used by the float-back and by tests).</summary>
         public void SnapOn()
@@ -102,6 +123,12 @@ namespace Perfume
             transform.SetPositionAndRotation(m_Seat.position, m_Seat.rotation);
             if (m_Body != null)
             {
+                if (!m_Body.isKinematic)
+                {
+                    m_Body.linearVelocity = Vector3.zero;
+                    m_Body.angularVelocity = Vector3.zero;
+                }
+
                 m_Body.isKinematic = true;
                 m_Body.useGravity = false;
             }
@@ -111,12 +138,12 @@ namespace Perfume
                 m_Audio.PlayOneShot(m_Click);
         }
 
-        /// <summary>Takes the cap off by code (tests), as the second hand would.</summary>
+        /// <summary>Takes the cap off by code (tests), as the second hand would, and lets go of it there.</summary>
         public void TakeOff(Vector3 offset)
         {
-            IsOn = false;
             transform.SetParent(null, true);
             transform.position += offset;
+            Drop();
         }
 
         IEnumerator ReturnLater()
