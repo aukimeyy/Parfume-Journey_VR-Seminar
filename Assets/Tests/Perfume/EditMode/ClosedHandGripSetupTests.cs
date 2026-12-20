@@ -52,6 +52,63 @@ namespace Perfume.Tests
                 Assert.IsNull(paper.GetComponentInParent<ClosedHandGrip>(true), "the test paper must stay with the pinch");
         }
 
+        const string k_Mojave = "Assets/Scenes/Worlds/MojaveGhost_World.unity";
+
+        /// <summary>Base notes step 2: the cedar is its own object in the Mojave world, taken by a closed hand, in Spawn Base only.</summary>
+        [Test]
+        public void Cedar_InTheMojaveWorld_TakesAClosedHand_InTheBaseGroupOnly()
+        {
+            var scene = EditorSceneManager.OpenScene(k_Mojave, OpenSceneMode.Single);
+            var roots = scene.GetRootGameObjects();
+            var cedars = roots.SelectMany(r => r.GetComponentsInChildren<Transform>(true)).Where(t => t.name == "Cedar").ToArray();
+            Assert.AreEqual(1, cedars.Length, "one Cedar object in the Mojave world");
+            var cedar = cedars[0];
+            Assert.IsNotNull(cedar.GetComponent<ClosedHandGrip>(), "the cedar has no ClosedHandGrip");
+            var grab = cedar.GetComponent<XRGrabInteractable>();
+            Assert.IsNotNull(grab, "the cedar has no XRGrabInteractable");
+            Assert.IsNotEmpty(grab.colliders, "nothing to grab");
+            Assert.AreEqual(1 << 0, grab.interactionLayers.value, "Default interaction layer only, as the hands");
+            foreach (var socket in roots.SelectMany(r => r.GetComponentsInChildren<XRSocketInteractor>(true)))
+                Assert.AreEqual(0, socket.interactionLayers.value & grab.interactionLayers.value, $"socket '{socket.name}' could take the cedar");
+            var ingredient = cedar.GetComponent<BaseIngredient>();
+            Assert.IsNotNull(ingredient);
+            Assert.AreEqual("Cedar", ingredient.IngredientName);
+            Assert.AreEqual(2, ingredient.Layer, "taken in the base tone");
+
+            var rig = roots.Select(r => r.GetComponentInChildren<WorldRig>(true)).First(r => r != null);
+            Assert.AreSame(rig.SpawnGroup(2), cedar.parent, "the cedar sits in Spawn Base");
+            Assert.IsFalse(cedar.IsChildOf(rig.SpawnGroup(0)) || cedar.IsChildOf(rig.SpawnGroup(1)), "not in Spawn Top or Heart");
+        }
+
+        /// <summary>It looks and sits as it did inside the sunset still life: its layout place, the still life's own material.</summary>
+        [Test]
+        public void Cedar_SitsWhereTheLayoutPutsIt_WithTheSunsetStillLifeMaterial()
+        {
+            var scene = EditorSceneManager.OpenScene(k_Mojave, OpenSceneMode.Single);
+            var all = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).ToArray();
+            var cedar = all.Single(t => t.name == "Cedar");
+            var still = cedar.parent.Cast<Transform>().Single(t => t.name == "Still Life");
+            Assert.AreSame(still.GetComponent<MeshRenderer>().sharedMaterial, cedar.GetComponent<MeshRenderer>().sharedMaterial, "same material, so the same tone visibility");
+            Assert.AreEqual("M_Mojave_StillLife_2", cedar.GetComponent<MeshRenderer>().sharedMaterial.name);
+
+            var layout = System.IO.File.ReadAllText("Assets/Perfume/Models/MojaveStillLife/stilllife_layout.json");
+            var place = JsonUtility.FromJson<Layout>(layout).tones.sunset.Single(i => i.model == "StillLife_CedarBranch.fbx");
+            Assert.Less(Vector3.Distance(new Vector3(place.position[0], place.position[1], place.position[2]), cedar.localPosition), 1e-5f, "at the layout's place");
+            Assert.Less(Quaternion.Angle(new Quaternion(place.quaternion[0], place.quaternion[1], place.quaternion[2], place.quaternion[3]), cedar.localRotation), 0.01f);
+            Assert.AreEqual(Vector3.one * place.scale, cedar.localScale);
+
+            // The cedar's mesh no longer sits in the sunset still life, and the other tones' still lifes keep everything.
+            var stillMesh = still.GetComponent<MeshFilter>().sharedMesh;
+            var cedarMesh = cedar.GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(cedarMesh.vertexCount, 0);
+            Assert.IsFalse(stillMesh.bounds.Contains(cedar.TransformPoint(cedarMesh.bounds.min)) && stillMesh.vertices.Contains(cedar.localToWorldMatrix.MultiplyPoint3x4(cedarMesh.vertices[0])),
+                "the cedar is still also part of the sunset still life");
+        }
+
+        [System.Serializable] class Item { public string model; public float[] position; public float[] quaternion; public float scale = 1f; }
+        [System.Serializable] class Tones { public Item[] sunset; }
+        [System.Serializable] class Layout { public Tones tones; }
+
         [Test]
         public void Core_HandsSelectThroughHandGripInput_ControllersDoNot()
         {
