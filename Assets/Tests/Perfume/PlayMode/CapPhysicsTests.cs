@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -12,7 +13,8 @@ namespace Perfume.Tests
     /// The detachable cap in the showroom with real physics: let go over the table it lands on the table top and
     /// stays there (no snap-back, no falling through); a pinch picks it up again from the table without holding the
     /// bottle; moving the bottle leaves it where it lies; with the cap off, a fingertip of the other hand still sprays;
-    /// let go beside the table it falls to the floor and floats back onto the bottle.
+    /// let go beside the table it falls to the floor and floats back onto the bottle; looking at the loose cap is not gaze
+    /// at the bottle.
     /// </summary>
     public class CapPhysicsTests : PerfumeRoomFixture
     {
@@ -182,6 +184,38 @@ namespace Perfume.Tests
             finally
             {
                 m_Session.Logged -= Count;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Gaze_AtTheCapLyingOnTheTable_IsNotGazeAtTheBottle()
+        {
+            var spot = FreeSpotOnTheTable(m_HandA.transform.position);
+            yield return LetGoOverTheTable(spot);
+            var head = Camera.main.transform;
+            // The camera's tracked pose driver (fed by the Editor's simulated headset) would put the head back every frame.
+            var drivers = head.GetComponents<Behaviour>().Where(b => b.enabled && b.GetType().Name == "TrackedPoseDriver").ToArray();
+            foreach (var driver in drivers)
+                driver.enabled = false;
+            try
+            {
+                var cap = m_Cap.GetComponent<Collider>().bounds.center;
+                head.position = cap + new Vector3(0f, 0.5f, -0.5f);
+                head.LookAt(cap);
+                Physics.SyncTransforms();
+                Assert.IsTrue(Physics.Raycast(head.position, head.forward, out var hit, 10f, 1, QueryTriggerInteraction.Ignore) && hit.collider.transform.IsChildOf(m_Cap.transform),
+                    $"the test ray does not reach the cap first (hits {(hit.collider != null ? hit.collider.name : "nothing")})");
+                yield return Wait(1.2f);
+                Assert.Less(Vector3.Distance(head.position, cap + new Vector3(0f, 0.5f, -0.5f)), 0.001f, "the head was moved during the test");
+
+                using var reader = new StreamReader(new FileStream(m_Log.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+                var last = reader.ReadToEnd().Split('\n').Where(l => l.Length > 0).Select(l => l.Split(',')).Last(c => c[1] == "gaze");
+                Assert.AreEqual("0", last[3], "looking at the loose cap is logged as looking at the bottle");
+            }
+            finally
+            {
+                foreach (var driver in drivers)
+                    driver.enabled = true;
             }
         }
 

@@ -46,7 +46,8 @@ Good to know for the analysis:
   the boutique" ends it earlier, and there is no way back in. So the time differs between participants: use the value of
   `world_end`. About 240 means the full time; less means the visitor pressed Back.
 - **`gaze` is where the head points, not eye tracking.** It is one thin ray from the middle of the view, so looking at
-  the bottle out of the corner of the eye counts as 0.
+  the bottle out of the corner of the eye counts as 0. The cap counts as the bottle only while it is on it (since
+  2026-12-20): looking at a cap that was taken off and lies on the table or rock is 0.
 - **No `session_end`** means the app was stopped from outside (empty battery, or killed while the headset was off).
   Everything up to that moment is in the file.
 - **If the file cannot be created** (storage full), the start panel says so and the visit does not start.

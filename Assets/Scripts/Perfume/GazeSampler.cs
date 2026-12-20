@@ -38,7 +38,8 @@ namespace Perfume
             if (!Physics.Raycast(m_Head.position, m_Head.forward, out var hit, m_MaxDistance, m_Solid, QueryTriggerInteraction.Ignore))
                 return false;
             var bottle = m_Session.Assigned;
-            return hit.collider.transform.IsChildOf(bottle.transform) || (bottle.Cap != null && hit.collider.transform.IsChildOf(bottle.Cap.transform));
+            // The cap counts only while it is on the bottle: a cap lying on the table or rock is not the bottle.
+            return hit.collider.transform.IsChildOf(bottle.transform) || (bottle.Cap != null && bottle.Cap.IsOn && hit.collider.transform.IsChildOf(bottle.Cap.transform));
         }
     }
 }
