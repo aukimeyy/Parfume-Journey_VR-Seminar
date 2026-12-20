@@ -4,7 +4,7 @@
 Run from the project root:  python3 Tools/generate_perfume_audio.py
 Output: Assets/Audio/Perfume/*.wav, mono, 22.05 kHz, 16 bit. Loops crossfade their tail into their head.
 Mojave Ghost world: dawn wind and distant birds, a midday breeze with faint bees, dusk crickets over
-a warm low pad. Shared: room tone, glass clink, spray hiss, cap click.
+a warm low pad, and a clean tone when the cedar is first picked up. Shared: room tone, glass clink, spray hiss, cap click.
 """
 import math, os, random, struct, wave
 
@@ -172,6 +172,19 @@ def click(rng):
     return [math.exp(-i / (0.006 * RATE)) * (math.sin(TAU * 1800 * i / RATE) + 0.5 * math.sin(TAU * 4200 * i / RATE)) for i in range(n)]
 
 
+def clear_tone():
+    """Cedar picked up (base notes step 3): one clean, cool tone, a high fifth that fades in 1.2 s. No noise, no rng."""
+    n = int(1.2 * RATE)
+    base = note("E6")
+    partials = [(base, 1.0), (base * 1.5, 0.35), (base * 2.0, 0.12)]
+    out = []
+    for i in range(n):
+        t = i / RATE
+        env = min(1.0, t / 0.012) * math.exp(-t / 0.32)
+        out.append(env * sum(a * math.sin(TAU * f * t) for f, a in partials))
+    return out
+
+
 def room_tone(rng):
     n = LOOP_SECONDS * RATE
     air = noise(n, rng, 400)
@@ -195,6 +208,8 @@ def main():
         "Glass_Clink": (clink(rng), 0.6),
         "Spray_Hiss": (hiss(rng), 0.5),
         "Cap_Click": (click(rng), 0.5),
+        # Last, and without the shared rng, so every sound above stays exactly as it was.
+        "Cedar_Tone": (clear_tone(), 0.45),
     }
     for name, (samples, peak) in clips.items():
         write(name, samples, peak)

@@ -114,6 +114,38 @@ namespace Perfume
         public string footer = "";
     }
 
+    /// <summary>
+    /// What the world does when the visitor first picks up an ingredient from the still life (base notes step 3: the
+    /// cedar). It is laid over every tone from then on, for the rest of the visit: colours multiply the tone's colours,
+    /// numbers multiply its numbers, and the responses of several ingredients stack. Before the first pick-up the
+    /// ingredient glows softly while its tone shows, as a hint that it can be taken.
+    /// </summary>
+    [Serializable]
+    public class IngredientResponse
+    {
+        [Tooltip("The ingredient's name, as on its BaseIngredient (e.g. Cedar).")] public string name = "";
+
+        [Header("Light")]
+        [Tooltip("Multiplies the sun's colour; below 1 in red and above 1 in blue cools it.")] public Color sunTint = Color.white;
+        [Tooltip("Multiplies the sun's intensity.")] public float sunIntensity = 1f;
+        [Tooltip("Multiplies the ambient light, which is all that lights the shadows: darker means more contrast.")] public Color ambientTint = Color.white;
+
+        [Header("Fog")]
+        [Tooltip("Multiplies the fog colour.")] public Color fogTint = Color.white;
+        [Tooltip("Multiplies where the fog starts and where it is full: above 1 is clearer air.")] public float fogDistance = 1f;
+        [Tooltip("Seconds to blend in after the first pick-up.")] public float blendSeconds = 2f;
+
+        [Header("Particles and sound")]
+        [Tooltip("A few motes around the ingredient (at most 30 alive; emitHeight is above the ingredient). Rate 0 for none.")]
+        public ParticlePreset particles = new ParticlePreset { rate = 0f };
+        [Tooltip("Played once, at the first pick-up.")] public AudioClip sound;
+        [Range(0f, 1f)] public float soundVolume = 0.35f;
+
+        [Header("Hint glow (before the first pick-up, while its tone shows)")]
+        [ColorUsage(false, true)] public Color glowColor = new Color(0.16f, 0.18f, 0.18f);
+        [Tooltip("Seconds per pulse.")] public float glowPeriod = 2f;
+    }
+
     /// <summary>A real-size ingredient on a coaster in front of the bottle, with its engraved label.</summary>
     [Serializable]
     public class IngredientDisplay
@@ -151,11 +183,29 @@ namespace Perfume
         public GameObject bottlePrefab;
         public IngredientDisplay[] ingredients = Array.Empty<IngredientDisplay>();
         public SpecCardData specCard = new SpecCardData();
+
+        [Header("Ingredients to pick up in the world")]
+        [Tooltip("What the world does when the visitor first picks up each ingredient (base notes step 3).")]
+        public IngredientResponse[] ingredientResponses = Array.Empty<IngredientResponse>();
         [Tooltip("Show the white box behind the bottle on the table.")] public bool showBox;
 
         public bool HasWorld => !string.IsNullOrEmpty(worldScenePath);
 
         public WorldLayer World(int index) => worldLayers != null && worldLayers.Length > 0 ? worldLayers[Mathf.Clamp(index, 0, worldLayers.Length - 1)] : null;
+
+        /// <summary>The response for the ingredient named <paramref name="ingredient"/>, or null.</summary>
+        public IngredientResponse Response(string ingredient)
+        {
+            if (ingredientResponses == null)
+                return null;
+            foreach (var r in ingredientResponses)
+            {
+                if (r != null && r.name == ingredient)
+                    return r;
+            }
+
+            return null;
+        }
 
         public MoodLayer Layer(int index) => index switch { 0 => top, 1 => heart, _ => @base };
 

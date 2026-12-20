@@ -88,6 +88,38 @@ public static partial class PerfumeSetup
         Summary("Mojave Ghost tones");
     }
 
+    /// <summary>Writes only the ingredient responses (base notes step 3) to the Mojave Ghost profile; everything else stays.</summary>
+    [MenuItem(k_Menu + "3e Update Mojave Ghost Ingredient Responses (cedar)", priority = 34)]
+    public static void UpdateMojaveResponses()
+    {
+        var profile = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath);
+        profile.ingredientResponses = MojaveResponses();
+        EditorUtility.SetDirty(profile);
+        AssetDatabase.SaveAssets();
+        Note("Mojave Ghost ingredient responses", "set", string.Join(", ", profile.ingredientResponses.Select(r => r.name)));
+        Summary("Mojave Ghost ingredient responses");
+    }
+
+    /// <summary>
+    /// Cedar smells dry, cool and neutral-sharp: in the desert the air turns a little clean, cool and sharp. The sun cools a
+    /// little, the shadows deepen slightly (less ambient light), the fog moves out and cools, a few very fine pale motes hang
+    /// round the branch, and one clean tone sounds. Before the first pick-up it pulses a cool pale white every 2 s at sunset,
+    /// unlike the bottle's steady warm hover glow. Vetiver and musk will be further entries.
+    /// </summary>
+    static IngredientResponse[] MojaveResponses() => new[]
+    {
+        new IngredientResponse
+        {
+            name = "Cedar",
+            sunTint = C(0.93f, 0.98f, 1.06f), sunIntensity = 1f,
+            ambientTint = C(0.86f, 0.9f, 0.97f),
+            fogTint = C(0.94f, 0.98f, 1.05f), fogDistance = 1.2f, blendSeconds = 2f,
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(0.92f, 0.96f, 1f, 0.45f), speed = 0.02f, size = 0.006f, rate = 3f, lifetime = 8f, direction = new Vector3(0.2f, 1f, 0.1f), spread = 0.015f, emitHeight = 0.12f },
+            sound = Clip("Cedar_Tone"), soundVolume = 0.35f,
+            glowColor = C(0.16f, 0.18f, 0.18f), glowPeriod = 2f,
+        },
+    };
+
     /// <summary>Puts the default notes, ingredient names and spec card back on the Mojave Ghost profile, keeping its models and tones.</summary>
     [MenuItem(k_Menu + "3d Update Mojave Ghost Notes", priority = 33)]
     public static void UpdateMojaveNotes()
@@ -174,6 +206,7 @@ public static partial class PerfumeSetup
         p.@base = neutral;
 
         p.worldLayers = MojaveTones();
+        p.ingredientResponses = MojaveResponses();
 
         p.ingredients = new[]
         {
