@@ -250,6 +250,27 @@ Not checked: how the air, the puff and the smell motes look on the Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 17 (2026-12-20): base notes step 2, the cedar
+
+The user gave a written task, read the explanation and agreed to the proposals: the cedar on the Default interaction layer (not
+the bottle's, which the sockets take), the world scene committed with the rebuild, one line added to the data dictionary's
+`grab` row, a `grab,Cedar` line for every pick-up while the visit's record counts it once. Commits `bd37cd9`, `02f51da`,
+`1354d02`, `08620ec` plus the docs commit; nothing pushed; no APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| The cedar cut out of the baked sunset still life into its own object (`PerfumeSetup.Cedar.cs`, `PerfumeSetup.Mojave.cs`, `Mojave_Cedar` mesh, world scene) | Scene compare object by object; 5a twice; pixel compare of a close still before and after | Ughurlu: to review |
+| `BaseIngredient` (closed-hand grab only in its tone, float home), builder settings, scan checks | Scan; PlayMode tests with a stand-in hand | Ughurlu: to review |
+| Visit record in `PerfumeSession`, `grab,Cedar` in `SessionLogger`, data dictionary row | PlayMode test reads the session file | Ughurlu, Kripa (data): to review |
+| EditMode and PlayMode cedar tests | Full suites | Ughurlu: to review |
+
+Found and fixed in its own work: the builder read the cedar mesh after saving it, but saving into the existing asset destroys
+the mesh passed in, so a rerun of 5a broke the world scene (only 5 objects); caught by the scene compare and the scan before
+any commit. A test checked that the cedar follows the hand before XRI had finished easing it onto the hand. Not checked: real
+hands, how the grab feels on a Quest, where the cedar appears in the headset's view.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

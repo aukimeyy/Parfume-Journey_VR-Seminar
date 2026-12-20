@@ -1,5 +1,21 @@
 # Mojave Ghost tryout: status
 
+**Base notes step 2: the cedar can be picked up (2026-12-20, branch `mojave-Interactions`, not pushed).** The cedar branch of
+the sunset still life is now its own object, `Cedar`, in Spawn Base of the Mojave world. The builder (5a) cuts it out of the
+sunset still-life mesh after the light is baked, so it looks and sits as before (a close still before and after differs in 2
+of 921,600 pixels: `Docs/review/2026-12-20/cedar_split_before.png`, `cedar_split_after.png`). A closed hand picks it up, a
+pinch does not (`ClosedHandGrip`, as the bottle). It can be taken only while the base tone shows, since it is only visible then;
+if the tone changes while it is held, the hand lets go. Held, it follows the hand; let go, it waits 0.6 s and floats back to its
+place in 0.8 s (with the bottle's small lift). It is on the Default interaction layer only, which the hands reach and no socket
+takes (the user asked for the bottle's layer; the sockets on the table and rock accept that layer, so it was left out, as agreed).
+`PerfumeSession.PickedIngredients` records, for this visit only, what was picked up; a second pick-up adds nothing. The session
+file has a `grab,Cedar,` line (no value) for every pick-up; no new event, but the data dictionary's `grab` row now says its
+object can be an ingredient. New runtime component `BaseIngredient` (values in the Inspector on `Cedar`). The scan checks the
+cedar in every world. 5a run twice: the same scene object by object, the meshes byte for byte. Not done (later steps): the
+cedar's response (light, fog, sound, particles), vetiver and musk. Tests: EditMode 83 of 83; PlayMode 80 of 81, the one
+failure `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle` is older and comes and goes. **Not tried with real hands or on a
+Quest**; the cedar's exact place in the headset's view is not checked. No APK built.
+
 **No floating motes in the Mojave air (2026-12-20, branch `mojave-Interactions`, not pushed).** The dawn, midday and sunset
 tones no longer fill the air with motes: their particle rate in `MojaveTones()` (`PerfumeSetup.Profiles.cs`) is 0 (was 5.5,
 15 and 11 per second), written to `MojaveGhost.asset` with menu 3c (the asset changed in those three lines only). The two
@@ -149,6 +165,10 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3d. **Cedar.** (APK built after 2026-12-20 with the cedar.) In the world, choose the base tone (sunset). Close your hand around the
+   cedar branch on the tray right of the bottle: does it come up? Try a pinch: it should **not**. Move it, open the hand: does it
+   stay a moment and float back to its place? Is the branch easy to reach and to close a hand on (it is flat)? At dawn or midday
+   the branch is not shown: reaching there should take nothing.
 3c. **Air.** (APK built after 2026-12-20 with the mote removal.) In each tone look around for a few seconds: is the air clear,
    with no floating dots? Spray once: does a small cloud of dots appear and drift away? Do it at sunset too.
 3b. **Cap.** (APK built 2026-12-20 or later.) Hold the bottle, pinch the cap off, let go above the table: does it fall and stay

@@ -10,6 +10,17 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Base notes step 2 (the cedar), 2026-12-20 (branch `mojave-Interactions`)
+
+In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 83 of 83; PlayMode 80 of 81. The one
+failure, `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`, is older and comes and goes. New: two EditMode tests in
+`ClosedHandGripSetupTests` (Cedar exists with ClosedHandGrip, XRGrabInteractable on a layer no socket takes, BaseIngredient,
+in Spawn Base only; it sits at the layout's place with the sunset still-life material and is no longer in the still-life mesh);
+`CedarGrabTests` (PlayMode, stand-in hand with HandGripInput, at sunset: pinch takes nothing; fist picks it up, it follows the
+hand, let go it floats home; one record for two pick-ups, two `grab,Cedar` lines; not takeable outside the base tone; a tone
+change while held sends it home). Scan: 0 failures, with five new cedar checks. 5a run twice: same scene (object by object) and
+byte-identical meshes. A close still of the sunset still life before and after the split differs in 2 of 921,600 pixels.
+
 ## No floating motes in the Mojave air, 2026-12-20 (branch `mojave-Interactions`)
 
 In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 81 of 81; PlayMode 77 of 78. The one
