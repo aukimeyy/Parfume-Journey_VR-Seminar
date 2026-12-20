@@ -13,6 +13,9 @@ namespace Perfume
         [SerializeField] TMP_Text m_High;
         [SerializeField, Tooltip("Shown at the left edge until the row is answered.")] Image m_Open;
 
+        // The question's font size from the scene; a longer question shrinks from it only as far as it must to fit the row.
+        float m_QuestionSize;
+
         public Button[] Options => m_Options;
 
         /// <summary>
@@ -21,6 +24,11 @@ namespace Perfume
         /// </summary>
         public void Show(SurveyItem item, bool underHeadings, Vector2 edges, float gap)
         {
+            if (m_QuestionSize <= 0f)
+                m_QuestionSize = m_Question.fontSize;
+            m_Question.enableAutoSizing = true;
+            m_Question.fontSizeMax = m_QuestionSize;
+            m_Question.fontSizeMin = m_QuestionSize * 0.8f;
             m_Question.text = item.Question;
             m_Low.text = underHeadings ? "" : item.LowLabel;
             m_High.text = underHeadings ? "" : item.HighLabel;

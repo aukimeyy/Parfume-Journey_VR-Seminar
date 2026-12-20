@@ -13,7 +13,9 @@ namespace Perfume.Tests
             CollectionAssert.AllItemsAreUnique(codes);
             var expected = new[]
             {
-                "pi_1", "pi_2", "pi_3", "fit", "ing_like", "wtb_1", "wtb_2", "wtb_3", "att_1", "att_2", "att_3",
+                "pi_1", "pi_2", "pi_3", "fit", "ing_understand", "env_appeal", "wtb_vr_1", "wtb_vr_2", "wtb_vr_3", "att_1", "att_2", "att_3",
+                "fam_sandalwood", "fam_musk", "fam_amber", "fam_incense", "fam_ambrette", "fam_aldehyde", "fam_violet",
+                "fam_magnolia", "fam_jasmine", "fam_peony", "fam_rose", "fam_pink_pepper", "fam_coconut",
                 "ipq_g1", "ipq_sp", "ipq_inv", "ipq_real", "sym_post_1", "sym_post_2", "sym_post_3", "sym_post_4", "sym_post_5",
             };
             CollectionAssert.AreEqual(expected, codes);
@@ -31,7 +33,7 @@ namespace Perfume.Tests
             }
 
             Assert.AreEqual(PostSurveyItems.All.Count, next);
-            CollectionAssert.AreEqual(new[] { 3, 2, 3, 3, 4, 5 }, PostSurveyItems.Pages.Select(p => p.Count).ToArray());
+            CollectionAssert.AreEqual(new[] { 3, 3, 3, 3, 5, 5, 3, 4, 5 }, PostSurveyItems.Pages.Select(p => p.Count).ToArray());
         }
 
         [Test]

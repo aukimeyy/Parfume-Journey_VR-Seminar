@@ -118,21 +118,27 @@ Scale: 1 = Strongly disagree; 7 = Strongly agree.
 | I like BYREDO.                       | ○     | ○     | ○     | ○     | ○     | ○     | ○     |
 | BYREDO is an appealing brand to me.  | ○     | ○     | ○     | ○     | ○     | ○     | ○     |
 
-### Page 9 — General Fragrance Preferences
+### Page 9 — Familiarity with Fragrance Ingredients
 
-10\. How much do you like perfumes with these kinds of notes?
+10\. How familiar are you with the following fragrance ingredients?
 
-Scale: 1 = Dislike extremely; 4 = Neither like nor dislike; 7 = Like extremely.
+Scale: 1 = Not familiar at all; 2 = Slightly familiar; 3 = Somewhat familiar; 4 = Moderately familiar; 5 = Quite familiar; 6 = Very familiar; 7 = Extremely familiar.
 
-| Fragrance-note type | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| Ingredient | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Floral, e.g. rose, jasmine, violet, or magnolia | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| Woody, e.g. sandalwood or cedarwood | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| Musky / clean, e.g. musk, fresh laundry, or soap | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| Amber / incense, e.g. warm amber or incense | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| Fruity, e.g. exotic fruit | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| Sweet / gourmand, e.g. coconut | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| Spicy, e.g. pink pepper | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Sandalwood | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Musk | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Amber | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Incense | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Ambrette | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Aldehyde | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Violet | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Magnolia | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Jasmine | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Peony | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Rose | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Pink pepper | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Coconut | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 
 ### Page 10 - Fragrance Choice
 
@@ -161,72 +167,93 @@ Please indicate whether you currently experience each symptom.
 
 Your responses have been recorded. Please inform a team member when you're ready. They will help you put on the VR headset and start the experience.
 
-## Post Survey in VR wearing headset
+## Post-Survey in VR (wearing the headset)
 
-### Panel 1: Intro
+The headset shows one table per screen; "Next" stays locked until every row is answered. The codes in brackets are
+written to the participant's session file. Items marked **(compared)** use the same wording as the pre-survey.
 
-You have finished exploring the fragrance world. Please answer a few questions before you take-off your headset.
+### Intro
+
+You have finished exploring the fragrance world. Please answer a few questions before you take off your headset.
 
 Point at your answer and press the trigger to select it.
 
-### Panels 2–4: The perfume you just experienced
+### Part 1: The perfume you just experienced
 
-Scale: 1 = Strongly disagree; 7 = Strongly agree.
+Please indicate how much you agree with each statement.
 
-1. If I were going to buy a perfume, I would consider buying this one.
-2. The likelihood that I would buy this perfume is high.
-3. My willingness to buy this perfume is high.
+Scale: 1 = Strongly disagree; 2 = Disagree; 3 = Somewhat disagree; 4 = Neither agree nor disagree; 5 = Somewhat agree; 6 = Agree; 7 = Strongly agree.
 
-### Panels 5–6: The perfume and the world
+1. If I were going to buy a perfume, I would consider buying this one. (`pi_1`)
+2. The likelihood that I would buy this perfume is high. (`pi_2`)
+3. My willingness to buy this perfume is high. (`pi_3`)
 
-Scale: 1 = Strongly disagree; 7 = Strongly agree.
+### Part 2: The perfume and the world
 
-4. The environment fits this perfume.
-5. I like the ingredients (notes) of this perfume.
+Please indicate how much you agree with each statement. Same scale.
 
-### Panels 7–9: Buying perfume online
+4. The virtual environment fits this perfume. (`fit`)
+5. The virtual environment helped me understand the ingredients of this perfume. (`ing_understand`)
+6. The virtual environment made this perfume more appealing to me. (`env_appeal`)
 
-Scale: 1 = Strongly disagree; 7 = Strongly agree.
+### Part 3: Buying perfume online
 
-6. I would be willing to buy a perfume online without smelling it in a store first.
-7. I would feel confident choosing a perfume in an online shop.
-8. Buying perfume online is a good option for me.
+Please indicate how much you agree with each statement. Same scale.
 
-### Panels 10–12: Your impression of BYREDO
+7. With a VR experience like this, I would be willing to buy a perfume online without smelling it in a store first. (`wtb_vr_1`)
+8. With a VR experience like this, I would feel confident choosing a perfume in an online shop. (`wtb_vr_2`)
+9. With a VR experience like this, buying perfume online would be a good option for me. (`wtb_vr_3`)
 
-Scale: 1 = Strongly disagree; 7 = Strongly agree.
+These follow Q6 of the pre-survey, but open with "With a VR experience like this". A change from Q6 may therefore
+partly reflect the added wording, not only the experience.
 
-9. I have a positive opinion of BYREDO.
-10. I like BYREDO.
-11. BYREDO is an appealing brand to me.
+### Part 4: Your impression of BYREDO now
 
-### Panels 13–16: The virtual world
+Please indicate how much you agree with each statement. Same scale.
 
-12. In the virtual world I had a sense of "being there".  
+10. I have a positive opinion of BYREDO. (`att_1`) **(compared with Q9)**
+11. I like BYREDO. (`att_2`) **(compared with Q9)**
+12. BYREDO is an appealing brand to me. (`att_3`) **(compared with Q9)**
+
+### Parts 5–7: Fragrance ingredients
+
+13\. How familiar are you with the following fragrance ingredients? **(compared with Q10)**
+
+Same 13 ingredients and scale as the pre-survey, five per screen. Codes: `fam_sandalwood`, `fam_musk`, `fam_amber`,
+`fam_incense`, `fam_ambrette`, `fam_aldehyde`, `fam_violet`, `fam_magnolia`, `fam_jasmine`, `fam_peony`, `fam_rose`,
+`fam_pink_pepper`, `fam_coconut`.
+
+Scale: 1 = Not familiar at all; 2 = Slightly familiar; 3 = Somewhat familiar; 4 = Moderately familiar; 5 = Quite familiar; 6 = Very familiar; 7 = Extremely familiar.
+
+### Part 8: The virtual world
+
+Please indicate your level of presence and engagement in the virtual world.
+
+14. In the virtual world I had a sense of "being there". (`ipq_g1`)
    (1 = Not at all; 7 = Very much)
-
-13. I felt present in the virtual space.  
+15. I felt present in the virtual space. (`ipq_sp`)
    (1 = Did not feel present; 7 = Felt present)
-
-14. I was completely captivated by the virtual world.  
+16. I was completely captivated by the virtual world. (`ipq_inv`)
    (1 = Fully disagree; 7 = Fully agree)
-
-15. How real did the virtual world seem to you?  
+17. How real did the virtual world seem to you? (`ipq_real`)
    (1 = Completely unreal; 7 = Completely real)
 
-### Panel 17: How you feel right now
+### Part 9: How you feel right now
 
-16. Please indicate how much each symptom affects you right now.  
-   (None / Slight / Moderate / Severe)
+18\. Please indicate whether you currently experience each symptom. **(compared with the pre-survey)**
 
 | Symptom | None | Slight | Moderate | Severe |
 |---|:-:|:-:|:-:|:-:|
-| General discomfort | ○ | ○ | ○ | ○ |
-| Nausea | ○ | ○ | ○ | ○ |
-| Eye strain | ○ | ○ | ○ | ○ |
-| Headache | ○ | ○ | ○ | ○ |
-| Dizziness (eyes closed) | ○ | ○ | ○ | ○ |
+| General discomfort (`sym_post_1`) | ○ | ○ | ○ | ○ |
+| Nausea (`sym_post_2`) | ○ | ○ | ○ | ○ |
+| Eye strain (`sym_post_3`) | ○ | ○ | ○ | ○ |
+| Headache (`sym_post_4`) | ○ | ○ | ○ | ○ |
+| Dizziness (eyes closed) (`sym_post_5`) | ○ | ○ | ○ | ○ |
 
-### Panel 18: End
+Saved as 0 = None, 1 = Slight, 2 = Moderate, 3 = Severe.
 
-Thank you! You have completed the study. Please wait. A team member will help you take off the headset.
+### End
+
+Thank you! You have completed the study.
+
+Please wait. A team member will help you take off the headset.
