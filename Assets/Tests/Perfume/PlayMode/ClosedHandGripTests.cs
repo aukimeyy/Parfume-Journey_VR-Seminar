@@ -64,8 +64,8 @@ namespace Perfume.Tests
         }
 
         void Pinch(bool on) => m_Input.Pinch.manualPerformed = on;
-        void Fist() => m_Input.SetCurl(1f, 1f, 1f);
-        void Open() => m_Input.SetCurl(0f, 0f, 0f);
+        void Fist() => m_Input.SetCurl(1f, 1f, 1f, 1f);
+        void Open() => m_Input.SetCurl(0f, 0f, 0f, 0f);
 
         bool HandHolds(IXRSelectInteractable interactable) => m_Hand.IsSelecting(interactable);
 
@@ -95,6 +95,16 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
+        public IEnumerator Poke_DoesNotPickUpTheBottle()
+        {
+            // The other hand presses the spray top with a straight index; that must not take the bottle.
+            yield return HandAt(m_Bottle.transform);
+            m_Input.SetCurl(0.07f, 0.87f, 0.9f, 0.93f);
+            yield return s_Settle;
+            Assert.IsFalse(m_Bottle.IsHeld, "a poke picked up the bottle");
+        }
+
+        [UnityTest]
         public IEnumerator PinchFirst_ThenFist_StillPicksUpTheBottle()
         {
             // Closing the hand often reads as a pinch a moment before the fist.
@@ -112,7 +122,7 @@ namespace Perfume.Tests
             Fist();
             yield return WaitFor(() => m_Bottle.IsHeld, 1f, "a fist picks up the bottle");
 
-            m_Input.SetCurl(0.5f, 0.5f, 0.5f);
+            m_Input.SetCurl(0.4f, 0.5f, 0.5f, 0.5f);
             yield return s_Settle;
             Assert.IsTrue(m_Bottle.IsHeld, "a slightly looser fist dropped the bottle");
 

@@ -30,6 +30,8 @@ namespace Perfume
         [Header("Closed hand (tune on a Quest)")]
         [SerializeField, Range(0f, 1f)] float m_CloseCurl = 0.6f;
         [SerializeField, Range(0f, 1f)] float m_OpenCurl = 0.4f;
+        [SerializeField, Range(0f, 1f), Tooltip("The index must be bent too, so a poke (index straight) is no fist.")] float m_IndexCloseCurl = 0.5f;
+        [SerializeField, Range(0f, 1f)] float m_IndexOpenCurl = 0.3f;
         [SerializeField, Range(1, 3)] int m_FingersNeeded = 2;
 
         readonly FistDetector m_Fist = new FistDetector();
@@ -69,6 +71,8 @@ namespace Perfume
             m_Fist.CloseCurl = m_CloseCurl;
             m_Fist.OpenCurl = Mathf.Min(m_OpenCurl, m_CloseCurl);
             m_Fist.FingersNeeded = m_FingersNeeded;
+            m_Fist.IndexCloseCurl = m_IndexCloseCurl;
+            m_Fist.IndexOpenCurl = Mathf.Min(m_IndexOpenCurl, m_IndexCloseCurl);
         }
 
         void OnEnable()
@@ -96,10 +100,11 @@ namespace Perfume
 
         void OnJointsUpdated(XRHandJointsUpdatedEventArgs args)
         {
-            if (Curl(args.hand, XRHandFingerID.Middle, out var middle) &&
+            if (Curl(args.hand, XRHandFingerID.Index, out var index) &&
+                Curl(args.hand, XRHandFingerID.Middle, out var middle) &&
                 Curl(args.hand, XRHandFingerID.Ring, out var ring) &&
                 Curl(args.hand, XRHandFingerID.Little, out var little))
-                SetCurl(middle, ring, little);
+                SetCurl(index, middle, ring, little);
         }
 
         static bool Curl(XRHand hand, XRHandFingerID finger, out float curl) =>
@@ -111,8 +116,8 @@ namespace Perfume
                 m_Fist.Reset();
         }
 
-        /// <summary>New curl (0 straight – 1 bent) of the middle, ring and little fingers. Joint data calls it; tests too.</summary>
-        public void SetCurl(float middle, float ring, float little) => m_Fist.Update(middle, ring, little);
+        /// <summary>New curl (0 straight – 1 bent) of the index, middle, ring and little fingers. Joint data calls it; tests too.</summary>
+        public void SetCurl(float index, float middle, float ring, float little) => m_Fist.Update(index, middle, ring, little);
 
         void Update()
         {

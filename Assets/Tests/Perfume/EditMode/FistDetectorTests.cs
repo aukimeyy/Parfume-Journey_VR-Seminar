@@ -2,62 +2,75 @@ using NUnit.Framework;
 
 namespace Perfume.Tests
 {
-    /// <summary>Base notes step 1a: a closed hand is told apart from a pinch and an open hand by finger curl.</summary>
+    /// <summary>
+    /// Base notes step 1a: a closed hand is told apart from a pinch, a poke and an open hand by finger curl
+    /// (index, middle, ring, little).
+    /// </summary>
     public class FistDetectorTests
     {
-        [Test]
-        public void OpenHand_IsNotClosed()
+        // Full curl measured from the XRI Interaction Simulator's hand poses (20 Dec 2026, Editor):
+        // index, middle, ring, little. Real hands differ; these keep the rule honest against known shapes.
+        [TestCase(0.00f, 0.00f, 0.00f, 0.00f, false, TestName = "Simulator pose Open is not closed")]
+        [TestCase(0.07f, 0.87f, 0.90f, 0.93f, false, TestName = "Simulator pose Poke is not closed")]
+        [TestCase(0.58f, 0.18f, 0.10f, 0.06f, false, TestName = "Simulator pose Pinch is not closed")]
+        [TestCase(0.40f, 0.40f, 0.41f, 0.41f, false, TestName = "Simulator pose Grab (loose claw) is not closed")]
+        [TestCase(0.99f, 0.98f, 0.91f, 0.92f, true, TestName = "Simulator pose Thumb is closed")]
+        [TestCase(0.72f, 0.86f, 0.84f, 0.83f, true, TestName = "Simulator pose Fist is closed")]
+        public void SimulatorPoses(float index, float middle, float ring, float little, bool closed)
         {
-            Assert.IsFalse(new FistDetector().Update(0.05f, 0.1f, 0.1f));
+            Assert.AreEqual(closed, new FistDetector().Update(index, middle, ring, little));
         }
 
         [Test]
-        public void Pinch_IsNotClosed()
+        public void Poke_IndexStraight_IsNotClosed()
         {
-            // A pinch bends index and thumb; the other three stay mostly straight.
-            Assert.IsFalse(new FistDetector().Update(0.25f, 0.2f, 0.15f));
-        }
-
-        [Test]
-        public void Fist_IsClosed()
-        {
-            Assert.IsTrue(new FistDetector().Update(0.9f, 0.95f, 0.9f));
+            // Pressing the spray top or touching a menu card: the other fingers curl, the index stays straight.
+            Assert.IsFalse(new FistDetector().Update(0.1f, 1f, 1f, 1f));
         }
 
         [Test]
         public void TwoOfThreeFingersBent_IsEnough()
         {
-            Assert.IsTrue(new FistDetector().Update(0.8f, 0.7f, 0.1f), "the little finger often stays loose around a bottle");
-            Assert.IsFalse(new FistDetector().Update(0.8f, 0.1f, 0.1f), "one bent finger is not a closed hand");
+            Assert.IsTrue(new FistDetector().Update(0.8f, 0.8f, 0.7f, 0.1f), "the little finger often stays loose around a bottle");
+            Assert.IsFalse(new FistDetector().Update(0.8f, 0.8f, 0.1f, 0.1f), "one bent finger besides the index is not a closed hand");
         }
 
         [Test]
-        public void Closes_AtTheUpperValue_OpensOnlyBelowTheLowerOne()
+        public void Closes_AtTheUpperValues_OpensOnlyBelowTheLowerOnes()
         {
             var fist = new FistDetector();
-            Assert.IsFalse(fist.Update(0.55f, 0.55f, 0.55f), "between the two values, an open hand stays open");
-            Assert.IsTrue(fist.Update(0.6f, 0.6f, 0.6f), "closes at the upper value");
-            Assert.IsTrue(fist.Update(0.45f, 0.45f, 0.45f), "between the two values, a closed hand stays closed");
-            Assert.IsTrue(fist.Update(0.4f, 0.4f, 0.1f), "two fingers still at the lower value");
-            Assert.IsFalse(fist.Update(0.39f, 0.39f, 0.39f), "opens below the lower value");
+            Assert.IsFalse(fist.Update(0.6f, 0.55f, 0.55f, 0.55f), "between the two values, an open hand stays open");
+            Assert.IsTrue(fist.Update(0.5f, 0.6f, 0.6f, 0.6f), "closes at the upper values");
+            Assert.IsTrue(fist.Update(0.35f, 0.45f, 0.45f, 0.45f), "between the two values, a closed hand stays closed");
+            Assert.IsTrue(fist.Update(0.3f, 0.4f, 0.4f, 0.1f), "index and two fingers still at the lower values");
+            Assert.IsFalse(fist.Update(0.3f, 0.39f, 0.39f, 0.39f), "opens when the fingers fall below the lower value");
+        }
+
+        [Test]
+        public void StraighteningTheIndex_OpensTheHand()
+        {
+            var fist = new FistDetector();
+            Assert.IsTrue(fist.Update(1f, 1f, 1f, 1f));
+            Assert.IsFalse(fist.Update(0.29f, 1f, 1f, 1f), "a fist that turns into a poke is open");
         }
 
         [Test]
         public void Reset_ForgetsTheClosedHand()
         {
             var fist = new FistDetector();
-            fist.Update(1f, 1f, 1f);
+            fist.Update(1f, 1f, 1f, 1f);
             fist.Reset();
             Assert.IsFalse(fist.IsClosed);
-            Assert.IsFalse(fist.Update(0.5f, 0.5f, 0.5f), "after a reset the upper value counts again");
+            Assert.IsFalse(fist.Update(0.45f, 0.5f, 0.5f, 0.5f), "after a reset the upper values count again");
         }
 
         [Test]
         public void Values_CanBeTuned()
         {
-            var fist = new FistDetector { CloseCurl = 0.8f, OpenCurl = 0.6f, FingersNeeded = 3 };
-            Assert.IsFalse(fist.Update(0.9f, 0.9f, 0.7f));
-            Assert.IsTrue(fist.Update(0.9f, 0.9f, 0.85f));
+            var fist = new FistDetector { CloseCurl = 0.8f, OpenCurl = 0.6f, FingersNeeded = 3, IndexCloseCurl = 0.9f, IndexOpenCurl = 0.7f };
+            Assert.IsFalse(fist.Update(0.95f, 0.9f, 0.9f, 0.7f));
+            Assert.IsFalse(fist.Update(0.85f, 0.9f, 0.9f, 0.85f), "index below its tuned value");
+            Assert.IsTrue(fist.Update(0.95f, 0.9f, 0.9f, 0.85f));
         }
     }
 }
