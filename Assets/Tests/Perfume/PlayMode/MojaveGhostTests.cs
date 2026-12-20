@@ -259,8 +259,8 @@ namespace Perfume.Tests
             // Released away from the seat it does not snap or float back: it is a loose, falling object with no parent.
             m_HandB.transform.position = cap.Seat.position + new Vector3(-0.3f, 0.1f, 0f);
             m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, capGrab);
-            yield return null;
-            cap.transform.position = m_HandB.transform.position;
+            // XRI eases a grabbed object onto the hand over about 0.15 s: let go only once the hand has it.
+            yield return WaitFor(() => Vector3.Distance(cap.transform.position, m_HandB.transform.position) < 0.005f, 1f, "the cap follows hand B");
             var released = cap.transform.position;
             yield return Let(m_HandB, capGrab);
             Assert.IsFalse(cap.IsOn, "released away from the seat it stays off");
