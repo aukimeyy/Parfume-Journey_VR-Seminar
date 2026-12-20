@@ -231,6 +231,25 @@ the hand. Not checked: real hands, the feel and the thresholds on a Quest, the c
 
 Changed by hand (Ughurlu): ____
 
+### Session 16 (2026-12-20): no floating motes in the Mojave air
+
+The user gave a written task, read the explanation (rate 0 in the profile data rather than a runtime switch) and said go.
+Before that, the project did not compile: Meta XR packages added to `Packages/manifest.json` (the simulator 81.0.0 failed on
+Unity 6000.3); the user removed them. On request the AI then cleared what they left behind: the Meta XR Audio spatializer in
+`AudioManager.asset`, the Meta feature set in `OpenXR Editor Settings.asset`, and `Assets/Resources/` (three Meta settings
+assets). Commits `4ac24cb`, `f90c829`, `c81ac7f` plus the docs commit; nothing pushed; no scene commit (nothing changed).
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Mojave tones with particle rate 0 (`PerfumeSetup.Profiles.cs`, `MojaveGhost.asset` via menu 3c) | Asset diff only the 3 rate lines; Play mode particle counts per tone; stills before and after | Ughurlu: to review |
+| Replaced `QuickWinTests` mote test; new `AmbientMotesTests` (EditMode, PlayMode) | Full suites; the new tests fail with the old rates | Ughurlu: to review |
+| Timing fix in its own cap test (`MojaveGhostTests`) | That fixture 3 times in a row, all pass | Ughurlu: to review |
+| A scene compare script (outside the project) to show that 5a changes nothing | It reports a changed value when one is planted | Not in the repo |
+
+Not checked: how the air, the puff and the smell motes look on the Quest.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

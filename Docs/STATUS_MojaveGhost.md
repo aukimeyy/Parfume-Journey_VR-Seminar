@@ -1,5 +1,21 @@
 # Mojave Ghost tryout: status
 
+**No floating motes in the Mojave air (2026-12-20, branch `mojave-Interactions`, not pushed).** The dawn, midday and sunset
+tones no longer fill the air with motes: their particle rate in `MojaveTones()` (`PerfumeSetup.Profiles.cs`) is 0 (was 5.5,
+15 and 11 per second), written to `MojaveGhost.asset` with menu 3c (the asset changed in those three lines only). The two
+world particle systems stay, and so do the presets: a spray still puffs 40 motes of the current tone (same colour, opacity,
+size, life and drift), and the smell moment (`WorldRig.Swell`, from the test paper) still raises 40 motes at the strip. Puff
+and smell motes may cross the line from the eyes to the bottle on the rock for 4 s, then they end. Other worlds unchanged.
+The world scene did not change: the rate lives in the profile. Menu 5a rebuilt it twice; compared object by object (5a gives
+every object new file ids, so the file never matches byte for byte) both runs equal the committed scene, so no scene commit.
+This brings World Particles A/B back on in the saved scene (the local change that switched them off is gone, as agreed).
+Tests: EditMode 81 of 81; PlayMode 77 of 78, the one failure `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle` is older
+(it passed in the run just before this step: it fails now and then). Also fixed a timing flaw in my own cap test (it let go of
+the cap before XRI had moved it to the hand). Stills: `Docs/review/2026-12-20/motes_before_*.png`, `motes_after_*.png`, the
+`_zoom` crops, and `motes_after_dawn_spray_puff*.png`. At 1280 x 720 the old motes were hard to see (sunset motes are 6.5 mm);
+particle counts in Play mode are the clearer proof: before 84 (dawn) and 138 (sunset) alive, after 0, and 40 after a spray.
+**Not seen on a Quest.** The cedar step (base notes step 2) is still waiting: explained, not started.
+
 **Detachable cap (2026-12-20, branch `mojave-Interactions`, not pushed).** The cap no longer floats back by itself. Pinched off
 (bottle held) and let go, it becomes a normal physical object where the hand left it: it falls onto the table, rock or ground
 and stays there. A pinch picks it up again from anywhere, bottle held or not. It snaps back on only when let go within 2 cm of
@@ -100,6 +116,7 @@ everything, including shared files; teammates use **6 Build Entrance** instead (
    - Heart, midday (magnolia, sandalwood, violet): high sun, deep blue sky; an open magnolia, sandalwood and violets.
    - Base, sunset (cedarwood, musk, vetiver): gold light and long shadows; cedar, vetiver roots and a small dish with a
      warm glow for musk.
+   No tone has floating motes in the air (since 2026-12-20); only a spray and the smell moment make motes.
 5. To spray, press the top of the bottle (the cap, or the nozzle with the cap off) straight down about 6 mm with a
    fingertip of the **other** hand: a mist with a hiss, plus a puff of the current tone's particles. It works held or
    resting on the rock. The hand holding the bottle can't spray it, and a brush from the side doesn't count.
@@ -132,6 +149,8 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3c. **Air.** (APK built after 2026-12-20 with the mote removal.) In each tone look around for a few seconds: is the air clear,
+   with no floating dots? Spray once: does a small cloud of dots appear and drift away? Do it at sunset too.
 3b. **Cap.** (APK built 2026-12-20 or later.) Hold the bottle, pinch the cap off, let go above the table: does it fall and stay
    where it lands (not jump back, not sink into the table)? Pinch it from the table without holding the bottle, move it, let
    go again. Hold the cap tipped right at the nozzle and let go: it should **not** go on. Hold it upright right on the nozzle

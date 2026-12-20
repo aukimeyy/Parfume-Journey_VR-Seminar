@@ -10,6 +10,18 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## No floating motes in the Mojave air, 2026-12-20 (branch `mojave-Interactions`)
+
+In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 81 of 81; PlayMode 77 of 78. The one
+failure, `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`, is older and comes and goes (it passed in the full run
+before this step). Replaced: `QuickWinTests.Motes_StayOffTheLineFromTheEyesToTheBottle` by
+`PuffAndSmellMotes_LeaveTheLineFromTheEyesToTheBottle_After4s` (puff and smell moment). New: `AmbientMotesTests` in EditMode
+(no Mojave tone has a rate above 0; each keeps a visible preset) and PlayMode (each tone: no emission and no motes in the air,
+a spray puffs 40 motes with the tone's colour, opacity, size and life; the smell moment adds 40 rising motes at the paper).
+With the old rates, the EditMode test and both PlayMode tests fail (checked by putting the old profile back for one run).
+Menu 5a run twice: both scenes equal the committed one object by object. Fixed: the cap test in `MojaveGhostTests` let go
+before XRI had moved the cap to the hand (failed once in a full run). Stills in `Docs/review/2026-12-20/motes_*`.
+
 ## Detachable cap, 2026-12-20 (branch `mojave-Interactions`)
 
 In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 79 of 79; PlayMode 73 of 75. The 2
