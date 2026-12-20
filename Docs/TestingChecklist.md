@@ -10,6 +10,13 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Cedar response made stronger, 2026-12-21 (branch `mojave-Interactions`)
+
+After a Quest test (change too faint): the sky photo is tinted too, values two to three times stronger. In the open Editor,
+no headset: EditMode 100 of 100, PlayMode 86 of 86 (the gaze test passed this time). New: `SkyTint_IsWhiteWithoutAResponse_AndBlendsIn`;
+the cedar data and PlayMode tests check the sky tint. **DEVICE:** whether it is now clear enough, or too strong. Also found:
+near the rock the Quest showed the real room, which is its boundary passthrough; use a room-scale boundary of at least 2.5 × 2.5 m.
+
 ## Base notes step 3 (the cedar's response and hint glow), 2026-12-20 (branch `mojave-Interactions`)
 
 In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 99 of 99; PlayMode 85 of 86. The one

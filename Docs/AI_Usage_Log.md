@@ -291,6 +291,19 @@ checked: anything on a Quest; whether the glow is seen; how the tone sounds.
 
 Changed by hand (Ughurlu): ____
 
+### Session 19 (2026-12-21): cedar response stronger
+
+The user tested on the Quest: the glow, sound and grab worked, the colour change was too faint, and near the rock the real room
+showed. The AI found that the sky photo, most of the view, had no colour control, added a tint to it, strengthened the values
+(user agreed), and explained the real room as the Quest's boundary passthrough (no passthrough in the app; background opaque).
+Commit `53b4ba9` plus the docs commit; nothing pushed; no APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `_Tint` in `PerfumeSkyPhoto`, `skyTint` in the response, stronger cedar values | Before/after stills; full suites | Ughurlu: check on the Quest |
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

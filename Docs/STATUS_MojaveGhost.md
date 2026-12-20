@@ -1,5 +1,17 @@
 # Mojave Ghost tryout: status
 
+**Cedar response made stronger after the first Quest test (2026-12-21, branch `mojave-Interactions`, not pushed).** On the
+Quest the glow, sound and grab worked, but the colour change was hard to see. The sky photo, most of the view, did not change at
+all, so `PerfumeSkyPhoto` now has a `_Tint` (white by default: other worlds and tones unchanged) and the response a `skyTint`.
+Cedar values are two to three times stronger: sun ×(.82, .95, 1.15), ambient ×(.72, .80, .95), sky ×(.86, .95, 1.10), fog
+×(.85, .95, 1.12) and 1.5 times as far. Stills: `Docs/review/2026-12-21/cedar_response_v2_compare.png` (left before, right
+after: sunset wide, sunset close, dawn). Same draw calls and triangles. Tests: EditMode 100 of 100, PlayMode 86 of 86. To tune:
+change `MojaveResponses()` in `PerfumeSetup.Profiles.cs`, run menu 3e. **Not checked on the Quest yet.**
+Also found on the Quest: going close to the rock with the bottle (about 1.7 m from the start spot) showed the real room. That
+is the Quest's boundary (Guardian) passthrough, not the app (the app has no passthrough; its background is opaque). Set up a
+room-scale boundary of at least 2.5 × 2.5 m with the start spot in the middle. Whether the rock should be closer to the start
+spot is a study-design question for the team (it would change all four worlds).
+
 **Base notes step 3: the cedar's response and hint glow (2026-12-20, branch `mojave-Interactions`, not pushed).** The first
 time in a visit that a closed hand picks up the cedar, the world answers and keeps the answer for the rest of the visit, over
 every tone: over 2 s the sun cools a little (sunset sun (1, .62, .28) becomes (.93, .61, .30)), the ambient light, which is
@@ -188,7 +200,10 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
-3e. **Cedar response.** (APK built after 2026-12-20 with the cedar response.) In the world choose sunset. Before touching the
+0. **Boundary.** Before every test: a room-scale boundary of at least 2.5 × 2.5 m, start spot in the middle. With a stationary
+   or small boundary, walking to the rock (about 1.7 m) shows the real room.
+3e. **Cedar response.** (APK built after 2026-12-21 with the stronger response.) Does the whole view, sky included, now turn
+   clearly cooler and clearer after the pick-up? Too strong? In the world choose sunset. Before touching the
    cedar: does it pulse softly and slowly? Is it noticed? Too strong or too weak? Go to dawn and back: no glow at dawn, glow
    again at sunset. Pick it up with a closed hand: is there one short clear tone (pleasant? too loud against the ambience?), do
    the light and air turn a little cooler and clearer over about 2 s, do a few fine dots rise round the branch? Does it feel
