@@ -7,7 +7,7 @@ namespace Perfume
 {
     /// <summary>
     /// The magnetic cap: while the bottle is held, the other hand can pinch it off (it lifts straight
-    /// off, no thread). Brought within 2 cm of its seat it snaps back on. Let go anywhere else, it becomes a
+    /// off, no thread). Let go within 2 cm of its seat and upright (within 25 degrees) it snaps back on. Let go anywhere else, it becomes a
     /// normal physical object where the hand left it: it falls onto the table, rock or ground and stays there,
     /// and a pinch picks it up again from there, bottle held or not. The one exception is a lost cap: one that fell
     /// off (below the surface the bottle stands on) or ended up far from the bottle floats back onto it, so it cannot
@@ -18,7 +18,9 @@ namespace Perfume
     {
         [SerializeField] PerfumeBottle m_Bottle;
         [SerializeField, Tooltip("Where the cap sits on the bottle (child of the bottle).")] Transform m_Seat;
-        [SerializeField] float m_SnapDistance = 0.02f;
+        [SerializeField, Tooltip("A released cap snaps on only within this distance (m) of its seat...")] float m_SnapDistance = 0.02f;
+        [SerializeField, Tooltip("...and only when its axis is within this angle (degrees) of the seat's. Released anywhere else it never reattaches.")]
+        float m_SnapAngle = 25f;
 
         [Header("Safety return (a loose cap that is lost)")]
         [SerializeField, Tooltip("A loose cap floats back to the bottle when it lies more than this (m) below the surface the bottle stands on at its place (the table, or the rock while the world shows): it fell off.")]
@@ -108,7 +110,7 @@ namespace Perfume
         {
             if (m_Seat == null)
                 return;
-            if (Vector3.Distance(transform.position, m_Seat.position) <= m_SnapDistance)
+            if (CapRules.CanSnap(transform.position, transform.rotation, m_Seat.position, m_Seat.rotation, m_SnapDistance, m_SnapAngle))
                 SnapOn();
             else
                 Drop();

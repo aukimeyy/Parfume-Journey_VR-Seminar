@@ -240,10 +240,21 @@ namespace Perfume.Tests
             m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, capGrab);
             yield return null;
             Assert.IsFalse(cap.IsOn, "cap off while held");
-            cap.transform.position = cap.Seat.position + Vector3.up * 0.015f;
+            cap.transform.SetPositionAndRotation(cap.Seat.position + Vector3.up * 0.015f, cap.Seat.rotation * Quaternion.Euler(0f, 70f, 10f));
             yield return Let(m_HandB, capGrab);
-            Assert.IsTrue(cap.IsOn, "snaps on within 2 cm");
+            Assert.IsTrue(cap.IsOn, "snaps on within 2 cm and upright (turning about its own axis does not matter)");
             Assert.Less(Vector3.Distance(cap.transform.position, cap.Seat.position), 0.001f);
+            Assert.Less(Quaternion.Angle(cap.transform.rotation, cap.Seat.rotation), 0.5f, "turned straight onto the seat");
+
+            // Close enough but tipped over (60 degrees): it does not reattach.
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, capGrab);
+            yield return null;
+            cap.transform.SetPositionAndRotation(cap.Seat.position + Vector3.up * 0.01f, cap.Seat.rotation * Quaternion.Euler(60f, 0f, 0f));
+            yield return Let(m_HandB, capGrab);
+            Assert.IsFalse(cap.IsOn, "a tipped cap does not snap on");
+            Assert.IsTrue(cap.IsLoose);
+            cap.SnapOn();
+            yield return null;
 
             // Released away from the seat it does not snap or float back: it is a loose, falling object with no parent.
             m_HandB.transform.position = cap.Seat.position + new Vector3(-0.3f, 0.1f, 0f);

@@ -15,5 +15,12 @@ namespace Perfume
         /// </summary>
         public static bool IsLost(Vector3 cap, Vector3 seat, float surfaceHeight, float fallBelow, float maxDistance) =>
             (!float.IsNaN(surfaceHeight) && cap.y < surfaceHeight - fallBelow) || Vector3.Distance(cap, seat) > maxDistance;
+
+        /// <summary>
+        /// A released cap snaps on only when it is within <paramref name="snapDistance"/> of the seat and its axis is
+        /// within <paramref name="maxAngle"/> degrees of the seat's (the cap is round, so turning about its own axis does not count).
+        /// </summary>
+        public static bool CanSnap(Vector3 cap, Quaternion capRotation, Vector3 seat, Quaternion seatRotation, float snapDistance, float maxAngle) =>
+            Vector3.Distance(cap, seat) <= snapDistance && Vector3.Angle(capRotation * Vector3.up, seatRotation * Vector3.up) <= maxAngle;
     }
 }
