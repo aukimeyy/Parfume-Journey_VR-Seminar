@@ -60,6 +60,9 @@ namespace Perfume.Tests
 
         Color Sun => m_Session.Worlds.Rig.Sun.color;
 
+        Color SkyTint => ((Material)typeof(WorldRig).GetField("m_SkyMaterial", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            .GetValue(m_Session.Worlds.Rig)).GetColor("_Tint");
+
         int Motes => m_Session.Worlds.Rig.GetComponentsInChildren<ParticleSystem>().First(p => p.name == "Ingredient Motes").particleCount;
 
         IEnumerator PickUp()
@@ -92,6 +95,7 @@ namespace Perfume.Tests
         {
             var sunset = Tone(2);
             AreClose(sunset.sunColor, Sun, "before: the sunset's sun");
+            AreClose(Color.white, SkyTint, "before: the sky photo as it is");
             Assert.AreEqual(sunset.fogEnd, RenderSettings.fogEndDistance, 0.5f);
             Assert.AreEqual(0, m_Cedar.SoundsPlayed);
 
@@ -105,6 +109,7 @@ namespace Perfume.Tests
             AreClose(Rgb(sunset.sunColor * m_Data.sunTint), Sun, "after 2 s: the cooled sun");
             AreClose(Rgb(sunset.ambientColor * m_Data.ambientTint), RenderSettings.ambientLight, "darker, cooler ambient");
             AreClose(Rgb(sunset.fogColor * m_Data.fogTint), RenderSettings.fogColor, "cooler fog");
+            AreClose(Rgb(m_Data.skyTint), SkyTint, "a cooler sky");
             Assert.AreEqual(sunset.fogEnd * m_Data.fogDistance, RenderSettings.fogEndDistance, 1f, "clearer air");
             Assert.AreEqual(sunset.fogStart * m_Data.fogDistance, RenderSettings.fogStartDistance, 1f);
 
@@ -189,6 +194,7 @@ namespace Perfume.Tests
                 AreClose(Rgb(tone.sunColor * m_Data.sunTint), Sun, $"tone {index}: its sun, cooled");
                 AreClose(Rgb(tone.fogColor * m_Data.fogTint), RenderSettings.fogColor, $"tone {index}: its fog, cooled");
                 Assert.AreEqual(tone.fogEnd * m_Data.fogDistance, RenderSettings.fogEndDistance, 1f, $"tone {index}: clearer");
+                AreClose(Rgb(m_Data.skyTint), SkyTint, $"tone {index}: its sky, cooled");
                 Assert.IsFalse(m_Cedar.IsGlowing, $"tone {index}: no glow after the pick-up");
             }
 

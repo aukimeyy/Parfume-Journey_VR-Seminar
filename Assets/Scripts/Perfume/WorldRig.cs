@@ -13,6 +13,7 @@ namespace Perfume
         static readonly int s_Horizon = Shader.PropertyToID("_HorizonColor");
         static readonly int s_Ground = Shader.PropertyToID("_GroundColor");
         static readonly int s_Stars = Shader.PropertyToID("_Stars");
+        static readonly int s_SkyTint = Shader.PropertyToID("_Tint");
         static readonly int s_Tone = Shader.PropertyToID("_PerfumeTone");
 
         [SerializeField] Light m_Sun;
@@ -319,6 +320,8 @@ namespace Perfume
             look.intensity *= 1f + 0.2f * swell;
             look.ambient = Color.Lerp(look.ambient, look.ambient * new Color(1.18f, 1.06f, 0.9f), swell);
             Apply(look);
+            if (m_SkyMaterial != null)
+                m_SkyMaterial.SetColor(s_SkyTint, m_Responses.SkyTint());
         }
 
         void Apply(in Look look)

@@ -32,6 +32,8 @@ namespace Perfume.Tests
             Assert.Greater(c.sunTint.b, 1f, "the sun cools: more blue");
             Assert.Less(c.ambientTint.maxColorComponent, 1f, "less ambient light: the shadows get more contrast");
             Assert.Greater(c.ambientTint.b, c.ambientTint.r, "and cooler");
+            Assert.Greater(c.skyTint.b, c.skyTint.r, "the sky cools: most of the view");
+            Assert.Less(c.skyTint.r, 0.95f, "enough to be seen (the first values were too faint on the Quest)");
             Assert.Greater(c.fogDistance, 1f, "the air clears: the fog moves out");
             Assert.Greater(c.fogTint.b, c.fogTint.r, "and cools");
             Assert.That(c.blendSeconds, Is.InRange(1.5f, 2.5f), "about 2 s");
@@ -88,6 +90,19 @@ namespace Perfume.Tests
             Assert.AreEqual(1f, responses.Weight("X"));
             Assert.IsFalse(responses.Step(5f), "then it holds");
             Assert.AreEqual(0.5f, Sun(out _, out _).r, 1e-5f);
+        }
+
+        [Test]
+        public void SkyTint_IsWhiteWithoutAResponse_AndBlendsIn()
+        {
+            var responses = new IngredientResponses();
+            Assert.AreEqual(Color.white, responses.SkyTint());
+            responses.Begin(new IngredientResponse { name = "A", skyTint = new Color(0.5f, 1f, 1f), blendSeconds = 2f });
+            responses.Begin(new IngredientResponse { name = "B", skyTint = new Color(0.5f, 1f, 1f), blendSeconds = 2f });
+            responses.Step(1f);
+            Assert.AreEqual(0.75f * 0.75f, responses.SkyTint().r, 1e-4f, "halfway, and they stack");
+            responses.Step(1f);
+            Assert.AreEqual(0.25f, responses.SkyTint().r, 1e-5f);
         }
 
         [Test]

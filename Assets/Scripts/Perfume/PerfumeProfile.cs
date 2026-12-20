@@ -130,7 +130,8 @@ namespace Perfume
         [Tooltip("Multiplies the sun's intensity.")] public float sunIntensity = 1f;
         [Tooltip("Multiplies the ambient light, which is all that lights the shadows: darker means more contrast.")] public Color ambientTint = Color.white;
 
-        [Header("Fog")]
+        [Header("Sky and fog")]
+        [Tooltip("Multiplies the sky photo's colour: most of what the visitor sees.")] public Color skyTint = Color.white;
         [Tooltip("Multiplies the fog colour.")] public Color fogTint = Color.white;
         [Tooltip("Multiplies where the fog starts and where it is full: above 1 is clearer air.")] public float fogDistance = 1f;
         [Tooltip("Seconds to blend in after the first pick-up.")] public float blendSeconds = 2f;

@@ -234,11 +234,12 @@ MonoBehaviour:
     footer: Pick up the bottle and press Enter to step into its world.
   ingredientResponses:
   - name: Cedar
-    sunTint: {r: 0.93, g: 0.98, b: 1.06, a: 1}
+    sunTint: {r: 0.82, g: 0.95, b: 1.15, a: 1}
     sunIntensity: 1
-    ambientTint: {r: 0.86, g: 0.9, b: 0.97, a: 1}
-    fogTint: {r: 0.94, g: 0.98, b: 1.05, a: 1}
-    fogDistance: 1.2
+    ambientTint: {r: 0.72, g: 0.8, b: 0.95, a: 1}
+    skyTint: {r: 0.86, g: 0.95, b: 1.1, a: 1}
+    fogTint: {r: 0.85, g: 0.95, b: 1.12, a: 1}
+    fogDistance: 1.5
     blendSeconds: 2
     particles:
       shape: 0

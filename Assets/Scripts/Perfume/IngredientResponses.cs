@@ -85,6 +85,15 @@ namespace Perfume
             }
         }
 
+        /// <summary>The tint every running response lays over the sky photo together (white when none runs).</summary>
+        public Color SkyTint()
+        {
+            var tint = Color.white;
+            foreach (var e in m_Entries)
+                tint *= Tint(e.Data.skyTint, Mathf.SmoothStep(0f, 1f, e.Weight));
+            return tint;
+        }
+
         /// <summary>How many motes each response should emit this step (its rate, scaled by its blend), kept as fractions in between.</summary>
         public int MotesToEmit(string ingredient, float deltaTime)
         {

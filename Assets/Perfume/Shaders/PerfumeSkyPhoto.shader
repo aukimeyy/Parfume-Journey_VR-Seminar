@@ -12,6 +12,7 @@ Shader "Perfume/Sky Photo"
         _Exposure ("Brightness per tone (dawn, midday, sunset)", Vector) = (1,1,1,0)
         _Turn ("Turn per tone in degrees, so each photo's sun matches the scene's sun (dawn, midday, sunset)", Vector) = (0,0,0,0)
         _Group ("Dissolve Group", Float) = 1
+        _Tint ("Tint, set while the visit runs by an ingredient's response (white = the photo as it is)", Color) = (1,1,1,1)
     }
     SubShader
     {
@@ -28,7 +29,7 @@ Shader "Perfume/Sky Photo"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float4 _Exposure; float4 _Turn; float _Group;
+                float4 _Exposure; float4 _Turn; float4 _Tint; float _Group;
             CBUFFER_END
             TEXTURE2D(_SkyDawn); TEXTURE2D(_SkyMidday); TEXTURE2D(_SkySunset);
             SAMPLER(sampler_SkyDawn);
@@ -65,7 +66,7 @@ Shader "Perfume/Sky Photo"
                 UNITY_BRANCH if (w.x > 0.001) c += w.x * SAMPLE_TEXTURE2D_GRAD(_SkyDawn, sampler_SkyDawn, uv - float2(turn.x, 0.0), dx, dy).rgb;
                 UNITY_BRANCH if (w.y > 0.001) c += w.y * SAMPLE_TEXTURE2D_GRAD(_SkyMidday, sampler_SkyDawn, uv - float2(turn.y, 0.0), dx, dy).rgb;
                 UNITY_BRANCH if (w.z > 0.001) c += w.z * SAMPLE_TEXTURE2D_GRAD(_SkySunset, sampler_SkyDawn, uv - float2(turn.z, 0.0), dx, dy).rgb;
-                return half4(PerfumeHaze(c, _Group), 1);
+                return half4(PerfumeHaze(c * _Tint.rgb, _Group), 1);
             }
             ENDHLSL
         }
