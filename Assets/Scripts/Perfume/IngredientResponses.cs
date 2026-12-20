@@ -1,0 +1,107 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Perfume
+{
+    /// <summary>
+    /// The ingredient responses running in the world this visit (base notes step 3). Each starts once, at the first
+    /// pick-up of its ingredient, blends in over its own time and then holds; it is laid over whatever tone shows,
+    /// and several stack (their tints and factors multiply). Plain C#, so the rules can be tested without a scene.
+    /// </summary>
+    public sealed class IngredientResponses
+    {
+        sealed class Entry
+        {
+            public IngredientResponse Data;
+            public float Weight;
+            public float Owed;
+        }
+
+        readonly List<Entry> m_Entries = new List<Entry>();
+
+        public int Count => m_Entries.Count;
+
+        public bool Has(string ingredient) => Find(ingredient) != null;
+
+        /// <summary>0 before the response starts, 1 once it has fully blended in.</summary>
+        public float Weight(string ingredient) => Find(ingredient)?.Weight ?? 0f;
+
+        Entry Find(string ingredient)
+        {
+            foreach (var e in m_Entries)
+            {
+                if (e.Data.name == ingredient)
+                    return e;
+            }
+
+            return null;
+        }
+
+        /// <summary>Starts <paramref name="response"/>. Returns false if it already runs: a second pick-up starts nothing.</summary>
+        public bool Begin(IngredientResponse response)
+        {
+            if (response == null || Has(response.name))
+                return false;
+            m_Entries.Add(new Entry { Data = response });
+            return true;
+        }
+
+        /// <summary>Moves every blend on by <paramref name="deltaTime"/>. True while any blend still moved this step.</summary>
+        public bool Step(float deltaTime)
+        {
+            var moved = false;
+            foreach (var e in m_Entries)
+            {
+                if (e.Weight >= 1f)
+                    continue;
+                e.Weight = Mathf.Min(1f, e.Weight + deltaTime / Mathf.Max(0.05f, e.Data.blendSeconds));
+                moved = true;
+            }
+
+            return moved;
+        }
+
+        static Color Tint(Color tint, float weight)
+        {
+            var t = Color.Lerp(Color.white, tint, weight);
+            t.a = 1f;
+            return t;
+        }
+
+        /// <summary>Lays every running response over a tone's sun, ambient light and fog.</summary>
+        public void ApplyTo(ref Color sun, ref float intensity, ref Color ambient, ref Color fog, ref float fogStart, ref float fogEnd)
+        {
+            foreach (var e in m_Entries)
+            {
+                var r = e.Data;
+                var w = Mathf.SmoothStep(0f, 1f, e.Weight);
+                sun *= Tint(r.sunTint, w);
+                intensity *= Mathf.Lerp(1f, r.sunIntensity, w);
+                ambient *= Tint(r.ambientTint, w);
+                fog *= Tint(r.fogTint, w);
+                var distance = Mathf.Lerp(1f, r.fogDistance, w);
+                fogStart *= distance;
+                fogEnd *= distance;
+            }
+        }
+
+        /// <summary>How many motes each response should emit this step (its rate, scaled by its blend), kept as fractions in between.</summary>
+        public int MotesToEmit(string ingredient, float deltaTime)
+        {
+            var e = Find(ingredient);
+            if (e == null || e.Data.particles == null || e.Data.particles.rate <= 0f)
+                return 0;
+            e.Owed += e.Data.particles.rate * Mathf.SmoothStep(0f, 1f, e.Weight) * deltaTime;
+            var count = Mathf.FloorToInt(e.Owed);
+            e.Owed -= count;
+            return count;
+        }
+
+        /// <summary>The hint glow shows while the world shows the ingredient's tone and it has not been picked up in this visit.</summary>
+        public static bool GlowOn(bool inWorld, int currentLayer, int ingredientLayer, bool pickedUp) =>
+            inWorld && currentLayer == ingredientLayer && !pickedUp;
+
+        /// <summary>0..1..0 over <paramref name="period"/> seconds, starting dark.</summary>
+        public static float Pulse(float time, float period) => 0.5f - 0.5f * Mathf.Cos(time / Mathf.Max(0.1f, period) * 2f * Mathf.PI);
+    }
+}

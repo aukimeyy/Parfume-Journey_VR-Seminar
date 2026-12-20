@@ -27,6 +27,7 @@ namespace Perfume
         [SerializeField] Material m_DotMaterial;
         [SerializeField] Material m_PetalMaterial;
         [SerializeField] Vector3 m_ParticleArea = new Vector3(9f, 0.8f, 9f);
+        [SerializeField, Tooltip("Motes round a picked-up ingredient (base notes step 3); at most 30 alive.")] ParticleSystem m_IngredientMotes;
         [SerializeField] AudioSource m_AmbientA;
         [SerializeField] AudioSource m_AmbientB;
         [SerializeField] AudioSource m_SparkleA;
@@ -76,6 +77,13 @@ namespace Perfume
         MaterialPropertyBlock m_RingBlock;
         float m_RingGlow;
         bool m_Swelled;
+        readonly IngredientResponses m_Responses = new IngredientResponses();
+        bool m_Responding;
+        int m_SeenPicked;
+        BaseIngredient[] m_Ingredients;
+
+        /// <summary>The ingredient responses running in this world (base notes step 3).</summary>
+        public IngredientResponses Responses => m_Responses;
 
         public Transform ReturnRock => m_ReturnRock;
         public Light Sun => m_Sun;
@@ -102,6 +110,56 @@ namespace Perfume
             m_Paper = GetComponentInChildren<TestPaper>(true);
             m_Session = FindFirstObjectByType<PerfumeSession>();
             m_RingBlock = new MaterialPropertyBlock();
+            m_Ingredients = GetComponentsInChildren<BaseIngredient>(true);
+        }
+
+        /// <summary>
+        /// Starts the response of every ingredient newly in the visit's record (once each), then blends them and lets
+        /// their motes rise round the ingredient. True while the light and fog still change.
+        /// </summary>
+        bool UpdateResponses()
+        {
+            var profile = m_Session != null && m_Session.Worlds != null ? m_Session.Worlds.ActiveProfile : null;
+            if (profile != null && m_Session.PickedIngredients.Count != m_SeenPicked)
+            {
+                m_SeenPicked = m_Session.PickedIngredients.Count;
+                foreach (var ingredient in m_Session.PickedIngredients)
+                    m_Responses.Begin(profile.Response(ingredient));
+            }
+
+            if (m_Responses.Count == 0)
+                return false;
+            var changed = m_Responses.Step(Time.deltaTime);
+            EmitIngredientMotes();
+            return changed;
+        }
+
+        void EmitIngredientMotes()
+        {
+            if (m_IngredientMotes == null || m_Ingredients == null)
+                return;
+            foreach (var ingredient in m_Ingredients)
+            {
+                var count = m_Responses.MotesToEmit(ingredient.IngredientName, Time.deltaTime);
+                if (count <= 0)
+                    continue;
+                var preset = m_Session.Worlds.ActiveProfile.Response(ingredient.IngredientName).particles;
+                var centre = ingredient.HomePosition + Vector3.up * preset.emitHeight;
+                var drift = preset.direction.normalized * preset.speed;
+                for (var i = 0; i < count; i++)
+                {
+                    var emit = new ParticleSystem.EmitParams
+                    {
+                        position = centre + new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(-0.06f, 0.06f), Random.Range(-0.25f, 0.25f)),
+                        velocity = drift + Random.insideUnitSphere * preset.spread,
+                        startColor = preset.color,
+                        startSize = preset.size * Random.Range(0.7f, 1.3f),
+                        startLifetime = preset.lifetime,
+                        applyShapeToPosition = false,
+                    };
+                    m_IngredientMotes.Emit(emit, 1);
+                }
+            }
         }
 
         /// <summary>0..1: how much the engraved ring under the bottle spot glows now.</summary>
@@ -214,14 +272,18 @@ namespace Perfume
             }
 
             UpdateRing();
+            // Once the world fades out, the showroom owns fog and ambient light: no response may write them again.
+            var responding = m_FadeFrom == null && UpdateResponses();
 
             // No mote floats between the eyes and the bottle on the rock; a spray's or a swell's own motes may, for 4 s.
             if (m_Head != null && m_ReturnRock != null && m_Particles != null && Time.time - m_PuffAt > 4f)
                 m_Particles.KeepClear(m_Head.position, m_ReturnRock.position + Vector3.up * 1.0f, m_ClearRadius);
 
             var swell = SwellAmount;
-            if (!m_HasLook || (m_Blend >= 1f && swell <= 0f && !m_Swelled))
+            if (!m_HasLook || (m_Blend >= 1f && swell <= 0f && !m_Swelled && !responding && !m_Responding))
                 return;
+            // One more frame after an ingredient's blend ends, so its final look is applied.
+            m_Responding = responding;
 
             if (m_Blend < 1f)
             {
@@ -236,6 +298,8 @@ namespace Perfume
             // The swell lifts the sun and warms the ambient light, then lets go (one more frame of the plain look).
             m_Swelled = swell > 0f;
             var look = m_Now;
+            // The ingredients picked up so far (base notes step 3), over whatever tone shows; the swell goes on top.
+            m_Responses.ApplyTo(ref look.sun, ref look.intensity, ref look.ambient, ref look.fog, ref look.fogStart, ref look.fogEnd);
             look.intensity *= 1f + 0.2f * swell;
             look.ambient = Color.Lerp(look.ambient, look.ambient * new Color(1.18f, 1.06f, 0.9f), swell);
             Apply(look);

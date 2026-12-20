@@ -53,7 +53,8 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>
-    /// Gives every other world in the registry the parts all worlds share (the test paper on its rest), where they
+    /// Gives every other world in the registry the parts all worlds share (the test paper on its rest, the motes for
+    /// an ingredient's response), where they
     /// are still missing. Adds only, never replaces, so a world a teammate has built keeps everything else.
     /// </summary>
     static void AddSharedParts()
@@ -82,20 +83,48 @@ public static partial class PerfumeSetup
                 continue;
             }
 
-            if (rig.transform.Find("Test Paper") != null && rig.transform.Find("Test Paper Stone") != null)
+            var added = new List<string>();
+            if (rig.transform.Find("Test Paper") == null)
             {
-                Note($"Shared parts {name}", "already set", "test paper");
+                AddTestPaper(rig.transform, SandstoneMaterial(), BlobShadowMaterial("M_BlobShadow", GroupWorld, 0.42f));
+                added.Add("test paper, its rest and stone");
+            }
+            else if (rig.transform.Find("Test Paper Stone") == null)
+            {
+                AddPaperStone(rig.transform, SandstoneMaterial());
+                added.Add("test paper stone");
+            }
+
+            // Base notes step 3: every world can answer an ingredient's first pick-up with motes (its profile says which).
+            if (rig.transform.Find("Ingredient Motes") == null)
+            {
+                var dot = new SerializedObject(rig).FindProperty("m_DotMaterial").objectReferenceValue as Material;
+                Set(rig, "m_IngredientMotes", IngredientMotes(rig.transform, dot != null ? dot : ParticleMaterial("M_Particle_Dot", SoftDot())));
+                added.Add("ingredient motes");
+            }
+
+            if (added.Count == 0)
+            {
+                Note($"Shared parts {name}", "already set", "test paper, ingredient motes");
                 continue;
             }
 
-            if (rig.transform.Find("Test Paper") == null)
-                AddTestPaper(rig.transform, SandstoneMaterial(), BlobShadowMaterial("M_BlobShadow", GroupWorld, 0.42f));
-            else
-                AddPaperStone(rig.transform, SandstoneMaterial());
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Note($"Shared parts {name}", "set", "test paper, its rest and stone");
+            Note($"Shared parts {name}", "set", string.Join(", ", added));
         }
+    }
+
+    /// <summary>
+    /// Motes round an ingredient once it has been picked up (base notes step 3), emitted one by one by the rig with the
+    /// ingredient's own colour, size and life. At most 30 alive, whatever the profile says.
+    /// </summary>
+    static ParticleSystem IngredientMotes(Transform rig, Material dot)
+    {
+        var motes = MoodParticles("Ingredient Motes", rig, dot);
+        var main = motes.main;
+        main.maxParticles = 30;
+        return motes;
     }
 
     static Material SandstoneMaterial() => DissolveMaterial("M_World_Sandstone", Hex("#CDB49A"), 0.12f, GroupWorld, map: SandTexture(), tiling: new Vector2(3f, 3f));
@@ -185,6 +214,7 @@ public static partial class PerfumeSetup
         var petal = ParticleMaterial("M_Particle_Petal", Petal());
         var pa = MoodParticles("World Particles A", root.transform, dot);
         var pb = MoodParticles("World Particles B", root.transform, dot);
+        var motes = IngredientMotes(root.transform, dot);
         AudioSource Loop(string n)
         {
             var go = new GameObject(n);
@@ -209,6 +239,7 @@ public static partial class PerfumeSetup
         Set(rig, "m_PlayerBlob", playerBlob);
         Set(rig, "m_ParticlesA", pa);
         Set(rig, "m_ParticlesB", pb);
+        Set(rig, "m_IngredientMotes", motes);
         Set(rig, "m_DotMaterial", dot);
         Set(rig, "m_PetalMaterial", petal);
         Set(rig, "m_AmbientA", Loop("Ambient A"));

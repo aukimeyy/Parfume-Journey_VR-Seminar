@@ -34,6 +34,8 @@ namespace Perfume
         Coroutine m_Return;
 
         public string IngredientName => m_IngredientName;
+        /// <summary>Its place on the still life, in world space.</summary>
+        public Vector3 HomePosition => m_HomeParent != null ? m_HomeParent.TransformPoint(m_HomePosition) : m_HomePosition;
         public int Layer => m_Layer;
         public bool IsHeld => m_Grab != null && m_Grab.isSelected;
         public bool IsReturning => m_Return != null;
