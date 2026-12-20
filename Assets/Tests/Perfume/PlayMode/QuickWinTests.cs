@@ -6,7 +6,7 @@ using UnityEngine.TestTools;
 
 namespace Perfume.Tests
 {
-    /// <summary>Phase 4 F quick wins inside the Mojave world: the tone panel's place, the label's colour, motes off the line to the bottle.</summary>
+    /// <summary>Phase 4 F quick wins inside the Mojave world: the tone panel's place, the label's colour, puff and smell motes off the line to the bottle.</summary>
     public class QuickWinTests : PerfumeRoomFixture
     {
         [UnityTest]
@@ -88,24 +88,37 @@ namespace Perfume.Tests
             Assert.AreEqual(1f, label.sharedMaterial.GetFloat("_NeutralLight"), "the label's light has no hue");
         }
 
+        /// <summary>
+        /// The air has no floating motes any more, but a spray's puff and the smell moment's rise of motes may drift
+        /// between the eyes and the bottle on the rock: they may stay there for 4 s, then they end within 0.4 s.
+        /// </summary>
         [UnityTest]
-        public IEnumerator Motes_StayOffTheLineFromTheEyesToTheBottle()
+        public IEnumerator PuffAndSmellMotes_LeaveTheLineFromTheEyesToTheBottle_After4s([Values(false, true)] bool smellMoment)
         {
             yield return HoldAndEnter();
             var rig = m_Session.Worlds.Rig;
             var rock = rig.ReturnRock.position + Vector3.up * 1.0f;
             var eye = Camera.main.transform.position;
-            yield return Wait(4.5f);
-            var system = Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).First(p => p.transform.IsChildOf(rig.transform) && p.emission.rateOverTimeMultiplier > 0f);
             var middle = Vector3.Lerp(eye, rock, 0.5f);
-            system.Emit(new ParticleSystem.EmitParams { position = middle, applyShapeToPosition = false, startLifetime = 10f }, 5);
-            yield return null;
-            yield return null;
+            if (smellMoment)
+                rig.Swell(middle - Vector3.up * 0.6f); // they rise 0.15 m/s, so they reach the line after about 4 s
+            else
+                rig.Puff(middle, Vector3.zero);
+            yield return Wait(3.5f);
+            var system = Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Where(p => p.transform.IsChildOf(rig.transform)).OrderByDescending(p => p.particleCount).First();
+            Assert.AreEqual(40, system.particleCount, "the motes exist");
+            // Just past 4 s: the ones on the line got 0.4 s left and are still there, fading.
+            yield return Wait(0.65f);
             var particles = new ParticleSystem.Particle[system.main.maxParticles];
             var count = system.GetParticles(particles);
-            var inLine = particles.Take(count).Where(p => Vector3.Distance(p.position, middle) < 0.05f).ToArray();
-            Assert.Greater(inLine.Length, 0, "the test motes exist");
-            Assert.IsTrue(inLine.All(p => p.remainingLifetime <= 0.41f), "motes on the line are ending");
+            var ab = rock - eye;
+            var inLine = particles.Take(count).Where(p =>
+            {
+                var t = Mathf.Clamp01(Vector3.Dot(p.position - eye, ab) / ab.sqrMagnitude);
+                return Vector3.Distance(eye + ab * t, p.position) < 0.25f;
+            }).ToArray();
+            Assert.Greater(inLine.Length, 0, "some motes are on the line");
+            Assert.IsTrue(inLine.All(p => p.remainingLifetime <= 0.41f), "after 4 s the motes on the line are ending");
         }
     }
 }
