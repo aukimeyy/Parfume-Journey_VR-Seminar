@@ -380,6 +380,10 @@ public static partial class PerfumeSetup
 
         public bool IsEmpty => m_Triangles.Count == 0;
 
+        public int VertexCount => m_Vertices.Count;
+
+        public int IndexCount => m_Triangles.Count;
+
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name, indexFormat = m_Vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
@@ -702,7 +706,7 @@ public static partial class PerfumeSetup
     /// What lies on the slab during one tone, at real size, on a basalt tray right of the bottle (the same tray and
     /// places in every tone; layout by blender-product in stilllife_layout.json). Dawn: ambrette pods, two halved
     /// naseberries. Midday: an open magnolia, split sandalwood, violets. Sunset: vetiver roots, a cedar branch, the musk
-    /// dish.
+    /// dish. The cedar's run of vertices is noted, so it can become its own object after the bake.
     /// </summary>
     static Mesh StillLifeMesh(int tone)
     {
@@ -714,9 +718,20 @@ public static partial class PerfumeSetup
             var root = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{item.model}");
             var place = Matrix4x4.TRS(new Vector3(item.position[0], item.position[1], item.position[2]),
                 new Quaternion(item.quaternion[0], item.quaternion[1], item.quaternion[2], item.quaternion[3]), Vector3.one * item.scale);
+            var firstVertex = pile.VertexCount;
+            var firstIndex = pile.IndexCount;
             // As the model stands when dropped into a scene: with the import's own turn and scale.
             foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
                 pile.AddTextured(filter.sharedMesh, place * filter.transform.localToWorldMatrix);
+            // The cedar is cut out again after baking (base notes step 2): remember where it lies in the mesh.
+            if (tone == 2 && item.model == k_CedarModel)
+                s_Cedar = new StillLifePart
+                {
+                    FirstVertex = firstVertex, VertexCount = pile.VertexCount - firstVertex,
+                    FirstIndex = firstIndex, IndexCount = pile.IndexCount - firstIndex,
+                    Position = place.GetPosition(), Rotation = new Quaternion(item.quaternion[0], item.quaternion[1], item.quaternion[2], item.quaternion[3]),
+                    Scale = item.scale,
+                };
         }
 
         return pile.ToMesh($"Mojave_StillLife_{tone}");
@@ -963,7 +978,13 @@ public static partial class PerfumeSetup
             }
 
             EditorUtility.SetDirty(material);
+            // Sunset: the cedar becomes its own object (base notes step 2), cut out after the bake so it looks the same.
+            Mesh cedar = null;
+            if (tone == 2)
+                cedar = SplitOff(still[tone], s_Cedar, "Mojave_Cedar", out still[tone]);
             Part("Still Life", groups[tone], SaveMesh(still[tone]), material, Vector3.zero, isStatic: false);
+            if (cedar != null)
+                AddCedar(groups[tone], cedar, material);
         }
 
     }
