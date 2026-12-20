@@ -119,6 +119,10 @@ public static partial class PerfumeSetup
             fogTint = C(1.08f, 0.94f, 0.76f), fogDistance = 0.8f, blendSeconds = 2f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.8f, 0.5f, 0.5f), speed = 0.015f, size = 0.007f, rate = 3f, lifetime = 8f, direction = new Vector3(0.2f, 1f, 0.1f), spread = 0.012f, emitHeight = 0.12f },
             sound = Clip("Cedar_Tone"), soundVolume = 0.35f,
+            // The card beside the branch while it is held (final wording, 2026-12-21).
+            cardTitle = "CEDARWOOD",
+            cardSubtitle = "Base Note · Woody",
+            cardBody = "Cedarwood adds dry, warm woody depth to Mojave Ghost, balancing its delicate floral notes and creating a lasting impression of the desert's quiet warmth.",
             glowColor = C(0.1f, 0.065f, 0.025f), glowPeriod = 2f,
         },
     };

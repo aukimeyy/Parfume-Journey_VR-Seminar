@@ -142,6 +142,14 @@ namespace Perfume
         [Tooltip("Played once, at the first pick-up.")] public AudioClip sound;
         [Range(0f, 1f)] public float soundVolume = 0.35f;
 
+        [Header("Card (shown beside the ingredient while a hand holds it, every pick-up)")]
+        [Tooltip("The card's first line, e.g. CEDARWOOD. Empty: no card.")] public string cardTitle = "";
+        [Tooltip("The card's second line, e.g. Base Note · Woody.")] public string cardSubtitle = "";
+        [Tooltip("What the ingredient brings to this perfume, a sentence or two.")] [TextArea(2, 5)] public string cardBody = "";
+
+        /// <summary>True when there is a card to show.</summary>
+        public bool HasCard => !string.IsNullOrWhiteSpace(cardTitle) || !string.IsNullOrWhiteSpace(cardBody);
+
         [Header("Hint glow (before the first pick-up, while its tone shows)")]
         [ColorUsage(false, true)] public Color glowColor = new Color(0.1f, 0.065f, 0.025f);
         [Tooltip("Seconds per pulse.")] public float glowPeriod = 2f;

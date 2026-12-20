@@ -254,6 +254,11 @@ MonoBehaviour:
       spin: 0
     sound: {fileID: 8300000, guid: 1d9097b3f7f9342c78307c9356172262, type: 3}
     soundVolume: 0.35
+    cardTitle: CEDARWOOD
+    cardSubtitle: "Base Note \xB7 Woody"
+    cardBody: Cedarwood adds dry, warm woody depth to Mojave Ghost, balancing its
+      delicate floral notes and creating a lasting impression of the desert's quiet
+      warmth.
     glowColor: {r: 0.1, g: 0.065, b: 0.025, a: 1}
     glowPeriod: 2
   showBox: 0
