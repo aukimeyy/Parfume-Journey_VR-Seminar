@@ -30,11 +30,16 @@ namespace Perfume
         public bool IsOpen => m_Writer != null;
         public int WriteErrors { get; private set; }
 
-        void OnEnable() => m_Session.Logged += OnSessionLogged;
+        void OnEnable()
+        {
+            m_Session.Logged += OnSessionLogged;
+            m_Session.IngredientGrabbed += OnIngredientGrabbed;
+        }
 
         void OnDisable()
         {
             m_Session.Logged -= OnSessionLogged;
+            m_Session.IngredientGrabbed -= OnIngredientGrabbed;
             Close("app_closed");
         }
 
@@ -138,6 +143,9 @@ namespace Perfume
                 WriteErrors++;
             }
         }
+
+        /// <summary>An ingredient from the still life: the same grab event as the bottle, with the ingredient's name, no value.</summary>
+        void OnIngredientGrabbed(string ingredient) => Write("grab", ingredient);
 
         void OnSessionLogged(string evt, PerfumeBottle bottle, int layer, float holdSeconds)
         {

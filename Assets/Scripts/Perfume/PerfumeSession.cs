@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -27,6 +28,8 @@ namespace Perfume
         int m_Layer = -1;
         bool m_Entered;
         Coroutine m_BackToTable;
+        // This visit only: PerfumeSession lives in Core, and Core is loaded anew for every visitor (SessionManager.Finish).
+        readonly HashSet<string> m_PickedIngredients = new HashSet<string>();
 
         /// <summary>Scene path of the world this visit leads to; set before the showroom loads.</summary>
         public string AssignedWorld { get; set; }
@@ -47,6 +50,20 @@ namespace Perfume
 
         /// <summary>A puff of spray left a bottle's nozzle (its forward is the spray direction); the test paper listens.</summary>
         public event Action<PerfumeBottle, Transform> Sprayed;
+
+        /// <summary>An ingredient was picked up from the still life (its name, e.g. "Cedar"), every time; the session file logs it as grab.</summary>
+        public event Action<string> IngredientGrabbed;
+
+        /// <summary>Base ingredients picked up at least once in this visit; picking one up again adds nothing. Not saved.</summary>
+        public IReadOnlyCollection<string> PickedIngredients => m_PickedIngredients;
+
+        /// <summary>A hand picked up <paramref name="ingredient"/>. Returns true the first time in this visit.</summary>
+        public bool OnIngredientPicked(string ingredient)
+        {
+            var first = m_PickedIngredients.Add(ingredient);
+            IngredientGrabbed?.Invoke(ingredient);
+            return first;
+        }
 
         void OnEnable() => m_Worlds.ShowroomLoaded += OnShowroomLoaded;
 

@@ -22,7 +22,7 @@ World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 |---|---|---|---|
 | `session_start` | "Yes, start" on the start panel | Fragrance of the world in this build | Start time in UTC, ISO 8601 |
 | `gaze` | Twice a second, from the showroom until the visitor leaves the world | Fragrance of the visitor's bottle | 1 if the head points at the bottle, else 0 |
-| `grab`, `release` | The bottle is picked up, let go | Fragrance | Seconds held so far in this round |
+| `grab`, `release` | The bottle is picked up, let go. `grab` also when an ingredient is picked up from the still life (since 2026-12-20: the cedar, base tone only), every time; it has no `release` | Fragrance, or the ingredient (`Cedar`) | Seconds held so far in this round; empty for an ingredient |
 | `enter`, `leave` | ENTER pressed; the world is left, by "Back to the boutique" or because the time is up | Fragrance | Seconds held so far |
 | `world_start` | The world is completely there for the first time (after the dissolve) | Fragrance | empty |
 | `tone_change` | Another tone was chosen on the side panel. Every entry starts on Top, which is not logged | Fragrance | `Top`, `Heart` or `Base` |

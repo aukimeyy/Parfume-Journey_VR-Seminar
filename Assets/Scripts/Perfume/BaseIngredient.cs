@@ -91,6 +91,8 @@ namespace Perfume
             m_Return = null;
             m_Holder = TrackedHand.Of(args.interactorObject);
             m_Holder?.SetHolding(true);
+            if (m_Session != null)
+                m_Session.OnIngredientPicked(m_IngredientName);
         }
 
         void OnReleased(SelectExitEventArgs args)
