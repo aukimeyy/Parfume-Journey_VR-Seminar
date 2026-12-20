@@ -127,9 +127,17 @@ public static partial class PerfumeSetup
         grab.matchAttachRotation = true;
         grab.snapToColliderVolume = true;
         cedar.AddComponent<ClosedHandGrip>();
+        // The response's one tone sounds from the branch, like the bottle's sounds from the bottle.
+        var audio = cedar.AddComponent<AudioSource>();
+        audio.playOnAwake = false;
+        audio.loop = false;
+        audio.spatialBlend = 1f;
+        audio.minDistance = 0.3f;
+        audio.maxDistance = 6f;
         var ingredient = cedar.AddComponent<BaseIngredient>();
         Set(ingredient, "m_IngredientName", "Cedar");
         Set(ingredient, "m_Layer", 2);
+        Set(ingredient, "m_Audio", audio);
         return cedar;
     }
 }

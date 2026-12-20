@@ -124,7 +124,12 @@ namespace Perfume
             {
                 m_SeenPicked = m_Session.PickedIngredients.Count;
                 foreach (var ingredient in m_Session.PickedIngredients)
-                    m_Responses.Begin(profile.Response(ingredient));
+                {
+                    var response = profile.Response(ingredient);
+                    // Begin is true only the first time: the one tone sounds once per visit.
+                    if (m_Responses.Begin(response))
+                        Sound(ingredient, response);
+                }
             }
 
             if (m_Responses.Count == 0)
@@ -132,6 +137,17 @@ namespace Perfume
             var changed = m_Responses.Step(Time.deltaTime);
             EmitIngredientMotes();
             return changed;
+        }
+
+        void Sound(string ingredient, IngredientResponse response)
+        {
+            if (response.sound == null || m_Ingredients == null)
+                return;
+            foreach (var i in m_Ingredients)
+            {
+                if (i.IngredientName == ingredient)
+                    i.PlayOnce(response.sound, response.soundVolume);
+            }
         }
 
         void EmitIngredientMotes()

@@ -24,6 +24,8 @@ namespace Perfume
         float m_ReturnSeconds = 0.8f;
         [SerializeField, Tooltip("Metres it rises mid-way on the way back, as the bottle does.")]
         float m_ReturnLift = 0.08f;
+        [SerializeField, Tooltip("Plays the ingredient's response sound, once, at its first pick-up (base notes step 3).")]
+        AudioSource m_Audio;
 
         XRGrabInteractable m_Grab;
         Transform m_HomeParent;
@@ -34,6 +36,18 @@ namespace Perfume
         Coroutine m_Return;
 
         public string IngredientName => m_IngredientName;
+        /// <summary>The sound last played by <see cref="PlayOnce"/>, for tests; null before.</summary>
+        public AudioClip LastSound { get; private set; }
+
+        /// <summary>Plays <paramref name="clip"/> once from the ingredient, without looping.</summary>
+        public void PlayOnce(AudioClip clip, float volume)
+        {
+            if (m_Audio == null || clip == null)
+                return;
+            m_Audio.PlayOneShot(clip, volume);
+            LastSound = clip;
+        }
+
         /// <summary>Its place on the still life, in world space.</summary>
         public Vector3 HomePosition => m_HomeParent != null ? m_HomeParent.TransformPoint(m_HomePosition) : m_HomePosition;
         public int Layer => m_Layer;
