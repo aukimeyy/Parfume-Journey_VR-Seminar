@@ -207,10 +207,26 @@ public static partial class PerfumeSetup
             var body = grab.GetComponent<Rigidbody>();
             Report(body != null && !(body.isKinematic && grab.movementType == XRBaseInteractable.MovementType.VelocityTracking), $"'{grab.name}' is not Is Kinematic + Velocity Tracking");
             Report(nearFar.Length > 0 && nearFar.All(i => (i.interactionLayers.value & grab.interactionLayers.value) != 0), $"'{grab.name}' interaction layer is reachable by every Near-Far interactor");
-            if (grab.GetComponent<PerfumeCap>() != null)
+            var cap = grab.GetComponent<PerfumeCap>();
+            if (cap != null)
             {
-                // The cap is kinematic while seated and does not fall: it snaps or floats back.
-                Report(body != null && body.isKinematic && !grab.retainTransformParent && !grab.throwOnDetach, $"'{grab.name}' (cap) is kinematic, keeps no parent on release and does not throw");
+                // Seated (the state a scene holds): kinematic, no gravity and no interpolation, so it rides exactly on
+                // the bottle. Detached (only at runtime, checked by the PlayMode cap tests): PerfumeCap makes the same
+                // body dynamic with gravity, so it must be light, use continuous collision and land on solid ground.
+                Report(cap.IsOn && cap.transform.parent != null, $"'{grab.name}' (cap) starts seated on its bottle");
+                Report(body != null && body.isKinematic && !body.useGravity && body.interpolation == RigidbodyInterpolation.None,
+                    $"'{grab.name}' (cap) seated: kinematic, no gravity, no interpolation");
+                Report(body != null && body.mass <= 0.2f && body.collisionDetectionMode != CollisionDetectionMode.Discrete,
+                    $"'{grab.name}' (cap) detached: light ({(body != null ? body.mass : 0f):0.###} kg) with continuous collision ({(body != null ? body.collisionDetectionMode.ToString() : "-")}), so it cannot drop through a table");
+                Report(!grab.retainTransformParent && !grab.throwOnDetach, $"'{grab.name}' (cap) keeps no parent on release and does not throw");
+                var capRules = new SerializedObject(cap);
+                float Field(string name) => capRules.FindProperty(name)?.floatValue ?? float.NaN;
+                Report(Field("m_SnapDistance") > 0f && Field("m_SnapAngle") > 0f && Field("m_SnapAngle") < 90f && Field("m_FallBelow") > 0f && Field("m_MaxDistance") > Field("m_SnapDistance"),
+                    $"'{grab.name}' (cap) has sensible reattach and safety values (snap {Field("m_SnapDistance")} m / {Field("m_SnapAngle")} deg, fall {Field("m_FallBelow")} m, far {Field("m_MaxDistance")} m)");
+                var capLayer = grab.gameObject.layer;
+                var landing = All<Collider>().Where(c => !c.isTrigger && c.enabled && c.GetComponentInParent<PerfumeBottle>() == null).Select(c => c.gameObject.layer).Distinct().ToArray();
+                Report(landing.Length > 0 && landing.All(l => !Physics.GetIgnoreLayerCollision(capLayer, l)),
+                    $"'{grab.name}' (cap) collides with every solid layer in the scene ({string.Join(", ", landing.Select(LayerMask.LayerToName))}), so it lands on the table and floor");
                 Report(All<XRSocketInteractor>().All(s => (s.interactionLayers.value & grab.interactionLayers.value) == 0), $"'{grab.name}' (cap) is on no socket's interaction layer, so lifting the bottle never leaves the cap behind");
                 continue;
             }

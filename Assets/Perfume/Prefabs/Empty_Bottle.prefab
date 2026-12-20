@@ -738,6 +738,7 @@ MonoBehaviour:
   m_Bottle: {fileID: 986630656073109618}
   m_Seat: {fileID: 4758788565153808306}
   m_SnapDistance: 0.02
+  m_SnapAngle: 25
   m_FallBelow: 0.4
   m_MaxDistance: 1.5
   m_ReturnDelay: 1.5
