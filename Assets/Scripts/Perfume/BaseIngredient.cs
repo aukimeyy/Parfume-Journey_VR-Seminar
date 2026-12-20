@@ -51,6 +51,9 @@ namespace Perfume
         /// <summary>The sound last played by <see cref="PlayOnce"/>, for tests; null before.</summary>
         public AudioClip LastSound { get; private set; }
 
+        /// <summary>How often <see cref="PlayOnce"/> has played in this world, for tests.</summary>
+        public int SoundsPlayed { get; private set; }
+
         /// <summary>Plays <paramref name="clip"/> once from the ingredient, without looping.</summary>
         public void PlayOnce(AudioClip clip, float volume)
         {
@@ -58,6 +61,7 @@ namespace Perfume
                 return;
             m_Audio.PlayOneShot(clip, volume);
             LastSound = clip;
+            SoundsPlayed++;
         }
 
         /// <summary>Its place on the still life, in world space.</summary>
