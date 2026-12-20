@@ -3,6 +3,9 @@
     "rootNamespace": "Perfume.Tests",
     "references": [
         "Perfume.Runtime",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.XR.CoreUtils",
+        "Unity.XR.Hands",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

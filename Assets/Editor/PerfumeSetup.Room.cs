@@ -154,6 +154,7 @@ public static partial class PerfumeSetup
         ConfigureLocomotion(origin);
         ConfigureHaptics(origin);
         ConfigureHands(origin);
+        ConfigureHandGrip(origin);
         EditorUtility.SetDirty(origin);
         return origin;
     }

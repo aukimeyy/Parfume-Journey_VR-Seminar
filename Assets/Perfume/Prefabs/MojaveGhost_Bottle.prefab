@@ -6069,6 +6069,7 @@ GameObject:
   - component: {fileID: 8205664759353491004}
   - component: {fileID: 4440979201895451409}
   - component: {fileID: 8464014029320462886}
+  - component: {fileID: 8862099761331462050}
   - component: {fileID: 7366136563786625336}
   - component: {fileID: 2848829978229020032}
   - component: {fileID: 7221670263376295018}
@@ -6259,6 +6260,18 @@ MonoBehaviour:
   m_LimitAngularVelocity: 0
   m_MaxLinearVelocityDelta: 10
   m_MaxAngularVelocityDelta: 20
+--- !u!114 &8862099761331462050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8546027600378292251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f64114c47b68c4739bddc1f267d09c99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Perfume.Runtime::Perfume.ClosedHandGrip
 --- !u!82 &7366136563786625336
 AudioSource:
   m_ObjectHideFlags: 0

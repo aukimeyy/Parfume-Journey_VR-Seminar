@@ -274,6 +274,8 @@ public static partial class PerfumeSetup
         grab.interactionLayers = (1 << k_DefaultLayer) | (1 << k_BottleLayer);
         grab.colliders.Clear();
         grab.colliders.Add(bodyCollider);
+        // Tracked hands pick the bottle up with a closed hand, not a pinch (base notes step 1); controllers as before.
+        root.AddComponent<ClosedHandGrip>();
 
         var audio = root.AddComponent<AudioSource>();
         audio.playOnAwake = false;
