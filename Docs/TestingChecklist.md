@@ -10,6 +10,20 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Detachable cap, 2026-12-20 (branch `mojave-Interactions`)
+
+In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 79 of 79; PlayMode 73 of 75. The 2
+failures (`QuickWinTests.Motes_StayOffTheLineFromTheEyesToTheBottle`, `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`)
+are older than this work; the gaze one is caused by the camera's tracked pose driver resetting the head every frame in the Editor.
+Scan: 0 failures (new cap checks: seated kinematic without gravity or interpolation; light with continuous collision; sensible
+snap and safety values; collides with every solid layer). New: `CapRulesTests` (9, EditMode), `CapPhysicsTests` (6, PlayMode,
+showroom with real physics: lands on the table top and stays; picked up again from the table with the bottle not held; stays
+put when the bottle moves; the other hand's fingertip still sprays with the cap off; dropped beside the table it falls to the
+floor and floats back on; looking at the loose cap logs gaze 0, which fails without the gaze change). Changed: the cap test in
+`MojaveGhostTests` (falls instead of floating back; upright-but-turned snaps on, tipped does not), the two cap tests in
+`HandlingStressTests` (fall, then safety return). Play-mode stills in `Docs/review/2026-12-20/`. APK built with the Perfume
+Tryout Quest profile; not installed (the user installs it).
+
 ## Base notes step 1, 2026-12-20 (closed-hand grab, branch `mojave-Interactions`)
 
 In the open Editor on a Mac through the Unity Pipeline package (not batch mode), no headset. EditMode 70 of 70 passed;

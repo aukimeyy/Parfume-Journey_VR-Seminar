@@ -212,6 +212,25 @@ exception (see the status file), two PlayMode failures that are older than this 
 
 Changed by hand (Ughurlu): ____
 
+### Session 15 (2026-12-20): the detachable cap
+
+The user gave a written task (detachable, physical cap with a safety return), asked for an explanation first and then said go,
+accepting the proposed defaults (fall 0.4 m, distance 1.5 m, alignment 25 degrees) and the gaze change. Commits `224c44c`,
+`cca6e49`, `3366704`, `9290cfb`, `bd8e696`, `2295ed7` plus the docs commit; nothing pushed; the APK was built, the user installs it.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `PerfumeCap` (drop on release, fall-off safety return, snap needs distance and alignment), `CapRules`, `PerfumeBottle.PlaceSurfaceHeight`; cap physics in `BuildBottle` | EditMode and PlayMode tests with real physics in the showroom; Play-mode stills | Ughurlu: to review |
+| Scan checks for the seated and detached cap (`PerfumeSetup.Build.cs`) | Scan run: 0 failures | Ughurlu: to review |
+| `GazeSampler`: the cap counts as the bottle only while it is on; `Docs/DataDictionary.md` | A PlayMode test that fails without the change | Ughurlu, Kripa (data): to review |
+| Changed tests that assumed the old cap (`MojaveGhostTests`, `HandlingStressTests`); new `CapRulesTests`, `CapPhysicsTests` | Full suites after each commit | Ughurlu: to review |
+
+Found and fixed in its own work: interpolation on the seated (kinematic, parented) cap made it lag 2.8 cm behind the moving
+bottle; two of its own new tests first picked a spot beyond the safety distance and released before XRI had moved the cap to
+the hand. Not checked: real hands, the feel and the thresholds on a Quest, the click sound.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

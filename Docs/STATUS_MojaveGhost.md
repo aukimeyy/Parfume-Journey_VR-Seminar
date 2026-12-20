@@ -1,5 +1,23 @@
 # Mojave Ghost tryout: status
 
+**Detachable cap (2026-12-20, branch `mojave-Interactions`, not pushed).** The cap no longer floats back by itself. Pinched off
+(bottle held) and let go, it becomes a normal physical object where the hand left it: it falls onto the table, rock or ground
+and stays there. A pinch picks it up again from anywhere, bottle held or not. It snaps back on only when let go within 2 cm of
+the nozzle **and** upright (axis within 25°); then it is kinematic and rides on the bottle again. Safety exception: a loose cap
+more than 0.4 m below the surface the bottle stands on (its table riser, or the rock while the world shows), or more than
+1.5 m from the bottle's seat, waits 1.5 s and floats back. All four values are fields with tooltips on `PerfumeCap`
+(`m_SnapDistance`, `m_SnapAngle`, `m_FallBelow`, `m_MaxDistance`). The cap still never collides with its own bottle. Physics:
+0.03 kg, continuous speculative collision, interpolation only while loose (an interpolated kinematic child lagged behind the
+moving bottle). The scan checks the seated state; the loose state is covered by PlayMode tests. **Gaze changed:** the cap counts
+as the bottle only while it is on (`Docs/DataDictionary.md`). Not changed: the bottle's fist grab, spraying (`PressToSpray`,
+`SprayGuard`), `sprayRequiresCapOff = false`. Tests: EditMode 79 of 79; PlayMode 73 of 75, the same 2 older failures as below.
+Found: `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle` fails because the camera's tracked pose driver (fed by the
+Editor's simulated headset) puts the head back every frame, so the test's head pose never holds; the new cap gaze test turns the
+driver off for its duration. Stills: `Docs/review/2026-12-20/cap_lies_on_table.png`, `cap_back_on_bottle_after_falling_off.png`.
+APK built (not installed by the AI). **Not tried with real hands or on a Quest.** Known edge: with the cap on the table, carrying the
+bottle more than 1.5 m away makes the cap float back to the bottle in the hand; a cap released tipped right at the nozzle falls
+through the bottle (they never collide) onto the table.
+
 **Base notes step 1: closed-hand grab (2026-12-20, branch `mojave-Interactions`, not pushed).** From
 `Docs/BaseNotes_CedarPilot_Design.md`. With tracked hands the bottle is now picked up by closing the hand (a fist), not a
 pinch, and let go when the hand opens; the cap, the test paper and everything else still take a pinch; controllers are
@@ -112,8 +130,14 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    back when you let go? Press ENTER.
 3. **Press to spray, 10 times.** Hold the bottle in one hand and press the cap's top straight down with the index finger of
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
-   (while picking up, letting go or passing the bottle between hands). Take the cap off and press the nozzle 3 times. Put
+   (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3b. **Cap.** (APK built 2026-12-20 or later.) Hold the bottle, pinch the cap off, let go above the table: does it fall and stay
+   where it lands (not jump back, not sink into the table)? Pinch it from the table without holding the bottle, move it, let
+   go again. Hold the cap tipped right at the nozzle and let go: it should **not** go on. Hold it upright right on the nozzle
+   and let go: it should click on and move with the bottle. With the cap on the table, move the bottle a little: the cap stays.
+   With the cap off, press the nozzle with the other hand: does it spray? Drop the cap off the table edge: does it come back to
+   the bottle after about 2 s? Is the click audible when it goes on?
 4. **Test paper.** Pick up the bottle, hold it about 10 cm from the white strip on the stone to the right of the rock, and
    spray. Does the strip turn a little darker with a short shimmer? Pick up the strip with a pinch and bring it to your
    nose. Does the world turn a little warmer and the strip glow? Let go of the strip: does it float back to its stone?
@@ -171,6 +195,7 @@ the world shots is held by a stand-in hand to the right.
 | I1 | Pick up the bottle (the Enter card appears) | Grip | Close the hand (fist); a pinch or a poke does not pick it up (base notes step 1) |
 | I2 | Spray | Trigger while holding (development only) | Press the bottle's top down with a fingertip of the other hand, held or on the rock |
 | I3 | Take the cap off | Grip with the other hand, while the bottle is held | Pinch with the other hand |
+| I3b | Put the cap down, pick it up again, put it back on | Let go anywhere: it falls and stays; grip it again from anywhere; let go upright within 2 cm of the nozzle to snap it on | Same with a pinch. Fallen off the table or rock, or 1.5 m from the bottle, it floats back after 1.5 s |
 | I4 | Move, turn | Thumbstick teleport, 45° snap turn | Point and pinch |
 | I5 | Put down (stays in the world) | Put the bottle on the rock, or let go (floats there after 1 s) | Same |
 | I7 | Test paper: spray it, smell it | Grip the strip, bring it to the face | Pinch the strip, bring it within 15 cm of the face |
