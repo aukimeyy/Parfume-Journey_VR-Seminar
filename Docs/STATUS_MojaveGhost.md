@@ -1,5 +1,28 @@
 # Mojave Ghost tryout: status
 
+**Base notes step 3: the cedar's response and hint glow (2026-12-20, branch `mojave-Interactions`, not pushed).** The first
+time in a visit that a closed hand picks up the cedar, the world answers and keeps the answer for the rest of the visit, over
+every tone: over 2 s the sun cools a little (sunset sun (1, .62, .28) becomes (.93, .61, .30)), the ambient light, which is
+all that lights the shadows, gets darker and cooler (×(.86, .90, .97): more contrast), the fog moves 20 % further out and
+cools; a few fine pale motes rise round the branch (3 a second for 8 s, at most 30 alive, in a new shared `Ingredient Motes`
+system on every world's rig); and one clean tone sounds from the branch (`Cedar_Tone.wav`, 1.2 s, E6 with a fifth, volume
+0.35, made by `Tools/generate_perfume_audio.py`; every other sound file is byte-identical). A second pick-up does nothing. The
+smell moment's swell still runs, on top of the response. Before the first pick-up, while sunset shows, the cedar glows: a slow
+cool pale-white pulse (2 s) on its own material `M_Mojave_Cedar` (same look as before with the glow off: largest pixel
+difference 2 of 255). It stops at the first pick-up and never returns in that visit; leaving sunset before a pick-up turns it
+off, returning turns it on. The agreed peak (0.16, 0.18, 0.18) washed the dark branch grey in the still, so it is halved to
+(0.07, 0.08, 0.08). Not logged. Data: `PerfumeProfile.ingredientResponses` (one entry per ingredient, they stack), Mojave values
+in `PerfumeSetup.Profiles.cs`, written by the new menu 3e (only that field). Code: `IngredientResponses` (rules), `WorldRig`
+(applies them between the tone and the swell, emits the motes, starts the sound), `BaseIngredient` (glow, sound source).
+Cost, wide sunset view in the Editor: before the pick-up 32 draw calls, 21 SetPass, 123,883 triangles, the same with the old
+shared material; after it 33, 22 and 123,931 (the 24 motes); still one light. Builders: 5 twice gave the same five scenes;
+against before, only the motes system, the cedar's sound source and material. Tests: EditMode 99 of 99; PlayMode 85 of 86, the
+one failure `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle` is older and has nothing to do with this step: it runs in
+the showroom, and the head's tracked pose driver puts the head back to (0, 1.36, 0) before the gaze sample, so the ray hits the
+wall (now fails every run in this Editor; the test needs to stop that driver). Stills: `Docs/review/2026-12-20/cedar_hint_*.png`,
+`cedar_response_*.png`. **Not checked:** how it looks and feels on a Quest; whether the glow is noticed and how strong it should
+be; whether the tone is pleasant (nobody has listened to it); whether "cool and sharp" reads that way in a headset. No APK built.
+
 **Base notes step 2: the cedar can be picked up (2026-12-20, branch `mojave-Interactions`, not pushed).** The cedar branch of
 the sunset still life is now its own object, `Cedar`, in Spawn Base of the Mojave world. The builder (5a) cuts it out of the
 sunset still-life mesh after the light is baked, so it looks and sits as before (a close still before and after differs in 2
@@ -165,6 +188,12 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3e. **Cedar response.** (APK built after 2026-12-20 with the cedar response.) In the world choose sunset. Before touching the
+   cedar: does it pulse softly and slowly? Is it noticed? Too strong or too weak? Go to dawn and back: no glow at dawn, glow
+   again at sunset. Pick it up with a closed hand: is there one short clear tone (pleasant? too loud against the ambience?), do
+   the light and air turn a little cooler and clearer over about 2 s, do a few fine dots rise round the branch? Does it feel
+   "clean, cool, sharp"? Pick it up again: no tone, nothing more. Change tones: the cooler air should stay, the glow should
+   not come back. Do the smell moment with the paper after it.
 3d. **Cedar.** (APK built after 2026-12-20 with the cedar.) In the world, choose the base tone (sunset). Close your hand around the
    cedar branch on the tray right of the bottle: does it come up? Try a pinch: it should **not**. Move it, open the hand: does it
    stay a moment and float back to its place? Is the branch easy to reach and to close a hand on (it is flat)? At dawn or midday

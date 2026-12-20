@@ -10,6 +10,20 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Base notes step 3 (the cedar's response and hint glow), 2026-12-20 (branch `mojave-Interactions`)
+
+In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 99 of 99; PlayMode 85 of 86. The one
+failure, `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`, is older and unrelated: in the showroom the head's tracked
+pose driver resets the head to (0, 1.36, 0) before the gaze sample, so the ray hits the wall (seen with a temporary log line).
+New: `IngredientResponseTests` (EditMode, 16: the Mojave cedar data; once per visit; blend and hold; stacking; mote rate; the
+glow rule in every case; the pulse; every world has the 30-mote system and one light) and `CedarResponseTests` (PlayMode, 5,
+real fist pick-up: light and fog over about 2 s, motes, one sound, nothing on a second pick-up; glow at sunset, off at the
+pick-up and after; off when leaving sunset before a pick-up and back on return; the response holds over all three tones; the
+swell still lifts the sun on top of it). With the response removed from the rig's light, the three light-and-fog tests fail.
+Menu 5 twice: same five scenes. Audio regenerated: only `Cedar_Tone.wav` new, others byte-identical. Draw calls in the wide
+sunset view: 32 before the pick-up (also with the old material), 33 after (the motes); triangles +48; one light.
+**DEVICE:** look, glow strength and whether it is noticed, the tone's sound and level, the "cool, clear" feel.
+
 ## Base notes step 2 (the cedar), 2026-12-20 (branch `mojave-Interactions`)
 
 In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 83 of 83; PlayMode 80 of 81. The one

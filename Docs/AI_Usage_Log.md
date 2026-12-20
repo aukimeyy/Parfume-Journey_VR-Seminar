@@ -271,6 +271,26 @@ hands, how the grab feels on a Quest, where the cedar appears in the headset's v
 
 Changed by hand (Ughurlu): ____
 
+### Session 18 (2026-12-20): base notes step 3, the cedar's response and hint glow
+
+The user gave a written task, read the explanation and agreed to the proposals: a separate 30-mote system on the shared rig,
+a cool pale-white glow pulsing every 2 s, the cedar's own material. Commits `9240155`, `89cd866`, `181217c`, `36a3ce0`,
+`b7a3f5b` plus the docs commit; nothing pushed; no APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `IngredientResponse` data on `PerfumeProfile`, cedar values, menu 3e | Asset diff (only the new field) | Ughurlu: to review |
+| `Cedar_Tone.wav` and its generator function | Other sound files byte-identical; nobody has listened to it | Ughurlu: listen |
+| `IngredientResponses` rules; `WorldRig` response layer, motes, sound; `Ingredient Motes` in all five world scenes | Play mode values; menu 5 twice; scene compare; draw calls | Ughurlu: to review |
+| Hint glow in `BaseIngredient`, material `M_Mojave_Cedar` | Pixel compare old and new material; stills at peak | Ughurlu: judge strength on the Quest |
+| EditMode and PlayMode tests | Full suites; tests fail with the response removed | Ughurlu: to review |
+
+Found and fixed in its own work: the agreed glow peak washed the dark branch grey in the still, so it was halved (said in the
+commit). A still-making script swapped the cedar's material and so hid the glow; the glow now follows a new material. Not
+checked: anything on a Quest; whether the glow is seen; how the tone sounds.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |
