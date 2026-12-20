@@ -1,0 +1,133 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+namespace Perfume
+{
+    /// <summary>
+    /// An ingredient of a tone that the visitor can pick up from the still life (base notes step 2: the cedar). It can
+    /// be taken only while its tone shows, because it is only visible then (the spawn group hides it by shader, the
+    /// object stays). Held, it follows the hand; let go, it waits a moment and floats back to its place, like the bottle.
+    /// The pick-up goes to the visit's record in <see cref="PerfumeSession"/>.
+    /// </summary>
+    [RequireComponent(typeof(XRGrabInteractable))]
+    public class BaseIngredient : MonoBehaviour
+    {
+        [SerializeField, Tooltip("Name in the session file and in the visit's record of picked-up ingredients.")]
+        string m_IngredientName = "Cedar";
+        [SerializeField, Tooltip("The tone in which it shows and can be taken: 0 top (dawn), 1 heart (midday), 2 base (sunset).")]
+        int m_Layer = 2;
+        [SerializeField, Tooltip("Seconds it stays where the hand let go before floating back.")]
+        float m_ReturnDelay = 0.6f;
+        [SerializeField, Tooltip("Seconds of the float back to its place.")]
+        float m_ReturnSeconds = 0.8f;
+        [SerializeField, Tooltip("Metres it rises mid-way on the way back, as the bottle does.")]
+        float m_ReturnLift = 0.08f;
+
+        XRGrabInteractable m_Grab;
+        Transform m_HomeParent;
+        Vector3 m_HomePosition;
+        Quaternion m_HomeRotation;
+        PerfumeSession m_Session;
+        TrackedHand m_Holder;
+        Coroutine m_Return;
+
+        public string IngredientName => m_IngredientName;
+        public int Layer => m_Layer;
+        public bool IsHeld => m_Grab != null && m_Grab.isSelected;
+        public bool IsReturning => m_Return != null;
+
+        /// <summary>At its place on the still life, under its spawn group.</summary>
+        public bool IsHome =>
+            transform.parent == m_HomeParent && !IsHeld && m_Return == null &&
+            (transform.localPosition - m_HomePosition).sqrMagnitude < 1e-8f && Quaternion.Angle(transform.localRotation, m_HomeRotation) < 0.01f;
+
+        /// <summary>Its tone shows in the world, so it is visible and may be taken.</summary>
+        public bool CanTake =>
+            m_Session != null && m_Session.Entered && m_Session.Layer == m_Layer &&
+            m_Session.Worlds != null && m_Session.Worlds.Current == PerfumeWorldManager.State.InWorld;
+
+        void Awake()
+        {
+            m_Grab = GetComponent<XRGrabInteractable>();
+            m_HomeParent = transform.parent;
+            m_HomePosition = transform.localPosition;
+            m_HomeRotation = transform.localRotation;
+        }
+
+        void OnEnable()
+        {
+            m_Grab.selectEntered.AddListener(OnGrabbed);
+            m_Grab.selectExited.AddListener(OnReleased);
+            m_Session = FindFirstObjectByType<PerfumeSession>();
+        }
+
+        void OnDisable()
+        {
+            m_Grab.selectEntered.RemoveListener(OnGrabbed);
+            m_Grab.selectExited.RemoveListener(OnReleased);
+            m_Return = null;
+        }
+
+        void Update()
+        {
+            var canTake = CanTake;
+            // The tone changed while it was in a hand: it fades with its tone, so the hand lets go and it goes home.
+            if (!canTake && IsHeld && m_Grab.interactionManager != null)
+                m_Grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)m_Grab);
+            if (m_Grab.enabled != canTake && !IsHeld)
+            {
+                m_Grab.enabled = canTake;
+                foreach (var c in m_Grab.colliders)
+                    c.enabled = canTake;
+            }
+        }
+
+        void OnGrabbed(SelectEnterEventArgs args)
+        {
+            if (m_Return != null)
+                StopCoroutine(m_Return);
+            m_Return = null;
+            m_Holder = TrackedHand.Of(args.interactorObject);
+            m_Holder?.SetHolding(true);
+        }
+
+        void OnReleased(SelectExitEventArgs args)
+        {
+            var hand = TrackedHand.Of(args.interactorObject);
+            hand?.SetHolding(false);
+            if (hand == m_Holder)
+                m_Holder = null;
+            // Unloading the world cancels the grab while it is already inactive: nothing to float home then.
+            if (!isActiveAndEnabled || IsHeld)
+                return;
+            m_Return = StartCoroutine(ReturnHome());
+        }
+
+        IEnumerator ReturnHome()
+        {
+            for (var wait = 0f; wait < m_ReturnDelay; wait += Time.deltaTime)
+                yield return null;
+
+            // Back under its spawn group (XRI takes a grabbed object out of its parent), then glide in its local space.
+            if (transform.parent != m_HomeParent)
+                transform.SetParent(m_HomeParent, true);
+            var fromPosition = transform.localPosition;
+            var fromRotation = transform.localRotation;
+            for (var t = 0f; t < 1f;)
+            {
+                t = Mathf.Min(1f, t + Time.deltaTime / Mathf.Max(0.05f, m_ReturnSeconds));
+                var e = Mathf.SmoothStep(0f, 1f, t);
+                var lift = Mathf.Sin(t * Mathf.PI) * m_ReturnLift;
+                transform.localPosition = Vector3.Lerp(fromPosition, m_HomePosition, e) + Vector3.up * lift;
+                transform.localRotation = Quaternion.Slerp(fromRotation, m_HomeRotation, e);
+                yield return null;
+            }
+
+            transform.localPosition = m_HomePosition;
+            transform.localRotation = m_HomeRotation;
+            m_Return = null;
+        }
+    }
+}

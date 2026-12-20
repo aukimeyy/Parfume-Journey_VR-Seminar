@@ -426,6 +426,22 @@ public static partial class PerfumeSetup
                 }
             }
 
+            // Ingredients to pick up (base notes step 2: the cedar): a closed hand, layers no socket takes, home in its tone's group.
+            var worldSockets = roots.SelectMany(r => r.GetComponentsInChildren<XRSocketInteractor>(true)).ToList();
+            foreach (var ingredient in roots.SelectMany(r => r.GetComponentsInChildren<BaseIngredient>(true)))
+            {
+                var grab = ingredient.GetComponent<XRGrabInteractable>();
+                var body = ingredient.GetComponent<Rigidbody>();
+                var tag = $"{name}: '{ingredient.name}'";
+                report(ingredient.GetComponent<ClosedHandGrip>() != null, $"{tag} is picked up by a closed hand (ClosedHandGrip), not a pinch");
+                report(grab != null && grab.interactionLayers.value == 1 << k_DefaultLayer && worldSockets.All(s => (s.interactionLayers.value & grab.interactionLayers.value) == 0),
+                    $"{tag} is on the Default interaction layer only, which the hands reach and no socket takes (sockets take the bottle layer)");
+                report(grab != null && grab.colliders.Count > 0 && grab.colliders.All(c => c != null && !c.isTrigger), $"{tag} has a solid collider to grab");
+                report(body != null && body.isKinematic && grab != null && grab.movementType != XRBaseInteractable.MovementType.VelocityTracking && !grab.throwOnDetach,
+                    $"{tag} is kinematic, follows the hand directly and is not thrown (it floats back)");
+                report(rig != null && ingredient.transform.parent == rig.SpawnGroup(ingredient.Layer), $"{tag} sits in the spawn group of its tone ({ingredient.Layer})");
+            }
+
             var ps = roots.SelectMany(r => r.GetComponentsInChildren<ParticleSystem>(true)).ToList();
             report(ps.Sum(p => p.main.maxParticles) <= 800, $"{name}: particles at most 800 ({ps.Sum(p => p.main.maxParticles)})");
             long tris = 0;

@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
+using Perfume;
 using UnityEngine;
-using UnityEngine.Rendering;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
 /// Base notes step 2: the cedar branch of the sunset still life becomes its own object, "Cedar", in Spawn Base. It is
 /// cut out of the sunset still-life mesh after the light is baked into it, so its vertices, colours and light stay
-/// exactly as they were; only the object around them is new. Built by "5a Build Mojave Ghost World".
+/// exactly as they were; only the object around them is new. A closed hand picks it up (<see cref="ClosedHandGrip"/>,
+/// as the bottle); let go, it floats back to its place (<see cref="BaseIngredient"/>). Built by "5a Build Mojave Ghost World".
 /// </summary>
 public static partial class PerfumeSetup
 {
@@ -96,10 +98,38 @@ public static partial class PerfumeSetup
     /// <summary>The cedar as its own object in Spawn Base, at its place on the tray, drawn with the sunset still-life material.</summary>
     static GameObject AddCedar(Transform baseGroup, Mesh mesh, Material material)
     {
-        var cedar = Part("Cedar", baseGroup, SaveMesh(mesh), material, Vector3.zero, isStatic: false);
+        // SaveMesh writes into the existing asset on a rerun and destroys the mesh passed in: use what it returns.
+        mesh = SaveMesh(mesh);
+        var cedar = Part("Cedar", baseGroup, mesh, material, Vector3.zero, isStatic: false);
         cedar.transform.localPosition = s_Cedar.Position;
         cedar.transform.localRotation = s_Cedar.Rotation;
         cedar.transform.localScale = Vector3.one * s_Cedar.Scale;
+
+        // A box around the branch, at least 3 cm in every direction: the branch is flat, and a fist needs something to close on.
+        var bounds = mesh.bounds;
+        var box = cedar.AddComponent<BoxCollider>();
+        box.center = bounds.center;
+        box.size = Vector3.Max(bounds.size, Vector3.one * 0.03f);
+        var body = cedar.AddComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
+
+        var grab = cedar.AddComponent<XRGrabInteractable>();
+        // Default only, which both hands reach; not the bottle's layer, which the sockets (table, rock) accept.
+        grab.interactionLayers = 1 << k_DefaultLayer;
+        grab.colliders.Clear();
+        grab.colliders.Add(box);
+        // As the test paper: kinematic and instantaneous, held where the fingers closed on it.
+        grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+        grab.throwOnDetach = false;
+        grab.useDynamicAttach = true;
+        grab.matchAttachPosition = true;
+        grab.matchAttachRotation = true;
+        grab.snapToColliderVolume = true;
+        cedar.AddComponent<ClosedHandGrip>();
+        var ingredient = cedar.AddComponent<BaseIngredient>();
+        Set(ingredient, "m_IngredientName", "Cedar");
+        Set(ingredient, "m_Layer", 2);
         return cedar;
     }
 }
