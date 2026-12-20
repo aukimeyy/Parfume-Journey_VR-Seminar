@@ -113,6 +113,8 @@ public static partial class PerfumeSetup
     /// the skies made by Tools/Blender/build_mojave_sky.py. The visitor looks north: the sun rises on their right, stands behind them at
     /// midday and sets on their left, so the mountains ahead catch the light. The baked shadows use these
     /// directions: after changing a sun, run "5a Build Mojave Ghost World".
+    /// No tone has floating motes in the air (rate 0, since 2026-12-20): the preset still gives the spray's puff and
+    /// the smell moment's rise of motes their colour, size, life and drift.
     /// </summary>
     static WorldLayer[] MojaveTones() => new[]
     {
@@ -125,7 +127,7 @@ public static partial class PerfumeSetup
             // Round 1 review: dawn and sunset looked alike. Dawn = peach-gold sun, clearly blue shadows.
             sunColor = C(1f, 0.74f, 0.55f), sunIntensity = 1.7f, sunPitch = 6f, sunYaw = 122f,
             ambientColor = C(0.47f, 0.56f, 0.82f), fogColor = Hex("#C3BEC9"), fogStart = 200f, fogEnd = 2600f,
-            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.86f, 0.76f, 0.22f), speed = 0.05f, size = 0.056f, rate = 5.5f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.86f, 0.76f, 0.22f), speed = 0.05f, size = 0.056f, rate = 0f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
             ambientClip = Clip("Mojave_Dawn"), ambientVolume = 0.42f, sparkleClip = Clip("Mojave_Birds"), sparkleVolume = 0.22f,
         },
         new WorldLayer
@@ -136,7 +138,7 @@ public static partial class PerfumeSetup
             // Round 1 review: midday washed out. A stronger sun against a dimmer sky light gives more contrast.
             sunColor = C(1f, 0.96f, 0.88f), sunIntensity = 1.45f, sunPitch = 47f, sunYaw = 242f,
             ambientColor = C(0.46f, 0.53f, 0.66f), fogColor = Hex("#BFD0E2"), fogStart = 400f, fogEnd = 5000f,
-            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.93f, 0.8f, 0.45f), speed = 0.04f, size = 0.006f, rate = 15f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.93f, 0.8f, 0.45f), speed = 0.04f, size = 0.006f, rate = 0f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
             ambientClip = Clip("Mojave_Midday"), ambientVolume = 0.4f, sparkleClip = Clip("Mojave_Bees"), sparkleVolume = 0.16f,
         },
         new WorldLayer
@@ -147,7 +149,7 @@ public static partial class PerfumeSetup
             // Reviews 1 and 2: sunset = amber light with blue-violet shadows; more red in the shade turned it magenta.
             sunColor = C(1f, 0.62f, 0.28f), sunIntensity = 2f, sunPitch = 8.5f, sunYaw = -70f,
             ambientColor = C(0.42f, 0.42f, 0.58f), fogColor = Hex("#D89A78"), fogStart = 200f, fogEnd = 2800f,
-            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.66f, 0.34f, 0.6f), speed = 0.1f, size = 0.0065f, rate = 11f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.66f, 0.34f, 0.6f), speed = 0.1f, size = 0.0065f, rate = 0f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
             ambientClip = Clip("Mojave_Dusk"), ambientVolume = 0.48f, sparkleClip = Clip("Mojave_Crickets"), sparkleVolume = 0.2f,
         },
     };
