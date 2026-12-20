@@ -9,7 +9,9 @@ namespace Perfume
     /// The magnetic cap: while the bottle is held, the other hand can pinch it off (it lifts straight
     /// off, no thread). Brought within 2 cm of its seat it snaps back on. Let go anywhere else, it becomes a
     /// normal physical object where the hand left it: it falls onto the table, rock or ground and stays there,
-    /// and a pinch picks it up again from there, bottle held or not.
+    /// and a pinch picks it up again from there, bottle held or not. The one exception is a lost cap: one that fell
+    /// off (below the surface the bottle stands on) or ended up far from the bottle floats back onto it, so it cannot
+    /// get lost in a world.
     /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
     public class PerfumeCap : MonoBehaviour
@@ -17,7 +19,14 @@ namespace Perfume
         [SerializeField] PerfumeBottle m_Bottle;
         [SerializeField, Tooltip("Where the cap sits on the bottle (child of the bottle).")] Transform m_Seat;
         [SerializeField] float m_SnapDistance = 0.02f;
-        [SerializeField] float m_ReturnDelay = 1.5f;
+
+        [Header("Safety return (a loose cap that is lost)")]
+        [SerializeField, Tooltip("A loose cap floats back to the bottle when it lies more than this (m) below the surface the bottle stands on at its place (the table, or the rock while the world shows): it fell off.")]
+        float m_FallBelow = 0.4f;
+        [SerializeField, Tooltip("A loose cap also floats back when it is farther than this (m) from the bottle's seat, for example when the bottle is carried away or the floor under the cap unloads with its scene.")]
+        float m_MaxDistance = 1.5f;
+        [SerializeField, Tooltip("Seconds a lost cap waits before it floats back.")] float m_ReturnDelay = 1.5f;
+        [SerializeField, Tooltip("Seconds the float back takes.")] float m_ReturnSeconds = 0.6f;
         [SerializeField] AudioSource m_Audio;
         [SerializeField] AudioClip m_Click;
 
@@ -70,7 +79,18 @@ namespace Perfume
             var canTake = !IsOn || (m_Bottle != null && m_Bottle.IsHeld);
             if (m_Grab.enabled != canTake && !m_Grab.isSelected)
                 m_Grab.enabled = canTake;
+
+            if (m_Return == null && IsLost)
+                m_Return = StartCoroutine(ReturnLater());
         }
+
+        float SurfaceHeight => m_Bottle != null ? m_Bottle.PlaceSurfaceHeight : float.NaN;
+
+        /// <summary>The cap is loose and fell off or is far from the bottle, so it will float back.</summary>
+        public bool IsLost => IsLoose && m_Seat != null && CapRules.IsLost(transform.position, m_Seat.position, SurfaceHeight, m_FallBelow, m_MaxDistance);
+
+        /// <summary>The safety return is under way (waiting or floating).</summary>
+        public bool IsReturning => m_Return != null;
 
         void OnGrabbed(SelectEnterEventArgs args)
         {
@@ -106,6 +126,8 @@ namespace Perfume
                 return;
             m_Body.isKinematic = false;
             m_Body.useGravity = true;
+            // Smooth while it moves on its own; never while seated, where it must ride exactly on the bottle.
+            m_Body.interpolation = RigidbodyInterpolation.Interpolate;
             m_Body.linearVelocity = Vector3.zero;
             m_Body.angularVelocity = Vector3.zero;
             m_Body.WakeUp();
@@ -131,6 +153,8 @@ namespace Perfume
 
                 m_Body.isKinematic = true;
                 m_Body.useGravity = false;
+                // An interpolated kinematic body lags behind a moving parent, so a seated cap has none.
+                m_Body.interpolation = RigidbodyInterpolation.None;
             }
 
             IsOn = true;
@@ -149,11 +173,22 @@ namespace Perfume
         IEnumerator ReturnLater()
         {
             yield return new WaitForSeconds(m_ReturnDelay);
+            if (!IsLost)
+            {
+                m_Return = null;
+                yield break;
+            }
+
+            // Kinematic for the float, so physics does not pull it down on the way.
+            m_Body.linearVelocity = Vector3.zero;
+            m_Body.angularVelocity = Vector3.zero;
+            m_Body.isKinematic = true;
+            m_Body.useGravity = false;
             var from = transform.position;
             var fromRot = transform.rotation;
             for (var t = 0f; t < 1f;)
             {
-                t = Mathf.Min(1f, t + Time.deltaTime / 0.6f);
+                t = Mathf.Min(1f, t + Time.deltaTime / Mathf.Max(0.01f, m_ReturnSeconds));
                 var e = Mathf.SmoothStep(0f, 1f, t);
                 transform.SetPositionAndRotation(Vector3.Lerp(from, m_Seat.position, e), Quaternion.Slerp(fromRot, m_Seat.rotation, e));
                 yield return null;

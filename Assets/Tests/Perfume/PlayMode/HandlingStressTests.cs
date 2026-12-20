@@ -156,7 +156,8 @@ namespace Perfume.Tests
             cap.transform.position += new Vector3(0.6f, 0.3f, -0.4f);
             yield return Let(m_HandB, capGrab);
             yield return WaitFor(() => m_Bottle.IsHome, 4f, "the bottle floats home without its cap");
-            yield return WaitFor(() => cap.IsOn, 4f, "the cap floats back onto it");
+            Assert.IsTrue(cap.IsLoose, "let go in the air, the cap falls");
+            yield return WaitFor(() => cap.IsOn, 4f, "it falls off the table, so it floats back onto the bottle (safety return)");
             Assert.Less(Vector3.Distance(cap.transform.position, cap.Seat.position), 0.005f, "seated");
         }
 
@@ -173,7 +174,8 @@ namespace Perfume.Tests
             yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld && !ShowroomLoaded(), 10f, "in the world, showroom gone");
             Assert.IsTrue(cap != null && !cap.IsOn, "the cap is still there, in the other hand");
             yield return Let(m_HandB, capGrab);
-            yield return WaitFor(() => cap.IsOn, 4f, "let go, it floats back onto the bottle");
+            Assert.IsTrue(cap.IsLoose, "let go, it falls in the world");
+            yield return WaitFor(() => cap.IsOn, 5f, "on the ground below the rock it counts as lost and floats back onto the bottle");
         }
     }
 }

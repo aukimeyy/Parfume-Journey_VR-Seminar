@@ -69,6 +69,22 @@ namespace Perfume
         public XRSocketInteractor HomeSocket => m_HomeSocket;
         public bool SprayRequiresCapOff { get => m_SprayRequiresCapOff; set => m_SprayRequiresCapOff = value; }
         public PerfumeCap Cap => m_Cap;
+
+        /// <summary>
+        /// Height of the surface the bottle stands on at its place: the rock while its world shows, else its riser on
+        /// the table (the socket's attach point less the bottle's own attach height). NaN without a place.
+        /// </summary>
+        public float PlaceSurfaceHeight
+        {
+            get
+            {
+                var socket = m_AwaySocket != null ? m_AwaySocket : m_HomeSocket;
+                if (socket == null)
+                    return float.NaN;
+                var at = socket.attachTransform != null ? socket.attachTransform : socket.transform;
+                return at.position.y - AttachOffset.y * transform.lossyScale.y;
+            }
+        }
         /// <summary>The grab point relative to the bottle; a socket's attach point sits this far above its base.</summary>
         public Vector3 AttachOffset => m_Grab.attachTransform != null ? m_Grab.attachTransform.localPosition : Vector3.zero;
 
