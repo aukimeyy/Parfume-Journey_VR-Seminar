@@ -116,7 +116,7 @@ public static partial class PerfumeSetup
             fogTint = C(0.94f, 0.98f, 1.05f), fogDistance = 1.2f, blendSeconds = 2f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(0.92f, 0.96f, 1f, 0.45f), speed = 0.02f, size = 0.006f, rate = 3f, lifetime = 8f, direction = new Vector3(0.2f, 1f, 0.1f), spread = 0.015f, emitHeight = 0.12f },
             sound = Clip("Cedar_Tone"), soundVolume = 0.35f,
-            glowColor = C(0.16f, 0.18f, 0.18f), glowPeriod = 2f,
+            glowColor = C(0.07f, 0.08f, 0.08f), glowPeriod = 2f,
         },
     };
 

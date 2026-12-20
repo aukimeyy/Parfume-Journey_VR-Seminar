@@ -27,7 +27,13 @@ namespace Perfume
         [SerializeField, Tooltip("Plays the ingredient's response sound, once, at its first pick-up (base notes step 3).")]
         AudioSource m_Audio;
 
+        static readonly int s_EmissionColor = Shader.PropertyToID("_EmissionColor");
+
         XRGrabInteractable m_Grab;
+        Renderer m_Renderer;
+        Material m_GlowMaterial;
+        float m_GlowStart;
+        bool m_Glowing;
         Transform m_HomeParent;
         Vector3 m_HomePosition;
         Quaternion m_HomeRotation;
@@ -36,6 +42,12 @@ namespace Perfume
         Coroutine m_Return;
 
         public string IngredientName => m_IngredientName;
+        /// <summary>The hint glow is on: its tone shows and it has not been picked up in this visit (base notes step 3).</summary>
+        public bool IsGlowing => m_Glowing;
+
+        /// <summary>The emission colour the hint glow gives the ingredient right now (black when off).</summary>
+        public Color GlowNow => m_GlowMaterial != null ? m_GlowMaterial.GetColor(s_EmissionColor) : Color.black;
+
         /// <summary>The sound last played by <see cref="PlayOnce"/>, for tests; null before.</summary>
         public AudioClip LastSound { get; private set; }
 
@@ -67,6 +79,7 @@ namespace Perfume
         void Awake()
         {
             m_Grab = GetComponent<XRGrabInteractable>();
+            m_Renderer = GetComponent<Renderer>();
             m_HomeParent = transform.parent;
             m_HomePosition = transform.localPosition;
             m_HomeRotation = transform.localRotation;
@@ -86,8 +99,42 @@ namespace Perfume
             m_Return = null;
         }
 
+        void OnDestroy()
+        {
+            if (m_GlowMaterial != null)
+                Destroy(m_GlowMaterial);
+        }
+
+        /// <summary>
+        /// The hint: a slow pulse of the profile's glow colour on the ingredient's own material while its tone shows and
+        /// before its first pick-up in this visit. Off (black) otherwise; after the first pick-up it never returns.
+        /// </summary>
+        void UpdateGlow()
+        {
+            var profile = m_Session != null && m_Session.Worlds != null ? m_Session.Worlds.ActiveProfile : null;
+            var response = profile != null ? profile.Response(m_IngredientName) : null;
+            var inWorld = m_Session != null && m_Session.Entered && m_Session.Worlds.Current == PerfumeWorldManager.State.InWorld;
+            var on = response != null && m_Renderer != null &&
+                     IngredientResponses.GlowOn(inWorld, m_Session.Layer, m_Layer, m_Session.HasPicked(m_IngredientName));
+            if (on && !m_Glowing)
+                m_GlowStart = Time.time;
+            if (!on && !m_Glowing)
+                return;
+            m_Glowing = on;
+            // An instance of its own material, so nothing else that shares it ever glows.
+            // (Again if something else has since given the renderer another material.)
+            if (m_GlowMaterial == null || m_Renderer.sharedMaterial != m_GlowMaterial)
+            {
+                if (m_GlowMaterial != null)
+                    Destroy(m_GlowMaterial);
+                m_GlowMaterial = m_Renderer.material;
+            }
+            m_GlowMaterial.SetColor(s_EmissionColor, on ? response.glowColor * IngredientResponses.Pulse(Time.time - m_GlowStart, response.glowPeriod) : Color.black);
+        }
+
         void Update()
         {
+            UpdateGlow();
             var canTake = CanTake;
             // The tone changed while it was in a hand: it fades with its tone, so the hand lets go and it goes home.
             if (!canTake && IsHeld && m_Grab.interactionManager != null)

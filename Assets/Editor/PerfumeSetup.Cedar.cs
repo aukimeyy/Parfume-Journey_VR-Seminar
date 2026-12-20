@@ -95,7 +95,7 @@ public static partial class PerfumeSetup
         return piece;
     }
 
-    /// <summary>The cedar as its own object in Spawn Base, at its place on the tray, drawn with the sunset still-life material.</summary>
+    /// <summary>The cedar as its own object in Spawn Base, at its place on the tray, drawn with its own copy of the sunset still-life material.</summary>
     static GameObject AddCedar(Transform baseGroup, Mesh mesh, Material material)
     {
         // SaveMesh writes into the existing asset on a rerun and destroys the mesh passed in: use what it returns.

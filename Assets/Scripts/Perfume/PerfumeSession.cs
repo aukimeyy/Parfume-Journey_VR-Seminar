@@ -57,6 +57,9 @@ namespace Perfume
         /// <summary>Base ingredients picked up at least once in this visit; picking one up again adds nothing. Not saved.</summary>
         public IReadOnlyCollection<string> PickedIngredients => m_PickedIngredients;
 
+        /// <summary>True once <paramref name="ingredient"/> has been picked up in this visit.</summary>
+        public bool HasPicked(string ingredient) => m_PickedIngredients.Contains(ingredient);
+
         /// <summary>A hand picked up <paramref name="ingredient"/>. Returns true the first time in this visit.</summary>
         public bool OnIngredientPicked(string ingredient)
         {

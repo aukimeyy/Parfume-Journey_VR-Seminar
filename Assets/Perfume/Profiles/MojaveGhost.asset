@@ -253,6 +253,6 @@ MonoBehaviour:
       spin: 0
     sound: {fileID: 8300000, guid: 1d9097b3f7f9342c78307c9356172262, type: 3}
     soundVolume: 0.35
-    glowColor: {r: 0.16, g: 0.18, b: 0.18, a: 1}
+    glowColor: {r: 0.07, g: 0.08, b: 0.08, a: 1}
     glowPeriod: 2
   showBox: 0

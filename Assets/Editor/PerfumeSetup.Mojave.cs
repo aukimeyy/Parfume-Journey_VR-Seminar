@@ -984,7 +984,14 @@ public static partial class PerfumeSetup
                 cedar = SplitOff(still[tone], s_Cedar, "Mojave_Cedar", out still[tone]);
             Part("Still Life", groups[tone], SaveMesh(still[tone]), material, Vector3.zero, isStatic: false);
             if (cedar != null)
-                AddCedar(groups[tone], cedar, material);
+            {
+                // Its own material: the sunset one lets emission through only where the musk's mask is, and the cedar's
+                // hint glow (base notes step 3) needs its own. Same shader, textures and tone group, no emission of its own.
+                var cedarMaterial = DesertMaterial("M_Mojave_Cedar", GroupOnlyTop + tone, stillAlbedo, normals: stillNormal);
+                cedarMaterial.SetFloat("_Cull", 0f);
+                EditorUtility.SetDirty(cedarMaterial);
+                AddCedar(groups[tone], cedar, cedarMaterial);
+            }
         }
 
     }

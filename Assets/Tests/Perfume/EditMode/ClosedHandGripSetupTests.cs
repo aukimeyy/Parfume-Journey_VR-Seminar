@@ -82,14 +82,25 @@ namespace Perfume.Tests
 
         /// <summary>It looks and sits as it did inside the sunset still life: its layout place, the still life's own material.</summary>
         [Test]
-        public void Cedar_SitsWhereTheLayoutPutsIt_WithTheSunsetStillLifeMaterial()
+        public void Cedar_SitsWhereTheLayoutPutsIt_WithItsOwnCopyOfTheSunsetStillLifeMaterial()
         {
             var scene = EditorSceneManager.OpenScene(k_Mojave, OpenSceneMode.Single);
             var all = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).ToArray();
             var cedar = all.Single(t => t.name == "Cedar");
             var still = cedar.parent.Cast<Transform>().Single(t => t.name == "Still Life");
-            Assert.AreSame(still.GetComponent<MeshRenderer>().sharedMaterial, cedar.GetComponent<MeshRenderer>().sharedMaterial, "same material, so the same tone visibility");
-            Assert.AreEqual("M_Mojave_StillLife_2", cedar.GetComponent<MeshRenderer>().sharedMaterial.name);
+            // Its own copy since base notes step 3 (its hint glow), drawn the same: shader, textures, tone group, culling.
+            var shared = still.GetComponent<MeshRenderer>().sharedMaterial;
+            var own = cedar.GetComponent<MeshRenderer>().sharedMaterial;
+            Assert.AreEqual("M_Mojave_StillLife_2", shared.name);
+            Assert.AreEqual("M_Mojave_Cedar", own.name);
+            Assert.AreNotSame(shared, own);
+            Assert.AreSame(shared.shader, own.shader);
+            foreach (var texture in new[] { "_BaseMap", "_BumpMap" })
+                Assert.AreSame(shared.GetTexture(texture), own.GetTexture(texture), texture);
+            foreach (var number in new[] { "_Group", "_Cull", "_UseNormalMap" })
+                Assert.AreEqual(shared.GetFloat(number), own.GetFloat(number), number);
+            Assert.AreEqual(Color.black, (Color)own.GetColor("_EmissionColor"), "no glow of its own: the hint glow is set while the visit runs");
+            Assert.IsFalse(own.IsKeywordEnabled("_EMISSIONMASK"), "no musk mask: the glow lights the whole branch");
 
             var layout = System.IO.File.ReadAllText("Assets/Perfume/Models/MojaveStillLife/stilllife_layout.json");
             var place = JsonUtility.FromJson<Layout>(layout).tones.sunset.Single(i => i.model == "StillLife_CedarBranch.fbx");
