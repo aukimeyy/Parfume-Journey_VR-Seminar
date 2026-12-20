@@ -10,6 +10,19 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Base notes step 1, 2026-12-20 (closed-hand grab, branch `mojave-Interactions`)
+
+In the open Editor on a Mac through the Unity Pipeline package (not batch mode), no headset. EditMode 70 of 70 passed;
+PlayMode 67 of 69 passed. The 2 failures (`QuickWinTests.Motes_StayOffTheLineFromTheEyesToTheBottle`,
+`SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`) failed before these commits too and with the new files taken out.
+New: `FistDetectorTests` (12, including the XRI simulator's six hand poses as measured), `ClosedHandGripSetupTests` (5: bottle
+prefabs, test paper in the template and Mojave worlds, both hands in Core), `ClosedHandGripTests` (10, PlayMode, stand-in hand
+with a `HandGripInput`: pinch and poke do not pick up the bottle, fist does, pinch-then-fist does, a slightly looser fist keeps
+it, an open hand lets go, other objects still take a pinch, a controller still grabs). Play-mode check with the XR
+Interaction Simulator in hand mode, the real Core and showroom: simulated joint curl → `HandGripInput` → Near-Far
+interactor → bottle held by the right hand; stills in `Docs/review/2026-12-20/`. Menu 6d run twice: the second run changes
+nothing. No APK built.
+
 ## Whole project, 2026-12-19 (Phase 4, waves 1 and 2)
 
 Batch mode on a Mac, no headset. EditMode 67 of 67 passed; PlayMode 60 passed, 0 failed, 11 skipped on purpose; the project scan passed. APK: 126.0 MB, **not installed on a Quest yet**. New test classes:

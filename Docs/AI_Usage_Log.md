@@ -194,6 +194,24 @@ The user asked the AI to take over Kripa's latest push, delete our own ID panel 
 
 Changed by hand (Ughurlu): ____
 
+### Session 14 (2026-12-20): base notes step 1, the closed-hand grab
+
+The user asked the AI to implement step 1 of `Docs/BaseNotes_CedarPilot_Design.md` on the branch `mojave-Interactions`,
+following `CLAUDE.md`: plan first, then, after the go, tests after each sub-step. Commits `8ee07dd`, `d4bc1ae`, `191d131`,
+`777d78b` plus the docs commit; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `FistDetector` (closed hand from finger curl), `HandGripInput` (a tracked hand's select input: fist for `ClosedHandGrip` objects, else the old pinch), `ClosedHandGrip` (marker and select filter) | XRI 3.3.2 and XR Hands 1.7.3 sources read in `Library/PackageCache`; EditMode and PlayMode tests | Ughurlu: to review |
+| Menu 6d and the call in the rig setup (`PerfumeSetup.HandGrip.cs`, `PerfumeSetup.Room.cs`), `ClosedHandGrip` in `BuildBottle`; bottle prefabs and Core rebuilt by these menus | Setup tests read the saved prefabs and scenes; second run of 6d left Core unchanged | Ughurlu: to review |
+| Fix after the Editor check: a poke counted as a fist, so the index finger must be bent too | Simulator poses measured in Play mode, kept as test cases | Ughurlu: to review |
+| Docs: status, checklist, this log; two Editor stills | Written from the tests and the Play-mode check | Ughurlu: to review |
+
+Not checked: real hands, a Quest, whether a natural grip reaches the curl values. Found and left: the hand affordance
+exception (see the status file), two PlayMode failures that are older than this session.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

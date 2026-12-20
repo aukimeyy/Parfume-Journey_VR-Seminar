@@ -1,5 +1,24 @@
 # Mojave Ghost tryout: status
 
+**Base notes step 1: closed-hand grab (2026-12-20, branch `mojave-Interactions`, not pushed).** From
+`Docs/BaseNotes_CedarPilot_Design.md`. With tracked hands the bottle is now picked up by closing the hand (a fist), not a
+pinch, and let go when the hand opens; the cap, the test paper and everything else still take a pinch; controllers are
+unchanged. How: `FistDetector` (finger curl: index bent, and two of middle, ring, little), `HandGripInput` (the hand's select
+input: fist when it points at a `ClosedHandGrip` object, else the old pinch reader), `ClosedHandGrip` (on the bottle prefabs;
+the cedar gets it in step 2). Builders: menu **6d Closed-Hand Grab** (also part of 6a), bottle prefabs from menu 4.
+Checked in the Editor with the XRI Interaction Simulator's hand poses in the real Core: Pinch, Poke, Grab and Open do not take the
+bottle, Fist does, opening lets go (`Docs/review/2026-12-20/closed_hand_grab_*.png`). The check found that a poke counted as a
+fist, which would have grabbed the bottle while spraying; fixed by also requiring the index finger. Tests: EditMode 70 of 70;
+PlayMode 67 of 69: the 2 failures also fail without these commits (see "Open" below). **Not tried with real hands or on a Quest.**
+Open: (1) curl values are first guesses (close 0.6, index 0.5); the simulator's loose "Grab" (all fingers 0.4) does not count,
+so a gentle wrap around the glass may not pick the bottle up: tune on the Quest (Inspector of `HandGripInput` on each hand's
+Near-Far Interactor). (2) Found, not fixed: the hand affordances of the sample rig colour material index 1, but the hands have
+one material (`M_Hand`), so every hover or grab with hands logs `IndexOutOfRangeException` each frame (XRI
+`MaterialHelperBase.cs:99`); this is older than this step. (3) Two PlayMode tests fail in the Editor today, with or without this
+step: `QuickWinTests.Motes_StayOffTheLineFromTheEyesToTheBottle` (World Particles A and B are switched off in the
+saved world scene, a local change from 16:31 that is not committed) and `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`
+(cause not found). Next: step 2, split the cedar out of the still life and give it `ClosedHandGrip`.
+
 **Kripa's panels merged (2026-12-20).** Branch `questionnaire-panels` is merged into `ughurlu/mojave-steps`. Kripa's ID panel
 replaces ours (no world code and no consent tick any more: consent is in the Qualtrics pre-survey), and Kripa's post-survey replaces
 the end panel. Adapted: both live in Core, the survey opens in the boutique after Back or
@@ -86,11 +105,13 @@ Install `Builds/PerfumeTryout.apk` (built 2026-12-20, 94.9 MB; older ones were b
 the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame rate) before starting.
 
 1. **Start panel.** Type `T01` with your finger, press OK, then **YES, START**.
-2. **Grip, each hand.** Pick up Mojave Ghost with a pinch, then with the other hand. Do your fingers stay on the glass
-   (not sunk into it)? Does the bottle follow your hand without lagging behind? Does your hand fade while holding and come
+2. **Grip, each hand.** (Needs an APK built after 2026-12-20 with the closed-hand grab.) First try to pick up Mojave Ghost
+   with a pinch: it should **not** come up. Then close your hand around it like a fist: it should come up; open the hand
+   and it should drop. Try a loose, natural wrap around the glass too and note whether it picks up. Then the same with the
+   other hand. Do your fingers stay on the glass (not sunk into it)? Does the bottle follow your hand without lagging behind? Does your hand fade while holding and come
    back when you let go? Press ENTER.
 3. **Press to spray, 10 times.** Hold the bottle in one hand and press the cap's top straight down with the index finger of
-   the other hand, 10 times. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
+   the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
 4. **Test paper.** Pick up the bottle, hold it about 10 cm from the white strip on the stone to the right of the rock, and
@@ -147,7 +168,7 @@ the world shots is held by a stand-in hand to the right.
 
 | Code | Action | Controller | Hands |
 |---|---|---|---|
-| I1 | Pick up the bottle (the Enter card appears) | Grip | Pinch or fist |
+| I1 | Pick up the bottle (the Enter card appears) | Grip | Close the hand (fist); a pinch or a poke does not pick it up (base notes step 1) |
 | I2 | Spray | Trigger while holding (development only) | Press the bottle's top down with a fingertip of the other hand, held or on the rock |
 | I3 | Take the cap off | Grip with the other hand, while the bottle is held | Pinch with the other hand |
 | I4 | Move, turn | Thumbstick teleport, 45° snap turn | Point and pinch |
