@@ -1,0 +1,206 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+namespace Perfume.Tests
+{
+    /// <summary>
+    /// The detachable cap in the showroom with real physics: let go over the table it lands on the table top and
+    /// stays there (no snap-back, no falling through); a pinch picks it up again from the table without holding the
+    /// bottle; moving the bottle leaves it where it lies; with the cap off, a fingertip of the other hand still sprays;
+    /// let go beside the table it falls to the floor and floats back onto the bottle.
+    /// </summary>
+    public class CapPhysicsTests : PerfumeRoomFixture
+    {
+        PerfumeCap m_Cap;
+        XRGrabInteractable m_CapGrab;
+
+        [UnitySetUp]
+        public IEnumerator FindCap()
+        {
+            m_Cap = m_Bottle.Cap;
+            m_CapGrab = m_Cap.GetComponent<XRGrabInteractable>();
+            yield return null;
+        }
+
+        /// <summary>Holds the bottle in hand A, takes the cap off with hand B and moves it to <paramref name="at"/>.</summary>
+        IEnumerator CapOffTo(Vector3 at)
+        {
+            yield return Hold();
+            yield return Wait(0.2f);
+            m_HandB.transform.position = m_Cap.Seat.position + Vector3.up * 0.01f;
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, m_CapGrab);
+            yield return null;
+            Assert.IsFalse(m_Cap.IsOn, "the cap came off");
+            // The hand carries the cap there; XRI eases a grabbed object onto the hand over about 0.15 s.
+            m_HandB.transform.position = at;
+            yield return WaitFor(() => Vector3.Distance(m_Cap.transform.position, at) < 0.01f, 1f, "the cap follows hand B");
+        }
+
+        /// <summary>
+        /// A point on the table top, clear of bottles, risers and coasters (the first thing below it is the top), 0.2–0.6 m
+        /// from where the bottle is held (hand A), so well inside the cap's 1.5 m safety distance.
+        /// </summary>
+        static Vector3 FreeSpotOnTheTable(Vector3 awayFrom)
+        {
+            var top = TableTop();
+            Assert.IsNotNull(top, "no table top in the showroom");
+            var topCollider = top.GetComponent<Collider>();
+            var b = top.bounds;
+            for (var x = 0.1f; x <= 0.9f; x += 0.1f)
+            for (var z = 0.1f; z <= 0.9f; z += 0.1f)
+            {
+                var p = new Vector3(Mathf.Lerp(b.min.x, b.max.x, x), b.max.y + 0.3f, Mathf.Lerp(b.min.z, b.max.z, z));
+                var flat = Vector3.Distance(new Vector3(p.x, 0f, p.z), new Vector3(awayFrom.x, 0f, awayFrom.z));
+                if (flat < 0.2f || flat > 0.6f)
+                    continue;
+                if (!Physics.SphereCast(p, 0.03f, Vector3.down, out var hit, 1f, ~0, QueryTriggerInteraction.Ignore) || hit.collider != topCollider)
+                    continue;
+                return p;
+            }
+
+            Assert.Fail("no free spot on the table top");
+            return Vector3.zero;
+        }
+
+        static float TableHeight() => TableTop().GetComponent<Collider>().bounds.max.y;
+
+        IEnumerator LetGoOverTheTable(Vector3 spot)
+        {
+            yield return CapOffTo(spot);
+            yield return Let(m_HandB, m_CapGrab);
+            Assert.IsTrue(m_Cap.IsLoose, "let go, the cap is a loose physical object");
+            var body = m_Cap.GetComponent<Rigidbody>();
+            yield return WaitFor(() => m_Cap.transform.position.y < spot.y - 0.1f && (body.IsSleeping() || body.linearVelocity.sqrMagnitude < 1e-4f), 3f, "the cap comes down and to rest");
+            yield return Wait(0.3f);
+        }
+
+        [UnityTest]
+        public IEnumerator Released_OverTheTable_LandsOnIt_AndStays()
+        {
+            var spot = FreeSpotOnTheTable(m_HandA.transform.position);
+            yield return LetGoOverTheTable(spot);
+
+            var capCollider = m_Cap.GetComponent<Collider>();
+            Assert.GreaterOrEqual(capCollider.bounds.min.y, TableHeight() - 0.005f, $"the cap passed into or through the table top (let go at {spot}, now at {m_Cap.transform.position})");
+            Assert.Less(capCollider.bounds.min.y, TableHeight() + 0.02f, "the cap did not come down onto the table");
+            Assert.Less(Vector2.Distance(new Vector2(spot.x, spot.z), new Vector2(m_Cap.transform.position.x, m_Cap.transform.position.z)), 0.08f, "it lands below where it was let go");
+
+            var landed = m_Cap.transform.position;
+            yield return Wait(2.5f);
+            Assert.IsFalse(m_Cap.IsOn, "no snap-back");
+            Assert.IsFalse(m_Cap.IsReturning, "on the table it is not lost");
+            Assert.Less(Vector3.Distance(landed, m_Cap.transform.position), 0.005f, "it stays where it landed");
+        }
+
+        [UnityTest]
+        public IEnumerator FromTheTable_APinchPicksItUpAgain_WithoutHoldingTheBottle_AndLetsGoAgain()
+        {
+            var spot = FreeSpotOnTheTable(m_HandA.transform.position);
+            yield return LetGoOverTheTable(spot);
+            yield return Let(m_HandA, Grab(m_Bottle));
+            yield return WaitFor(() => !m_Bottle.IsHeld, 1f, "the bottle is let go");
+
+            m_HandB.transform.position = m_Cap.transform.position;
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, m_CapGrab);
+            yield return null;
+            Assert.IsTrue(m_HandB.IsSelecting(m_CapGrab), "the cap on the table can be picked up with the bottle not held");
+
+            var to = m_HandB.transform.position + new Vector3(0f, 0.25f, -0.1f);
+            m_HandB.transform.position = to;
+            yield return Wait(0.2f);
+            Assert.Less(Vector3.Distance(m_Cap.transform.position, to), 0.05f, "the cap follows the hand");
+
+            yield return Let(m_HandB, m_CapGrab);
+            Assert.IsTrue(m_Cap.IsLoose, "let go again, it is loose again");
+            Assert.IsFalse(m_Cap.IsOn);
+        }
+
+        [UnityTest]
+        public IEnumerator CapOnTheTable_StaysPut_WhenTheBottleMoves()
+        {
+            var spot = FreeSpotOnTheTable(m_HandA.transform.position);
+            yield return LetGoOverTheTable(spot);
+            var lying = m_Cap.transform.position;
+
+            m_HandA.transform.position += new Vector3(-0.3f, 0.1f, -0.2f);
+            yield return Wait(0.8f);
+            Assert.IsTrue(m_Bottle.IsHeld);
+            Assert.Less(Vector3.Distance(lying, m_Cap.transform.position), 0.005f, "the cap moved with the bottle");
+            Assert.IsFalse(m_Cap.IsOn);
+        }
+
+        [UnityTest]
+        public IEnumerator CapOff_TheOtherHandsFingertip_StillSprays()
+        {
+            var sprays = 0;
+            void Count(string evt, PerfumeBottle bottle, int layer, float held)
+            {
+                if (evt == "spray")
+                    sprays++;
+            }
+
+            m_Session.Logged += Count;
+            try
+            {
+                var spot = FreeSpotOnTheTable(m_HandA.transform.position);
+                yield return LetGoOverTheTable(spot);
+                Assert.IsTrue(m_Bottle.IsHeld && !m_Cap.IsOn);
+                yield return Wait(0.6f);
+
+                var press = m_Bottle.GetComponentInChildren<PressToSpray>().transform;
+                yield return null;
+                var top = press.position + Vector3.up * 0.006f;
+                var tip = new GameObject("Test Fingertip (other hand)").AddComponent<XRPokeInteractor>();
+                try
+                {
+                    tip.transform.position = top + Vector3.up * 0.05f;
+                    yield return null;
+                    yield return null;
+                    var from = top + Vector3.up * 0.05f;
+                    var to = top - Vector3.up * 0.009f;
+                    var seconds = Vector3.Distance(from, to) / 0.15f;
+                    for (var t = 0f; t < seconds;)
+                    {
+                        t = Mathf.Min(seconds, t + Time.unscaledDeltaTime);
+                        tip.transform.position = Vector3.Lerp(from, to, t / seconds);
+                        yield return null;
+                    }
+
+                    yield return Wait(0.1f);
+                    Assert.AreEqual(1, sprays, "a press on the nozzle with the cap off sprays once");
+                }
+                finally
+                {
+                    Object.Destroy(tip.gameObject);
+                }
+            }
+            finally
+            {
+                m_Session.Logged -= Count;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator DroppedBesideTheTable_FallsToTheFloor_ThenFloatsBackOntoTheBottle()
+        {
+            var b = TableTop().bounds;
+            var beside = new Vector3(b.min.x - 0.25f, b.max.y + 0.1f, b.center.z);
+            Assert.IsFalse(Physics.Raycast(beside, Vector3.down, out var hit, 2f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > 0.3f, "the test spot is not beside the table");
+            yield return CapOffTo(beside);
+            yield return Let(m_HandB, m_CapGrab);
+            Assert.IsTrue(m_Cap.IsLoose);
+
+            yield return WaitFor(() => m_Cap.IsLost, 2f, "below the table's surface it counts as lost");
+            Assert.IsFalse(m_Cap.IsOn, "it waits before it floats back");
+            yield return WaitFor(() => m_Cap.IsOn, 4f, "it floats back onto the bottle");
+            Assert.Less(Vector3.Distance(m_Cap.transform.position, m_Cap.Seat.position), 0.002f, "seated");
+            Assert.IsFalse(m_Cap.IsLoose);
+            Assert.IsTrue(m_Cap.GetComponent<Rigidbody>().isKinematic, "kinematic again once on");
+        }
+    }
+}
