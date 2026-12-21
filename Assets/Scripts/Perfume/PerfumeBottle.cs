@@ -33,6 +33,8 @@ namespace Perfume
         [SerializeField] AudioClip m_Clink;
         [SerializeField] AudioClip m_Hiss;
         [SerializeField] ParticleSystem m_Mist;
+        [SerializeField, Tooltip("Where a puff counts as reaching the test strip: about 12 cm out from the nozzle, a little below it, apart from where the visible mist goes (up and away from the face).")]
+        Transform m_StripAim;
         [SerializeField, Range(1, 150)] int m_MistParticles = 110;
 
         [Header("Return when dropped")]
@@ -59,6 +61,9 @@ namespace Perfume
 
         public PerfumeProfile Profile => m_Profile;
         public bool IsHeld => m_Holds > 0;
+
+        /// <summary>The aim point for the test strip (null on an old bottle: then the mist's own direction is used).</summary>
+        public Transform StripAim => m_StripAim;
         public bool IsHome => IsIn(m_HomeSocket);
         /// <summary>Resting on the rock of its world.</summary>
         public bool IsAway => m_AwaySocket != null && IsIn(m_AwaySocket);

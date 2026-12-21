@@ -315,10 +315,15 @@ public static partial class PerfumeSetup
         Set(capComp, "m_Audio", capAudio);
         Set(capComp, "m_Click", Clip("Cap_Click"));
 
-        // Mist from the actuator's hole, towards the label side (the visitor).
+        // Mist from the actuator's hole, up and away from the visitor (2026-12-21): the label side faces the visitor, so the
+        // mist leaves on the other side, k_MistRise degrees above the horizontal, never at the face.
         var hole = Part("SprayHole");
         var front = new Vector3(label.bounds.center.x, 0f, label.bounds.center.z).normalized;
-        var mist = BuildMist(root.transform, hole.position + front * 0.004f, front);
+        var mist = BuildMist(root.transform, hole.position - front * 0.004f, MistDirection(front));
+        // Where a puff counts as reaching the strip: 12 cm out on the mist's side, 3 cm below the nozzle.
+        var stripAim = new GameObject("Strip Aim");
+        stripAim.transform.SetParent(root.transform, false);
+        stripAim.transform.position = hole.position + StripAimOffset(front);
 
         // Press to spray: a fingertip pushing the cap's top (or the nozzle with the cap off) 6 mm down.
         const float travel = 0.006f;
@@ -382,6 +387,7 @@ public static partial class PerfumeSetup
         Set(bottle, "m_Clink", Clip("Glass_Clink"));
         Set(bottle, "m_Hiss", Clip("Spray_Hiss"));
         Set(bottle, "m_Mist", mist);
+        Set(bottle, "m_StripAim", stripAim.transform);
         Set(capComp, "m_Bottle", bottle);
         Set(pressToSpray, "m_Bottle", bottle);
 
@@ -401,6 +407,19 @@ public static partial class PerfumeSetup
         box.size = bounds.size;
         return box;
     }
+
+    /// <summary>Degrees above the horizontal at which the mist leaves the nozzle.</summary>
+    const float k_MistRise = 35f;
+
+    /// <summary>The mist's direction: away from the label side (<paramref name="front"/>, towards the visitor), tilted up.</summary>
+    public static Vector3 MistDirection(Vector3 front)
+    {
+        var away = -new Vector3(front.x, 0f, front.z).normalized;
+        return (away * Mathf.Cos(k_MistRise * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(k_MistRise * Mathf.Deg2Rad)).normalized;
+    }
+
+    /// <summary>The strip's aim point from the nozzle: 12 cm out, away from the label side, and 3 cm down.</summary>
+    public static Vector3 StripAimOffset(Vector3 front) => -new Vector3(front.x, 0f, front.z).normalized * 0.12f + Vector3.down * 0.03f;
 
     /// <summary>A burst-only mist: at most 150 particles, at most 1.2 s each.</summary>
     static ParticleSystem BuildMist(Transform parent, Vector3 worldPosition, Vector3 direction)

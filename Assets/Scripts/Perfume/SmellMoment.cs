@@ -29,6 +29,28 @@ namespace Perfume
 
             return false;
         }
+
+        /// <summary>
+        /// Whether a puff reaches the strip, judged from the bottle's aim point for the strip (2026-12-21), apart from where
+        /// the visible mist goes (up and away from the face): some part of the strip lies within <paramref name="range"/> of
+        /// <paramref name="aim"/> and within <paramref name="halfAngle"/> of the line from the nozzle through the aim point.
+        /// </summary>
+        public static bool HitsAround(Vector3 nozzle, Vector3 aim, Vector3 a, Vector3 b, float range = Range, float halfAngle = HalfAngle)
+        {
+            var direction = aim - nozzle;
+            if (direction.sqrMagnitude < 1e-8f)
+                return false;
+            const int samples = 7;
+            for (var i = 0; i < samples; i++)
+            {
+                var point = Vector3.Lerp(a, b, i / (samples - 1f));
+                var toPoint = point - nozzle;
+                if (Vector3.Distance(point, aim) <= range && (toPoint.magnitude < 0.005f || Vector3.Angle(direction, toPoint) <= halfAngle))
+                    return true;
+            }
+
+            return false;
+        }
     }
 
     /// <summary>

@@ -86,7 +86,12 @@ namespace Perfume
 
         void OnSprayed(PerfumeBottle bottle, Transform nozzle)
         {
-            if (nozzle == null || !SprayHit.Hits(nozzle.position, nozzle.forward, EndA, EndB))
+            if (nozzle == null)
+                return;
+            // The strip is judged from the bottle's aim point; the visible mist goes up and away from the face.
+            var aim = bottle != null ? bottle.StripAim : null;
+            var hit = aim != null ? SprayHit.HitsAround(nozzle.position, aim.position, EndA, EndB) : SprayHit.Hits(nozzle.position, nozzle.forward, EndA, EndB);
+            if (!hit)
                 return;
             m_Moment.Spray();
             m_ShimmerAt = Time.time;
