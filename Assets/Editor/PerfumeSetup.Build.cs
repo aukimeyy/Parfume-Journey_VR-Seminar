@@ -441,10 +441,22 @@ public static partial class PerfumeSetup
                     $"{tag} is kinematic, follows the hand directly and is not thrown (it floats back)");
                 report(rig != null && ingredient.transform.parent == rig.SpawnGroup(ingredient.Layer), $"{tag} sits in the spawn group of its tone ({ingredient.Layer})");
                 // Its card (cedar card, 2026-12-21): one, in the same group, hidden until held, not something to touch.
-                var cards = roots.SelectMany(r => r.GetComponentsInChildren<IngredientCard>(true)).Where(c => c.Ingredient == ingredient).ToList();
+                var cards = roots.SelectMany(r => r.GetComponentsInChildren<IngredientCard>(true)).Where(c => c.Ingredient == ingredient && c.Kind == IngredientCard.CardKind.WhileHeld).ToList();
                 report(cards.Count == 1 && cards[0].transform.parent == ingredient.transform.parent && !cards[0].GetComponent<Canvas>().enabled
                        && cards[0].GetComponent<UnityEngine.EventSystems.BaseRaycaster>() == null && cards[0].GetComponentInChildren<Collider>(true) == null,
                     $"{tag} has one card in its group, hidden until held, with nothing to touch (no raycaster, no collider)");
+            }
+
+            // Follow-up cards (the naseberry's look-around card, 2026-12-21): hidden at start, nothing to touch, watching the
+            // objects of one ingredient, in that ingredient's group.
+            foreach (var card in roots.SelectMany(r => r.GetComponentsInChildren<IngredientCard>(true)).Where(c => c.Kind == IngredientCard.CardKind.FollowUp))
+            {
+                var watch = new SerializedObject(card).FindProperty("m_Watch");
+                var parts = Enumerable.Range(0, watch.arraySize).Select(i => watch.GetArrayElementAtIndex(i).objectReferenceValue as BaseIngredient).ToList();
+                report(card.Ingredient != null && parts.Count > 0 && parts.All(p => p != null && p.IngredientName == card.Ingredient.IngredientName)
+                       && card.transform.parent == card.Ingredient.transform.parent && !card.GetComponent<Canvas>().enabled
+                       && card.GetComponent<UnityEngine.EventSystems.BaseRaycaster>() == null && card.GetComponentInChildren<Collider>(true) == null,
+                    $"{name}: follow-up card '{card.name}' watches its ingredient's objects, sits in their group, hidden at start, nothing to touch");
             }
 
             var ps = roots.SelectMany(r => r.GetComponentsInChildren<ParticleSystem>(true)).ToList();

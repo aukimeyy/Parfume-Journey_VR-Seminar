@@ -265,6 +265,10 @@ MonoBehaviour:
     cardBody: Cedarwood adds dry, warm woody depth to Mojave Ghost, balancing its
       delicate floral notes and creating a lasting impression of the desert's quiet
       warmth.
+    followUpBody: 
+    followUpDelay: 2.5
+    followUpSeconds: 7
+    followUpLatest: 10
     glowColor: {r: 0.1, g: 0.065, b: 0.025, a: 1}
     glowPeriod: 2
   - name: Naseberry
@@ -298,6 +302,11 @@ MonoBehaviour:
     cardSubtitle: "Top Note \xB7 Fruity"
     cardBody: Naseberry brings a fresh, gently sweet fruity note to Mojave Ghost,
       adding brightness and a delicate sense of vitality to the fragrance's opening.
+    followUpBody: Look around. The whole desert has grown brighter and more cheerful,
+      just as naseberry lifts the fragrance with its fresh, sweet vitality.
+    followUpDelay: 2.5
+    followUpSeconds: 7
+    followUpLatest: 10
     glowColor: {r: 0.12, g: 0.085, b: 0.02, a: 1}
     glowPeriod: 2
   showBox: 0

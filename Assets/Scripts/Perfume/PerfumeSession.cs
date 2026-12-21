@@ -32,6 +32,8 @@ namespace Perfume
         readonly HashSet<string> m_PickedIngredients = new HashSet<string>();
         // The pieces of each ingredient picked up in this visit (the naseberry's two halves); reset with Core, like the above.
         readonly Dictionary<string, HashSet<string>> m_PickedParts = new Dictionary<string, HashSet<string>>();
+        // Follow-up cards (the naseberry's look-around card) already shown, or given up, in this visit.
+        readonly HashSet<string> m_FollowUpsDone = new HashSet<string>();
 
         /// <summary>Scene path of the world this visit leads to; set before the showroom loads.</summary>
         public string AssignedWorld { get; set; }
@@ -61,6 +63,12 @@ namespace Perfume
 
         /// <summary>True once <paramref name="ingredient"/> has been picked up in this visit.</summary>
         public bool HasPicked(string ingredient) => m_PickedIngredients.Contains(ingredient);
+
+        /// <summary>True once the follow-up card of <paramref name="ingredient"/> has had its one showing in this visit.</summary>
+        public bool FollowUpDone(string ingredient) => m_FollowUpsDone.Contains(ingredient);
+
+        /// <summary>The follow-up card of <paramref name="ingredient"/> has been shown (or given up): never again in this visit.</summary>
+        public void MarkFollowUpDone(string ingredient) => m_FollowUpsDone.Add(ingredient);
 
         /// <summary>True once the piece <paramref name="part"/> of <paramref name="ingredient"/> has been picked up in this visit.</summary>
         public bool HasPickedPart(string ingredient, string part) =>

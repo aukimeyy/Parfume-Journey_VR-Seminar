@@ -158,6 +158,13 @@ namespace Perfume
         [Tooltip("The card's second line, e.g. Base Note · Woody.")] public string cardSubtitle = "";
         [Tooltip("What the ingredient brings to this perfume, a sentence or two.")] [TextArea(2, 5)] public string cardBody = "";
 
+        [Header("Follow-up card (once per visit, a while after the response starts; body only)")]
+        [Tooltip("Text of a card that appears once a while after the response starts (the naseberry: look around). Empty: none.")]
+        [TextArea(2, 5)] public string followUpBody = "";
+        [Tooltip("Seconds after the response starts before it may appear.")] public float followUpDelay = 2.5f;
+        [Tooltip("Seconds it stays before it hides itself.")] public float followUpSeconds = 7f;
+        [Tooltip("Seconds after the response starts by which it appears even if a hand still holds the ingredient.")] public float followUpLatest = 10f;
+
         /// <summary>True when there is a card to show.</summary>
         public bool HasCard => !string.IsNullOrWhiteSpace(cardTitle) || !string.IsNullOrWhiteSpace(cardBody);
 

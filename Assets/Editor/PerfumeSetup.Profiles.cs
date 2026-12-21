@@ -152,6 +152,9 @@ public static partial class PerfumeSetup
             cardSubtitle = "Top Note · Fruity",
             cardBody = "Naseberry brings a fresh, gently sweet fruity note to Mojave Ghost, adding brightness and a delicate sense of vitality to the fragrance's opening.",
             glowColor = C(0.12f, 0.085f, 0.02f), glowPeriod = 2f,
+            // Once per visit, 2.5 s after the response starts (later while a half is still held, at the latest 10 s), 7 s long.
+            followUpBody = "Look around. The whole desert has grown brighter and more cheerful, just as naseberry lifts the fragrance with its fresh, sweet vitality.",
+            followUpDelay = 2.5f, followUpSeconds = 7f, followUpLatest = 10f,
         },
     };
 

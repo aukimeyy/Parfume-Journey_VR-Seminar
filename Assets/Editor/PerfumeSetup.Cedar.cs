@@ -136,6 +136,37 @@ public static partial class PerfumeSetup
         return card;
     }
 
+    /// <summary>
+    /// The naseberry's look-around card (2026-12-21): the same card component as a follow-up, body only, fixed in front of
+    /// the standing spot, above the tray and the bottle (they lie lower, about 0.9 m ahead), a little left, facing the eyes
+    /// of a visitor standing there (1.6 m). Larger than the held cards: it is read from about 1 m.
+    /// </summary>
+    static IngredientCard AddFollowUpCard(string name, Transform group, BaseIngredient[] parts)
+    {
+        var at = new Vector3(-0.05f, 1.47f, 0.95f);
+        var facing = Quaternion.LookRotation(at - new Vector3(0f, 1.6f, 0f), Vector3.up);
+        var canvas = WorldCanvas(name, group, new Vector2(300f, 80f), at, facing, false);
+        Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
+        var fade = canvas.gameObject.AddComponent<CanvasGroup>();
+        fade.alpha = 0f;
+        fade.interactable = false;
+        fade.blocksRaycasts = false;
+        canvas.GetComponent<Canvas>().enabled = false;
+        Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.62f));
+        var body = Text(canvas, "Body", "", 11f, FontStyles.Normal, new Vector2(0.06f, 0.12f), new Vector2(0.94f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TextAlignmentOptions.Left);
+        body.lineSpacing = 4f;
+        body.enableAutoSizing = true;
+        body.fontSizeMin = 9f;
+        body.fontSizeMax = 11f;
+        var card = canvas.gameObject.AddComponent<IngredientCard>();
+        Set(card, "m_Kind", (int)IngredientCard.CardKind.FollowUp);
+        Set(card, "m_Ingredient", parts[0]);
+        Set(card, "m_Watch", parts);
+        Set(card, "m_Body", body);
+        Set(card, "m_FadeSeconds", 0.5f);
+        return card;
+    }
+
     static GameObject AddCedar(Transform baseGroup, Mesh mesh, Material material) =>
         AddIngredient("Cedar", "Cedar", 2, s_Cedar, baseGroup, mesh, material);
 
