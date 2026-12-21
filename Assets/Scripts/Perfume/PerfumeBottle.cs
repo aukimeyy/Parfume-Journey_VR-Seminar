@@ -161,6 +161,9 @@ namespace Perfume
 
         static readonly System.Collections.Generic.List<PerfumeBottle> s_Enabled = new System.Collections.Generic.List<PerfumeBottle>();
 
+        /// <summary>What holds the bottle in a hand now (null when resting or in a socket).</summary>
+        public IXRSelectInteractor HeldBy => IsHeld && m_Grab.isSelected ? m_Grab.firstInteractorSelecting : null;
+
         /// <summary>True if <paramref name="hand"/> holds this bottle.</summary>
         public bool IsHeldBy(TrackedHand hand) => hand != null && m_HoldingHands.Contains(hand);
 

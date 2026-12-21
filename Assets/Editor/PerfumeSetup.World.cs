@@ -95,6 +95,13 @@ public static partial class PerfumeSetup
                 added.Add("test paper stone");
             }
 
+            // 2026-12-21: the spray hint, the same in every world.
+            if (rig.transform.Find("Spray Card") == null)
+            {
+                AddSprayCard(rig.transform);
+                added.Add("spray card");
+            }
+
             // Base notes step 3: every world can answer an ingredient's first pick-up with motes (its profile says which).
             if (rig.transform.Find("Ingredient Motes") == null)
             {
@@ -105,7 +112,7 @@ public static partial class PerfumeSetup
 
             if (added.Count == 0)
             {
-                Note($"Shared parts {name}", "already set", "test paper, ingredient motes");
+                Note($"Shared parts {name}", "already set", "test paper, ingredient motes, spray card");
                 continue;
             }
 
@@ -125,6 +132,30 @@ public static partial class PerfumeSetup
         var main = motes.main;
         main.maxParticles = 30;
         return motes;
+    }
+
+    /// <summary>The spray hint's words (2026-12-21), the same in every world.</summary>
+    public const string SprayHintText = "Press the top with your thumb to spray on the strip.";
+
+    /// <summary>
+    /// The spray hint (<see cref="SprayHintCard"/>) on a world rig: 16 x 5 cm, the ingredient card's dark board and Jost
+    /// (7 mm), shown beside the bottle while the bottle and the strip are in different hands. Not interactive.
+    /// </summary>
+    static SprayHintCard AddSprayCard(Transform rig)
+    {
+        var canvas = WorldCanvas("Spray Card", rig, new Vector2(160f, 50f), rig.position + new Vector3(0f, 1.2f, 0.5f), Quaternion.identity, false);
+        Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
+        var fade = canvas.gameObject.AddComponent<CanvasGroup>();
+        fade.alpha = 0f;
+        fade.interactable = false;
+        fade.blocksRaycasts = false;
+        canvas.GetComponent<Canvas>().enabled = false;
+        Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.62f));
+        var text = Text(canvas, "Text", SprayHintText, 7f, TMPro.FontStyles.Normal, new Vector2(0.07f, 0.12f), new Vector2(0.93f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TMPro.TextAlignmentOptions.Center);
+        text.lineSpacing = 4f;
+        var card = canvas.gameObject.AddComponent<SprayHintCard>();
+        Set(card, "m_Text", text);
+        return card;
     }
 
     static Material SandstoneMaterial() => DissolveMaterial("M_World_Sandstone", Hex("#CDB49A"), 0.12f, GroupWorld, map: SandTexture(), tiling: new Vector2(3f, 3f));
@@ -231,6 +262,7 @@ public static partial class PerfumeSetup
         var playerBlob = Shadow(root.transform, Vector3.zero, 0.55f, shadowMat, "Player Blob Shadow");
         Shadow(rock.transform, new Vector3(0f, 0.01f, 0f), 0.9f, shadowMat);
         AddTestPaper(root.transform, rockMat, shadowMat);
+        AddSprayCard(root.transform);
 
         Set(rig, "m_Sun", sun);
         Set(rig, "m_Sky", skyRenderer);

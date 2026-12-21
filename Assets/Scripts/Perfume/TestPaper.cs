@@ -43,6 +43,9 @@ namespace Perfume
         float m_GlowNow;
 
         public bool IsHeld => m_Grab != null && m_Grab.isSelected;
+
+        /// <summary>What holds the strip now (null when nothing does).</summary>
+        public UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor HeldBy => IsHeld ? m_Grab.firstInteractorSelecting : null;
         public bool IsSprayed => m_Moment.Sprayed;
         public bool IsAtRest { get; private set; } = true;
         public bool IsFrozen { get; private set; }
