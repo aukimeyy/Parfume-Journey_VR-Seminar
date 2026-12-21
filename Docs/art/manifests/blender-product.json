@@ -158,6 +158,216 @@
       "known_issues": "one LOD only (the items are always 0.5 to 1.3 m from the eyes); petals and leaves are thin two-sided shells"
     },
     {
+      "file": "StillLife_Magnolia_Stem.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        881
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "the magnolia's branch and five leaves, picked up with the flower; midday slot S1",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_bud.py (2026-12-21)",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Open.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        3094
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "the open flower head as in the original: after the bloom, and the open flower of the Crossfade bloom",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_bud.py (2026-12-21)",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Bud.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        3094
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "the same head closed into a bud (same vertices): shown until the first pick-up; the petal pieces' closed pose is fitted from it",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_bud.py (2026-12-21)",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_1.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        288
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "one petal (outer ring) of the PetalSplit bloom; turns open about its base",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_2.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        288
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "one petal (outer ring) of the PetalSplit bloom; turns open about its base",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_3.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        288
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "one petal (outer ring) of the PetalSplit bloom; turns open about its base",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_4.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        288
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "one petal (middle ring) of the PetalSplit bloom; turns open about its base",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_5.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        288
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "one petal (middle ring) of the PetalSplit bloom; turns open about its base",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_6.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        288
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "one petal (middle ring) of the PetalSplit bloom; turns open about its base",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_7.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        288
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "one petal (inner ring) of the PetalSplit bloom; turns open about its base",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_8.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        288
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "one petal (inner ring) of the PetalSplit bloom; turns open about its base",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_9.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        288
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "one petal (inner ring) of the PetalSplit bloom; turns open about its base",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Stamens.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        208
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "the stamens of the PetalSplit bloom: grow from the bud's size with the inner ring",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
+      "file": "StillLife_Magnolia_Centre.fbx",
+      "type": "mesh",
+      "triangles_per_lod": [
+        294
+      ],
+      "material": "one slot, M_StillLife (in the app M_Mojave_Magnolia, baked colours of the midday still life)",
+      "textures": [],
+      "placement": "the cone and the parts below it in the PetalSplit bloom: do not move",
+      "draw_calls": "1 each while shown",
+      "source": "made in Blender from StillLife_Magnolia.fbx by Tools/Blender/build_magnolia_petals.py (2026-12-21); origin at the petal base; listed in magnolia_petals.json",
+      "source_url": "",
+      "licence": "own work",
+      "known_issues": "derived from StillLife_Magnolia.fbx; shapes unchanged (the bud's petals turned and pulled in, rigidly)"
+    },
+    {
       "file": "StillLife_Sandalwood.fbx",
       "type": "mesh",
       "triangles_per_lod": [

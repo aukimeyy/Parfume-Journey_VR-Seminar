@@ -1,0 +1,158 @@
+{
+  "source": "StillLife_Magnolia.fbx",
+  "axis": [
+    0.0898,
+    0.5283,
+    0.8443
+  ],
+  "pieces": [
+    {
+      "file": "StillLife_Magnolia_Petal_1.fbx",
+      "kind": "petal",
+      "ring": 0,
+      "order": 1,
+      "base": [
+        0.01729,
+        0.02275,
+        0.11105
+      ],
+      "angle": 0.0,
+      "length_mm": 58.1,
+      "digest": "94dc94c5aff1e01f"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_2.fbx",
+      "kind": "petal",
+      "ring": 0,
+      "order": 2,
+      "base": [
+        0.00912,
+        0.01131,
+        0.11904
+      ],
+      "angle": 128.8,
+      "length_mm": 58.1,
+      "digest": "1ac76e55f00de11f"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_3.fbx",
+      "kind": "petal",
+      "ring": 0,
+      "order": 3,
+      "base": [
+        0.02447,
+        0.01134,
+        0.11744
+      ],
+      "angle": 247.4,
+      "length_mm": 58.1,
+      "digest": "be7ef8f56448ed4d"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_4.fbx",
+      "kind": "petal",
+      "ring": 1,
+      "order": 4,
+      "base": [
+        0.00836,
+        0.01856,
+        0.11458
+      ],
+      "angle": 71.7,
+      "length_mm": 54.0,
+      "digest": "541cb2c5fe4fb6ed"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_5.fbx",
+      "kind": "petal",
+      "ring": 1,
+      "order": 5,
+      "base": [
+        0.01677,
+        0.00763,
+        0.12054
+      ],
+      "angle": 186.3,
+      "length_mm": 54.0,
+      "digest": "6a830f615c4195f1"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_6.fbx",
+      "kind": "petal",
+      "ring": 1,
+      "order": 6,
+      "base": [
+        0.02412,
+        0.01881,
+        0.1128
+      ],
+      "angle": 306.3,
+      "length_mm": 54.0,
+      "digest": "9b07174a54a54d1c"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_7.fbx",
+      "kind": "petal",
+      "ring": 2,
+      "order": 7,
+      "base": [
+        0.0077,
+        0.01591,
+        0.11629
+      ],
+      "angle": 92.6,
+      "length_mm": 44.7,
+      "digest": "eb28a6201560ae24"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_8.fbx",
+      "kind": "petal",
+      "ring": 2,
+      "order": 8,
+      "base": [
+        0.02069,
+        0.00837,
+        0.11966
+      ],
+      "angle": 212.8,
+      "length_mm": 44.7,
+      "digest": "290fc03232b8ad31"
+    },
+    {
+      "file": "StillLife_Magnolia_Petal_9.fbx",
+      "kind": "petal",
+      "ring": 2,
+      "order": 9,
+      "base": [
+        0.02201,
+        0.02085,
+        0.11172
+      ],
+      "angle": 326.6,
+      "length_mm": 44.7,
+      "digest": "c642700d4080ebca"
+    },
+    {
+      "file": "StillLife_Magnolia_Stamens.fbx",
+      "kind": "stamens",
+      "ring": 2,
+      "base": [
+        0.01713,
+        0.01883,
+        0.12162
+      ],
+      "digest": "5038d4fc1f2fe047"
+    },
+    {
+      "file": "StillLife_Magnolia_Centre.fbx",
+      "kind": "centre",
+      "ring": -1,
+      "base": [
+        0.01713,
+        0.01883,
+        0.12162
+      ],
+      "digest": "1df2af7523b249ad"
+    }
+  ]
+}
