@@ -13,13 +13,16 @@ namespace Perfume
     /// <item><b>Pick up</b> ("Pick up the damp test strip."): shows in the world once the strip is damp and not held,
     /// until the first time it is picked up while damp (then never again in this visit), and when the world ends. It
     /// stands above the strip, facing the head.</item>
+    /// <item><b>Remove cap</b> (2026-12-21; words from the profile's capHintText, "Remove the cap."): shows in the world while
+    /// the visit's bottle is held with its cap on, each time it is picked up so, and hides when the cap comes off, when the
+    /// bottle is let go and when the world ends. It takes the aim card's place above the bottle (never shown together).</item>
     /// </list>
     /// Both fade in and out in 0.25 s and are off (not drawn) while hidden. No sound, no log, nothing to touch.
     /// </summary>
     [RequireComponent(typeof(Canvas), typeof(CanvasGroup))]
     public class SprayHintCard : MonoBehaviour
     {
-        public enum Kind { Aim, PickUp }
+        public enum Kind { Aim, PickUp, RemoveCap }
 
         [SerializeField] Kind m_Kind = Kind.Aim;
         [SerializeField] TMP_Text m_Text;
@@ -44,6 +47,9 @@ namespace Perfume
         /// <summary>Card 1: in the world, cap off, bottle held, strip not yet damp.</summary>
         public static bool ShouldShowAim(bool inWorld, bool capOff, bool bottleHeld, bool stripDamp) =>
             inWorld && capOff && bottleHeld && !stripDamp;
+
+        /// <summary>Card 3 (2026-12-21): in the world, the bottle held with its cap on; each time, until the cap is off.</summary>
+        public static bool ShouldShowRemoveCap(bool inWorld, bool capOn, bool bottleHeld) => inWorld && capOn && bottleHeld;
 
         /// <summary>Card 2: in the world, strip damp and not held, not yet picked up since it became damp.</summary>
         public static bool ShouldShowPickUp(bool inWorld, bool stripDamp, bool stripHeld, bool pickedUpSinceDamp) =>
@@ -80,6 +86,16 @@ namespace Perfume
                 show = ShouldShowAim(inWorld, capOff, bottle != null && bottle.IsHeld, damp);
                 anchor = bottle != null ? bottle.transform : null;
             }
+            else if (m_Kind == Kind.RemoveCap)
+            {
+                // The aim card's place above the bottle: the two never show together (cap on here, off there).
+                var bottle = Bottle;
+                var capOn = bottle != null && bottle.Cap != null && bottle.Cap.IsOn;
+                show = ShouldShowRemoveCap(inWorld, capOn, bottle != null && bottle.IsHeld);
+                anchor = bottle != null ? bottle.transform : null;
+                if (show && m_Alpha <= 0f)
+                    UseProfileWords();
+            }
             else
             {
                 show = ShouldShowPickUp(inWorld, damp, paperHeld, m_PickedUpDamp);
@@ -95,6 +111,14 @@ namespace Perfume
                 Follow(anchor, wasHidden);
         }
 
+        /// <summary>The cap card's words from the world's profile (capHintText), when it has any.</summary>
+        void UseProfileWords()
+        {
+            var profile = m_Session != null && m_Session.Worlds != null ? m_Session.Worlds.ActiveProfile : null;
+            if (m_Text != null && profile != null && !string.IsNullOrWhiteSpace(profile.capHintText) && m_Text.text != profile.capHintText)
+                m_Text.text = profile.capHintText;
+        }
+
         void SetAlpha(float alpha)
         {
             m_Alpha = alpha;
@@ -108,7 +132,7 @@ namespace Perfume
             if (head == null)
                 return;
             // The bottle's pivot is at its base: lift to its middle. The strip's pivot is already its middle.
-            var middle = m_Kind == Kind.Aim ? anchor.position + Vector3.up * 0.06f : anchor.position;
+            var middle = m_Kind != Kind.PickUp ? anchor.position + Vector3.up * 0.06f : anchor.position;
             var pose = IngredientCard.Place(middle, head.transform.position, m_Lift, m_TowardsHead);
             if (snap)
             {

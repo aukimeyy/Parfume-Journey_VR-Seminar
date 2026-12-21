@@ -359,3 +359,4 @@ MonoBehaviour:
     glowPeriod: 4
     haloColor: {r: 0.9, g: 0.9, b: 0.82, a: 1}
   showBox: 0
+  capHintText: Remove the cap.

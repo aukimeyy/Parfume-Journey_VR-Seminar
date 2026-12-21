@@ -98,6 +98,7 @@ public static partial class PerfumeSetup
             // 2026-12-21: the spray hint, the same in every world (made once, then its words and kind kept up to date).
             EnsureHintCard(rig.transform, "Spray Card", SprayHintText, SprayHintCard.Kind.Aim, added);
             EnsureHintCard(rig.transform, "Pick Up Card", PickUpHintText, SprayHintCard.Kind.PickUp, added);
+            EnsureHintCard(rig.transform, "Cap Card", PerfumeProfile.DefaultCapHint, SprayHintCard.Kind.RemoveCap, added);
 
             // Base notes step 3: every world can answer an ingredient's first pick-up with motes (its profile says which).
             if (rig.transform.Find("Ingredient Motes") == null)
@@ -109,7 +110,7 @@ public static partial class PerfumeSetup
 
             if (added.Count == 0)
             {
-                Note($"Shared parts {name}", "already set", "test paper, ingredient motes, spray card, pick-up card");
+                Note($"Shared parts {name}", "already set", "test paper, ingredient motes, spray card, pick-up card, cap card");
                 continue;
             }
 
@@ -296,6 +297,8 @@ public static partial class PerfumeSetup
         AddTestPaper(root.transform, rockMat, shadowMat);
         AddSprayCard(root.transform);
         AddSprayCard(root.transform, "Pick Up Card", PickUpHintText, SprayHintCard.Kind.PickUp);
+        // 2026-12-21: while the bottle is held with its cap on (words from the profile at run time).
+        AddSprayCard(root.transform, "Cap Card", PerfumeProfile.DefaultCapHint, SprayHintCard.Kind.RemoveCap);
 
         Set(rig, "m_Sun", sun);
         Set(rig, "m_Sky", skyRenderer);

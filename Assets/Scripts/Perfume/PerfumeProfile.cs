@@ -223,6 +223,13 @@ namespace Perfume
         public IngredientResponse[] ingredientResponses = Array.Empty<IngredientResponse>();
         [Tooltip("Show the white box behind the bottle on the table.")] public bool showBox;
 
+        [Header("Spray hints in the world")]
+        [Tooltip("The card while the bottle is held in the world with its cap on (2026-12-21); it hides when the cap is off or the bottle is let go. Empty: the world's built-in words.")]
+        [TextArea(1, 3)] public string capHintText = DefaultCapHint;
+
+        /// <summary>The cap card's words unless a profile says otherwise: the spray flow keeps the bottle in the hand.</summary>
+        public const string DefaultCapHint = "Remove the cap.";
+
         public bool HasWorld => !string.IsNullOrEmpty(worldScenePath);
 
         public WorldLayer World(int index) => worldLayers != null && worldLayers.Length > 0 ? worldLayers[Mathf.Clamp(index, 0, worldLayers.Length - 1)] : null;
