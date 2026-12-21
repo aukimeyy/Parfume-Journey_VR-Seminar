@@ -414,6 +414,26 @@ test catches it). The stand-in hand did not lift the bottle in three of the stil
 
 Changed by hand (Ughurlu): ____
 
+### Session 28 (2026-12-21): naseberry, two halves
+
+Ughurlu asked that each naseberry half glow and count on its own, and that the response come only after both halves, clearly
+noticeable. The AI explained the plan first (Step 0); Ughurlu said "go". The AI kept the radius at 7.8 m (7 m holds only three
+of the six plants Ughurlu listed) and said so. Commits: two halves with their own glow and card plus the visit record (one
+commit, since the glow needs the per-half record), response after both halves, distinct sound, data dictionary, Top limit and
+mote size, docs; nothing pushed; no APK built. **No EditMode or PlayMode tests were run, at Ughurlu's request** (the tests
+simulate interactors; the halves need real hands, which Ughurlu tests on the Quest).
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Per-half record and glow, response after both halves (plant saturation, light, motes among plants), Naseberry_Bloom sound | Compile; shader check; menus 3e and 5a twice; scan; state read out in Play mode; ten Editor stills | Ughurlu: headset check 3n, tune values |
+
+Found in its own work: with two halves the motes were emitted twice per frame and the sound would have played from both
+halves; both fixed (once per ingredient, sound from the held half). The motes at 3.5 cm were barely visible 6 to 8 m away in
+the stills; now 7 cm. A helper in the still script passed its argument wrongly once, so the first set of stills showed half A
+not picked up; they were all retaken. The glow is still very faint in the stills; left for the device test.
+
+Changed by hand (Ughurlu): ____
+
 ### Session 27 (2026-12-21): naseberry, top tone only
 
 Ughurlu asked for the naseberry response (dawn only). The AI first checked the plant list: within 7 m stood three plants,

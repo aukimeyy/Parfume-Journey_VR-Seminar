@@ -10,6 +10,21 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Naseberry, two halves, 2026-12-21 (branch `mojave-Interactions`)
+
+**No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the halves'
+pick-up depends on real hand input, so Ughurlu tests on the Quest with real hands (an exception to the "tests after every
+sub-step" rule). No test was added or changed (the existing cedar tests call `OnIngredientPicked` with one argument, which
+still works). Checked: compile 0 errors; shader check 0 errors; menu 3e twice and 5a twice (second runs unchanged); "7 Scan
+for Silent Bugs" all checks passed. In Play mode (from Core, a scripted stand-in closed hand, not a test) the state was read
+out at each step: both halves glowing at dawn; A held: A's card, A not glowing, B glowing, record empty, no response; A let
+go and taken again: nothing added; B taken: record [Naseberry], plants revive (amount 1, saturation 1.8), sun and ambient
+change, 24 motes, sound once from B; midday: no response, no card, 0 motes; back at dawn: response again, sound count still 1.
+Stills in `Docs/review/2026-12-21/`: `halves_1_dawn_both_glowing.png`, `halves_2_dawn_before_eye.png`,
+`halves_3_half_A_held_card.png`, `halves_4_A_picked_B_still_glowing.png`, `halves_5_A_picked_no_response_eye.png`,
+`halves_6_B_held_card.png`, `halves_7_both_picked_response_eye.png`, `halves_8_both_picked_response_above.png`,
+`halves_9_midday_no_response.png`, `halves_10_back_at_dawn.png`. **DEVICE:** STATUS check 3n.
+
 ## Naseberry, top tone only, 2026-12-21 (branch `mojave-Interactions`)
 
 **No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the naseberry

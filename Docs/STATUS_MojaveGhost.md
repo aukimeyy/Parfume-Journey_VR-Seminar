@@ -1,5 +1,27 @@
 # Mojave Ghost tryout: status
 
+**Naseberry, two halves (2026-12-21, branch `mojave-Interactions`, not pushed; replaces the naseberry entry below where they
+differ).** The two halves on the dawn tray (Naseberry A and B) are pieces of one ingredient (`m_PartCount` 2). Each half has
+its own closed-hand grab (a pinch does not take it), its own card (NASEBERRY / Top Note · Fruity, shown while that half is held
+at dawn) and its own glow (warm gold, every 2 s, at dawn until that half is picked up; picking up one half leaves the other
+glowing). The visit record (`PerfumeSession`, new for each visitor with Core) counts each half once; "Naseberry" counts as
+picked up, and the response starts, only when both halves have been. One half alone: no response, no sound. Every pick-up of
+either half writes one `grab,Naseberry` row (value empty). **Response (dawn only, over 2 s):** the six plants within **7.8 m**
+(creosote 6.39 and 7.43 m, galleta 6.79, 7.34, 7.72 m, yucca 6.87 m; next plant 9.0 m) gain saturation (x1.8) and a green-gold
+tint (0.9, 1.45, 0.6): vivid green, dry grass towards green-gold; sun warmer gold (1, 0.9, 0.72, x1.15); ambient blue only
+x1.2; sky (1.06, 1.03, 0.97); fog unchanged; gold motes (7 cm, 6/s, 4 s, about 24 alive, shared 30-mote system) rise among
+those plants; one new sound "Naseberry_Bloom" (three rising bell notes E5, G#5, B5 and a shimmer, 1.4 s, volume 0.45) from the
+second half. Leaving dawn: back to normal in 1 s (motes too); back at dawn: shown again without the sound, record unchanged.
+Budget: no new light or object; +2 draw calls at dawn (the halves, from before), triangles unchanged; Editor eye view turned
+left at dawn with the response 22 draw calls, 89k triangles; tray view 30, 124k; particles in the world at most 680 (< 800).
+**No EditMode or PlayMode tests were run and no APK was built, as Ughurlu asked:** the automated tests drive simulated
+interactors, while the halves need real hand input; Ughurlu builds the APK and tests on the Quest. Checked: compile 0 errors;
+shader 0 errors; menus 3e and 5a twice, second runs unchanged; scan all checks passed; ten Editor stills with the state read
+out (`Docs/review/2026-12-21/halves_*.png`). Seen: the glow is still very faint in the stills; the motes are small dots from
+the standing spot. **Not checked on a Quest:** whether the second half is found after the first is let go, whether the
+response is noticed from the standing spot, whether the sound is pleasant, whether each half's glow reads. All values need
+tuning there. Headset item 3n (replaces 3m).
+
 **Naseberry, top tone only (2026-12-21, branch `mojave-Interactions`, not pushed).** Both naseberry halves on the dawn tray
 are their own objects (Naseberry A and B, cut out of the dawn still life like the cedar); either one is the naseberry. Before
 the first pick-up both pulse a warm gold at dawn (0.12, 0.085, 0.02, every 2 s); the glow stops at the first pick-up and does
@@ -343,7 +365,14 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
-3m. **Naseberry, dawn.** (APK built after 2026-12-21 "Naseberry".) At dawn, look at the tray right of the bottle: do the two
+3n. **Naseberry, two halves.** (APK built after 2026-12-21 "Naseberry, two halves"; replaces 3m.) At dawn, on the tray right of
+   the bottle: do both halves glow warm gold now and then? Pinch one (should not come up), then take it with a closed hand: its
+   card appears, it stops glowing, and nothing else happens (no sound, no change in the desert). Let it go: does the other half
+   still glow, and do you find it? Take it: a bright rising chime; over about 2 s the nearest bushes, grass and yucca on the
+   left and behind-left turn vivid green / green-gold, plants farther away stay; warmer, clearer light; gold motes among those
+   plants. Choose Midday: back to normal within about 1 s, no card. Back to Dawn: green, light and motes return, no chime, no
+   glow. Note: noticed at once? too strong or unnatural? chime pleasant, loud enough over the wind?
+3m. (Replaced by 3n.) **Naseberry, dawn.** (APK built after 2026-12-21 "Naseberry".) At dawn, look at the tray right of the bottle: do the two
    naseberry halves glow warm gold now and then? Try to pick one up with a pinch (should not come up), then with a closed hand
    (should). Is there a soft chime, does the card appear (NASEBERRY, Top Note · Fruity)? Look left and behind-left: do the
    nearest bushes, grass and the yucca turn greener over about 2 s, while plants farther away stay as they were? Is the light
