@@ -145,6 +145,7 @@ namespace Perfume
         [Tooltip("Metres from the standing spot: plants whose foot is within it take the tint. 0 for none.")] public float reviveRadius;
         [Tooltip("The colour the plants within reach turn towards (multiplies their colour).")] public Color reviveTint = Color.white;
         [Tooltip("How far they turn towards it, 0..1, at full blend.")] [Range(0f, 1f)] public float reviveAmount;
+        [Tooltip("Saturation of the plants within reach at full blend, before the tint (1 = unchanged).")] public float reviveSaturation = 1f;
 
         [Header("Particles and sound")]
         [Tooltip("A few motes around the ingredient (at most 30 alive; emitHeight is above the ingredient). Rate 0 for none.")]

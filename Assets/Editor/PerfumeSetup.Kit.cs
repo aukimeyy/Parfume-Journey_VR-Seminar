@@ -255,6 +255,11 @@ public static partial class PerfumeSetup
             case bool flag: property.boolValue = flag; break;
             case string text: property.stringValue = text; break;
             case Color color: property.colorValue = color; break;
+            case Vector4[] vectors:
+                property.arraySize = vectors.Length;
+                for (var i = 0; i < vectors.Length; i++)
+                    property.GetArrayElementAtIndex(i).vector4Value = vectors[i];
+                break;
             default: throw new System.InvalidOperationException($"Unsupported value type {value.GetType().Name} for '{field}'.");
         }
 

@@ -105,11 +105,12 @@ public static partial class PerfumeSetup
     /// The sun turns golden and a little stronger, the shadows warm, the sky photo and the fog turn amber, and the fog comes
     /// a little closer like a dry heat haze; a few fine amber dust motes hang round the branch, and one soft wooden note
     /// sounds. Before the first pick-up it pulses a soft amber every 2 s at sunset, unlike the bottle's steady pale hover
-    /// glow. The naseberry (2026-12-21, top tone only) brings brightness and vitality: while dawn shows, the plants within
-    /// 7.8 m of the standing spot turn a lively, slightly warm green, the sun turns a warmer gold, the shadows get a little
-    /// more blue light (clearer, not softer), the sky photo brightens and warms a touch, the fog stays; a few soft gold motes
-    /// rise round the fruit and one soft chime sounds. Leaving dawn ends it in 1 s; back at dawn it returns without the chime.
-    /// Before the first pick-up it pulses a warm gold every 2 s at dawn. Vetiver and musk will be further entries.
+    /// glow. The naseberry (2026-12-21, top tone only) brings brightness and vitality once BOTH its halves have been picked
+    /// up: while dawn shows, the plants within 7.8 m of the standing spot turn a vivid, slightly warm green (the dry grass
+    /// green-gold), the sun turns a warmer gold, the shadows get more blue light (clearer, not softer), the sky photo
+    /// brightens and warms a touch, the fog stays; soft gold motes rise among those plants and one distinct sound plays.
+    /// Leaving dawn ends it in 1 s; back at dawn it returns without the sound. Each half pulses a warm gold every 2 s at
+    /// dawn until it is picked up. Vetiver and musk will be further entries.
     /// </summary>
     static IngredientResponse[] MojaveResponses() => new[]
     {
@@ -132,16 +133,18 @@ public static partial class PerfumeSetup
         new IngredientResponse
         {
             name = "Naseberry",
-            sunTint = C(1f, 0.94f, 0.82f), sunIntensity = 1.08f,
+            // Clearly noticeable once both halves are picked up (2026-12-21): warmer gold sun, clearer blue shadows.
+            sunTint = C(1f, 0.9f, 0.72f), sunIntensity = 1.15f,
             // Blue only: the shadows get clearer and a touch brighter without turning the light soft.
-            ambientTint = C(1f, 1f, 1.1f),
-            skyTint = C(1.04f, 1.02f, 0.98f),
+            ambientTint = C(1f, 1f, 1.2f),
+            skyTint = C(1.06f, 1.03f, 0.97f),
             fogTint = C(1f, 1f, 1f), fogDistance = 1f, blendSeconds = 2f,
             onlyInLayer = 0, fadeOutSeconds = 1f,
             // The six nearest plants (creosote 6.4 and 7.4 m, yucca 6.9 m, galleta 6.8, 7.3, 7.7 m); the next stands at 9.0 m.
-            // Strong enough to see at dawn light (Editor stills 2026-12-21: 0.85/1.2/0.68 at 60% hardly showed).
-            reviveRadius = 7.8f, reviveTint = C(0.8f, 1.8f, 0.5f), reviveAmount = 0.85f,
-            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.85f, 0.45f, 0.6f), speed = 0.03f, size = 0.006f, rate = 3f, lifetime = 3f, direction = new Vector3(0f, 1f, 0f), spread = 0.01f, emitHeight = 0.06f },
+            // Saturation first (greens vivid), then a green-gold tint (the dry grass lifts towards fresh green-gold).
+            reviveRadius = 7.8f, reviveTint = C(0.9f, 1.45f, 0.6f), reviveAmount = 1f, reviveSaturation = 1.8f,
+            // Rise among those plants (6 to 8 m away), so larger than the cedar's: about 24 alive (shared cap 30).
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.85f, 0.45f, 0.75f), speed = 0.12f, size = 0.035f, rate = 6f, lifetime = 4f, direction = new Vector3(0f, 1f, 0f), spread = 0.03f, emitHeight = 0f },
             sound = Clip("Naseberry_Chime"), soundVolume = 0.25f,
             cardTitle = "NASEBERRY",
             cardSubtitle = "Top Note · Fruity",

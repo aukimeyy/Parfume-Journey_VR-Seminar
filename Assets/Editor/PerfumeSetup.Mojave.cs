@@ -341,6 +341,24 @@ public static partial class PerfumeSetup
 
         /// <summary>A textured model with its own UVs and tangents (for the normal map), and its vertex colours if kept.</summary>
         /// <param name="foot">The plant's foot on the ground (x, z): written to UV3 as (x, z, 1, 0) for all its vertices.</param>
+        /// <summary>Plants whose foot lies within <paramref name="metres"/> of the standing spot: foot x, lowest y, foot z, height.</summary>
+        public IEnumerable<Vector4> PlantsWithin(float metres)
+        {
+            foreach (var (start, count, foot) in m_Feet)
+            {
+                if (foot.magnitude > metres || count == 0)
+                    continue;
+                float low = float.MaxValue, high = float.MinValue;
+                for (var i = start; i < start + count; i++)
+                {
+                    low = Mathf.Min(low, m_Vertices[i].y);
+                    high = Mathf.Max(high, m_Vertices[i].y);
+                }
+
+                yield return new Vector4(foot.x, low, foot.y, high - low);
+            }
+        }
+
         public void AddTextured(Mesh shape, Matrix4x4 place, bool keepColours = false, Vector2? foot = null)
         {
             if (foot.HasValue)
@@ -908,6 +926,10 @@ public static partial class PerfumeSetup
         var plantQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var stoneQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var flora = ScatterFlora(land, plantQuarters, stoneQuarters, faces.Select(f => (f.At, f.Size.x * 0.6f + 1f)).ToList());
+        // The naseberry's motes rise among the plants within its reach; the rig picks them by the profile's radius.
+        Set(rig, "m_RevivePlants", plantQuarters.SelectMany(p => p.PlantsWithin(12f))
+            .Select(p => new Vector4((float)System.Math.Round(p.x, 3), (float)System.Math.Round(p.y, 3), (float)System.Math.Round(p.z, 3), (float)System.Math.Round(p.w, 3)))
+            .OrderBy(p => p.x * p.x + p.z * p.z).ToArray());
 
         var sides = new[] { "Front", "Right", "Behind", "Left" };
         var plants = Enumerable.Range(0, 4).Where(i => !plantQuarters[i].IsEmpty).Select(i => ($"Plants {sides[i]}", plantQuarters[i].ToMesh($"Mojave_Plants_{i}"))).ToList();

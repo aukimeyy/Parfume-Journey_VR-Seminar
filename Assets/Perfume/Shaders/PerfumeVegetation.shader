@@ -6,6 +6,7 @@
 // otherwise from the constant _UnbakedLight. Dissolves and reveals with the world exactly like Perfume/Desert.
 // Naseberry (2026-12-21): plants whose foot (UV3 = x, z, 1) lies within _PerfumeRevive.x metres of the standing spot
 // turn towards _PerfumeReviveTint by _PerfumeRevive.y, the whole plant at once (globals set by WorldRig; 0 = no change).
+// Before the tint their colour gains saturation, up to _PerfumeRevive.z times (1 = none), so the greens become vivid.
 // The same shader without sway: Perfume/VegetationStatic.
 Shader "Perfume/Vegetation"
 {
@@ -110,6 +111,8 @@ Shader "Perfume/Vegetation"
                 float alpha = saturate((tex.a - 0.5) / max(fwidth(tex.a), 0.0001) + 0.5);
                 clip(alpha - 0.02);
                 float3 albedo = tex.rgb * _BaseColor.rgb;
+                float grey = dot(albedo, float3(0.299, 0.587, 0.114));
+                albedo = saturate(lerp(grey.xxx, albedo, lerp(1.0, max(_PerfumeRevive.z, 0.0), i.revive)));
                 albedo *= lerp(float3(1.0, 1.0, 1.0), _PerfumeReviveTint.rgb, i.revive);
 
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);

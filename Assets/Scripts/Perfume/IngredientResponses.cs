@@ -114,11 +114,12 @@ namespace Perfume
         /// The plants coming back to life (naseberry, 2026-12-21): the radius round the standing spot, the colour and how
         /// far towards it, from the strongest running response that has one (amount 0 when none).
         /// </summary>
-        public void Revive(out float radius, out Color tint, out float amount)
+        public void Revive(out float radius, out Color tint, out float amount, out float saturation)
         {
             radius = 0f;
             tint = Color.white;
             amount = 0f;
+            saturation = 1f;
             foreach (var e in m_Entries)
             {
                 var r = e.Data;
@@ -128,6 +129,7 @@ namespace Perfume
                 radius = r.reviveRadius;
                 tint = r.reviveTint;
                 amount = a;
+                saturation = r.reviveSaturation;
             }
         }
 

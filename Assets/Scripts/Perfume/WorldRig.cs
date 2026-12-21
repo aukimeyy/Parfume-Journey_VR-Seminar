@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Perfume
@@ -32,6 +33,8 @@ namespace Perfume
         [SerializeField] Material m_PetalMaterial;
         [SerializeField] Vector3 m_ParticleArea = new Vector3(9f, 0.8f, 9f);
         [SerializeField, Tooltip("Motes round a picked-up ingredient (base notes step 3); at most 30 alive.")] ParticleSystem m_IngredientMotes;
+        [SerializeField, Tooltip("Plants near the standing spot, set by the builder: foot x, ground y, foot z, height (m). A response that revives plants lets its motes rise among those within its reach.")]
+        Vector4[] m_RevivePlants = new Vector4[0];
         [SerializeField] AudioSource m_AmbientA;
         [SerializeField] AudioSource m_AmbientB;
         [SerializeField] AudioSource m_SparkleA;
@@ -149,11 +152,17 @@ namespace Perfume
         {
             if (response.sound == null || m_Ingredients == null)
                 return;
+            // Once, from one object: the half in the hand if the ingredient has several (the naseberry), else the first.
+            BaseIngredient from = null;
             foreach (var i in m_Ingredients)
             {
-                if (i.IngredientName == ingredient)
-                    i.PlayOnce(response.sound, response.soundVolume);
+                if (i.IngredientName != ingredient)
+                    continue;
+                if (from == null || (i.IsHeld && !from.IsHeld))
+                    from = i;
             }
+
+            from?.PlayOnce(response.sound, response.soundVolume);
         }
 
         ParticleSystem.Particle[] m_MoteBuffer;
@@ -183,13 +192,10 @@ namespace Perfume
                     alive = m_IngredientMotes.GetParticles(m_MoteBuffer);
                 }
 
-                // Motes start within 0.25 m (sideways) of the ingredient and rise slowly: 0.45 m covers them.
-                var home = ingredient.HomePosition;
                 var end = Mathf.Max(0.05f, response.fadeOutSeconds);
                 for (var i = 0; i < alive; i++)
                 {
-                    var p = m_MoteBuffer[i].position;
-                    if (new Vector2(p.x - home.x, p.z - home.z).sqrMagnitude > 0.45f * 0.45f || m_MoteBuffer[i].remainingLifetime <= end)
+                    if (m_MoteBuffer[i].remainingLifetime <= end || !IsMoteOf(ingredient, response, m_MoteBuffer[i].position))
                         continue;
                     m_MoteBuffer[i].remainingLifetime = end;
                     changed = true;
@@ -200,24 +206,84 @@ namespace Perfume
                 m_IngredientMotes.SetParticles(m_MoteBuffer, alive);
         }
 
+        readonly List<Vector4> m_PlantsInReach = new List<Vector4>();
+        float m_ReachOf = -1f;
+
+        /// <summary>The builder's plants whose foot lies within <paramref name="radius"/> m of the standing spot.</summary>
+        IReadOnlyList<Vector4> PlantsWithin(float radius)
+        {
+            if (!Mathf.Approximately(radius, m_ReachOf))
+            {
+                m_ReachOf = radius;
+                m_PlantsInReach.Clear();
+                foreach (var p in m_RevivePlants)
+                    if (new Vector2(p.x, p.z).magnitude <= radius)
+                        m_PlantsInReach.Add(p);
+            }
+
+            return m_PlantsInReach;
+        }
+
+        /// <summary>Half the width round a plant's foot in which its motes start (metres).</summary>
+        static float PlantSpread(Vector4 plant) => Mathf.Clamp(plant.w * 0.35f, 0.25f, 0.7f);
+
+        /// <summary>The motes of a response that revives plants rise among them; any other's round its ingredient.</summary>
+        bool RisesAmongPlants(IngredientResponse response) => response.reviveRadius > 0f && PlantsWithin(response.reviveRadius).Count > 0;
+
+        bool IsMoteOf(BaseIngredient ingredient, IngredientResponse response, Vector3 p)
+        {
+            if (!RisesAmongPlants(response))
+            {
+                // Motes start within 0.25 m (sideways) of the ingredient and rise slowly: 0.45 m covers them.
+                var home = ingredient.HomePosition;
+                return new Vector2(p.x - home.x, p.z - home.z).sqrMagnitude <= 0.45f * 0.45f;
+            }
+
+            foreach (var plant in PlantsWithin(response.reviveRadius))
+            {
+                var reach = PlantSpread(plant) + 0.3f;
+                if (new Vector2(p.x - plant.x, p.z - plant.z).sqrMagnitude <= reach * reach)
+                    return true;
+            }
+
+            return false;
+        }
+
+        readonly HashSet<string> m_EmittedFor = new HashSet<string>();
+
         void EmitIngredientMotes()
         {
             if (m_IngredientMotes == null || m_Ingredients == null)
                 return;
             EndMotesOutOfTone();
+            // Once per ingredient, not per object: the naseberry's two halves share one response.
+            m_EmittedFor.Clear();
             foreach (var ingredient in m_Ingredients)
             {
+                if (!m_EmittedFor.Add(ingredient.IngredientName))
+                    continue;
                 var count = m_Responses.MotesToEmit(ingredient.IngredientName, Time.deltaTime);
                 if (count <= 0)
                     continue;
-                var preset = m_Session.Worlds.ActiveProfile.Response(ingredient.IngredientName).particles;
+                var response = m_Session.Worlds.ActiveProfile.Response(ingredient.IngredientName);
+                var preset = response.particles;
+                var amongPlants = RisesAmongPlants(response);
                 var centre = ingredient.HomePosition + Vector3.up * preset.emitHeight;
                 var drift = preset.direction.normalized * preset.speed;
                 for (var i = 0; i < count; i++)
                 {
+                    var at = centre + new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(-0.06f, 0.06f), Random.Range(-0.25f, 0.25f));
+                    if (amongPlants)
+                    {
+                        var plants = PlantsWithin(response.reviveRadius);
+                        var plant = plants[Random.Range(0, plants.Count)];
+                        var spread = PlantSpread(plant);
+                        at = new Vector3(plant.x + Random.Range(-spread, spread), plant.y + plant.w * Random.Range(0.2f, 0.9f), plant.z + Random.Range(-spread, spread));
+                    }
+
                     var emit = new ParticleSystem.EmitParams
                     {
-                        position = centre + new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(-0.06f, 0.06f), Random.Range(-0.25f, 0.25f)),
+                        position = at,
                         velocity = drift + Random.insideUnitSphere * preset.spread,
                         startColor = preset.color,
                         startSize = preset.size * Random.Range(0.7f, 1.3f),
@@ -254,9 +320,9 @@ namespace Perfume
             ApplyRevive(0f, Color.white, 0f);
         }
 
-        static void ApplyRevive(float radius, Color tint, float amount)
+        static void ApplyRevive(float radius, Color tint, float amount, float saturation = 1f)
         {
-            Shader.SetGlobalVector(s_Revive, new Vector4(radius, amount, 0f, 0f));
+            Shader.SetGlobalVector(s_Revive, new Vector4(radius, amount, saturation, 0f));
             Shader.SetGlobalVector(s_ReviveTint, tint);
         }
 
@@ -380,8 +446,8 @@ namespace Perfume
             Apply(look);
             if (m_SkyMaterial != null)
                 m_SkyMaterial.SetColor(s_SkyTint, m_Responses.SkyTint());
-            m_Responses.Revive(out var reviveRadius, out var reviveTint, out var reviveAmount);
-            ApplyRevive(reviveRadius, reviveTint, reviveAmount);
+            m_Responses.Revive(out var reviveRadius, out var reviveTint, out var reviveAmount, out var reviveSaturation);
+            ApplyRevive(reviveRadius, reviveTint, reviveAmount, reviveSaturation);
         }
 
         void Apply(in Look look)
