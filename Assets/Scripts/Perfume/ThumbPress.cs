@@ -6,11 +6,12 @@ using UnityEngine.XR.Hands;
 namespace Perfume
 {
     /// <summary>
-    /// Spraying with the thumb while the bottle is held in the closed hand (2026-12-21, second version). On the Quest the
-    /// thumb of a hand closed round the bottle could not reach into the small press pad on top, and a thumb bent over the
-    /// top did not count as "straight". So the thumb no longer has to poke the pad: its tip only has to be near the top
-    /// (inside a cylinder round the bottle's axis, in the bottle's own space: m_ZoneRadius wide, from m_ZoneBelow below
-    /// the top to m_ZoneAbove above it) and push down <see cref="ThumbPushDetector.Travel"/> (6 mm) within
+    /// Spraying with the thumb while the bottle is held in the closed hand (2026-12-21, third version). On the Quest the
+    /// thumb of a hand closed round the bottle could not reach into the small press pad on top (first version), nor into a
+    /// 3.5 cm cylinder round the top (second version): the bottle sits where the fingers first touched it, so the thumb
+    /// ends up 5 to 6 cm away, standing up beside it. So the thumb only has to make the pressing movement: its tip within
+    /// m_Reach (8 cm) of the top's middle and not below m_LowestFraction (half) of the top's height, both in the bottle's own
+    /// space, pushing down along the bottle's axis <see cref="ThumbPushDetector.Travel"/> (6 mm) within
     /// <see cref="ThumbPushDetector.Window"/> (0.4 s). The bottle is held by the palm (<see cref="GripAnchor"/>), so its
     /// space does not move with the thumb.
     /// Still: only the hand holding the bottle, never while it pinches (the cap), never within 0.5 s of a grab or release,
@@ -21,9 +22,8 @@ namespace Perfume
     {
         [SerializeField, Tooltip("The hand's joint events (thumb tip).")] XRHandTrackingEvents m_Tracking;
         [SerializeField, Tooltip("The hand's grip input, for its pinch.")] HandGripInput m_Grip;
-        [SerializeField, Tooltip("Metres from the bottle's axis the thumb tip may be.")] float m_ZoneRadius = 0.035f;
-        [SerializeField, Tooltip("Metres below the top (cap, or nozzle with the cap off) the thumb tip may be.")] float m_ZoneBelow = 0.025f;
-        [SerializeField, Tooltip("Metres above the top the thumb tip may be.")] float m_ZoneAbove = 0.04f;
+        [SerializeField, Tooltip("Metres from the middle of the top (cap, or nozzle with the cap off) the thumb tip may be.")] float m_Reach = 0.08f;
+        [SerializeField, Range(0f, 1f), Tooltip("The thumb tip must be at least this part of the top's height above the bottle's base.")] float m_LowestFraction = 0.5f;
 
         readonly ThumbPushDetector m_Push = new ThumbPushDetector();
         TrackedHand m_Hand;
@@ -37,21 +37,32 @@ namespace Perfume
         /// <summary>Presses that sprayed.</summary>
         public int Sprays { get; private set; }
 
+        /// <summary>Pushes that counted (sprayed or refused by the bottle, e.g. in its cooldown).</summary>
+        public int Pushes { get; private set; }
+
+        /// <summary>Metres from the thumb tip to the middle of the top at the last update (NaN without a held bottle).</summary>
+        public float Distance { get; private set; } = float.NaN;
+
+        /// <summary>The deepest push down (metres, along the bottle's axis) of the last two seconds.</summary>
+        public float RecentDrop => Time.time - m_DropTime < 2f ? m_Drop : 0f;
+
+        /// <summary>The bottle this hand holds now, or null.</summary>
+        public PerfumeBottle Bottle { get; private set; }
+
+        float m_Drop;
+        float m_DropTime = float.NegativeInfinity;
+
         public TrackedHand Hand => m_Hand;
 
         /// <summary>The rule: the thumb may press only while its hand holds a bottle and does not pinch.</summary>
         public static bool MayPress(bool holdsBottle, bool pinching) => holdsBottle && !pinching;
 
         /// <summary>
-        /// Is <paramref name="tipLocal"/> (the thumb tip in the bottle's space) near <paramref name="topLocal"/> (the top's
-        /// middle in the same space)?
+        /// Is <paramref name="tipLocal"/> (the thumb tip in the bottle's space, base at y = 0) close enough to
+        /// <paramref name="topLocal"/> (the top's middle in the same space) and high enough on the bottle?
         /// </summary>
-        public static bool Inside(Vector3 tipLocal, Vector3 topLocal, float radius, float below, float above)
-        {
-            var dy = tipLocal.y - topLocal.y;
-            var flat = new Vector2(tipLocal.x - topLocal.x, tipLocal.z - topLocal.z).magnitude;
-            return flat <= radius && dy >= -below && dy <= above;
-        }
+        public static bool Inside(Vector3 tipLocal, Vector3 topLocal, float reach, float lowestFraction) =>
+            Vector3.Distance(tipLocal, topLocal) <= reach && tipLocal.y >= topLocal.y * lowestFraction;
 
         /// <summary>Wiring for objects made in code (tests): the grip whose pinch blocks the thumb.</summary>
         public void Wire(HandGripInput grip) => m_Grip = grip;
@@ -96,26 +107,39 @@ namespace Perfume
         void Update()
         {
             var bottle = PerfumeBottle.HeldIn(m_Hand);
+            Bottle = bottle;
             var pinching = m_Grip != null && m_Grip.Pinch != null && m_Grip.Pinch.ReadIsPerformed();
             var press = bottle != null ? bottle.GetComponentInChildren<PressToSpray>() : null;
             if (!m_HasTip || press == null || !MayPress(true, pinching))
             {
                 m_Push.Reset();
                 InZone = false;
+                Distance = float.NaN;
                 return;
             }
 
             // In the bottle's space, in metres (the bottle may be scaled).
             var local = Vector3.Scale(bottle.transform.InverseTransformPoint(m_Tip), bottle.transform.lossyScale);
             var top = Vector3.Scale(press.TopLocal, bottle.transform.lossyScale);
-            InZone = Inside(local, top, m_ZoneRadius, m_ZoneBelow, m_ZoneAbove);
+            Distance = Vector3.Distance(local, top);
+            InZone = Inside(local, top, m_Reach, m_LowestFraction);
             if (!InZone)
             {
                 m_Push.Reset();
                 return;
             }
 
-            if (m_Push.Update(Time.time, local.y) && press.PressBy(m_Hand, byThumb: true))
+            var pushed = m_Push.Update(Time.time, local.y);
+            if (m_Push.Drop >= m_Drop || Time.time - m_DropTime >= 2f)
+            {
+                m_Drop = m_Push.Drop;
+                m_DropTime = Time.time;
+            }
+
+            if (!pushed)
+                return;
+            Pushes++;
+            if (press.PressBy(m_Hand, byThumb: true))
                 Sprays++;
         }
     }
@@ -133,10 +157,14 @@ namespace Perfume
         bool m_Spent;
         float m_Low;
 
+        /// <summary>How far below the recent highest point the last height was (metres).</summary>
+        public float Drop { get; private set; }
+
         public void Reset()
         {
             m_Recent.Clear();
             m_Spent = false;
+            Drop = 0f;
         }
 
         /// <summary>A new height at <paramref name="now"/>; true if this completes a push.</summary>
@@ -157,6 +185,7 @@ namespace Perfume
             var high = float.NegativeInfinity;
             foreach (var (_, h) in m_Recent)
                 high = Mathf.Max(high, h);
+            Drop = high - height;
             if (high - height < Travel)
                 return false;
 

@@ -8,8 +8,8 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace Perfume.Tests
 {
     /// <summary>
-    /// The thumb press, second version (2026-12-21), on the showroom table: with the bottle held, the holding hand's thumb
-    /// tip pushing down 6 mm near the top (also beside the nozzle, over the shoulder) sprays one puff; outside the zone,
+    /// The thumb press, third version (2026-12-21), on the showroom table: with the bottle held, the holding hand's thumb
+    /// tip pushing down 6 mm within 8 cm of the top (on it, over the shoulder, or standing up beside the bottle) sprays one puff; outside the zone,
     /// too slowly, while pinching (the cap), without the bottle or right after the grab it does not; the holding hand's
     /// index still cannot press the pad and the other hand's index still sprays the resting bottle.
     /// </summary>
@@ -111,14 +111,28 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
+        public IEnumerator Thumb_StandingUpBesideTheBottle_AsOnTheQuest_Sprays()
+        {
+            yield return HoldAndSettle();
+            // The Quest screenshot of 2026-12-21: the thumb stands up beside the bottle, about 5.5 cm from the top.
+            var from = Top() + new Vector3(0.055f, 0.02f, 0.01f);
+            var thumb = Thumb(from);
+            yield return Push(thumb, from, 0.01f);
+            Assert.IsTrue(thumb.InZone);
+            Assert.AreEqual(1, m_Sprays);
+            Assert.AreEqual(1, thumb.Pushes);
+            Assert.Greater(thumb.RecentDrop, 0.006f, "the readout sees the push");
+        }
+
+        [UnityTest]
         public IEnumerator Thumb_OutsideTheZone_DoesNotSpray()
         {
             yield return HoldAndSettle();
-            var from = Top() + new Vector3(0.06f, 0f, 0f);
+            var from = Top() + new Vector3(0.1f, 0f, 0f);
             var thumb = Thumb(from);
             yield return Push(thumb, from, 0.01f);
             Assert.IsFalse(thumb.InZone);
-            Assert.AreEqual(0, m_Sprays, "6 cm beside the top");
+            Assert.AreEqual(0, m_Sprays, "10 cm beside the top");
         }
 
         [UnityTest]

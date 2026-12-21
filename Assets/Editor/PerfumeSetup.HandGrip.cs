@@ -52,7 +52,10 @@ public static partial class PerfumeSetup
     /// <summary>
     /// Spraying with the thumb while the bottle is held (2026-12-21): each tracked hand gets a 'Thumb Press' object with
     /// a <see cref="ThumbPress"/>: the thumb tip pushing down near the top of the bottle this hand holds sprays (no poke
-    /// interactor since the second version; an old one is removed). Needs the closed-hand grab (6d) for the hand's grip input and joint events. Adds or updates, never duplicates.
+    /// interactor since the second version; an old one is removed; third version: within 8 cm of the top, not below half
+    /// its height). Needs the closed-hand grab (6d) for the hand's grip input and joint events. Also the 'Thumb Readout'
+    /// tuning aid (<see cref="ThumbReadout"/>), off when first made; a rerun keeps it on or off (menu 6f switches it).
+    /// Adds or updates, never duplicates.
     /// </summary>
     static void ConfigureThumbPress(XROrigin origin)
     {
@@ -63,6 +66,7 @@ public static partial class PerfumeSetup
             return;
         }
 
+        var thumbs = new System.Collections.Generic.List<ThumbPress>();
         foreach (var (hand, side) in new[] { (modality.leftHand, Handedness.Left), (modality.rightHand, Handedness.Right) })
         {
             if (hand == null)
@@ -85,10 +89,73 @@ public static partial class PerfumeSetup
             var thumb = go.GetComponent<ThumbPress>() ?? go.AddComponent<ThumbPress>();
             Set(thumb, "m_Tracking", tracking);
             Set(thumb, "m_Grip", grip);
+            var values = new SerializedObject(thumb);
+            values.FindProperty("m_Reach").floatValue = 0.08f;
+            values.FindProperty("m_LowestFraction").floatValue = 0.5f;
+            values.ApplyModifiedPropertiesWithoutUndo();
             foreach (var changed in new Object[] { go, thumb })
                 EditorUtility.SetDirty(changed);
-            Note($"Thumb press '{side}'", existing != null ? "updated" : "set", "the thumb tip pushing down near the top of the bottle this hand holds");
+            thumbs.Add(thumb);
+            Note($"Thumb press '{side}'", existing != null ? "updated" : "set", "the thumb tip pushing down within 8 cm of the top of the bottle this hand holds");
         }
+
+        ConfigureThumbReadout(origin, thumbs);
+    }
+
+    const string k_ThumbReadout = "Thumb Readout";
+
+    static void ConfigureThumbReadout(XROrigin origin, System.Collections.Generic.List<ThumbPress> thumbs)
+    {
+        var existing = origin.transform.Find(k_ThumbReadout);
+        if (existing != null && existing.TryGetComponent<ThumbReadout>(out var kept))
+        {
+            Set(kept, "m_Thumbs", thumbs.Cast<Object>());
+            EditorUtility.SetDirty(kept);
+            Note("Thumb readout", existing.gameObject.activeSelf ? "ON" : "off", "already there; switch with menu 6f, keep off for participants");
+            return;
+        }
+
+        var wasOn = false;
+        var canvas = WorldCanvas(k_ThumbReadout, origin.transform, new Vector2(130f, 24f), origin.transform.position, Quaternion.identity, false);
+        Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
+        canvas.GetComponent<Canvas>().enabled = false;
+        Panel(canvas, new Color(0f, 0f, 0f, 0.7f));
+        var text = Text(canvas, "Text", "", 6f, TMPro.FontStyles.Normal, new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.92f), new Color(1f, 0.95f, 0.4f), TMPro.TextAlignmentOptions.Center);
+        var readout = canvas.gameObject.AddComponent<ThumbReadout>();
+        Set(readout, "m_Text", text);
+        Set(readout, "m_Thumbs", thumbs.Cast<Object>());
+        canvas.gameObject.SetActive(wasOn);
+        Note("Thumb readout", wasOn ? "ON" : "off", "a tuning aid showing the thumb's distance and push above the held bottle; switch with menu 6f, keep off for participants");
+    }
+
+    [MenuItem(k_Menu + "6f Thumb Readout On or Off (tuning aid)", priority = 59)]
+    public static void ToggleThumbReadout()
+    {
+        var scene = OpenScene(SessionManager.ScenePath);
+        var origin = All<XROrigin>().FirstOrDefault();
+        var readout = origin != null ? origin.transform.Find(k_ThumbReadout) : null;
+        if (readout == null)
+        {
+            Debug.LogError("[Perfume] No Thumb Readout in Core: run '6e Thumb Press' first.");
+            return;
+        }
+
+        SetThumbReadout(!readout.gameObject.activeSelf);
+        SaveScene(scene);
+    }
+
+    /// <summary>Switches the thumb readout in the open Core scene; true if it was found.</summary>
+    public static bool SetThumbReadout(bool on)
+    {
+        var origin = All<XROrigin>().FirstOrDefault();
+        var readout = origin != null ? origin.transform.Find(k_ThumbReadout) : null;
+        if (readout == null)
+            return false;
+        readout.gameObject.SetActive(on);
+        EditorUtility.SetDirty(readout.gameObject);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(readout.gameObject.scene);
+        Debug.Log($"[Perfume] Thumb readout {(on ? "ON (tuning only, not for participants)" : "off")}.");
+        return true;
     }
 
     static void ConfigureHandGrip(XROrigin origin)

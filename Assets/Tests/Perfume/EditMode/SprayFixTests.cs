@@ -109,17 +109,17 @@ namespace Perfume.Tests
 
         static readonly Vector3 s_Top = new Vector3(0f, 0.076f, 0f);
 
-        static bool Inside(Vector3 tip) => ThumbPress.Inside(tip, s_Top, 0.035f, 0.025f, 0.04f);
+        static bool Inside(Vector3 tip) => ThumbPress.Inside(tip, s_Top, 0.08f, 0.5f);
 
         [Test]
-        public void Thumb_CountsNearTheTop_IncludingOverTheShoulder()
+        public void Thumb_CountsWithin8cmOfTheTop_NotLowOnTheBottle()
         {
             Assert.IsTrue(Inside(s_Top + new Vector3(0f, 0.01f, 0f)), "just above the top");
             Assert.IsTrue(Inside(s_Top + new Vector3(0.03f, -0.015f, 0f)), "on the shoulder, beside the nozzle");
-            Assert.IsTrue(Inside(s_Top + new Vector3(0f, 0.035f, 0.02f)), "above, a little off");
-            Assert.IsFalse(Inside(s_Top + new Vector3(0.05f, 0f, 0f)), "beside the bottle");
-            Assert.IsFalse(Inside(s_Top + new Vector3(0f, -0.03f, 0.02f)), "down on the body");
-            Assert.IsFalse(Inside(s_Top + new Vector3(0f, 0.05f, 0f)), "high above");
+            Assert.IsTrue(Inside(s_Top + new Vector3(0.055f, 0.02f, 0.01f)), "standing up beside the bottle, as on the Quest");
+            Assert.IsFalse(Inside(s_Top + new Vector3(0.1f, 0f, 0f)), "10 cm away");
+            Assert.IsFalse(Inside(new Vector3(0.035f, 0.02f, 0f)), "low on the body (below half the height)");
+            Assert.IsFalse(Inside(s_Top + new Vector3(0f, 0.09f, 0f)), "9 cm above");
         }
 
         static int Pushes(ThumbPushDetector d, params (float t, float h)[] samples) => samples.Count(s => d.Update(s.t, s.h));
@@ -201,6 +201,23 @@ namespace Perfume.Tests
         }
 
         // --- What the builders made ---
+
+        [Test]
+        public void Readout_Line_ShowsDistanceZonePushAndCounts()
+        {
+            Assert.AreEqual("R 5.2 cm in  push 3.1 mm  2/1", ThumbReadout.Line("R", 0.052f, true, 0.0031f, 2, 1));
+            Assert.AreEqual("L -", ThumbReadout.Line("L", float.NaN, false, 0f, 0, 0), "no bottle in that hand");
+        }
+
+        [Test]
+        public void Core_ThumbReadout_IsOff_ForParticipants()
+        {
+            var scene = EditorSceneManager.OpenScene(SessionManager.ScenePath, OpenSceneMode.Single);
+            var readouts = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ThumbReadout>(true)).ToArray();
+            Assert.AreEqual(1, readouts.Length);
+            Assert.IsFalse(readouts[0].gameObject.activeSelf, "the tuning aid is off in the committed Core scene");
+            Assert.AreEqual(2, new SerializedObject(readouts[0]).FindProperty("m_Thumbs").arraySize, "both hands");
+        }
 
         [Test]
         public void Core_EachHand_HasAThumbPress_WithoutAPoke()
