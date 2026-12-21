@@ -1,5 +1,30 @@
 # Mojave Ghost tryout: status
 
+**Return reset, brighter cues, cap card (2026-12-21, branch `mojave-Interactions`, not pushed; shared, every world).**
+(A) **Return:** the tone panel's back button (and the time limit) logs `world_end` as before (same CSV, no new session_start);
+then every hand lets go (each non-socket selection cancelled: bottle, cap, strip, ingredients), the cap goes back on at once
+(no click), the spray guard, nozzle dip, mist and the bottle's hover glow are reset, the strip is back on its stone (it unloads
+with the world, not loaded again after the last return), and the bottle hangs still where the hand left it until the showroom is
+in, then floats to its table spot (released again first if a hand took it during the dissolve, and once more if the float did
+not end on the riser). Loading unchanged: the showroom comes in over the dissolving world, then the world unloads (both are
+loaded during that ~2 s; never two worlds). A held bottle now writes a `release` row right after `world_end`
+(DataDictionary). The survey still hides the bottle on return (PostSurveyPanel, unchanged), so the visitor does not see it
+back on its spot. (B) **Magnolia bud:** glowColor (0.085, 0.082, 0.075) -> (0.34, 0.33, 0.30), plus a new shared hint
+halo (Perfume/HintHalo: one quad facing the eye, additive, 20 cm, colour (0.9, 0.9, 0.82) from the profile's new
+`haloColor`), breathing with the glow, off while the glow is off; still milky, 4 s breath, stops at the first pick-up (fades
+with the bud). +1 draw call and 2 triangles only while it glows. (C) **Hint glow:** shared: the breath runs from 25% to full
+(no longer fully dark); cedar (0.10, 0.065, 0.025) -> (0.30, 0.195, 0.075), naseberry halves (0.12, 0.085, 0.02) -> (0.36,
+0.255, 0.06). (D) **Cap card:** "Remove the cap." (profile `capHintText`) above the held bottle while it is held in the world
+with its cap on, each pick-up, until the cap is off (then the aim card) or the bottle is let go; not in the showroom. Not "...
+and place the perfume on the table": the spray flow keeps the bottle in the hand. In all five world scenes (template, Mojave,
+Perfume2-4). **No EditMode or PlayMode tests were run and no APK was built, as Ughurlu asked:** the automated tests drive simulated interactors, while the bottle, cap, strip and ingredients depend on real hand input; Ughurlu builds the APK and tests on the Quest. Checked: compile 0 errors; menus 3e, 5a and 5 twice, second runs unchanged; scan all checks passed;
+Play mode (scripted stand-in hands, not a test): return with bottle, cap and strip held -> nothing held, cap on, strip at rest,
+bottle home after the showroom came in, scenes Core + PerfumeRoom; card [RemoveCap] held cap on, [Aim] cap off, none let go.
+Editor draw calls from the standing spot: dawn 63, holding the bottle with the card 64, midday with the bud halo 55. Stills
+`Docs/review/2026-12-21/cues_*.png`. **Not checked on a Quest:** whether the bud and hint glows are clearly visible from the
+standing spot, whether the card is readable and comes in time, whether the reset is complete (cap, strip, held objects) and
+the return works with hand tracking. Values need tuning there. Headset item 3r.
+
 **Magnolia petal split (2026-12-21, branch `mojave-Interactions`, not pushed; changes only the bloom of the "Magnolia, midday"
 entry below).** The bloom now opens the flower petal by petal (IngredientBloom Mode **PetalSplit**, the default); the first
 version (**Crossfade**) stays behind the same field to compare on the Quest: flip it on the magnolia's IngredientBloom in the
@@ -428,6 +453,12 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3r. **Return reset, cues, cap card.** (APK built after 2026-12-21 "cap card".) At dawn from the standing spot: do the naseberry
+   halves (and at dusk the cedar) glow clearly, never fully dark? Midday: does the bud glow with a soft milky halo you notice
+   at once? Pick up the bottle: does "Remove the cap." appear above it, readable? Pull the cap off: does the aim card replace
+   it? Put the cap back on while holding: the cap card again? Then, holding the bottle with the cap off in one hand and the
+   strip in the other, press "Back to the boutique": both hands empty at once? Cap on? In the boutique, after the survey
+   (or ask the researcher to look): bottle on its spot, cap on? Note anything left behind.
 3q. **Magnolia petal split.** (APK built after 2026-12-21 "Magnolia petals"; replaces the bloom part of 3p.) Midday: the bud glows
    as in 3p. Take it with a closed hand: does the bud's glow fade within about a second while the three outer petals start to
    fold out, then the middle three, then the inner three with the stamens and the gold centre, all done after about 4 s? Does it

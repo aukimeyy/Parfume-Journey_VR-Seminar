@@ -30,7 +30,7 @@ World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 | `return` | The bottle is back on its place in the showroom | Fragrance | Seconds held so far |
 | `spray` | One puff: a fingertip of the other hand pressed the bottle's top (held or resting on the rock). At most one per 0.6 s; never in the 0.5 s after a grab or release | Fragrance | Seconds held so far |
 | `key_moment` | The visitor holds the sprayed test paper at the nose: the virtual strip is in a hand, a puff reached it earlier, and it is within 15 cm of the head. Written once; again only after the strip was more than 40 cm from the head for 3 s in a row | `test_paper` | empty |
-| `world_end` | The visitor left the world: "Back to the boutique" was pressed, or the time was up and the app took them back | Fragrance | Seconds spent inside the world |
+| `world_end` | The visitor left the world: "Back to the boutique" was pressed, or the time was up and the app took them back. Since 2026-12-21 every hand lets go at that moment, so if the bottle was in a hand a `release` row follows right after `world_end` (same second) | Fragrance | Seconds spent inside the world |
 | `survey_start` | The post-survey opened in the boutique, about 2 s after `world_end` | empty | empty |
 | `answer` | NEXT was pressed: one line per question of that table. If someone goes back and changes an answer, it gets another line and **the last line counts** | Question code, e.g. `pi_1` | 1–7, symptoms 0–3 |
 | `survey_end` | All 20 questions are answered | empty | empty |

@@ -414,6 +414,28 @@ test catches it). The stand-in hand did not lift the bottle in three of the stil
 
 Changed by hand (Ughurlu): ____
 
+### Session 32 (2026-12-21): return reset, brighter cues, cap card
+
+Ughurlu asked for four changes: reset on return, a brighter bud, a brighter hint glow, and a card after the bottle is picked up.
+In Step 0 the AI described the reset, the values, and the card, pointed out that the showroom and the world are both loaded
+during the return's dissolve (never two worlds), and that the card's "place the perfume on the table" contradicts the spray
+flow; it proposed "Remove the cap." and the aim card's place above the bottle; Ughurlu said "go". Commits: return reset, bud
+glow with a hint halo, brighter hint, cap card, docs; nothing pushed; no APK built. **No EditMode or PlayMode tests were run,
+at Ughurlu's request** (the tests simulate interactors; the bottle, cap and strip need real hands).
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Return reset (PerfumeSession, PerfumeBottle, PerfumeCap, TestPaper, SprayGuard, PressToSpray), hint halo shader and builder, glow strength in BaseIngredient, HintPulse floor, profile fields haloColor and capHintText, cap card kind and builders in all world scenes | Compile; menus 3e, 5a and 5 twice; scan; Play mode state read-outs (return, card rule, glow strengths); seven Editor stills | Ughurlu: headset check 3r, tune values |
+
+Found in its own work: emission alone did not make the pale bud read from the standing spot, so the halo was added (as allowed
+in Step 0) and strengthened once (0.55 -> 0.9, 16 -> 20 cm) after a still. The halo material first used the world group and
+failed the scan (spawn-group content must use its reveal group); it now takes the bud's group. One builder run happened while
+Play mode was still on (no effect, errors in the log); the AI stopped Play mode, reverted XRI sample materials that Play mode
+had touched, and ran everything again. The survey hides the bottle on return (unchanged), so the "after return" still shows the
+bottle only because the AI made it visible for the still. A held bottle now writes a `release` row after `world_end`.
+
+Changed by hand (Ughurlu): ____
+
 ### Session 31 (2026-12-21): magnolia petal split
 
 Ughurlu asked for the magnolia to open petal by petal, with the crossfade kept behind a switch. In Step 0 the AI inspected the

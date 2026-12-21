@@ -10,6 +10,21 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Return reset, brighter cues, cap card, 2026-12-21 (branch `mojave-Interactions`)
+
+**No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the bottle,
+cap, strip and ingredients depend on real hand input, so Ughurlu tests on the Quest with real hands (an exception to the "tests
+after every sub-step" rule). No test was added or changed (`IngredientResponses.Pulse` is unchanged; the hint uses the new
+`HintPulse`). Checked: compile 0 errors; menu 3e twice, 5a twice and 5 (template, Mojave Ghost, Perfume2-4) twice: second runs
+unchanged; "7 Scan for Silent Bugs" all checks passed. In Play mode (from Core, scripted stand-in hands, not a test): return
+pressed with the bottle (cap off), the cap and the strip held: at once no hand holds anything, cap on, strip at rest, bottle
+still; after the showroom came in: bottle home at (-0.14, 0.96, 0.85), cap on, scenes Core + PerfumeRoom, ended. Cap card:
+held with cap on [RemoveCap], cap off [Aim], let go none. Glow: naseberry emission 0.35 at peak; bud 0.34 with halo on. Stills
+in `Docs/review/2026-12-21/`: `cues_1_showroom_before_visit.png`, `cues_2_world_dawn_hint_glow.png`,
+`cues_3_magnolia_bud_glowing.png`, `cues_4_cap_card_bottle_held.png`, `cues_5a_showroom_after_return_as_seen.png` (survey
+open, bottle hidden by the survey as before), `cues_5b_showroom_after_return_bottle_shown_for_still.png` (the bottle shown
+only for this still, to see it on its spot with the cap on). **DEVICE:** STATUS check 3r.
+
 ## Magnolia petal split, 2026-12-21 (branch `mojave-Interactions`)
 
 **No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the magnolia's
