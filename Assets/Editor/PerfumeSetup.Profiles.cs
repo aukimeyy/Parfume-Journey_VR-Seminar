@@ -145,7 +145,8 @@ public static partial class PerfumeSetup
             reviveRadius = 7.8f, reviveTint = C(0.9f, 1.45f, 0.6f), reviveAmount = 1f, reviveSaturation = 1.8f,
             // Rise among those plants (6 to 8 m away), so larger than the cedar's: about 24 alive (shared cap 30).
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.85f, 0.45f, 0.75f), speed = 0.12f, size = 0.035f, rate = 6f, lifetime = 4f, direction = new Vector3(0f, 1f, 0f), spread = 0.03f, emitHeight = 0f },
-            sound = Clip("Naseberry_Chime"), soundVolume = 0.25f,
+            // Distinct from the cedar's low wooden note: three rising bell notes and a shimmer, 1.4 s; above the ambience, not over it.
+            sound = Clip("Naseberry_Bloom"), soundVolume = 0.45f,
             cardTitle = "NASEBERRY",
             cardSubtitle = "Top Note · Fruity",
             cardBody = "Naseberry brings a fresh, gently sweet fruity note to Mojave Ghost, adding brightness and a delicate sense of vitality to the fragrance's opening.",

@@ -292,8 +292,8 @@ MonoBehaviour:
       spread: 0.03
       emitHeight: 0
       spin: 0
-    sound: {fileID: 8300000, guid: b70c0cbb57a934d509c93ac776a3047b, type: 3}
-    soundVolume: 0.25
+    sound: {fileID: 8300000, guid: d2b754472ac8442f88fbb848cba47b79, type: 3}
+    soundVolume: 0.45
     cardTitle: NASEBERRY
     cardSubtitle: "Top Note \xB7 Fruity"
     cardBody: Naseberry brings a fresh, gently sweet fruity note to Mojave Ghost,

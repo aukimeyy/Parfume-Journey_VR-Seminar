@@ -187,17 +187,28 @@ def wood_tone():
     return out
 
 
-def fruit_chime():
-    """Naseberry picked up (2026-12-21): a soft, light chime, like a small glass bell touched gently (A5 with a fifth
-    above, its bell overtones short), a slow 15 ms attack so it does not click, about 0.9 s. No noise, no rng."""
-    n = int(0.9 * RATE)
-    a5, e6 = note("A5"), note("E6")
-    partials = [(a5, 1.0, 0.28), (e6, 0.35, 0.2), (a5 * 2.76, 0.12, 0.06), (a5 * 5.4, 0.04, 0.025)]
+def fruit_bloom():
+    """Naseberry, both halves picked up (2026-12-21): a distinct, bright, rising sound, unlike the cedar's low wooden
+    note: three small glass-bell notes going up (E5, G#5, B5, 0.12 s apart) and a soft high shimmer (E7) that fades,
+    a 12 ms attack on each so nothing clicks, about 1.4 s. No noise, no rng."""
+    n = int(1.4 * RATE)
+    notes = [(note("E5"), 0.0, 0.8), (note("G#5"), 0.12, 0.9), (note("B5"), 0.24, 1.0)]
+    shimmer = note("E7")
     out = []
     for i in range(n):
         t = i / RATE
-        attack = min(1.0, t / 0.015)
-        out.append(attack * sum(a * math.exp(-t / d) * math.sin(TAU * f * t) for f, a, d in partials))
+        v = 0.0
+        for f, start, a in notes:
+            u = t - start
+            if u < 0:
+                continue
+            attack = min(1.0, u / 0.012)
+            v += a * attack * (math.exp(-u / 0.35) * math.sin(TAU * f * u)
+                               + 0.25 * math.exp(-u / 0.12) * math.sin(TAU * f * 2.76 * u))
+        u = t - 0.24
+        if u > 0:
+            v += 0.12 * min(1.0, u / 0.08) * math.exp(-u / 0.5) * math.sin(TAU * shimmer * u) * (0.6 + 0.4 * math.sin(TAU * 6 * u))
+        out.append(v)
     return out
 
 
@@ -226,7 +237,7 @@ def main():
         "Cap_Click": (click(rng), 0.5),
         # Last, and without the shared rng, so every sound above stays exactly as it was.
         "Cedar_Tone": (wood_tone(), 0.45),
-        "Naseberry_Chime": (fruit_chime(), 0.3),
+        "Naseberry_Bloom": (fruit_bloom(), 0.5),
     }
     for name, (samples, peak) in clips.items():
         write(name, samples, peak)
