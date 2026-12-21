@@ -324,7 +324,8 @@ public static partial class PerfumeSetup
         if (Vector3.Dot(new Vector3(hole.position.x, 0f, hole.position.z) - axis, front) > 0f)
             hole.RotateAround(axis, Vector3.up, 180f);
         var mist = BuildMist(root.transform, hole.position - front * 0.002f, MistDirection(front));
-        // Where a puff counts as reaching the strip: 12 cm out on the mist's side, 3 cm below the nozzle.
+        // Where a puff counts as reaching the strip, and where the strip flies when the cap comes off: 12 cm out on the
+        // mist's side, 2 cm below the hole (about 9.5 degrees below level, so 19.5 degrees from the 10-degree mist).
         var stripAim = new GameObject("Strip Aim");
         stripAim.transform.SetParent(root.transform, false);
         stripAim.transform.position = hole.position + StripAimOffset(front);
@@ -423,7 +424,7 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>The strip's aim point from the nozzle: 12 cm out, away from the label side, and 3 cm down.</summary>
-    public static Vector3 StripAimOffset(Vector3 front) => -new Vector3(front.x, 0f, front.z).normalized * 0.12f + Vector3.down * 0.03f;
+    public static Vector3 StripAimOffset(Vector3 front) => -new Vector3(front.x, 0f, front.z).normalized * 0.12f + Vector3.down * 0.02f;
 
     /// <summary>A burst-only mist: at most 150 particles, at most 1.2 s each.</summary>
     static ParticleSystem BuildMist(Transform parent, Vector3 worldPosition, Vector3 direction)

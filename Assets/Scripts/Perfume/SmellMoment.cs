@@ -31,13 +31,12 @@ namespace Perfume
         }
 
         /// <summary>
-        /// Whether a puff reaches the strip, judged from the bottle's aim point for the strip (2026-12-21), apart from where
-        /// the visible mist goes (up and away from the face): some part of the strip lies within <paramref name="range"/> of
-        /// <paramref name="aim"/> and within <paramref name="halfAngle"/> of the line from the nozzle through the aim point.
+        /// Whether a puff reaches the strip (2026-12-21, spray flow): some part of the strip lies within
+        /// <paramref name="range"/> of the bottle's aim point <paramref name="aim"/> and within <paramref name="halfAngle"/>
+        /// of the mist's <paramref name="direction"/> from the nozzle.
         /// </summary>
-        public static bool HitsAround(Vector3 nozzle, Vector3 aim, Vector3 a, Vector3 b, float range = Range, float halfAngle = HalfAngle)
+        public static bool HitsAround(Vector3 nozzle, Vector3 direction, Vector3 aim, Vector3 a, Vector3 b, float range = Range, float halfAngle = HalfAngle)
         {
-            var direction = aim - nozzle;
             if (direction.sqrMagnitude < 1e-8f)
                 return false;
             const int samples = 7;

@@ -91,9 +91,9 @@ namespace Perfume
         {
             if (nozzle == null)
                 return;
-            // The strip is judged from the bottle's aim point; the visible mist goes up and away from the face.
+            // Judged at the bottle's aim point, along the mist's direction (the mist transform's forward, as the puff uses).
             var aim = bottle != null ? bottle.StripAim : null;
-            var hit = aim != null ? SprayHit.HitsAround(nozzle.position, aim.position, EndA, EndB) : SprayHit.Hits(nozzle.position, nozzle.forward, EndA, EndB);
+            var hit = aim != null ? SprayHit.HitsAround(nozzle.position, nozzle.forward, aim.position, EndA, EndB) : SprayHit.Hits(nozzle.position, nozzle.forward, EndA, EndB);
             if (!hit)
                 return;
             m_Moment.Spray();

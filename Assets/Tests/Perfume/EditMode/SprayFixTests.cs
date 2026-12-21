@@ -45,56 +45,65 @@ namespace Perfume.Tests
         }
 
         [Test]
-        public void StripAim_12cmOutOnTheMistSide_ALittleBelow([ValueSource(nameof(s_Bottles))] string path)
+        public void StripAim_12cmOutAwayFromTheVisitor_2cmLower([ValueSource(nameof(s_Bottles))] string path)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             var bottle = prefab.GetComponent<PerfumeBottle>();
             Assert.IsNotNull(bottle.StripAim, "the bottle has its strip aim point");
-            var hole = prefab.GetComponentInChildren<ParticleSystem>(true).transform.position;
+            var mist = prefab.GetComponentInChildren<ParticleSystem>(true).transform;
+            var hole = prefab.GetComponentsInChildren<Transform>(true).First(t => t.name == "SprayHole").GetComponent<Renderer>().bounds.center;
             var offset = bottle.StripAim.position - hole;
-            Assert.AreEqual(0.12f, offset.z, 0.01f, "12 cm out, on the mist's side");
-            Assert.AreEqual(0f, offset.x, 0.01f);
-            Assert.Less(offset.y, 0f, "a little below the nozzle");
-            Assert.Greater(offset.y, -0.05f);
+            Assert.AreEqual(0.12f, offset.z, 0.002f, "12 cm out, away from the visitor (+Z)");
+            Assert.AreEqual(0f, offset.x, 0.002f);
+            Assert.AreEqual(-0.02f, offset.y, 0.002f, "2 cm lower than the nozzle");
+            var below = Mathf.Atan2(-offset.y, offset.z) * Mathf.Rad2Deg;
+            Assert.AreEqual(9.5f, below, 0.5f, "about 9.5 degrees below level");
+            Assert.Less(Vector3.Angle(mist.forward, bottle.StripAim.position - mist.position), 25f, "inside the 10-degree mist's 25-degree cone");
         }
 
         static readonly Vector3 s_Nozzle = new Vector3(0f, 1f, 0f);
-        static readonly Vector3 s_Aim = new Vector3(0f, 0.97f, 0.12f);
+        static readonly Vector3 s_Mist = new Vector3(0f, Mathf.Sin(10f * Mathf.Deg2Rad), Mathf.Cos(10f * Mathf.Deg2Rad));
+        static readonly Vector3 s_Aim = new Vector3(0f, 0.98f, 0.12f);
 
         static (Vector3, Vector3) Strip(Vector3 middle) => (middle + Vector3.up * 0.05f, middle - Vector3.up * 0.05f);
 
-        [Test]
-        public void Strip_AtTheAimPoint_IsHit()
+        static bool Hits(Vector3 middle)
         {
+            var (a, b) = Strip(middle);
+            return SprayHit.HitsAround(s_Nozzle, s_Mist, s_Aim, a, b);
+        }
+
+        [Test]
+        public void TheMist_PassesWithin25DegreesOfTheAimPoint()
+        {
+            Assert.AreEqual(19.5f, Vector3.Angle(s_Mist, s_Aim - s_Nozzle), 0.5f);
+        }
+
+        [Test]
+        public void Strip_AtTheAimPoint_IsHit() => Assert.IsTrue(Hits(s_Aim));
+
+        [Test]
+        public void Strip_WhereTheMistGoes_ButFarFromTheAim_IsNotHit() =>
+            Assert.IsFalse(Hits(s_Nozzle + s_Mist * 0.45f), "45 cm out along the mist, more than 0.2 m from the aim point");
+
+        [Test]
+        public void Strip_TowardsTheVisitor_IsNotHit() =>
+            Assert.IsFalse(Hits(s_Nozzle + new Vector3(0f, -0.02f, -0.12f)), "the face side never counts");
+
+        [Test]
+        public void Strip_NearTheAim_ButOutsideTheMistCone_IsNotHit()
+        {
+            Assert.IsFalse(Hits(s_Nozzle + Quaternion.AngleAxis(40f, Vector3.up) * (s_Aim - s_Nozzle)), "40 degrees to the side");
+            Assert.IsFalse(Hits(s_Nozzle + new Vector3(0f, -0.1f, 0.06f)), "low under the nozzle, close to the aim but far below the mist");
+            Assert.IsTrue(Hits(s_Nozzle + Quaternion.AngleAxis(10f, Vector3.up) * (s_Aim - s_Nozzle)), "10 degrees to the side is still on");
+        }
+
+        [Test]
+        public void Hit_FollowsTheMistDirection_NotTheLineToTheAim()
+        {
+            // The same strip and aim point, judged along a mist pointing straight down: no hit.
             var (a, b) = Strip(s_Aim);
-            Assert.IsTrue(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b));
-        }
-
-        [Test]
-        public void Strip_WhereTheMistGoes_ButFarFromTheAim_IsNotHit()
-        {
-            // 10 degrees up and 45 cm out: in the mist's path, but far from where the strip is judged.
-            var mist = new Vector3(0f, Mathf.Sin(10f * Mathf.Deg2Rad), Mathf.Cos(10f * Mathf.Deg2Rad));
-            var (a, b) = Strip(s_Nozzle + mist * 0.45f);
-            Assert.IsFalse(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b));
-        }
-
-        [Test]
-        public void Strip_TowardsTheVisitor_IsNotHit()
-        {
-            var (a, b) = Strip(s_Nozzle + new Vector3(0f, -0.03f, -0.12f));
-            Assert.IsFalse(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b), "the face side never counts");
-        }
-
-        [Test]
-        public void Strip_Off25DegreesToTheSide_IsNotHit()
-        {
-            var side = Quaternion.AngleAxis(40f, Vector3.up) * (s_Aim - s_Nozzle);
-            var (a, b) = Strip(s_Nozzle + side);
-            Assert.IsFalse(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b), "40 degrees off the aim");
-            side = Quaternion.AngleAxis(15f, Vector3.up) * (s_Aim - s_Nozzle);
-            (a, b) = Strip(s_Nozzle + side);
-            Assert.IsTrue(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b), "15 degrees off is still on");
+            Assert.IsFalse(SprayHit.HitsAround(s_Nozzle, Vector3.down, s_Aim, a, b));
         }
 
         // --- Thumb push (second version: near the top, pushing down; no poke) ---
