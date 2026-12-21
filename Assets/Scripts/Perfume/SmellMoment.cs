@@ -5,7 +5,8 @@ namespace Perfume
     /// <summary>
     /// Whether a puff of spray reaches the test paper: some part of the strip lies within <c>range</c> of the nozzle
     /// and within <c>halfAngle</c> of the spray direction. Pure geometry, no particle collisions, so it behaves the
-    /// same on every frame rate.
+    /// same on every frame rate. Spray flow revised (2026-12-21): the test strip uses this, from the nozzle along the
+    /// mist's direction (10 degrees up, away from the visitor).
     /// </summary>
     public static class SprayHit
     {
@@ -24,27 +25,6 @@ namespace Perfume
                 var toPoint = Vector3.Lerp(a, b, i / (samples - 1f)) - nozzle;
                 var distance = toPoint.magnitude;
                 if (distance <= range && (distance < 0.005f || Vector3.Angle(direction, toPoint) <= halfAngle))
-                    return true;
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// Whether a puff reaches the strip (2026-12-21, spray flow): some part of the strip lies within
-        /// <paramref name="range"/> of the bottle's aim point <paramref name="aim"/> and within <paramref name="halfAngle"/>
-        /// of the mist's <paramref name="direction"/> from the nozzle.
-        /// </summary>
-        public static bool HitsAround(Vector3 nozzle, Vector3 direction, Vector3 aim, Vector3 a, Vector3 b, float range = Range, float halfAngle = HalfAngle)
-        {
-            if (direction.sqrMagnitude < 1e-8f)
-                return false;
-            const int samples = 7;
-            for (var i = 0; i < samples; i++)
-            {
-                var point = Vector3.Lerp(a, b, i / (samples - 1f));
-                var toPoint = point - nozzle;
-                if (Vector3.Distance(point, aim) <= range && (toPoint.magnitude < 0.005f || Vector3.Angle(direction, toPoint) <= halfAngle))
                     return true;
             }
 

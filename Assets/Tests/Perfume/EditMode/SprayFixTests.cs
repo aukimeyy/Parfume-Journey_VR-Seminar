@@ -63,47 +63,31 @@ namespace Perfume.Tests
 
         static readonly Vector3 s_Nozzle = new Vector3(0f, 1f, 0f);
         static readonly Vector3 s_Mist = new Vector3(0f, Mathf.Sin(10f * Mathf.Deg2Rad), Mathf.Cos(10f * Mathf.Deg2Rad));
-        static readonly Vector3 s_Aim = new Vector3(0f, 0.98f, 0.12f);
 
-        static (Vector3, Vector3) Strip(Vector3 middle) => (middle + Vector3.up * 0.05f, middle - Vector3.up * 0.05f);
+        static (Vector3, Vector3) Strip(Vector3 middle) => (middle + Vector3.up * 0.06f, middle - Vector3.up * 0.06f);
 
         static bool Hits(Vector3 middle)
         {
             var (a, b) = Strip(middle);
-            return SprayHit.HitsAround(s_Nozzle, s_Mist, s_Aim, a, b);
+            return SprayHit.Hits(s_Nozzle, s_Mist, a, b);
         }
 
+        // Spray flow revised: the strip stays on its stone; it is hit from the nozzle along the 10-degree mist.
+
         [Test]
-        public void TheMist_PassesWithin25DegreesOfTheAimPoint()
+        public void Strip_15cmAwayAtNozzleHeight_IsHit() => Assert.IsTrue(Hits(s_Nozzle + new Vector3(0f, 0f, 0.15f)));
+
+        [Test]
+        public void Strip_BeyondTheRange_IsNotHit() => Assert.IsFalse(Hits(s_Nozzle + s_Mist * 0.3f), "30 cm out along the mist");
+
+        [Test]
+        public void Strip_TowardsTheVisitor_IsNotHit() => Assert.IsFalse(Hits(s_Nozzle + new Vector3(0f, 0f, -0.15f)));
+
+        [Test]
+        public void Strip_OutsideTheMistCone_IsNotHit()
         {
-            Assert.AreEqual(19.5f, Vector3.Angle(s_Mist, s_Aim - s_Nozzle), 0.5f);
-        }
-
-        [Test]
-        public void Strip_AtTheAimPoint_IsHit() => Assert.IsTrue(Hits(s_Aim));
-
-        [Test]
-        public void Strip_WhereTheMistGoes_ButFarFromTheAim_IsNotHit() =>
-            Assert.IsFalse(Hits(s_Nozzle + s_Mist * 0.45f), "45 cm out along the mist, more than 0.2 m from the aim point");
-
-        [Test]
-        public void Strip_TowardsTheVisitor_IsNotHit() =>
-            Assert.IsFalse(Hits(s_Nozzle + new Vector3(0f, -0.02f, -0.12f)), "the face side never counts");
-
-        [Test]
-        public void Strip_NearTheAim_ButOutsideTheMistCone_IsNotHit()
-        {
-            Assert.IsFalse(Hits(s_Nozzle + Quaternion.AngleAxis(40f, Vector3.up) * (s_Aim - s_Nozzle)), "40 degrees to the side");
-            Assert.IsFalse(Hits(s_Nozzle + new Vector3(0f, -0.1f, 0.06f)), "low under the nozzle, close to the aim but far below the mist");
-            Assert.IsTrue(Hits(s_Nozzle + Quaternion.AngleAxis(10f, Vector3.up) * (s_Aim - s_Nozzle)), "10 degrees to the side is still on");
-        }
-
-        [Test]
-        public void Hit_FollowsTheMistDirection_NotTheLineToTheAim()
-        {
-            // The same strip and aim point, judged along a mist pointing straight down: no hit.
-            var (a, b) = Strip(s_Aim);
-            Assert.IsFalse(SprayHit.HitsAround(s_Nozzle, Vector3.down, s_Aim, a, b));
+            Assert.IsFalse(Hits(s_Nozzle + Quaternion.AngleAxis(40f, Vector3.up) * new Vector3(0f, 0f, 0.15f)), "40 degrees to the side");
+            Assert.IsTrue(Hits(s_Nozzle + Quaternion.AngleAxis(20f, Vector3.up) * new Vector3(0f, 0f, 0.15f)), "20 degrees to the side is still on");
         }
 
         // --- Thumb push (second version: near the top, pushing down; no poke) ---
@@ -181,27 +165,6 @@ namespace Perfume.Tests
             Assert.IsFalse(SprayHintCard.ShouldShowAim(true, true, false, false), "bottle let go");
             Assert.IsFalse(SprayHintCard.ShouldShowAim(true, true, true, true), "the strip is damp");
         }
-
-        // --- Strip flight rules ---
-
-        [Test]
-        public void Strip_Flies_OnlyFromItsRest_NotFromAHand()
-        {
-            Assert.IsTrue(StripFlight.ShouldFly(atRest: true, held: false, hasAim: true));
-            Assert.IsFalse(StripFlight.ShouldFly(true, true, true), "held: stays in the hand");
-            Assert.IsFalse(StripFlight.ShouldFly(false, false, true), "already away from its rest");
-            Assert.IsFalse(StripFlight.ShouldFly(true, false, false), "a bottle without an aim point");
-        }
-
-        [Test]
-        public void Strip_GoesHome_OnlyFromTheAim_NotFromAHand()
-        {
-            Assert.IsTrue(StripFlight.ShouldGoHome(atAim: true, held: false));
-            Assert.IsFalse(StripFlight.ShouldGoHome(true, true));
-            Assert.IsFalse(StripFlight.ShouldGoHome(false, false), "already at rest or on its way home");
-        }
-
-        // --- What the builders made ---
 
         [Test]
         public void Readout_Line_ShowsDistanceZonePushAndCounts()
