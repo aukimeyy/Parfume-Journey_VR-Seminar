@@ -10,6 +10,16 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Cedar card, 2026-12-21 (branch `mojave-Interactions`)
+
+In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 109 of 109; PlayMode 89 of 90. The one
+failure, `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`, is older (showroom; the tracked pose driver resets the
+head). New: `IngredientCardTests` (EditMode, 9: final text, show rule in every case, place and facing, one card in Spawn Base,
+hidden, not touchable, Jost) and `CedarCardTests` (PlayMode, 4, real fist pick-up: shows, hides, shows again; pinch never;
+follows the branch facing the head; response, sound and glow unchanged). With the 'held' condition removed, three of them fail.
+Scan: 0 failures (after moving the glow's material copy into Awake). 5a twice: same scene. **DEVICE:** legibility, size,
+height, following, fade, and whether it helps.
+
 ## Cedar response made stronger, 2026-12-21 (branch `mojave-Interactions`)
 
 After a Quest test (change too faint): the sky photo is tinted too, values two to three times stronger. In the open Editor,

@@ -1,5 +1,24 @@
 # Mojave Ghost tryout: status
 
+**Cedar card (2026-12-21, branch `mojave-Interactions`, not pushed).** While a closed hand holds the cedar at sunset, a
+small card shows beside it: CEDARWOOD / Base Note · Woody / "Cedarwood adds dry, warm woody depth to Mojave Ghost, balancing its
+delicate floral notes and creating a lasting impression of the desert's quiet warmth." It shows on every pick-up (the response
+and sound still only on the first), fades in and out in 0.25 s, and hides when the hand lets go; never while the cedar rests,
+never in other tones, never with a pinch. It follows the branch, 12 cm above it and 3 cm towards the head, upright and turned to
+face the head, smoothed against hand-tracking jitter (0.08 s), so the visitor can read it while watching the world warm (as
+Ughurlu asked, instead of a fixed card by the tray). Card 16 × 10.5 cm, dark board at 62 % opacity, Jost: title 11 mm,
+subtitle 6.5 mm, body 7 mm, sized for the 0.4 to 0.6 m a held branch is from the eyes. No sound, light, particles, log line,
+raycaster or collider. Text: `IngredientResponse.cardTitle/cardSubtitle/cardBody` on the profile (menu 3e), read when first
+shown. Code: `IngredientCard`; builder `AddIngredientCard` in `PerfumeSetup.Cedar.cs` (5a), scan check. Cost, wide sunset view
+with the card in view: +2 draw calls, +2 SetPass, about 310 triangles; hidden: nothing (canvas off). Also fixed: the hint
+glow took `Renderer.material`, against the scan's rule (scan not run in step 3); it now copies its material once in Awake
+(same glow); scan 0 failures. Since commit `5f4bfb6` (Ughurlu) the cedar's response is **warm and dry**, no longer cool:
+golden sun ×1.1, warmer shadows, amber sky and fog, fog a little closer (heat haze), amber motes, amber glow, a soft wooden
+note. Tests: EditMode 109 of 109; PlayMode 89 of 90, the one failure `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`
+is older (showroom, head reset by the tracked pose driver). Stills: `Docs/review/2026-12-21/cedar_card_*.png`. **Not checked:**
+how the card reads on a Quest, its size and height for a standing visitor holding the branch, whether the fade and the
+following feel right, whether the card helps the visitor understand the scent.
+
 **Cedar response made stronger after the first Quest test (2026-12-21, branch `mojave-Interactions`, not pushed).** On the
 Quest the glow, sound and grab worked, but the colour change was hard to see. The sky photo, most of the view, did not change at
 all, so `PerfumeSkyPhoto` now has a `_Tint` (white by default: other worlds and tones unchanged) and the response a `skyTint`.
@@ -202,13 +221,16 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the bottle on the rock and press its top 3 times.
 0. **Boundary.** Before every test: a room-scale boundary of at least 2.5 × 2.5 m, start spot in the middle. With a stationary
    or small boundary, walking to the rock (about 1.7 m) shows the real room.
-3e. **Cedar response.** (APK built after 2026-12-21 with the stronger response.) Does the whole view, sky included, now turn
-   clearly cooler and clearer after the pick-up? Too strong? In the world choose sunset. Before touching the
-   cedar: does it pulse softly and slowly? Is it noticed? Too strong or too weak? Go to dawn and back: no glow at dawn, glow
-   again at sunset. Pick it up with a closed hand: is there one short clear tone (pleasant? too loud against the ambience?), do
-   the light and air turn a little cooler and clearer over about 2 s, do a few fine dots rise round the branch? Does it feel
-   "clean, cool, sharp"? Pick it up again: no tone, nothing more. Change tones: the cooler air should stay, the glow should
-   not come back. Do the smell moment with the paper after it.
+3f. **Cedar card.** (APK built after 2026-12-21 with the card.) At sunset pick up the cedar with a closed hand and bring it up
+   to look at it: does the card appear beside it, readable without leaning in? Is it the right size, does it cover too much
+   of the view you want to watch? Turn and move the branch: does the card stay upright, facing you, and follow without lag or
+   shaking? Open the hand: does it fade away? Pick up again: card again (no sound). Pinch: no card.
+3e. **Cedar response.** (APK built after 2026-12-21 with the warm response.) In the world choose sunset. Before touching the
+   cedar: does it pulse softly and slowly in amber? Is it noticed? Too strong or too weak? Go to dawn and back: no glow at
+   dawn, glow again at sunset. Pick it up with a closed hand: is there one soft wooden note (pleasant? too loud against the
+   ambience?), does the whole view, sky included, turn warmer and drier (golden light, amber haze) over about 2 s, do a few
+   amber dots rise round the branch? Does it feel "dry, warm, woody"? Too strong? Pick it up again: no sound, nothing more.
+   Change tones: the warmth should stay, the glow should not come back. Do the smell moment with the paper after it.
 3d. **Cedar.** (APK built after 2026-12-20 with the cedar.) In the world, choose the base tone (sunset). Close your hand around the
    cedar branch on the tray right of the bottle: does it come up? Try a pinch: it should **not**. Move it, open the hand: does it
    stay a moment and float back to its place? Is the branch easy to reach and to close a hand on (it is flat)? At dawn or midday

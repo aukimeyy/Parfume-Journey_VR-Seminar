@@ -304,6 +304,24 @@ Commit `53b4ba9` plus the docs commit; nothing pushed; no APK.
 
 Changed by hand (Ughurlu): ____
 
+### Session 20 (2026-12-21): cedar card
+
+The user gave a written task (final wording given), read the explanation and changed one decision: the card follows the
+cedar and faces the visitor, instead of a fixed place by the tray, so it can be read while watching the world change. Commits
+`72ccee2`, `f8548bc`, `4e48fa8`, `d8ab617` plus the docs commit; nothing pushed; no APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Card text fields on `IngredientResponse`, cedar text (menu 3e) | Asset diff (only the three fields) | Ughurlu: to review |
+| `IngredientCard` (show rule, fade, follow, face the head), builder, scan check | Play-mode values and stills; 5a twice; scan | Ughurlu: check on the Quest |
+| Glow material copied in Awake (scan rule) | Scan 0 failures; glow tests | Ughurlu: to review |
+| EditMode and PlayMode card tests | Full suites; tests fail with the rule broken | Ughurlu: to review |
+
+Found and fixed in its own work: the glow of step 3 broke the scan's material rule (the scan was not run then). A test looked
+at the card in the same frame as the grab, before the card's LateUpdate. Not checked: anything on a Quest.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |
