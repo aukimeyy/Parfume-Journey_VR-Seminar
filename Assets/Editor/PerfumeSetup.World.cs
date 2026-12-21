@@ -97,6 +97,7 @@ public static partial class PerfumeSetup
 
             // 2026-12-21: the spray hint, the same in every world (made once, then its words and kind kept up to date).
             EnsureHintCard(rig.transform, "Spray Card", SprayHintText, SprayHintCard.Kind.Aim, added);
+            EnsureHintCard(rig.transform, "Pick Up Card", PickUpHintText, SprayHintCard.Kind.PickUp, added);
 
             // Base notes step 3: every world can answer an ingredient's first pick-up with motes (its profile says which).
             if (rig.transform.Find("Ingredient Motes") == null)
@@ -108,7 +109,7 @@ public static partial class PerfumeSetup
 
             if (added.Count == 0)
             {
-                Note($"Shared parts {name}", "already set", "test paper, ingredient motes, spray card");
+                Note($"Shared parts {name}", "already set", "test paper, ingredient motes, spray card, pick-up card");
                 continue;
             }
 
@@ -132,6 +133,9 @@ public static partial class PerfumeSetup
 
     /// <summary>Card 1's words (2026-12-21, spray flow revised), the same in every world.</summary>
     public const string SprayHintText = "Aim the bottle at the strip and press the top with your free hand's index finger.";
+
+    /// <summary>Card 2's words (2026-12-21, spray flow revised): shown above the damp strip until it is picked up.</summary>
+    public const string PickUpHintText = "Pick up the damp test strip.";
 
     /// <summary>
     /// Makes a spray hint card on a world rig if it is missing; on an existing card it only brings the words and the kind
@@ -291,6 +295,7 @@ public static partial class PerfumeSetup
         Shadow(rock.transform, new Vector3(0f, 0.01f, 0f), 0.9f, shadowMat);
         AddTestPaper(root.transform, rockMat, shadowMat);
         AddSprayCard(root.transform);
+        AddSprayCard(root.transform, "Pick Up Card", PickUpHintText, SprayHintCard.Kind.PickUp);
 
         Set(rig, "m_Sun", sun);
         Set(rig, "m_Sky", skyRenderer);

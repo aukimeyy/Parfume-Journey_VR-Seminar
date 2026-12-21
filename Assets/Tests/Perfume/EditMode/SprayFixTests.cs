@@ -167,6 +167,16 @@ namespace Perfume.Tests
         }
 
         [Test]
+        public void Card2_Shows_StripDampAndNotHeld_UntilItsFirstPickUp()
+        {
+            Assert.IsTrue(SprayHintCard.ShouldShowPickUp(inWorld: true, stripDamp: true, stripHeld: false, pickedUpSinceDamp: false));
+            Assert.IsFalse(SprayHintCard.ShouldShowPickUp(true, false, false, false), "not before the strip is damp");
+            Assert.IsFalse(SprayHintCard.ShouldShowPickUp(true, true, true, false), "picked up");
+            Assert.IsFalse(SprayHintCard.ShouldShowPickUp(true, true, false, true), "put back after the pick-up: not again");
+            Assert.IsFalse(SprayHintCard.ShouldShowPickUp(false, true, false, false), "not in the world");
+        }
+
+        [Test]
         public void Readout_Line_ShowsDistanceZonePushAndCounts()
         {
             Assert.AreEqual("R 5.2 cm in  push 3.1 mm  2/1", ThumbReadout.Line("R", 0.052f, true, 0.0031f, 2, 1));
