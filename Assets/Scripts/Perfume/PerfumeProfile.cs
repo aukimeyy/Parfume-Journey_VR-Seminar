@@ -136,6 +136,16 @@ namespace Perfume
         [Tooltip("Multiplies where the fog starts and where it is full: above 1 is clearer air.")] public float fogDistance = 1f;
         [Tooltip("Seconds to blend in after the first pick-up.")] public float blendSeconds = 2f;
 
+        [Header("Tone (naseberry, 2026-12-21)")]
+        [Tooltip("-1: once started it holds over every tone (the cedar). 0, 1 or 2: it shows only while that tone shows (0 top/dawn, 1 heart, 2 base), and comes back without its sound when the visitor returns to it.")]
+        public int onlyInLayer = -1;
+        [Tooltip("Seconds to fade out when its tone is left (only with onlyInLayer 0 to 2).")] public float fadeOutSeconds = 1f;
+
+        [Header("Plants coming back to life (naseberry, 2026-12-21)")]
+        [Tooltip("Metres from the standing spot: plants whose foot is within it take the tint. 0 for none.")] public float reviveRadius;
+        [Tooltip("The colour the plants within reach turn towards (multiplies their colour).")] public Color reviveTint = Color.white;
+        [Tooltip("How far they turn towards it, 0..1, at full blend.")] [Range(0f, 1f)] public float reviveAmount;
+
         [Header("Particles and sound")]
         [Tooltip("A few motes around the ingredient (at most 30 alive; emitHeight is above the ingredient). Rate 0 for none.")]
         public ParticlePreset particles = new ParticlePreset { rate = 0f };

@@ -241,6 +241,11 @@ MonoBehaviour:
     fogTint: {r: 1.08, g: 0.94, b: 0.76, a: 1}
     fogDistance: 0.8
     blendSeconds: 2
+    onlyInLayer: -1
+    fadeOutSeconds: 1
+    reviveRadius: 0
+    reviveTint: {r: 1, g: 1, b: 1, a: 1}
+    reviveAmount: 0
     particles:
       shape: 0
       color: {r: 1, g: 0.8, b: 0.5, a: 0.5}
@@ -260,5 +265,37 @@ MonoBehaviour:
       delicate floral notes and creating a lasting impression of the desert's quiet
       warmth.
     glowColor: {r: 0.1, g: 0.065, b: 0.025, a: 1}
+    glowPeriod: 2
+  - name: Naseberry
+    sunTint: {r: 1, g: 0.94, b: 0.82, a: 1}
+    sunIntensity: 1.08
+    ambientTint: {r: 1, g: 1, b: 1.1, a: 1}
+    skyTint: {r: 1.04, g: 1.02, b: 0.98, a: 1}
+    fogTint: {r: 1, g: 1, b: 1, a: 1}
+    fogDistance: 1
+    blendSeconds: 2
+    onlyInLayer: 0
+    fadeOutSeconds: 1
+    reviveRadius: 7.8
+    reviveTint: {r: 0.85, g: 1.2, b: 0.68, a: 1}
+    reviveAmount: 0.6
+    particles:
+      shape: 0
+      color: {r: 1, g: 0.85, b: 0.45, a: 0.6}
+      speed: 0.03
+      size: 0.006
+      rate: 3
+      lifetime: 3
+      direction: {x: 0, y: 1, z: 0}
+      spread: 0.01
+      emitHeight: 0.06
+      spin: 0
+    sound: {fileID: 8300000, guid: b70c0cbb57a934d509c93ac776a3047b, type: 3}
+    soundVolume: 0.25
+    cardTitle: NASEBERRY
+    cardSubtitle: "Top Note \xB7 Fruity"
+    cardBody: Naseberry brings a fresh, gently sweet fruity note to Mojave Ghost,
+      adding brightness and a delicate sense of vitality to the fragrance's opening.
+    glowColor: {r: 0.12, g: 0.085, b: 0.02, a: 1}
     glowPeriod: 2
   showBox: 0

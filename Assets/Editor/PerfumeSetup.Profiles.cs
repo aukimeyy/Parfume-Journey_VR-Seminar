@@ -89,7 +89,7 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>Writes only the ingredient responses (base notes step 3) to the Mojave Ghost profile; everything else stays.</summary>
-    [MenuItem(k_Menu + "3e Update Mojave Ghost Ingredient Responses (cedar)", priority = 34)]
+    [MenuItem(k_Menu + "3e Update Mojave Ghost Ingredient Responses (cedar, naseberry)", priority = 34)]
     public static void UpdateMojaveResponses()
     {
         var profile = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath);
@@ -105,7 +105,11 @@ public static partial class PerfumeSetup
     /// The sun turns golden and a little stronger, the shadows warm, the sky photo and the fog turn amber, and the fog comes
     /// a little closer like a dry heat haze; a few fine amber dust motes hang round the branch, and one soft wooden note
     /// sounds. Before the first pick-up it pulses a soft amber every 2 s at sunset, unlike the bottle's steady pale hover
-    /// glow. Vetiver and musk will be further entries.
+    /// glow. The naseberry (2026-12-21, top tone only) brings brightness and vitality: while dawn shows, the plants within
+    /// 7.8 m of the standing spot turn a lively, slightly warm green, the sun turns a warmer gold, the shadows get a little
+    /// more blue light (clearer, not softer), the sky photo brightens and warms a touch, the fog stays; a few soft gold motes
+    /// rise round the fruit and one soft chime sounds. Leaving dawn ends it in 1 s; back at dawn it returns without the chime.
+    /// Before the first pick-up it pulses a warm gold every 2 s at dawn. Vetiver and musk will be further entries.
     /// </summary>
     static IngredientResponse[] MojaveResponses() => new[]
     {
@@ -124,6 +128,24 @@ public static partial class PerfumeSetup
             cardSubtitle = "Base Note · Woody",
             cardBody = "Cedarwood adds dry, warm woody depth to Mojave Ghost, balancing its delicate floral notes and creating a lasting impression of the desert's quiet warmth.",
             glowColor = C(0.1f, 0.065f, 0.025f), glowPeriod = 2f,
+        },
+        new IngredientResponse
+        {
+            name = "Naseberry",
+            sunTint = C(1f, 0.94f, 0.82f), sunIntensity = 1.08f,
+            // Blue only: the shadows get clearer and a touch brighter without turning the light soft.
+            ambientTint = C(1f, 1f, 1.1f),
+            skyTint = C(1.04f, 1.02f, 0.98f),
+            fogTint = C(1f, 1f, 1f), fogDistance = 1f, blendSeconds = 2f,
+            onlyInLayer = 0, fadeOutSeconds = 1f,
+            // The six nearest plants (creosote 6.4 and 7.4 m, yucca 6.9 m, galleta 6.8, 7.3, 7.7 m); the next stands at 9.0 m.
+            reviveRadius = 7.8f, reviveTint = C(0.85f, 1.2f, 0.68f), reviveAmount = 0.6f,
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.85f, 0.45f, 0.6f), speed = 0.03f, size = 0.006f, rate = 3f, lifetime = 3f, direction = new Vector3(0f, 1f, 0f), spread = 0.01f, emitHeight = 0.06f },
+            sound = Clip("Naseberry_Chime"), soundVolume = 0.25f,
+            cardTitle = "NASEBERRY",
+            cardSubtitle = "Top Note · Fruity",
+            cardBody = "Naseberry brings a fresh, gently sweet fruity note to Mojave Ghost, adding brightness and a delicate sense of vitality to the fragrance's opening.",
+            glowColor = C(0.12f, 0.085f, 0.02f), glowPeriod = 2f,
         },
     };
 
