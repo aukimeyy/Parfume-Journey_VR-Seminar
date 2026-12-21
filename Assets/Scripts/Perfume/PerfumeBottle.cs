@@ -236,6 +236,37 @@ namespace Perfume
                 m_Cap.IgnoreBottleColliders();
         }
 
+        /// <summary>
+        /// The visitor pressed the return button (2026-12-21): the bottle no longer heads for the world's rock, a release
+        /// under way is finished now (its release row is still logged), and a bottle that was in a hand hangs still where
+        /// the hand left it until it floats to the table (<see cref="ReturnToTable"/>, once the showroom is in). The cap goes
+        /// back on, the spray guard, the nozzle and the mist are reset, and the hover glow is off. A bottle on the rock
+        /// stays seated there until then. Holds are cancelled before this (<see cref="PerfumeSession"/>).
+        /// </summary>
+        public void ResetForReturn()
+        {
+            m_AwaySocket = null;
+            CancelReturn();
+            if (m_PendingRelease != null)
+            {
+                StopCoroutine(m_PendingRelease);
+                m_PendingRelease = null;
+                if (m_Session != null)
+                    m_Session.OnReleased(this);
+            }
+
+            if (!m_Grab.isSelected)
+                Freeze();
+            m_Guard.Reset();
+            if (m_Mist != null)
+                m_Mist.Clear(true);
+            foreach (var press in GetComponentsInChildren<PressToSpray>(true))
+                press.ResetPress();
+            SetGlow(false);
+            if (m_Cap != null)
+                m_Cap.PutBack();
+        }
+
         /// <summary>Leaves the world's rock and floats back to the table socket (after the world has gone).</summary>
         public void ReturnToTable()
         {
@@ -355,9 +386,13 @@ namespace Perfume
             IsFrozen = true;
             if (m_Body == null)
                 return;
+            // Still first, then kinematic (a kinematic body takes no velocity).
+            if (!m_Body.isKinematic)
+            {
+                m_Body.linearVelocity = Vector3.zero;
+                m_Body.angularVelocity = Vector3.zero;
+            }
             m_Body.isKinematic = true;
-            m_Body.linearVelocity = Vector3.zero;
-            m_Body.angularVelocity = Vector3.zero;
         }
 
         /// <summary>Waits, then floats the bottle to its socket (the world's rock while away) and seats it there.</summary>
@@ -388,9 +423,12 @@ namespace Perfume
             var endPos = target.position - endRot * transform.InverseTransformVector(attach.position - transform.position);
             if (m_Body != null)
             {
+                if (!m_Body.isKinematic)
+                {
+                    m_Body.linearVelocity = Vector3.zero;
+                    m_Body.angularVelocity = Vector3.zero;
+                }
                 m_Body.isKinematic = true;
-                m_Body.linearVelocity = Vector3.zero;
-                m_Body.angularVelocity = Vector3.zero;
             }
 
             for (var t = 0f; t < 1f;)

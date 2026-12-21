@@ -57,6 +57,16 @@ namespace Perfume
         }
 
         /// <summary>The middle of the top surface (the cap's, or the nozzle's with the cap off), in the bottle's space.</summary>
+        /// <summary>Stops a dip under way and puts the nozzle back at rest (the return to the showroom).</summary>
+        public void ResetPress()
+        {
+            if (m_Dipping != null)
+                StopCoroutine(m_Dipping);
+            m_Dipping = null;
+            if (m_DipRest != null)
+                RestoreDip();
+        }
+
         public Vector3 TopLocal
         {
             get

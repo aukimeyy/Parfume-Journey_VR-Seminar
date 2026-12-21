@@ -14,6 +14,13 @@ namespace Perfume
         float m_LastSpray = float.NegativeInfinity;
         float m_LastHandling = float.NegativeInfinity;
 
+        /// <summary>Forgets the last puff and the last handling (the return to the showroom resets the bottle).</summary>
+        public void Reset()
+        {
+            m_LastSpray = float.NegativeInfinity;
+            m_LastHandling = float.NegativeInfinity;
+        }
+
         /// <summary>The bottle was picked up or let go at <paramref name="now"/>.</summary>
         public void Handled(float now) => m_LastHandling = now;
 

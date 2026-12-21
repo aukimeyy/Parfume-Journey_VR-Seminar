@@ -164,6 +164,26 @@ namespace Perfume
                 m_Audio.PlayOneShot(m_Click);
         }
 
+        /// <summary>
+        /// Back on its seat at once, without the click (the return to the showroom): wherever it was, held (the hold is
+        /// cancelled first) or lying anywhere, and any float-back under way stops.
+        /// </summary>
+        public void PutBack()
+        {
+            if (m_Grab.isSelected && m_Grab.interactionManager != null)
+                m_Grab.interactionManager.CancelInteractableSelection((UnityEngine.XR.Interaction.Toolkit.Interactables.IXRSelectInteractable)m_Grab);
+            if (m_Return != null)
+            {
+                StopCoroutine(m_Return);
+                m_Return = null;
+            }
+
+            var click = m_Click;
+            m_Click = null;
+            SnapOn();
+            m_Click = click;
+        }
+
         /// <summary>Takes the cap off by code (tests), as the second hand would, and lets go of it there.</summary>
         public void TakeOff(Vector3 offset)
         {

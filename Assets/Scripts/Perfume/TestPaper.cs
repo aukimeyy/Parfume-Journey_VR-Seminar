@@ -171,6 +171,23 @@ namespace Perfume
             m_Return = StartCoroutine(ReturnHome(lost ? m_LostHandSeconds : m_ReturnDelay));
         }
 
+        /// <summary>
+        /// Back on its stone at once (the return to the showroom): any hold cancelled, any float-back stopped. The strip
+        /// keeps whether it was sprayed; it unloads with the world.
+        /// </summary>
+        public void ResetToRest()
+        {
+            if (IsHeld && m_Grab.interactionManager != null)
+                m_Grab.interactionManager.CancelInteractableSelection((UnityEngine.XR.Interaction.Toolkit.Interactables.IXRSelectInteractable)m_Grab);
+            if (m_Return != null)
+                StopCoroutine(m_Return);
+            m_Return = null;
+            IsFrozen = false;
+            transform.localPosition = m_RestPosition;
+            transform.localRotation = m_RestRotation;
+            IsAtRest = true;
+        }
+
         IEnumerator ReturnHome(float wait)
         {
             // The strip is kinematic: let go, it stays where the fingers left it.

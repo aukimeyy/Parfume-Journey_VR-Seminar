@@ -201,7 +201,10 @@ namespace Perfume
             ShowLayer(layer);
         }
 
-        /// <summary>Side panel's back button: returns to the entrance. A bottle in hand stays in hand; one resting on the rock floats to the table.</summary>
+        /// <summary>
+        /// Side panel's back button (and the time limit): returns to the entrance. Every hand lets go and the bottle, cap
+        /// and test strip are reset (<see cref="ResetForReturn"/>); the bottle floats to its table spot once the showroom is in.
+        /// </summary>
         public void Leave()
         {
             if (!m_Entered || Ended)
@@ -210,8 +213,43 @@ namespace Perfume
             m_Entered = false;
             Logged?.Invoke("leave", m_Active, m_Layer, m_HoldSeconds);
             m_Layer = -1;
+            ResetForReturn();
             m_Worlds.Exit(last: Ended);
             m_BackToTable = StartCoroutine(BackToTable(m_Active));
+        }
+
+        /// <summary>
+        /// The return (2026-12-21), the same in every world, on every return (the back button and the time limit): every
+        /// hand lets go of whatever it holds (bottle, cap, test strip, ingredients; sockets keep theirs), the bottle is reset
+        /// (cap on, spray state, glow; <see cref="PerfumeBottle.ResetForReturn"/>), and the test strip is back on its stone.
+        /// The bottle floats to the table once the showroom is in (<see cref="BackToTable"/>).
+        /// </summary>
+        void ResetForReturn()
+        {
+            ReleaseHands();
+            if (m_Assigned != null)
+                m_Assigned.ResetForReturn();
+            foreach (var paper in FindObjectsByType<TestPaper>(FindObjectsSortMode.None))
+                paper.ResetToRest();
+        }
+
+        static readonly List<UnityEngine.XR.Interaction.Toolkit.Interactors.IXRInteractor> s_Interactors =
+            new List<UnityEngine.XR.Interaction.Toolkit.Interactors.IXRInteractor>();
+
+        /// <summary>Cancels every selection made by a hand (or a controller); sockets keep what they hold.</summary>
+        static void ReleaseHands()
+        {
+            foreach (var manager in FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.XRInteractionManager>(FindObjectsSortMode.None))
+            {
+                manager.GetRegisteredInteractors(s_Interactors);
+                foreach (var interactor in s_Interactors)
+                {
+                    if (interactor is IXRSelectInteractor select && !(interactor is XRSocketInteractor) && select.hasSelection)
+                        manager.CancelInteractorSelection(select);
+                }
+            }
+
+            s_Interactors.Clear();
         }
 
         /// <summary>The visit is over; called while the visitor leaves the world.</summary>
@@ -220,15 +258,21 @@ namespace Perfume
         /// <summary>Waits for the entrance, then sends a bottle left on the rock back to the table.</summary>
         IEnumerator BackToTable(PerfumeBottle bottle)
         {
-            if (bottle.IsHeld)
+            if (bottle == null)
             {
-                // Still in hand: a drop from now on goes to the table.
-                bottle.SetAwaySocket(null);
-                SetWorldReturn(false);
+                m_BackToTable = null;
+                yield break;
             }
 
             while (m_Worlds.Current != PerfumeWorldManager.State.Entrance)
                 yield return null;
+
+            // Picked up again during the dissolve: let go once more, so the bottle always goes to its spot, cap on.
+            if (bottle.IsHeld)
+            {
+                ReleaseHands();
+                bottle.ResetForReturn();
+            }
 
             m_BackToTable = null;
             SetWorldReturn(false);
@@ -240,6 +284,12 @@ namespace Perfume
             else if (!bottle.IsHeld)
             {
                 bottle.ReturnToTable();
+                // If the float did not end on the riser (a hand took it on the way, say), it goes once more.
+                while (bottle.IsReturning)
+                    yield return null;
+                yield return null;
+                if (!bottle.IsHome && !bottle.IsHeld)
+                    bottle.ReturnToTable();
             }
             else
             {
