@@ -315,11 +315,15 @@ public static partial class PerfumeSetup
         Set(capComp, "m_Audio", capAudio);
         Set(capComp, "m_Click", Clip("Cap_Click"));
 
-        // Mist from the actuator's hole, up and away from the visitor (2026-12-21): the label side faces the visitor, so the
-        // mist leaves on the other side, k_MistRise degrees above the horizontal, never at the face.
+        // Mist from the actuator's hole, away from the visitor (2026-12-21): the label side faces the visitor, so the hole
+        // (modelled on the label side) is turned to the other side of the nozzle, and the mist leaves it k_MistRise degrees
+        // above the horizontal, out of the hole, never at the face.
         var hole = Part("SprayHole");
         var front = new Vector3(label.bounds.center.x, 0f, label.bounds.center.z).normalized;
-        var mist = BuildMist(root.transform, hole.position - front * 0.004f, MistDirection(front));
+        var axis = new Vector3(root.transform.position.x, 0f, root.transform.position.z);
+        if (Vector3.Dot(new Vector3(hole.position.x, 0f, hole.position.z) - axis, front) > 0f)
+            hole.RotateAround(axis, Vector3.up, 180f);
+        var mist = BuildMist(root.transform, hole.position - front * 0.002f, MistDirection(front));
         // Where a puff counts as reaching the strip: 12 cm out on the mist's side, 3 cm below the nozzle.
         var stripAim = new GameObject("Strip Aim");
         stripAim.transform.SetParent(root.transform, false);
@@ -409,7 +413,7 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>Degrees above the horizontal at which the mist leaves the nozzle.</summary>
-    const float k_MistRise = 35f;
+    const float k_MistRise = 10f;
 
     /// <summary>The mist's direction: away from the label side (<paramref name="front"/>, towards the visitor), tilted up.</summary>
     public static Vector3 MistDirection(Vector3 front)

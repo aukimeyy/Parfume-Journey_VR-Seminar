@@ -27,13 +27,21 @@ namespace Perfume.Tests
         // --- Mist and aim point (the visitor stands on the -Z side; the label faces them) ---
 
         [Test]
-        public void Mist_RisesAbout35Degrees_AwayFromTheVisitor([ValueSource(nameof(s_Bottles))] string path)
+        public void Mist_LeavesTheHole_AwayFromTheVisitor_About10DegreesUp([ValueSource(nameof(s_Bottles))] string path)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            var mist = prefab.GetComponentInChildren<ParticleSystem>(true).transform.forward;
-            Assert.Greater(mist.z, 0.7f, "away from the visitor (+Z)");
-            Assert.AreEqual(0f, mist.x, 0.05f);
-            Assert.AreEqual(35f, Mathf.Asin(mist.y) * Mathf.Rad2Deg, 2f, "about 35 degrees above level");
+            var mist = prefab.GetComponentInChildren<ParticleSystem>(true).transform;
+            var hole = prefab.GetComponentsInChildren<Transform>(true).First(t => t.name == "SprayHole");
+            var label = prefab.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Label");
+            if (label != null)
+                Assert.Less(label.GetComponent<Renderer>().bounds.center.z, 0f, "the label faces the visitor (-Z)");
+            Assert.Greater(hole.GetComponent<Renderer>().bounds.center.z, 0.005f, "the hole is on the far side of the nozzle");
+            Assert.Greater(mist.forward.z, 0.95f, "the mist goes away from the visitor (+Z)");
+            Assert.AreEqual(0f, mist.forward.x, 0.05f);
+            Assert.AreEqual(10f, Mathf.Asin(mist.forward.y) * Mathf.Rad2Deg, 2f, "about 10 degrees above level");
+            var fromHole = mist.position - hole.GetComponent<Renderer>().bounds.center;
+            Assert.Less(fromHole.magnitude, 0.004f, "the mist starts at the hole");
+            Assert.Greater(fromHole.z, 0f, "just outside it");
         }
 
         [Test]
@@ -65,9 +73,9 @@ namespace Perfume.Tests
         [Test]
         public void Strip_WhereTheMistGoes_ButFarFromTheAim_IsNotHit()
         {
-            // 35 degrees up and 30 cm out: in the mist's path, but not where the strip is judged.
-            var mist = new Vector3(0f, Mathf.Sin(35f * Mathf.Deg2Rad), Mathf.Cos(35f * Mathf.Deg2Rad));
-            var (a, b) = Strip(s_Nozzle + mist * 0.3f);
+            // 10 degrees up and 45 cm out: in the mist's path, but far from where the strip is judged.
+            var mist = new Vector3(0f, Mathf.Sin(10f * Mathf.Deg2Rad), Mathf.Cos(10f * Mathf.Deg2Rad));
+            var (a, b) = Strip(s_Nozzle + mist * 0.45f);
             Assert.IsFalse(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b));
         }
 

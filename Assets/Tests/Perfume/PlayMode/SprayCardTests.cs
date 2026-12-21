@@ -10,7 +10,7 @@ namespace Perfume.Tests
 {
     /// <summary>
     /// Minimal spray fix (2026-12-21), in the Mojave world with the bottle in hand A: a strip at the bottle's aim point
-    /// is hit, one in the mist's path far beyond is not; the spray card shows while the strip is in hand B, hides on the
+    /// is hit, one 45 cm out along the mist is not; the spray card shows while the strip is in hand B, hides on the
     /// spray and on letting go, and shows again when both are taken again.
     /// </summary>
     public class SprayCardTests : PerfumeRoomFixture
@@ -48,7 +48,7 @@ namespace Perfume.Tests
         {
             yield return TakePaper();
             var nozzle = m_Bottle.GetComponentInChildren<ParticleSystem>().transform;
-            yield return PaperAt(nozzle.position + nozzle.forward * 0.32f);
+            yield return PaperAt(nozzle.position + nozzle.forward * 0.45f);
             Assert.IsTrue(m_Bottle.Spray());
             yield return null;
             Assert.IsFalse(m_Paper.IsSprayed, "far beyond the aim point");
