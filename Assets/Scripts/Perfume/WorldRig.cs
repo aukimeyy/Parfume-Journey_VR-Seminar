@@ -156,10 +156,55 @@ namespace Perfume
             }
         }
 
+        ParticleSystem.Particle[] m_MoteBuffer;
+
+        /// <summary>
+        /// A response that has left its tone (the naseberry outside dawn) takes its motes with it: those still alive near
+        /// its ingredient end within its fade-out, so none are left when the response is gone. Others' motes stay.
+        /// </summary>
+        void EndMotesOutOfTone()
+        {
+            if (m_IngredientMotes == null || m_Ingredients == null || m_Session == null || m_IngredientMotes.particleCount == 0)
+                return;
+            var profile = m_Session.Worlds != null ? m_Session.Worlds.ActiveProfile : null;
+            if (profile == null)
+                return;
+            var alive = -1;
+            var changed = false;
+            foreach (var ingredient in m_Ingredients)
+            {
+                var response = profile.Response(ingredient.IngredientName);
+                if (response == null || response.onlyInLayer < 0 || IngredientResponses.ShowsIn(response, m_Session.Layer) || !m_Responses.Has(response.name))
+                    continue;
+                if (alive < 0)
+                {
+                    if (m_MoteBuffer == null || m_MoteBuffer.Length < m_IngredientMotes.main.maxParticles)
+                        m_MoteBuffer = new ParticleSystem.Particle[m_IngredientMotes.main.maxParticles];
+                    alive = m_IngredientMotes.GetParticles(m_MoteBuffer);
+                }
+
+                // Motes start within 0.25 m (sideways) of the ingredient and rise slowly: 0.45 m covers them.
+                var home = ingredient.HomePosition;
+                var end = Mathf.Max(0.05f, response.fadeOutSeconds);
+                for (var i = 0; i < alive; i++)
+                {
+                    var p = m_MoteBuffer[i].position;
+                    if (new Vector2(p.x - home.x, p.z - home.z).sqrMagnitude > 0.45f * 0.45f || m_MoteBuffer[i].remainingLifetime <= end)
+                        continue;
+                    m_MoteBuffer[i].remainingLifetime = end;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+                m_IngredientMotes.SetParticles(m_MoteBuffer, alive);
+        }
+
         void EmitIngredientMotes()
         {
             if (m_IngredientMotes == null || m_Ingredients == null)
                 return;
+            EndMotesOutOfTone();
             foreach (var ingredient in m_Ingredients)
             {
                 var count = m_Responses.MotesToEmit(ingredient.IngredientName, Time.deltaTime);
