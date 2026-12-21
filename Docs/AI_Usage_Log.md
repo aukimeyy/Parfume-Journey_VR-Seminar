@@ -357,6 +357,24 @@ first). Not checked: anything on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 23 (2026-12-21): thumb press second version, nozzle hole
+
+Ughurlu reported from the Quest: the thumb could not reach the top, and the hole pointed the other way from the mist. The AI
+found the hole modelled on the label side and the pad too small and "straight thumb" rule unworkable, proposed turning the
+hole, a near-level mist, and a push zone near the top; Ughurlu said "go". Commits: hole and mist, thumb zone, docs; nothing
+pushed; APK rebuilt, not installed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Hole turned to the far side, mist 10° up (menu 4) | Prefabs twice byte-identical; EditMode tests | Ughurlu: look on the Quest |
+| `ThumbPress` push zone, `ThumbPushDetector`, `PressToSpray.PressBy`, builder 6e (pokes removed) | Core twice byte-identical; EditMode and PlayMode tests; tests fail with rules removed | Ughurlu: check with real hands (3i) |
+
+Found in its own work: the first thumb version required a straight thumb, which a thumb bent over the top cannot be; its tests
+never modelled the hand closed round the bottle. With the flatter mist, the old "far along the mist" test point (32 cm) came
+within 0.2 m of the aim point, so it moved to 45 cm. Not checked: anything on a Quest.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

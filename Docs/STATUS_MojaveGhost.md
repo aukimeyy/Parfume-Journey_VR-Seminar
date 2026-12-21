@@ -1,5 +1,22 @@
 # Mojave Ghost tryout: status
 
+**Thumb press, second version, and the nozzle's hole turned (2026-12-21, branch `mojave-Interactions`, not pushed).** Found on
+the Quest by Ughurlu: the thumb could not reach the top, and the hole on the nozzle pointed the other way from the mist.
+(1) The hole was modelled on the label side, facing the visitor, while the mist went away from the visitor. The bottle builder
+(menu 4) now turns the hole half round the nozzle to the far side; the mist leaves 2 mm outside it, away from the visitor,
+**10° above level** (was 35°, which did not match a level hole). Strip aim point unchanged. (2) The bottle is squat (about 6 cm
+wide and tall) and the press pad on top is 2.6 cm across; a thumb of a hand closed round the body could not poke into it from
+above, and a thumb bent over the top did not count as "straight". The thumb no longer pokes: `ThumbPress` sprays when the
+thumb tip of the hand holding the bottle is **near the top** (in the bottle's own space: within 3.5 cm of the axis, from 2.5 cm
+below the top to 4 cm above it, so over the shoulder beside the nozzle counts) and **pushes down 6 mm within 0.4 s**; after a
+push the thumb must come up 3 mm before the next one counts. The "thumb straight" condition is gone. Kept: only the hand
+holding the bottle, not while it pinches, not within 0.5 s of a grab or release, at most once per 0.6 s; the holding hand's
+index still cannot press the pad; the other hand's index presses as before. The nozzle dips on a thumb press as on a finger
+press. Zone sizes are fields on `Thumb Press` (Core) to tune after the Quest test. Builders: menu 4 twice (prefabs
+byte-identical), 6e twice (Core byte-identical; against before only the two thumb pokes removed). Not changed: card, grip anchor,
+strip, cap. **Not checked on a Quest:** where real thumbs end up (the zone is an estimate), whether a natural thumb push is
+6 mm in 0.4 s, whether adjusting the grip sprays by mistake, how the turned hole and the flatter mist look.
+
 **Held bottle no longer moves with the thumb (2026-12-21, branch `mojave-Interactions`, not pushed).** Found on the Quest by
 Ughurlu: with the bottle in the closed hand and the cap off, pressing the top with the thumb moved the bottle with the thumb, so
 it never sprayed. Cause: the hand rig (XRI Hands sample) holds things by its `Pinch Grab Pose`, the middle of the thumb and
@@ -255,6 +272,10 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3i. **Thumb spray, second version.** (APK built after the second thumb version.) Close a hand round the bottle, lift it, take
+   the cap off with the other hand. Put the thumb of the bottle hand on or beside the nozzle and push down once, firmly. Write
+   down: how many of 10 pushes sprayed, any puff you did not mean (while adjusting the grip, turning the bottle, taking the cap
+   off). Look at the nozzle from the side: does the mist come out of the little hole, away from you, nearly level?
 3h. **Bottle still under the thumb.** (APK built after the grip anchor.) Close a hand round the bottle, lift it, take the cap
    off with the other hand. Push the top down with the thumb of the bottle hand: does the bottle stay still in the hand (not
    move down with the thumb)? Does it spray? Turn and move the hand: does the bottle follow as before? Pick up the paper strip

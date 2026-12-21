@@ -10,6 +10,15 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Thumb press second version and nozzle hole, 2026-12-21 (branch `mojave-Interactions`)
+
+In the open Editor, no headset. `SprayFixTests` (EditMode, now 22: hole on the far side, mist starts at it, 10° up; strip 45 cm
+out along the mist not hit; thumb rule (bottle, no pinch); zone in and out cases incl. over the shoulder; push detector: 6 mm in
+0.4 s once, 4 mm or slow not, a second push needs a lift; Core thumb press has no poke). `ThumbPressTests` (PlayMode, 10: push
+on top and over the shoulder spray; outside, slow, pinching, no bottle, right after the grab do not; two pushes two puffs;
+holding hand's index no; other hand's index on the resting bottle yes). With the zone check or the pinch check removed, the
+matching tests fail. EditMode 134 of 134; PlayMode 105 of 106, the one failure the older `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`. Stills: `Docs/review/2026-12-21/spray_hole_close.png` (cap hidden, from the far side: the hole faces away from the visitor), `spray_hole_and_mist_side.png`. **DEVICE:** STATUS check 3i.
+
 ## Held bottle no longer moves with the thumb, 2026-12-21 (branch `mojave-Interactions`)
 
 In the open Editor, no headset. New: `GripAnchorTests` (EditMode, 3: palm-offset maths; each hand in Core holds by a Grip
