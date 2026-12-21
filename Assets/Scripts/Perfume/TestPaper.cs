@@ -11,6 +11,10 @@ namespace Perfume
     /// to the nose (<see cref="SmellMoment"/>), it writes <c>key_moment,test_paper</c> to the session file, the world
     /// swells a little, and the strip glows while it is at the face so the cast view shows the moment. Let go, it
     /// hangs still a moment (2 s if the hand lost tracking) and floats back to its rest.
+    /// Spray flow (2026-12-21): when the visit's bottle loses its cap, a resting strip flies (about 1 s, eased) to the
+    /// bottle's aim point (<see cref="PerfumeBottle.StripAim"/>) and stays there, following the bottle, until a hand takes
+    /// it. The cap going back on, or the bottle being put down, sends it home (<see cref="StripFlight"/>). A hand taking it
+    /// mid-flight stops the flight; a strip already in a hand does not fly.
     /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
     public class TestPaper : MonoBehaviour
@@ -27,6 +31,9 @@ namespace Perfume
         [SerializeField] Color m_Damp = new Color(0.9f, 0.86f, 0.78f);
         [SerializeField] Color m_Glow = new Color(0.55f, 0.42f, 0.25f);
         [SerializeField] float m_ShimmerSeconds = 0.7f;
+        [SerializeField, Tooltip("Seconds of the flight to the bottle's aim point when the cap comes off.")] float m_FlySeconds = 1f;
+        [SerializeField, Tooltip("Smoothing (s) while the strip waits at the aim point and the bottle moves.")] float m_FollowSeconds = 0.08f;
+        [SerializeField, Tooltip("Seconds the strip waits at the aim point after the bottle is put down, before it floats home.")] float m_PutDownDelay = 1f;
 
         readonly SmellMoment m_Moment = new SmellMoment();
         XRGrabInteractable m_Grab;
@@ -41,6 +48,12 @@ namespace Perfume
         MaterialPropertyBlock m_Block;
         float m_ShimmerAt = float.NegativeInfinity;
         float m_GlowNow;
+        Coroutine m_Fly;
+        PerfumeBottle m_Watched;
+        PerfumeBottle m_AimBottle;
+        bool m_LastCapOn = true;
+        bool m_LastBottleHeld;
+        Vector3 m_FollowVelocity;
 
         public bool IsHeld => m_Grab != null && m_Grab.isSelected;
 
@@ -48,6 +61,18 @@ namespace Perfume
         public UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor HeldBy => IsHeld ? m_Grab.firstInteractorSelecting : null;
         public bool IsSprayed => m_Moment.Sprayed;
         public bool IsAtRest { get; private set; } = true;
+
+        /// <summary>Flying from its rest to the bottle's aim point (cap just came off).</summary>
+        public bool IsFlying { get; private set; }
+
+        /// <summary>Waiting at the bottle's aim point, following the bottle.</summary>
+        public bool IsParked { get; private set; }
+
+        /// <summary>At or on its way to the aim point.</summary>
+        public bool AtAim => IsFlying || IsParked;
+
+        /// <summary>Flights to the aim point so far (one per cap removal that moved the strip).</summary>
+        public int Flights { get; private set; }
         public bool IsFrozen { get; private set; }
         public bool IsGlowing => m_GlowNow > 0.01f;
         public int KeyMoments { get; private set; }
@@ -85,6 +110,8 @@ namespace Perfume
                 m_Session.Sprayed -= OnSprayed;
             m_Holder?.SetHolding(false);
             m_Holder = null;
+            StopFlight();
+            m_Watched = null;
         }
 
         void OnSprayed(PerfumeBottle bottle, Transform nozzle)
@@ -119,6 +146,13 @@ namespace Perfume
 
         void Update()
         {
+            WatchBottle();
+            if (IsParked && !IsHeld && m_AimBottle != null && m_AimBottle.StripAim != null)
+            {
+                transform.position = Vector3.SmoothDamp(transform.position, m_AimBottle.StripAim.position, ref m_FollowVelocity, m_FollowSeconds);
+                transform.rotation = RestWorldRotation;
+            }
+
             var distance = HeadDistance();
             if (m_Moment.Step(Time.time, IsHeld, distance))
             {
@@ -147,8 +181,91 @@ namespace Perfume
             m_Renderer.SetPropertyBlock(m_Block);
         }
 
+        /// <summary>The cap of the visit's bottle came off or went on, or the bottle was put down: fly or go home.</summary>
+        void WatchBottle()
+        {
+            var bottle = m_Session != null ? m_Session.Active : null;
+            var capOn = bottle == null || bottle.Cap == null || bottle.Cap.IsOn;
+            var held = bottle != null && bottle.IsHeld;
+            if (bottle != m_Watched)
+            {
+                m_Watched = bottle;
+                m_LastCapOn = capOn;
+                m_LastBottleHeld = held;
+                return;
+            }
+
+            if (bottle == null)
+                return;
+            var capCameOff = m_LastCapOn && !capOn;
+            var capWentOn = !m_LastCapOn && capOn;
+            var putDown = m_LastBottleHeld && !held;
+            m_LastCapOn = capOn;
+            m_LastBottleHeld = held;
+
+            if (capCameOff && StripFlight.ShouldFly(IsAtRest, IsHeld, bottle.StripAim != null))
+                m_Fly = StartCoroutine(FlyTo(bottle));
+            else if ((capWentOn || putDown) && StripFlight.ShouldGoHome(AtAim, IsHeld))
+                GoHome(capWentOn ? 0f : m_PutDownDelay);
+        }
+
+        Quaternion RestWorldRotation => transform.parent != null ? transform.parent.rotation * m_RestRotation : m_RestRotation;
+
+        IEnumerator FlyTo(PerfumeBottle bottle)
+        {
+            if (m_Return != null)
+                StopCoroutine(m_Return);
+            m_Return = null;
+            m_AimBottle = bottle;
+            IsAtRest = false;
+            IsFrozen = false;
+            IsFlying = true;
+            Flights++;
+            var fromPosition = transform.position;
+            var fromRotation = transform.rotation;
+            for (var t = 0f; t < 1f;)
+            {
+                if (IsHeld || bottle == null || bottle.StripAim == null)
+                {
+                    IsFlying = false;
+                    m_Fly = null;
+                    yield break;
+                }
+
+                t = Mathf.Min(1f, t + Time.deltaTime / Mathf.Max(0.05f, m_FlySeconds));
+                var e = Mathf.SmoothStep(0f, 1f, t);
+                // The aim point moves with the bottle in the hand: aim at where it is now.
+                transform.position = Vector3.Lerp(fromPosition, bottle.StripAim.position, e);
+                transform.rotation = Quaternion.Slerp(fromRotation, RestWorldRotation, e);
+                yield return null;
+            }
+
+            IsFlying = false;
+            IsParked = true;
+            m_FollowVelocity = Vector3.zero;
+            m_Fly = null;
+        }
+
+        void StopFlight()
+        {
+            if (m_Fly != null)
+                StopCoroutine(m_Fly);
+            m_Fly = null;
+            IsFlying = false;
+            IsParked = false;
+        }
+
+        void GoHome(float wait)
+        {
+            StopFlight();
+            if (m_Return != null)
+                StopCoroutine(m_Return);
+            m_Return = StartCoroutine(ReturnHome(wait));
+        }
+
         void OnGrabbed(SelectEnterEventArgs args)
         {
+            StopFlight();
             if (m_Return != null)
                 StopCoroutine(m_Return);
             m_Return = null;
@@ -197,5 +314,15 @@ namespace Perfume
             IsAtRest = true;
             m_Return = null;
         }
+    }
+
+    /// <summary>The strip's flight rules for the spray flow (2026-12-21).</summary>
+    public static class StripFlight
+    {
+        /// <summary>The cap just came off: fly to the aim point only from the rest, not from a hand.</summary>
+        public static bool ShouldFly(bool atRest, bool held, bool hasAim) => atRest && !held && hasAim;
+
+        /// <summary>The cap went back on or the bottle was put down: home only from the aim point, not from a hand.</summary>
+        public static bool ShouldGoHome(bool atAim, bool held) => atAim && !held;
     }
 }
