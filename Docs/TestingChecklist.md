@@ -10,6 +10,19 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Minimal spray fix, 2026-12-21 (branch `mojave-Interactions`)
+
+In the open Editor on a Mac through the Unity Pipeline package, no headset. New: `SprayFixTests` (EditMode, 19: mist 35° up
+and away in both bottle prefabs, aim point 12 cm out and below, strip at the aim hit, far along the mist or on the face side or
+40° off not, thumb rule (bottle, straight thumb, no pinch), curl threshold, guard unchanged (holding index blocked, 0.5 s, 0.6 s),
+card rule in every case, different hands, one thumb press per hand in Core off at start, one spray card per world hidden and not
+touchable with the final text). `ThumbPressTests` (PlayMode, 7, real XRI poke moved down onto the top: straight thumb while
+holding sprays once; bent thumb, pinch, bottle not held, right after the grab, the holding hand's index: no spray; other hand's
+index on the resting bottle: sprays). `SprayCardTests` (PlayMode, 2, Mojave world: strip at the aim point hit, 32 cm along the
+mist not; card shows with both held, above the bottle, hides on spray and stays hidden, hides on letting go, shows again,
+hides when the bottle is let go). With the pinch check, the card's spray check or the thumb pass-through removed, the matching
+test fails. EditMode 128 of 128; PlayMode 98 of 99, the one failure the older `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`. **DEVICE:** thumb press with real hands, mist direction feel, card legibility.
+
 ## Cedar card, 2026-12-21 (branch `mojave-Interactions`)
 
 In the open Editor on a Mac through the Unity Pipeline package, no headset. EditMode 109 of 109; PlayMode 89 of 90. The one

@@ -322,6 +322,24 @@ at the card in the same frame as the grab, before the card's LateUpdate. Not che
 
 Changed by hand (Ughurlu): ____
 
+### Session 21 (2026-12-21): minimal spray fix
+
+The user gave a written task (mist up and away, strip aim point, thumb press while held, spray card), confirmed the defaults
+and the reading that the aim point is on the mist's side, lower and near level. Commits `1da30c1`, `75bcf96`, `586073e`, the
+tests commit and the docs commit; nothing pushed; APK built to `Builds/`, not installed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Mist direction 35° up, away; `Strip Aim` point; `SprayHit.HitsAround` (menu 4) | Prefabs twice byte-identical; EditMode tests; side still | Ughurlu: check the feel on the Quest |
+| `ThumbPress` (thumb-tip poke), bottle pass-through for the thumb, builder menu 6e | Core twice byte-identical; PlayMode tests with a real poke | Ughurlu: check with real hands |
+| `SprayHintCard` and builder (menu 5, all worlds) | Five scenes identical between runs; PlayMode tests; stills | Ughurlu: check legibility |
+| EditMode and PlayMode tests | Full suites; matching tests fail with each rule broken | Ughurlu: to review |
+
+Found and fixed in its own work: a still helper looked for the bottle's collider on the root (it is on a child). Not checked:
+anything on a Quest, in particular whether a thumb closed round the bottle can reach and push the top.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

@@ -1,5 +1,26 @@
 # Mojave Ghost tryout: status
 
+**Minimal spray fix (2026-12-21, branch `mojave-Interactions`, not pushed).** Three changes. (1) The mist leaves the nozzle
+about 35° above level, **away from the visitor** (the label side faces the visitor, the mist goes the other way, +Z on the
+table), so it no longer flies at the face; the puff in the world uses the same direction. (2) Whether the strip is hit is no
+longer judged along the mist: each bottle has a `Strip Aim` point 12 cm out on the mist's side and 3 cm below the nozzle; a
+strip counts if one of its points is within 0.2 m of that point and within 25° of the nozzle-to-aim direction
+(`SprayHit.HitsAround`). A strip on the face side never counts. (3) **Thumb press while held:** each tracked hand in Core has a
+`Thumb Press` object (`ThumbPress` + its own poke interactor, sized like the index poke) that follows the XR Hands thumb tip.
+The poke is on only while that hand holds a bottle, the thumb is straight (full curl 0.45 or less) and the hand does not
+pinch; it presses through the same press target as an index: downward push of about 6 mm, not within 0.5 s of a grab or
+release, at most once per 0.6 s. The holding hand's index still cannot press; the other hand's index still sprays the resting
+bottle. (4) **Spray card** on every world rig: "Press the top with your thumb to spray on the strip." (16 × 5 cm, same board and
+Jost as the cedar card), above the bottle facing the head, shown only while the bottle and the strip are in different hands;
+hidden after a spray until either is let go and taken again, when either is let go, and outside the world. No sound, no log,
+nothing to touch. Builders: menu 4 (bottle prefabs, twice byte-identical), new menu 6e (and 6a) for the thumb (Core twice
+byte-identical; only the two new objects), menu 5 for the card (five world scenes identical between runs; only the card is
+new). Not changed: strip position, tone order and panel, cedar response, glow and card, cap pinch and fall-off, smell moment,
+damp strip. Tests: EditMode 128 of 128; PlayMode 98 of 99 (only the older gaze test fails, as before). Stills: `Docs/review/2026-12-21/spray_mist_side.png`,
+`spray_card_bottle_and_strip.png`, `spray_card_hidden_after_spray.png`. APK: `Builds/` (not installed). **Not checked:** the
+thumb press with real hands on a Quest (whether the thumb tip lands on the top while the hand is closed round the bottle, and
+whether the curl threshold 0.45 fits real thumbs); whether the mist direction feels right; how the card reads in the headset.
+
 **Cedar card (2026-12-21, branch `mojave-Interactions`, not pushed).** While a closed hand holds the cedar at sunset, a
 small card shows beside it: CEDARWOOD / Base Note · Woody / "Cedarwood adds dry, warm woody depth to Mojave Ghost, balancing its
 delicate floral notes and creating a lasting impression of the desert's quiet warmth." It shows on every pick-up (the response
@@ -219,6 +240,12 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3g. **Thumb spray.** (APK built after 2026-12-21 with the thumb press.) Close one hand round the bottle, take the paper strip
+   in the other hand. Does the card "Press the top with your thumb to spray on the strip." appear above the bottle? Readable?
+   Hold the strip a little in front of the bottle, on the far side from you, a bit lower than the top. Straighten the thumb of
+   the bottle hand and press the top down 5 times. Write down: how many sprayed, how many did nothing, any puff you did not mean.
+   Does the mist go up and away from you (not at your face)? Does the strip turn damp? Does the card disappear after the puff?
+   With the thumb curled round the bottle: no puff. Pinching the cap off: no puff. Index of the bottle hand: no puff.
 0. **Boundary.** Before every test: a room-scale boundary of at least 2.5 × 2.5 m, start spot in the middle. With a stationary
    or small boundary, walking to the rock (about 1.7 m) shows the real room.
 3f. **Cedar card.** (APK built after 2026-12-21 with the card.) At sunset pick up the cedar with a closed hand and bring it up
