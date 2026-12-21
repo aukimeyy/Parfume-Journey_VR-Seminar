@@ -36,6 +36,8 @@ namespace Perfume
         readonly HashSet<string> m_FollowUpsDone = new HashSet<string>();
         // Ingredients that have opened in this visit (the magnolia): open for the rest of it.
         readonly HashSet<string> m_Bloomed = new HashSet<string>();
+        // Responses that end when their tone is left (the magnolia's) and have ended: not again in this visit.
+        readonly HashSet<string> m_ResponsesEnded = new HashSet<string>();
 
         /// <summary>Scene path of the world this visit leads to; set before the showroom loads.</summary>
         public string AssignedWorld { get; set; }
@@ -65,6 +67,12 @@ namespace Perfume
 
         /// <summary>True once <paramref name="ingredient"/> has been picked up in this visit.</summary>
         public bool HasPicked(string ingredient) => m_PickedIngredients.Contains(ingredient);
+
+        /// <summary>True once the response of <paramref name="ingredient"/> has ended for this visit.</summary>
+        public bool ResponseEnded(string ingredient) => m_ResponsesEnded.Contains(ingredient);
+
+        /// <summary>The response of <paramref name="ingredient"/> is over for this visit.</summary>
+        public void MarkResponseEnded(string ingredient) => m_ResponsesEnded.Add(ingredient);
 
         /// <summary>True once <paramref name="ingredient"/> has begun to open in this visit (it then stays open).</summary>
         public bool HasBloomed(string ingredient) => m_Bloomed.Contains(ingredient);

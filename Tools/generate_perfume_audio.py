@@ -4,7 +4,7 @@
 Run from the project root:  python3 Tools/generate_perfume_audio.py
 Output: Assets/Audio/Perfume/*.wav, mono, 22.05 kHz, 16 bit. Loops crossfade their tail into their head.
 Mojave Ghost world: dawn wind and distant birds, a midday breeze with faint bees, dusk crickets over
-a warm low pad, and a dry, warm wooden note when the cedar is first picked up, and a soft, light chime when the naseberry is. Shared: room tone, glass clink, spray hiss, cap click.
+a warm low pad, and a dry, warm wooden note when the cedar is first picked up, and a soft, light chime when the naseberry is; for the magnolia a breath of air, a gentle bloom tone and a soft pad. Shared: room tone, glass clink, spray hiss, cap click.
 """
 import math, os, random, struct, wave
 
@@ -212,6 +212,45 @@ def fruit_bloom():
     return out
 
 
+def magnolia_breath():
+    """Magnolia picked up (2026-12-21): a soft breath of air, soft noise that swells for 0.25 s and fades, about 0.9 s.
+    Its own rng, so the shared sounds stay as they were."""
+    rng = random.Random(21)
+    n = int(0.9 * RATE)
+    air = noise(n, rng, 1400)
+    out = []
+    for i, a in enumerate(air):
+        t = i / RATE
+        env = min(1.0, t / 0.25) * math.exp(-max(0.0, t - 0.25) / 0.22)
+        out.append(a * env)
+    return lowpass(out, 2200)
+
+
+def magnolia_bloom():
+    """Magnolia opening (2026-12-21): a gentle tone for the 4 s bloom, a soft D major chord (D5, F#5, A5) that swells in
+    over 1.5 s, glides up a little as the petals open and fades. No noise, no rng."""
+    n = int(4.2 * RATE)
+    voices = [(note("D5"), 1.0), (note("F#5"), 0.7), (note("A5"), 0.55), (note("D6"), 0.2)]
+    phases = [0.0] * len(voices)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        env = min(1.0, t / 1.5) ** 2 * math.exp(-max(0.0, t - 1.5) / 1.4)
+        glide = 1.0 + 0.012 * min(1.0, t / 3.0)
+        v = 0.0
+        for k, (f, a) in enumerate(voices):
+            phases[k] += TAU * f * glide / RATE
+            v += a * (math.sin(phases[k]) + 0.15 * math.sin(2 * phases[k]))
+        out.append(env * v)
+    return lowpass(out, 3000)
+
+
+def magnolia_pad(seconds):
+    """Magnolia open, midday (2026-12-21): a soft, airy pad that loops (D4, A4, F#5), quiet and bright. Its own rng."""
+    rng = random.Random(31)
+    return loop(pad(["D4", "A4", "F#5"], seconds, 0.25, rng, breath=0.004, drift=0.06))
+
+
 def room_tone(rng):
     n = LOOP_SECONDS * RATE
     air = noise(n, rng, 400)
@@ -238,6 +277,9 @@ def main():
         # Last, and without the shared rng, so every sound above stays exactly as it was.
         "Cedar_Tone": (wood_tone(), 0.45),
         "Naseberry_Bloom": (fruit_bloom(), 0.5),
+        "Magnolia_Breath": (magnolia_breath(), 0.4),
+        "Magnolia_Bloom": (magnolia_bloom(), 0.45),
+        "Magnolia_Pad": (magnolia_pad(S), 0.4),
     }
     for name, (samples, peak) in clips.items():
         write(name, samples, peak)

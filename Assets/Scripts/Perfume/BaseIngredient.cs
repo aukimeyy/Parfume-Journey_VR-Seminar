@@ -28,6 +28,8 @@ namespace Perfume
         int m_PartCount = 1;
         [SerializeField, Tooltip("The renderer that glows before the first pick-up (the magnolia's bud); empty: this object's own.")]
         Renderer m_GlowRenderer;
+        [SerializeField, Tooltip("Plays its response's loop (the magnolia's pad), when it has one.")]
+        AudioSource m_LoopAudio;
         [SerializeField, Tooltip("Plays the ingredient's response sound, once, at its first pick-up (base notes step 3).")]
         AudioSource m_Audio;
 
@@ -70,6 +72,28 @@ namespace Perfume
             m_Audio.PlayOneShot(clip, volume);
             LastSound = clip;
             SoundsPlayed++;
+        }
+
+        /// <summary>The loop's volume now (0 and stopped when silent), for tests and stills.</summary>
+        public float LoopVolume => m_LoopAudio != null && m_LoopAudio.isPlaying ? m_LoopAudio.volume : 0f;
+
+        /// <summary>Plays <paramref name="clip"/> as a loop at <paramref name="volume"/>; stops it at 0.</summary>
+        public void SetLoop(AudioClip clip, float volume)
+        {
+            if (m_LoopAudio == null)
+                return;
+            if (volume <= 0.0001f)
+            {
+                if (m_LoopAudio.isPlaying)
+                    m_LoopAudio.Stop();
+                return;
+            }
+
+            if (m_LoopAudio.clip != clip)
+                m_LoopAudio.clip = clip;
+            m_LoopAudio.volume = volume;
+            if (!m_LoopAudio.isPlaying)
+                m_LoopAudio.Play();
         }
 
         /// <summary>Its place on the still life, in world space.</summary>

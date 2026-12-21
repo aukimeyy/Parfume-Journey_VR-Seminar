@@ -123,17 +123,27 @@ namespace Perfume
 
         /// <summary>
         /// Starts the response of every ingredient newly in the visit's record (once each), then blends them and lets
-        /// their motes rise round the ingredient. True while the light and fog still change.
+        /// their motes rise round the ingredient. True while the light and fog still change. An ingredient that opens
+        /// first (the magnolia) starts its response once it is open; one that has ended for the visit does not start again.
         /// </summary>
         bool UpdateResponses()
         {
             var profile = m_Session != null && m_Session.Worlds != null ? m_Session.Worlds.ActiveProfile : null;
-            if (profile != null && m_Session.PickedIngredients.Count != m_SeenPicked)
+            if (profile != null && (m_Session.PickedIngredients.Count != m_SeenPicked || m_WaitingToBegin))
             {
                 m_SeenPicked = m_Session.PickedIngredients.Count;
+                m_WaitingToBegin = false;
                 foreach (var ingredient in m_Session.PickedIngredients)
                 {
                     var response = profile.Response(ingredient);
+                    if (response == null || m_Responses.Has(ingredient) || m_Session.ResponseEnded(ingredient))
+                        continue;
+                    if (!IsReady(ingredient))
+                    {
+                        m_WaitingToBegin = true;
+                        continue;
+                    }
+
                     // Begin is true only the first time: the one tone sounds once per visit.
                     if (m_Responses.Begin(response))
                         Sound(ingredient, response);
@@ -142,10 +152,42 @@ namespace Perfume
 
             if (m_Responses.Count == 0)
                 return false;
-            // A response bound to a tone (the naseberry: dawn only) fades out when it is left and back in on return.
+            // A response bound to a tone (the naseberry: dawn only) fades out when it is left and back in on return;
+            // the magnolia's ends for the visit when midday is left.
             var changed = m_Responses.Step(Time.deltaTime, m_Session != null ? m_Session.Layer : -1);
+            foreach (var ingredient in m_Session.PickedIngredients)
+                if (m_Responses.Ended(ingredient))
+                    m_Session.MarkResponseEnded(ingredient);
             EmitIngredientMotes();
+            UpdateLoops(profile);
             return changed;
+        }
+
+        bool m_WaitingToBegin;
+
+        /// <summary>False while an object of <paramref name="ingredient"/> is still opening (or not yet open).</summary>
+        bool IsReady(string ingredient)
+        {
+            if (m_Ingredients == null)
+                return true;
+            foreach (var i in m_Ingredients)
+                if (i.IngredientName == ingredient && !i.CardReady)
+                    return false;
+            return true;
+        }
+
+        /// <summary>The responses' loops (the magnolia's pad): volume follows the blend, silent and stopped at 0.</summary>
+        void UpdateLoops(PerfumeProfile profile)
+        {
+            if (profile == null || m_Ingredients == null)
+                return;
+            foreach (var i in m_Ingredients)
+            {
+                var response = profile.Response(i.IngredientName);
+                if (response == null || response.loopSound == null)
+                    continue;
+                i.SetLoop(response.loopSound, response.loopVolume * m_Responses.Weight(i.IngredientName));
+            }
         }
 
         void Sound(string ingredient, IngredientResponse response)

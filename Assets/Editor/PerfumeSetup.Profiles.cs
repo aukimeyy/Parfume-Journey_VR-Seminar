@@ -162,6 +162,14 @@ public static partial class PerfumeSetup
             name = "Magnolia",
             onlyInLayer = 1,
             glowColor = C(0.085f, 0.082f, 0.075f), glowPeriod = 4f,
+            // Once the flower is open, at midday only, and not again once midday is left: the light a little brighter and
+            // clearer (warm, not softer), a faint white mist drifting out from the flower, a soft pad fading in over 3 s.
+            sunTint = C(1f, 0.97f, 0.9f), sunIntensity = 1.08f,
+            ambientTint = C(1.03f, 1.03f, 1.06f),
+            fogTint = C(1f, 1f, 1f), fogDistance = 1f, blendSeconds = 3f,
+            fadeOutSeconds = 1f, endsWhenToneLeft = true,
+            particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 1f, 1f, 0.22f), speed = 0.03f, size = 0.05f, rate = 5f, lifetime = 5f, direction = new Vector3(0f, 1f, 0f), spread = 0.05f, emitHeight = 0.12f },
+            loopSound = Clip("Magnolia_Pad"), loopVolume = 0.12f,
             // Shown while the open flower is held at midday (not while it still opens).
             cardTitle = "MAGNOLIA",
             cardSubtitle = "Heart Note · Floral",

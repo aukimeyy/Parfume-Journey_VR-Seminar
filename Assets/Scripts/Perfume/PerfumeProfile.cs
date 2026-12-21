@@ -152,6 +152,11 @@ namespace Perfume
         public ParticlePreset particles = new ParticlePreset { rate = 0f };
         [Tooltip("Played once, at the first pick-up.")] public AudioClip sound;
         [Range(0f, 1f)] public float soundVolume = 0.35f;
+        [Tooltip("A loop that plays from the ingredient while the response shows, its volume following the blend (the magnolia's pad).")]
+        public AudioClip loopSound;
+        [Range(0f, 1f)] public float loopVolume = 0.12f;
+        [Tooltip("With onlyInLayer: once its tone is left the response is over for the visit (the magnolia), instead of returning.")]
+        public bool endsWhenToneLeft;
 
         [Header("Card (shown beside the ingredient while a hand holds it, every pick-up)")]
         [Tooltip("The card's first line, e.g. CEDARWOOD. Empty: no card.")] public string cardTitle = "";

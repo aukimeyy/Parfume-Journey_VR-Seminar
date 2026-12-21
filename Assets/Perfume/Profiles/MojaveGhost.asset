@@ -260,6 +260,9 @@ MonoBehaviour:
       spin: 0
     sound: {fileID: 8300000, guid: 1d9097b3f7f9342c78307c9356172262, type: 3}
     soundVolume: 0.35
+    loopSound: {fileID: 0}
+    loopVolume: 0.12
+    endsWhenToneLeft: 0
     cardTitle: CEDARWOOD
     cardSubtitle: "Base Note \xB7 Woody"
     cardBody: Cedarwood adds dry, warm woody depth to Mojave Ghost, balancing its
@@ -298,6 +301,9 @@ MonoBehaviour:
       spin: 0
     sound: {fileID: 8300000, guid: d2b754472ac8442f88fbb848cba47b79, type: 3}
     soundVolume: 0.45
+    loopSound: {fileID: 0}
+    loopVolume: 0.12
+    endsWhenToneLeft: 0
     cardTitle: NASEBERRY
     cardSubtitle: "Top Note \xB7 Fruity"
     cardBody: Naseberry brings a fresh, gently sweet fruity note to Mojave Ghost,
@@ -310,13 +316,13 @@ MonoBehaviour:
     glowColor: {r: 0.12, g: 0.085, b: 0.02, a: 1}
     glowPeriod: 2
   - name: Magnolia
-    sunTint: {r: 1, g: 1, b: 1, a: 1}
-    sunIntensity: 1
-    ambientTint: {r: 1, g: 1, b: 1, a: 1}
+    sunTint: {r: 1, g: 0.97, b: 0.9, a: 1}
+    sunIntensity: 1.08
+    ambientTint: {r: 1.03, g: 1.03, b: 1.06, a: 1}
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     fogTint: {r: 1, g: 1, b: 1, a: 1}
     fogDistance: 1
-    blendSeconds: 2
+    blendSeconds: 3
     onlyInLayer: 1
     fadeOutSeconds: 1
     reviveRadius: 0
@@ -325,17 +331,20 @@ MonoBehaviour:
     reviveSaturation: 1
     particles:
       shape: 0
-      color: {r: 1, g: 1, b: 1, a: 1}
-      speed: 0.2
-      size: 0.02
-      rate: 0
-      lifetime: 6
+      color: {r: 1, g: 1, b: 1, a: 0.22}
+      speed: 0.03
+      size: 0.05
+      rate: 5
+      lifetime: 5
       direction: {x: 0, y: 1, z: 0}
       spread: 0.05
-      emitHeight: 1.4
+      emitHeight: 0.12
       spin: 0
     sound: {fileID: 0}
     soundVolume: 0.35
+    loopSound: {fileID: 8300000, guid: 53dd5b97f6c054b73ac158ce14a835a4, type: 3}
+    loopVolume: 0.12
+    endsWhenToneLeft: 1
     cardTitle: MAGNOLIA
     cardSubtitle: "Heart Note \xB7 Floral"
     cardBody: Magnolia brings a delicate, luminous floral character to Mojave Ghost,

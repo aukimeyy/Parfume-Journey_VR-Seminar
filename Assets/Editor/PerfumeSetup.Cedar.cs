@@ -108,6 +108,19 @@ public static partial class PerfumeSetup
         Set(bloom, "m_Seconds", 4f);
         // From about the bud's size, so the open flower seems to unfold out of it rather than cover it at once.
         Set(bloom, "m_FromScale", 0.45f);
+        // The sounds (Tools/generate_perfume_audio.py): a breath of air at the pick-up, a gentle tone through the bloom.
+        Set(bloom, "m_PickUpSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{k_Audio}/Magnolia_Breath.wav"));
+        Set(bloom, "m_PickUpVolume", 0.2f);
+        Set(bloom, "m_BloomSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{k_Audio}/Magnolia_Bloom.wav"));
+        Set(bloom, "m_BloomVolume", 0.25f);
+        // The pad of the open flower at midday: its own looping source, quiet, in 3D like the other sounds.
+        var loop = magnolia.AddComponent<AudioSource>();
+        loop.playOnAwake = false;
+        loop.loop = true;
+        loop.spatialBlend = 1f;
+        loop.minDistance = 0.6f;
+        loop.maxDistance = 8f;
+        Set(ingredient, "m_LoopAudio", loop);
         var bloomCentre = new SerializedObject(bloom);
         bloomCentre.FindProperty("m_Centre").vector3Value = centre;
         bloomCentre.ApplyModifiedPropertiesWithoutUndo();

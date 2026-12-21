@@ -18,6 +18,7 @@ namespace Perfume
             public IngredientResponse Data;
             public float Weight;
             public float Owed;
+            public bool Ended;
         }
 
         readonly List<Entry> m_Entries = new List<Entry>();
@@ -25,6 +26,9 @@ namespace Perfume
         public int Count => m_Entries.Count;
 
         public bool Has(string ingredient) => Find(ingredient) != null;
+
+        /// <summary>True once a response that ends when its tone is left has been left (it stays off).</summary>
+        public bool Ended(string ingredient) => Find(ingredient)?.Ended ?? false;
 
         /// <summary>0 before the response starts, 1 once it has fully blended in.</summary>
         public float Weight(string ingredient) => Find(ingredient)?.Weight ?? 0f;
@@ -62,7 +66,11 @@ namespace Perfume
             var moved = false;
             foreach (var e in m_Entries)
             {
-                var target = layer < 0 || ShowsIn(e.Data, layer) ? 1f : 0f;
+                var shows = layer < 0 || ShowsIn(e.Data, layer);
+                // One that ends when its tone is left (the magnolia) does not come back.
+                if (!shows && e.Data.endsWhenToneLeft && e.Weight > 0f)
+                    e.Ended = true;
+                var target = shows && !e.Ended ? 1f : 0f;
                 if (Mathf.Approximately(e.Weight, target))
                 {
                     e.Weight = target;

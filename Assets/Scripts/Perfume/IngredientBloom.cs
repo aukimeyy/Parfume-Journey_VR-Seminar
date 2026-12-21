@@ -22,7 +22,9 @@ namespace Perfume
         [SerializeField, Tooltip("The open flower grows from this share of its size to full, about its centre.")] float m_FromScale = 0.45f;
         [SerializeField, Tooltip("The open flower's centre in this object's space (the gold light's middle, where it grows from).")] Vector3 m_Centre;
         [SerializeField, Tooltip("The gold light at the centre once open (HDR, faint).")] [ColorUsage(false, true)] Color m_Gold = new Color(0.5f, 0.36f, 0.1f);
-        [SerializeField, Tooltip("Played once as the bloom starts.")] AudioClip m_BloomSound;
+        [SerializeField, Tooltip("Played once at the first pick-up: a soft breath of air.")] AudioClip m_PickUpSound;
+        [SerializeField, Range(0f, 1f)] float m_PickUpVolume = 0.2f;
+        [SerializeField, Tooltip("Played once as the bloom starts: a gentle tone as long as the bloom.")] AudioClip m_BloomSound;
         [SerializeField, Range(0f, 1f)] float m_BloomVolume = 0.25f;
 
         PerfumeSession m_Session;
@@ -80,6 +82,7 @@ namespace Perfume
                 if (!m_Session.HasPicked(name))
                     return;
                 m_Session.MarkBloomed(name);
+                m_Ingredient.PlayOnce(m_PickUpSound, m_PickUpVolume);
                 m_Ingredient.PlayOnce(m_BloomSound, m_BloomVolume);
                 Apply(0f);
                 return;
