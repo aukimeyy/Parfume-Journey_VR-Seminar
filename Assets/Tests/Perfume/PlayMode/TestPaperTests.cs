@@ -39,8 +39,8 @@ namespace Perfume.Tests
             }
 
             m_HandB.transform.position += at - m_Paper.transform.position;
-            yield return null;
-            yield return null;
+            // The held strip follows through physics steps: wait until it is there, not a fixed number of frames.
+            yield return WaitFor(() => Vector3.Distance(m_Paper.transform.position, at) < 0.01f, 1f, "the strip in the hand reaches the spot");
         }
 
         int KeyMomentLines()

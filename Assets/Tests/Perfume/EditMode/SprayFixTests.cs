@@ -170,43 +170,36 @@ namespace Perfume.Tests
             Assert.IsTrue(guard.TryPress(20.6f, false, true));
         }
 
-        // --- Spray card rule ---
+        // --- Spray card rule (spray flow) ---
 
         [Test]
-        public void Card_Shows_OnlyWithBottleAndStripInDifferentHands_InTheWorld()
+        public void Card_Shows_CapOff_BottleHeld_StripAtTheAim_InTheWorld()
         {
-            Assert.IsTrue(SprayHintCard.ShouldShow(inWorld: true, bottleHeld: true, paperHeld: true, differentHands: true, sprayedSinceBothHeld: false));
+            Assert.IsTrue(SprayHintCard.ShouldShow(inWorld: true, capOff: true, bottleHeld: true, stripAtAim: true, sprayedSinceFlight: false));
             Assert.IsFalse(SprayHintCard.ShouldShow(false, true, true, true, false), "not in the world");
-            Assert.IsFalse(SprayHintCard.ShouldShow(true, false, true, true, false), "bottle not held");
-            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, false, true, false), "strip not held");
-            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, true, false, false), "one hand holds both");
-            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, true, true, true), "already sprayed");
+            Assert.IsFalse(SprayHintCard.ShouldShow(true, false, true, true, false), "cap on");
+            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, false, true, false), "bottle let go");
+            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, true, false, false), "strip not at the aim point (on its stone or in a hand)");
+            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, true, true, true), "already sprayed since the strip flew");
+        }
+
+        // --- Strip flight rules ---
+
+        [Test]
+        public void Strip_Flies_OnlyFromItsRest_NotFromAHand()
+        {
+            Assert.IsTrue(StripFlight.ShouldFly(atRest: true, held: false, hasAim: true));
+            Assert.IsFalse(StripFlight.ShouldFly(true, true, true), "held: stays in the hand");
+            Assert.IsFalse(StripFlight.ShouldFly(false, false, true), "already away from its rest");
+            Assert.IsFalse(StripFlight.ShouldFly(true, false, false), "a bottle without an aim point");
         }
 
         [Test]
-        public void Card_DifferentHands_ByTrackedHand_ElseByInteractor()
+        public void Strip_GoesHome_OnlyFromTheAim_NotFromAHand()
         {
-            var root = new GameObject("Hands");
-            try
-            {
-                var a = new GameObject("A").AddComponent<XRDirectInteractor>();
-                var b = new GameObject("B").AddComponent<XRDirectInteractor>();
-                a.transform.SetParent(root.transform);
-                b.transform.SetParent(root.transform);
-                var left = new GameObject("L").AddComponent<TrackedHand>();
-                var right = new GameObject("R").AddComponent<TrackedHand>();
-                left.transform.SetParent(root.transform);
-                right.transform.SetParent(root.transform);
-                Assert.IsTrue(SprayHintCard.DifferentHands(a, left, b, right));
-                Assert.IsFalse(SprayHintCard.DifferentHands(a, left, b, left), "two interactors of one hand");
-                Assert.IsTrue(SprayHintCard.DifferentHands(a, null, b, null));
-                Assert.IsFalse(SprayHintCard.DifferentHands(a, null, a, null));
-                Assert.IsFalse(SprayHintCard.DifferentHands(null, null, b, null), "nothing holds the bottle");
-            }
-            finally
-            {
-                Object.DestroyImmediate(root);
-            }
+            Assert.IsTrue(StripFlight.ShouldGoHome(atAim: true, held: false));
+            Assert.IsFalse(StripFlight.ShouldGoHome(true, true));
+            Assert.IsFalse(StripFlight.ShouldGoHome(false, false), "already at rest or on its way home");
         }
 
         // --- What the builders made ---
@@ -229,18 +222,19 @@ namespace Perfume.Tests
         }
 
         [Test]
-        public void Core_EachHand_HasAThumbPress_WithoutAPoke()
+        public void Core_EachHand_HasAThumbPress_SwitchedOff_WithoutAPoke()
         {
             var scene = EditorSceneManager.OpenScene(SessionManager.ScenePath, OpenSceneMode.Single);
             var modality = scene.GetRootGameObjects().Select(r => r.GetComponentInChildren<XRInputModalityManager>(true)).First(m => m != null);
             foreach (var hand in new[] { modality.leftHand, modality.rightHand })
             {
                 var thumbs = hand.GetComponentsInChildren<ThumbPress>(true);
-                Assert.AreEqual(1, thumbs.Length, $"{hand.name}: one thumb press");
-                Assert.IsNull(thumbs[0].GetComponent<XRPokeInteractor>(), "no poke since the second version");
+                Assert.AreEqual(1, thumbs.Length, $"{hand.name}: the thumb press is kept");
+                Assert.IsFalse(thumbs[0].enabled, "spray flow: the thumb press is switched off, so the thumb never sprays");
+                Assert.IsNull(thumbs[0].GetComponent<XRPokeInteractor>(), "and has no poke");
                 var so = new SerializedObject(thumbs[0]);
-                Assert.IsNotNull(so.FindProperty("m_Tracking").objectReferenceValue, "joint data");
-                Assert.IsNotNull(so.FindProperty("m_Grip").objectReferenceValue, "pinch");
+                Assert.IsNotNull(so.FindProperty("m_Tracking").objectReferenceValue, "still wired, ready to switch on");
+                Assert.IsNotNull(so.FindProperty("m_Grip").objectReferenceValue);
             }
         }
 
@@ -258,7 +252,7 @@ namespace Perfume.Tests
             Assert.IsEmpty(card.GetComponentsInChildren<Collider>(true));
             var text = new SerializedObject(card).FindProperty("m_Text").objectReferenceValue;
             Assert.IsNotNull(text);
-            Assert.AreEqual("Press the top with your thumb to spray on the strip.", new SerializedObject(text).FindProperty("m_text").stringValue);
+            Assert.AreEqual("Press the top with your free hand's index finger to spray on the strip.", new SerializedObject(text).FindProperty("m_text").stringValue);
         }
     }
 }

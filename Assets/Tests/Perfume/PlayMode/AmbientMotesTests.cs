@@ -64,9 +64,10 @@ namespace Perfume.Tests
             m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, paperGrab);
             yield return Wait(0.3f);
             var nozzle = m_Bottle.GetComponentInChildren<ParticleSystem>().transform;
-            m_HandB.transform.position += nozzle.position + nozzle.forward * 0.1f - paper.transform.position;
-            yield return null;
-            yield return null;
+            var spot = nozzle.position + nozzle.forward * 0.1f;
+            m_HandB.transform.position += spot - paper.transform.position;
+            // The held strip follows through physics steps: wait until it is there, not a fixed number of frames.
+            yield return WaitFor(() => Vector3.Distance(paper.transform.position, spot) < 0.01f, 1f, "the strip in the hand reaches the spot");
             Assert.IsTrue(m_Bottle.Spray(), "a puff from the held bottle");
             yield return null;
             Assert.IsTrue(paper.IsSprayed, "the puff reached the strip");
