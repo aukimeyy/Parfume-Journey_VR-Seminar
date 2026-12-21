@@ -749,22 +749,36 @@ public static partial class PerfumeSetup
         var pile = new Pile();
         foreach (var item in items.Prepend(layout.tray))
         {
-            var root = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{item.model}");
             var place = Matrix4x4.TRS(new Vector3(item.position[0], item.position[1], item.position[2]),
                 new Quaternion(item.quaternion[0], item.quaternion[1], item.quaternion[2], item.quaternion[3]), Vector3.one * item.scale);
-            var firstVertex = pile.VertexCount;
-            var firstIndex = pile.IndexCount;
-            // As the model stands when dropped into a scene: with the import's own turn and scale.
-            foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
-                pile.AddTextured(filter.sharedMesh, place * filter.transform.localToWorldMatrix);
-            // The cedar is cut out again after baking (base notes step 2): remember where it lies in the mesh.
-            var part = new StillLifePart
+            StillLifePart Add(string model)
             {
-                FirstVertex = firstVertex, VertexCount = pile.VertexCount - firstVertex,
-                FirstIndex = firstIndex, IndexCount = pile.IndexCount - firstIndex,
-                Position = place.GetPosition(), Rotation = new Quaternion(item.quaternion[0], item.quaternion[1], item.quaternion[2], item.quaternion[3]),
-                Scale = item.scale,
-            };
+                var root = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{model}");
+                var firstVertex = pile.VertexCount;
+                var firstIndex = pile.IndexCount;
+                // As the model stands when dropped into a scene: with the import's own turn and scale.
+                foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
+                    pile.AddTextured(filter.sharedMesh, place * filter.transform.localToWorldMatrix);
+                // The cedar is cut out again after baking (base notes step 2): remember where it lies in the mesh.
+                return new StillLifePart
+                {
+                    FirstVertex = firstVertex, VertexCount = pile.VertexCount - firstVertex,
+                    FirstIndex = firstIndex, IndexCount = pile.IndexCount - firstIndex,
+                    Position = place.GetPosition(), Rotation = new Quaternion(item.quaternion[0], item.quaternion[1], item.quaternion[2], item.quaternion[3]),
+                    Scale = item.scale,
+                };
+            }
+
+            // The magnolia (2026-12-21) goes in as its two pieces from Tools/Blender/build_magnolia_bud.py, the stem and the
+            // open flower, which together are the old model: the bake sees the same shapes, and both are cut out after it.
+            if (tone == 1 && item.model == k_MagnoliaModel)
+            {
+                s_MagnoliaStem = Add(k_MagnoliaStemModel);
+                s_MagnoliaOpen = Add(k_MagnoliaOpenModel);
+                continue;
+            }
+
+            var part = Add(item.model);
             if (tone == 2 && item.model == k_CedarModel)
                 s_Cedar = part;
             // The naseberry halves too (2026-12-21): cut out after the bake, at dawn.
@@ -1033,6 +1047,10 @@ public static partial class PerfumeSetup
                 naseberryB = SplitOff(still[tone], s_NaseberryB, "Mojave_Naseberry_B", out still[tone]);
                 naseberryA = SplitOff(still[tone], s_NaseberryA, "Mojave_Naseberry_A", out still[tone]);
             }
+
+            // Midday: the magnolia becomes its own object (2026-12-21), cut out before the rest is saved.
+            if (tone == 1)
+                AddMagnolia(groups[tone], ref still[tone], stillAlbedo, stillNormal);
 
             Part("Still Life", groups[tone], SaveMesh(still[tone]), material, Vector3.zero, isStatic: false);
             if (cedar != null)

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Perfume;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -29,7 +30,56 @@ public static partial class PerfumeSetup
         public Matrix4x4 Place => Matrix4x4.TRS(Position, Rotation, Vector3.one * Scale);
     }
 
-    static StillLifePart s_Cedar, s_NaseberryA, s_NaseberryB;
+    static StillLifePart s_Cedar, s_NaseberryA, s_NaseberryB, s_MagnoliaStem, s_MagnoliaOpen;
+
+    const string k_MagnoliaModel = "StillLife_Magnolia.fbx";
+    const string k_MagnoliaStemModel = "StillLife_Magnolia_Stem.fbx";
+    const string k_MagnoliaOpenModel = "StillLife_Magnolia_Open.fbx";
+    const string k_MagnoliaBudModel = "StillLife_Magnolia_Bud.fbx";
+
+    /// <summary>
+    /// The midday magnolia (2026-12-21): cut out of the baked still life as its stem (branch and leaves) and its open
+    /// flower; the bud is the open flower's mesh with the bud model's shape (Tools/Blender/build_magnolia_bud.py keeps the
+    /// vertex order), so it keeps the open flower's baked light. The stem is the object; the bud and the open flower are
+    /// its children, the bud shown, the open flower hidden until it blooms.
+    /// </summary>
+    static GameObject AddMagnolia(Transform group, ref Mesh still, Texture albedo, Texture normals)
+    {
+        // The open flower lies after the stem in the mesh: take it out first, so the stem's runs stay where they were noted.
+        Debug.Assert(s_MagnoliaOpen.FirstVertex > s_MagnoliaStem.FirstVertex, "the magnolia's flower follows its stem in the midday mesh");
+        var open = SplitOff(still, s_MagnoliaOpen, "Mojave_Magnolia_Open", out still);
+        var stem = SplitOff(still, s_MagnoliaStem, "Mojave_Magnolia_Stem", out still);
+        var bud = Object.Instantiate(open);
+        bud.name = "Mojave_Magnolia_Bud";
+        var budRoot = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{k_MagnoliaBudModel}");
+        var budFilter = budRoot.GetComponentsInChildren<MeshFilter>(true).Single();
+        var shape = budFilter.sharedMesh;
+        Debug.Assert(shape.vertexCount == open.vertexCount, "the bud has the open flower's vertices");
+        // In the item's own space, as SplitOff leaves the open flower: the import's own turn and scale applied.
+        var toItem = budFilter.transform.localToWorldMatrix;
+        var turn = toItem.inverse.transpose;
+        bud.SetVertices(shape.vertices.Select(v => toItem.MultiplyPoint3x4(v)).ToList());
+        bud.SetNormals(shape.normals.Select(n => turn.MultiplyVector(n).normalized).ToList());
+        if (shape.tangents.Length == shape.vertexCount)
+            bud.SetTangents(shape.tangents.Select(t =>
+            {
+                var d = toItem.MultiplyVector(new Vector3(t.x, t.y, t.z)).normalized;
+                return new Vector4(d.x, d.y, d.z, t.w);
+            }).ToList());
+        bud.RecalculateBounds();
+
+        // Its own material, as the cedar's: the bud's glow and the bloom's fade go on copies of it.
+        var material = DesertMaterial("M_Mojave_Magnolia", GroupOnlyTop + 1, albedo, normals: normals);
+        material.SetFloat("_Cull", 0f);
+        EditorUtility.SetDirty(material);
+        var magnolia = Part("Magnolia", group, SaveMesh(stem), material, Vector3.zero, isStatic: false);
+        magnolia.transform.localPosition = s_MagnoliaStem.Position;
+        magnolia.transform.localRotation = s_MagnoliaStem.Rotation;
+        magnolia.transform.localScale = Vector3.one * s_MagnoliaStem.Scale;
+        Part("Bud", magnolia.transform, SaveMesh(bud), material, Vector3.zero, isStatic: false);
+        Part("Open Flower", magnolia.transform, SaveMesh(open), material, Vector3.zero, isStatic: false).SetActive(false);
+        return magnolia;
+    }
 
     /// <summary>
     /// Takes <paramref name="part"/> out of <paramref name="whole"/>: returns the part as a mesh in the item's own
