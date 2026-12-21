@@ -277,8 +277,8 @@ MonoBehaviour:
     onlyInLayer: 0
     fadeOutSeconds: 1
     reviveRadius: 7.8
-    reviveTint: {r: 0.85, g: 1.2, b: 0.68, a: 1}
-    reviveAmount: 0.6
+    reviveTint: {r: 0.8, g: 1.8, b: 0.5, a: 1}
+    reviveAmount: 0.85
     particles:
       shape: 0
       color: {r: 1, g: 0.85, b: 0.45, a: 0.6}

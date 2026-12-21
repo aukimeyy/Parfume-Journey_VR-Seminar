@@ -139,7 +139,8 @@ public static partial class PerfumeSetup
             fogTint = C(1f, 1f, 1f), fogDistance = 1f, blendSeconds = 2f,
             onlyInLayer = 0, fadeOutSeconds = 1f,
             // The six nearest plants (creosote 6.4 and 7.4 m, yucca 6.9 m, galleta 6.8, 7.3, 7.7 m); the next stands at 9.0 m.
-            reviveRadius = 7.8f, reviveTint = C(0.85f, 1.2f, 0.68f), reviveAmount = 0.6f,
+            // Strong enough to see at dawn light (Editor stills 2026-12-21: 0.85/1.2/0.68 at 60% hardly showed).
+            reviveRadius = 7.8f, reviveTint = C(0.8f, 1.8f, 0.5f), reviveAmount = 0.85f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.85f, 0.45f, 0.6f), speed = 0.03f, size = 0.006f, rate = 3f, lifetime = 3f, direction = new Vector3(0f, 1f, 0f), spread = 0.01f, emitHeight = 0.06f },
             sound = Clip("Naseberry_Chime"), soundVolume = 0.25f,
             cardTitle = "NASEBERRY",
