@@ -1,15 +1,16 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace Perfume
 {
     /// <summary>
-    /// The spray hint (2026-12-21): "Press the top with your thumb to spray on the strip." It shows while the visit's
-    /// bottle is held in one hand and the world's test strip in the other, and hides when the bottle sprays, when either
-    /// is let go, or when the world ends. After a spray it stays hidden until both have been let go of and taken again.
-    /// It follows the bottle like the ingredient card (above it, upright, facing the head, smoothed), fades in and out in
-    /// 0.25 s, and is off (not drawn) while hidden. The same card in every world; no sound, no log, nothing to touch.
+    /// The spray hint (2026-12-21, spray flow): "Press the top with your free hand's index finger to spray on the strip."
+    /// It shows in the world while the visit's bottle is held with its cap off and the test strip is at or flying to the
+    /// bottle's aim point (<see cref="TestPaper.AtAim"/>). It hides when the bottle sprays (until the strip flies again, at
+    /// the next cap removal), when the cap goes back on, when the bottle is let go (or the strip taken), and when the
+    /// world ends. It follows the bottle like the ingredient card (above it, upright, facing the head, smoothed), fades in
+    /// and out in 0.25 s, and is off (not drawn) while hidden. The same card in every world; no sound, no log, nothing to
+    /// touch.
     /// </summary>
     [RequireComponent(typeof(Canvas), typeof(CanvasGroup))]
     public class SprayHintCard : MonoBehaviour
@@ -26,25 +27,15 @@ namespace Perfume
         TestPaper m_Paper;
         Vector3 m_Velocity;
         float m_Alpha;
-        bool m_SprayedWhileHeld;
+        int m_SprayedAtFlight = -1;
 
         public bool Showing { get; private set; }
         public float Alpha => m_Alpha;
         public string Text => m_Text != null ? m_Text.text : "";
 
-        /// <summary>Two different hands: by their tracked hands when known, else by the interactors themselves.</summary>
-        public static bool DifferentHands(IXRSelectInteractor bottle, TrackedHand bottleHand, IXRSelectInteractor paper, TrackedHand paperHand)
-        {
-            if (bottle == null || paper == null)
-                return false;
-            if (bottleHand != null && paperHand != null)
-                return bottleHand != paperHand;
-            return bottle != paper;
-        }
-
-        /// <summary>The rule: in the world, bottle in one hand, strip in the other, and no spray since they were both taken.</summary>
-        public static bool ShouldShow(bool inWorld, bool bottleHeld, bool paperHeld, bool differentHands, bool sprayedSinceBothHeld) =>
-            inWorld && bottleHeld && paperHeld && differentHands && !sprayedSinceBothHeld;
+        /// <summary>The rule: in the world, cap off, bottle held, strip at or flying to the aim point, no spray since it flew.</summary>
+        public static bool ShouldShow(bool inWorld, bool capOff, bool bottleHeld, bool stripAtAim, bool sprayedSinceFlight) =>
+            inWorld && capOff && bottleHeld && stripAtAim && !sprayedSinceFlight;
 
         void Awake()
         {
@@ -72,41 +63,28 @@ namespace Perfume
 
         void OnSprayed(PerfumeBottle bottle, Transform nozzle)
         {
-            if (BothHeld())
-                m_SprayedWhileHeld = true;
+            if (m_Paper != null && m_Paper.AtAim)
+                m_SprayedAtFlight = m_Paper.Flights;
         }
 
         PerfumeBottle Bottle => m_Session != null ? m_Session.Active : null;
 
-        bool BothHeld() => Read(out _, out _, out var different) && different;
-
-        /// <summary>Who holds what: true if both the bottle and the strip are known.</summary>
-        bool Read(out bool bottleHeld, out bool paperHeld, out bool differentHands)
-        {
-            var bottle = Bottle;
-            var bottleBy = bottle != null ? bottle.HeldBy : null;
-            var paperBy = m_Paper != null ? m_Paper.HeldBy : null;
-            bottleHeld = bottleBy != null;
-            paperHeld = paperBy != null;
-            differentHands = DifferentHands(bottleBy, TrackedHand.Of(bottleBy), paperBy, TrackedHand.Of(paperBy));
-            return bottle != null && m_Paper != null;
-        }
-
         void LateUpdate()
         {
             var inWorld = m_Session != null && m_Session.Entered && m_Session.Worlds != null && m_Session.Worlds.Current == PerfumeWorldManager.State.InWorld;
-            Read(out var bottleHeld, out var paperHeld, out var different);
-            // Letting go of either one ends this round: the next time both are taken, the card may show again.
-            if (!(bottleHeld && paperHeld && different))
-                m_SprayedWhileHeld = false;
-            var show = ShouldShow(inWorld, bottleHeld, paperHeld, different, m_SprayedWhileHeld);
+            var bottle = Bottle;
+            var capOff = bottle != null && bottle.Cap != null && !bottle.Cap.IsOn;
+            var bottleHeld = bottle != null && bottle.IsHeld;
+            var atAim = m_Paper != null && m_Paper.AtAim;
+            var sprayed = m_Paper != null && m_SprayedAtFlight == m_Paper.Flights;
+            var show = ShouldShow(inWorld, capOff, bottleHeld, atAim, sprayed);
 
             var wasHidden = m_Alpha <= 0f;
             Showing = show;
             var target = show ? 1f : 0f;
             if (m_Alpha != target)
                 SetAlpha(Mathf.MoveTowards(m_Alpha, target, Time.deltaTime / Mathf.Max(0.01f, m_FadeSeconds)));
-            if (m_Alpha > 0f && Bottle != null)
+            if (m_Alpha > 0f && bottle != null)
                 Follow(wasHidden);
         }
 

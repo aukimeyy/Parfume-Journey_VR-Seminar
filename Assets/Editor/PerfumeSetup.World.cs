@@ -95,11 +95,22 @@ public static partial class PerfumeSetup
                 added.Add("test paper stone");
             }
 
-            // 2026-12-21: the spray hint, the same in every world.
-            if (rig.transform.Find("Spray Card") == null)
+            // 2026-12-21: the spray hint, the same in every world (its words updated in place for the spray flow).
+            var sprayCard = rig.transform.Find("Spray Card");
+            if (sprayCard == null)
             {
                 AddSprayCard(rig.transform);
                 added.Add("spray card");
+            }
+            else
+            {
+                var words = sprayCard.GetComponentInChildren<TMPro.TMP_Text>(true);
+                if (words != null && words.text != SprayHintText)
+                {
+                    words.text = SprayHintText;
+                    EditorUtility.SetDirty(words);
+                    added.Add("spray card words");
+                }
             }
 
             // Base notes step 3: every world can answer an ingredient's first pick-up with motes (its profile says which).
@@ -135,7 +146,7 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>The spray hint's words (2026-12-21), the same in every world.</summary>
-    public const string SprayHintText = "Press the top with your thumb to spray on the strip.";
+    public const string SprayHintText = "Press the top with your free hand's index finger to spray on the strip.";
 
     /// <summary>
     /// The spray hint (<see cref="SprayHintCard"/>) on a world rig: 16 x 5 cm, the ingredient card's dark board and Jost

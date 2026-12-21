@@ -943,6 +943,9 @@ MonoBehaviour:
   m_Damp: {r: 0.9, g: 0.86, b: 0.78, a: 1}
   m_Glow: {r: 0.55, g: 0.42, b: 0.25, a: 1}
   m_ShimmerSeconds: 0.7
+  m_FlySeconds: 1
+  m_FollowSeconds: 0.08
+  m_PutDownDelay: 1
 --- !u!114 &598560838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16920,7 +16923,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Press the top with your thumb to spray on the strip.
+  m_text: Press the top with your free hand's index finger to spray on the strip.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d956afd26cff747f7914514774ae504e, type: 2}
   m_sharedMaterial: {fileID: -7195814630212653483, guid: d956afd26cff747f7914514774ae504e, type: 2}
