@@ -168,17 +168,20 @@ namespace Perfume
         public bool IsHeldBy(TrackedHand hand) => hand != null && m_HoldingHands.Contains(hand);
 
         /// <summary>True if <paramref name="hand"/> holds any bottle (for the thumb press).</summary>
-        public static bool AnyHeldBy(TrackedHand hand)
+        public static bool AnyHeldBy(TrackedHand hand) => HeldIn(hand) != null;
+
+        /// <summary>The bottle <paramref name="hand"/> holds, or null.</summary>
+        public static PerfumeBottle HeldIn(TrackedHand hand)
         {
             if (hand == null)
-                return false;
+                return null;
             foreach (var bottle in s_Enabled)
             {
                 if (bottle.IsHeldBy(hand))
-                    return true;
+                    return bottle;
             }
 
-            return false;
+            return null;
         }
 
         void OnEnable()

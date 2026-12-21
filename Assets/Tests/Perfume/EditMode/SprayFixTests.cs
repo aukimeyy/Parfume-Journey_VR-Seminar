@@ -97,34 +97,56 @@ namespace Perfume.Tests
             Assert.IsTrue(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b), "15 degrees off is still on");
         }
 
-        // --- Thumb poke rule ---
+        // --- Thumb push (second version: near the top, pushing down; no poke) ---
 
         [Test]
-        public void ThumbPoke_OnlyWhileHolding_WithTheThumbStraight_NotPinching()
+        public void Thumb_MayPress_OnlyWhileHoldingTheBottle_NotPinching()
         {
-            Assert.IsTrue(ThumbPress.ShouldPoke(holdsBottle: true, thumbExtended: true, pinching: false));
-            Assert.IsFalse(ThumbPress.ShouldPoke(false, true, false), "no bottle in this hand");
-            Assert.IsFalse(ThumbPress.ShouldPoke(true, false, false), "the thumb is bent round the bottle");
-            Assert.IsFalse(ThumbPress.ShouldPoke(true, true, true), "a pinch (the cap) is not a press");
+            Assert.IsTrue(ThumbPress.MayPress(holdsBottle: true, pinching: false));
+            Assert.IsFalse(ThumbPress.MayPress(false, false), "no bottle in this hand");
+            Assert.IsFalse(ThumbPress.MayPress(true, true), "a pinch (the cap) is not a press");
+        }
+
+        static readonly Vector3 s_Top = new Vector3(0f, 0.076f, 0f);
+
+        static bool Inside(Vector3 tip) => ThumbPress.Inside(tip, s_Top, 0.035f, 0.025f, 0.04f);
+
+        [Test]
+        public void Thumb_CountsNearTheTop_IncludingOverTheShoulder()
+        {
+            Assert.IsTrue(Inside(s_Top + new Vector3(0f, 0.01f, 0f)), "just above the top");
+            Assert.IsTrue(Inside(s_Top + new Vector3(0.03f, -0.015f, 0f)), "on the shoulder, beside the nozzle");
+            Assert.IsTrue(Inside(s_Top + new Vector3(0f, 0.035f, 0.02f)), "above, a little off");
+            Assert.IsFalse(Inside(s_Top + new Vector3(0.05f, 0f, 0f)), "beside the bottle");
+            Assert.IsFalse(Inside(s_Top + new Vector3(0f, -0.03f, 0.02f)), "down on the body");
+            Assert.IsFalse(Inside(s_Top + new Vector3(0f, 0.05f, 0f)), "high above");
+        }
+
+        static int Pushes(ThumbPushDetector d, params (float t, float h)[] samples) => samples.Count(s => d.Update(s.t, s.h));
+
+        [Test]
+        public void Push_6mmDownWithin04s_CountsOnce()
+        {
+            var d = new ThumbPushDetector();
+            Assert.AreEqual(1, Pushes(d, (0f, 0.10f), (0.1f, 0.098f), (0.2f, 0.095f), (0.25f, 0.0935f), (0.3f, 0.092f), (0.4f, 0.09f)));
         }
 
         [Test]
-        public void ThumbPress_CountsAsExtended_OnlyAtLowCurl_AndNotBeforeAnyData()
+        public void Push_TooSmallOrTooSlow_DoesNotCount()
         {
-            var go = new GameObject("Thumb");
-            try
-            {
-                var thumb = go.AddComponent<ThumbPress>();
-                Assert.IsFalse(thumb.ThumbExtended, "no joint data yet");
-                thumb.SetThumbCurl(0.2f);
-                Assert.IsTrue(thumb.ThumbExtended);
-                thumb.SetThumbCurl(0.8f);
-                Assert.IsFalse(thumb.ThumbExtended);
-            }
-            finally
-            {
-                Object.DestroyImmediate(go);
-            }
+            Assert.AreEqual(0, Pushes(new ThumbPushDetector(), (0f, 0.10f), (0.1f, 0.098f), (0.2f, 0.096f)), "4 mm");
+            var slow = Enumerable.Range(0, 21).Select(i => (i * 0.075f, 0.10f - i * 0.0005f)).ToArray();
+            Assert.AreEqual(0, Pushes(new ThumbPushDetector(), slow), "1 cm over 1.5 s is the grip settling, not a press");
+            Assert.AreEqual(0, Pushes(new ThumbPushDetector(), (0f, 0.09f), (0.1f, 0.095f), (0.2f, 0.10f)), "upwards");
+        }
+
+        [Test]
+        public void Push_NeedsTheThumbToComeUpBeforeTheNext()
+        {
+            var d = new ThumbPushDetector();
+            Assert.AreEqual(1, Pushes(d, (0f, 0.10f), (0.1f, 0.093f)));
+            Assert.AreEqual(0, Pushes(d, (0.2f, 0.09f), (0.3f, 0.086f), (0.4f, 0.083f)), "still going down: the same press");
+            Assert.AreEqual(1, Pushes(d, (0.5f, 0.087f), (0.6f, 0.08f)), "up 4 mm, then down again: a new press");
         }
 
         [Test]
@@ -181,7 +203,7 @@ namespace Perfume.Tests
         // --- What the builders made ---
 
         [Test]
-        public void Core_EachHand_HasAThumbPress_OffAtStart()
+        public void Core_EachHand_HasAThumbPress_WithoutAPoke()
         {
             var scene = EditorSceneManager.OpenScene(SessionManager.ScenePath, OpenSceneMode.Single);
             var modality = scene.GetRootGameObjects().Select(r => r.GetComponentInChildren<XRInputModalityManager>(true)).First(m => m != null);
@@ -189,13 +211,8 @@ namespace Perfume.Tests
             {
                 var thumbs = hand.GetComponentsInChildren<ThumbPress>(true);
                 Assert.AreEqual(1, thumbs.Length, $"{hand.name}: one thumb press");
+                Assert.IsNull(thumbs[0].GetComponent<XRPokeInteractor>(), "no poke since the second version");
                 var so = new SerializedObject(thumbs[0]);
-                var poke = so.FindProperty("m_Poke").objectReferenceValue as XRPokeInteractor;
-                Assert.IsNotNull(poke);
-                Assert.IsFalse(poke.enabled, "off until the hand holds a bottle");
-                Assert.AreSame(thumbs[0].transform, poke.attachTransform);
-                Assert.AreEqual(0.0075f, poke.pokeWidth, 1e-5f, "sized like the index poke");
-                Assert.IsFalse(poke.enableUIInteraction);
                 Assert.IsNotNull(so.FindProperty("m_Tracking").objectReferenceValue, "joint data");
                 Assert.IsNotNull(so.FindProperty("m_Grip").objectReferenceValue, "pinch");
             }

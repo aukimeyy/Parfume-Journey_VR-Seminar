@@ -56,18 +56,36 @@ namespace Perfume
             transform.localPosition = new Vector3(p.x, capOn ? m_CapOnHeight : m_CapOffHeight, p.z);
         }
 
+        /// <summary>The middle of the top surface (the cap's, or the nozzle's with the cap off), in the bottle's space.</summary>
+        public Vector3 TopLocal
+        {
+            get
+            {
+                var pad = GetComponent<BoxCollider>();
+                var top = pad != null ? pad.center.y + pad.size.y * 0.5f : 0f;
+                return transform.localPosition + Vector3.up * top;
+            }
+        }
+
         void OnPressed(SelectEnterEventArgs args)
         {
-            // One press is one select: the poke lets go when the fingertip comes back up.
-            // The holding hand's thumb (ThumbPress) may press; its index may not.
-            var byThumb = args.interactorObject is Component c && c.GetComponent<ThumbPress>() != null;
-            var sprayed = m_Bottle != null && m_Bottle.Press(TrackedHand.Of(args.interactorObject), byThumb);
+            // One press is one select: the poke lets go when the fingertip comes back up. A fingertip of the holding hand
+            // is refused by the bottle; that hand's thumb presses through PressBy (ThumbPress).
+            PressBy(TrackedHand.Of(args.interactorObject), byThumb: false);
+        }
+
+        /// <summary>A press on the top: sprays if the bottle allows it (<see cref="PerfumeBottle.Press"/>), and the nozzle dips.</summary>
+        public bool PressBy(TrackedHand by, bool byThumb)
+        {
+            var sprayed = m_Bottle != null && m_Bottle.Press(by, byThumb);
             if (sprayed && isActiveAndEnabled)
             {
                 if (m_Dipping != null)
                     StopCoroutine(m_Dipping);
                 m_Dipping = StartCoroutine(Dip());
             }
+
+            return sprayed;
         }
 
         IEnumerator Dip()

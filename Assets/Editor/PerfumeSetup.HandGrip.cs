@@ -51,9 +51,8 @@ public static partial class PerfumeSetup
 
     /// <summary>
     /// Spraying with the thumb while the bottle is held (2026-12-21): each tracked hand gets a 'Thumb Press' object with
-    /// a <see cref="ThumbPress"/> and its own poke interactor (off until the hand holds a bottle with the thumb straight,
-    /// not pinching), sized like the sample's index poke, on the Default interaction layer (the press target's), no UI.
-    /// Needs the closed-hand grab (6d) for the hand's grip input and joint events. Adds or updates, never duplicates.
+    /// a <see cref="ThumbPress"/>: the thumb tip pushing down near the top of the bottle this hand holds sprays (no poke
+    /// interactor since the second version; an old one is removed). Needs the closed-hand grab (6d) for the hand's grip input and joint events. Adds or updates, never duplicates.
     /// </summary>
     static void ConfigureThumbPress(XROrigin origin)
     {
@@ -79,24 +78,16 @@ public static partial class PerfumeSetup
             var existing = hand.transform.Find("Thumb Press");
             var go = existing != null ? existing.gameObject : new GameObject("Thumb Press");
             go.transform.SetParent(hand.transform, false);
-            var poke = go.GetComponent<XRPokeInteractor>() ?? go.AddComponent<XRPokeInteractor>();
-            poke.handedness = side == Handedness.Left ? InteractorHandedness.Left : InteractorHandedness.Right;
-            poke.interactionLayers = 1 << k_DefaultLayer;
-            poke.attachTransform = go.transform;
-            poke.pokeDepth = 0.1f;
-            poke.pokeWidth = 0.0075f;
-            poke.pokeSelectWidth = 0.015f;
-            poke.pokeHoverRadius = 0.015f;
-            poke.pokeInteractionOffset = 0.005f;
-            poke.enableUIInteraction = false;
-            poke.enabled = false;
+            // Second version (2026-12-21): no poke any more; the thumb pushes down near the top (ThumbPress).
+            var oldPoke = go.GetComponent<XRPokeInteractor>();
+            if (oldPoke != null)
+                Object.DestroyImmediate(oldPoke);
             var thumb = go.GetComponent<ThumbPress>() ?? go.AddComponent<ThumbPress>();
             Set(thumb, "m_Tracking", tracking);
             Set(thumb, "m_Grip", grip);
-            Set(thumb, "m_Poke", poke);
-            foreach (var changed in new Object[] { go, poke, thumb })
+            foreach (var changed in new Object[] { go, thumb })
                 EditorUtility.SetDirty(changed);
-            Note($"Thumb press '{side}'", existing != null ? "updated" : "set", "a thumb-tip poke, on only while this hand holds a bottle with the thumb straight");
+            Note($"Thumb press '{side}'", existing != null ? "updated" : "set", "the thumb tip pushing down near the top of the bottle this hand holds");
         }
     }
 
