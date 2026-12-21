@@ -6,6 +6,9 @@
 // Stones without good UVs (the slab, the plinth) can take their photo and normal map by world position instead
 // (_WORLDTILE): the two sides the surface faces most are sampled and blended, so nothing stretches and no seam shows.
 // Only for things that never move, or the stone would slide through its pattern.
+// The magnolia (_BLOOM, 2026-12-21): its bud dissolves away while its open flower dissolves in through the same noise
+// in the object's own space (_Fade 0..1; _FadeIn 1 for the one that appears), a faint gold at the dissolving edge, and
+// a soft gold light round the flower's centre (_BloomGlow, _GlowCentre: object-space centre and radius).
 Shader "Perfume/Desert"
 {
     Properties
@@ -32,6 +35,12 @@ Shader "Perfume/Desert"
         [Toggle(_WIND)] _UseWind ("Sway in the wind (second UV x = how much)", Float) = 0
         _Wind ("Wind: slow sway (m), quick flutter (m), speed", Vector) = (0.035, 0.008, 1, 0)
         [Toggle] _AlphaToMask ("Soft cut-out edges with MSAA (alpha to coverage)", Float) = 0
+        [Toggle(_BLOOM)] _UseBloom ("Bloom: fade through noise, gold centre (magnolia)", Float) = 0
+        _Fade ("Bloom fade 0..1", Range(0, 1)) = 0
+        _FadeIn ("Bloom: appears as the fade rises (1) or disappears (0)", Float) = 0
+        _FadeScale ("Bloom noise scale (per m, object space)", Float) = 60
+        [HDR] _BloomGlow ("Bloom gold light", Color) = (0,0,0,1)
+        _GlowCentre ("Bloom gold light: centre (object space), radius (m)", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -53,11 +62,13 @@ Shader "Perfume/Desert"
             #pragma shader_feature_local _WIND
             #pragma shader_feature_local _WORLDTILE
             #pragma shader_feature_local_fragment _EMISSIONMASK
+            #pragma shader_feature_local _BLOOM
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor; float4 _BaseMap_ST; float4 _LightArea; float4 _EmissionColor; float4 _DetailTiling; float4 _Wind; float _Group; float _NoiseScale; float _BumpScale; float _WorldTile;
+                float4 _BloomGlow; float4 _GlowCentre; float _Fade; float _FadeIn; float _FadeScale;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
@@ -78,6 +89,9 @@ Shader "Perfume/Desert"
                 #endif
                 #if defined(_GROUND)
                 float2 mix : TEXCOORD6;
+                #endif
+                #if defined(_BLOOM)
+                float3 positionOS : TEXCOORD7;
                 #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
@@ -106,6 +120,9 @@ Shader "Perfume/Desert"
                 #if defined(_GROUND)
                 o.mix = v.mix;
                 #endif
+                #if defined(_BLOOM)
+                o.positionOS = v.positionOS.xyz;
+                #endif
                 return o;
             }
             #if defined(_WORLDTILE)
@@ -125,6 +142,15 @@ Shader "Perfume/Desert"
                 UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 PerfumeDissolveClip(_Group, i.positionWS, _NoiseScale);
+                #if defined(_BLOOM)
+                // The same noise for the bud and the open flower (same object space), so what one loses the other gains.
+                float3 q = i.positionOS * _FadeScale;
+                float bloomNoise = 0.65 * PerfumeNoise(q) + 0.35 * PerfumeNoise(q * 3.7);
+                float bloomCut = (bloomNoise - _Fade * 1.06 + 0.03) * (_FadeIn > 0.5 ? -1.0 : 1.0);
+                clip(bloomCut);
+                // A faint gold where it is dissolving, only while the fade runs.
+                float bloomEdge = saturate(1.0 - bloomCut / 0.05) * step(0.001, _Fade) * step(_Fade, 0.999);
+                #endif
                 #if defined(_WORLDTILE)
                 // The two world axes the surface faces most. Each weight is measured from the third axis, so a side has
                 // no weight left at the moment it is exchanged for another.
@@ -185,6 +211,10 @@ Shader "Perfume/Desert"
                 #if defined(_EMISSIONMASK)
                 // A soft glow gradient painted into the mask (the musk in its dish), not a flat glowing surface.
                 emission *= SAMPLE_TEXTURE2D(_EmissionMask, sampler_EmissionMask, i.uv).r;
+                #endif
+                #if defined(_BLOOM)
+                float glowNear = _GlowCentre.w > 0.0 ? saturate(1.0 - length(i.positionOS - _GlowCentre.xyz) / _GlowCentre.w) : 0.0;
+                emission += _BloomGlow.rgb * (glowNear * glowNear + 0.6 * bloomEdge);
                 #endif
                 float3 color = albedo * (sun.color * direct + ambient * baked.a) + emission;
                 color = MixFog(color, i.fog);

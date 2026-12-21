@@ -12,6 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _BLOOM
   - _NORMALMAP
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -50,9 +51,13 @@ Material:
     - _AlphaToMask: 0
     - _BumpScale: 1
     - _Cull: 0
+    - _Fade: 0
+    - _FadeIn: 0
+    - _FadeScale: 60
     - _Ground: 0
     - _Group: 6
     - _NoiseScale: 7
+    - _UseBloom: 1
     - _UseEmissionMask: 0
     - _UseNormalMap: 1
     - _UseWind: 0
@@ -60,8 +65,10 @@ Material:
     - _WorldTile: 0.4
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BloomGlow: {r: 0, g: 0, b: 0, a: 1}
     - _DetailTiling: {r: 1.6, g: 7, b: 0.35, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _GlowCentre: {r: -0.0179, g: 0.1238, b: -0.0197, a: 0.035}
     - _LightArea: {r: 0, g: 0, b: 48, a: 0}
     - _Wind: {r: 0.035, g: 0.008, b: 1, a: 0}
   m_BuildTextureStacks: []

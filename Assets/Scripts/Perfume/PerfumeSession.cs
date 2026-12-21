@@ -34,6 +34,8 @@ namespace Perfume
         readonly Dictionary<string, HashSet<string>> m_PickedParts = new Dictionary<string, HashSet<string>>();
         // Follow-up cards (the naseberry's look-around card) already shown, or given up, in this visit.
         readonly HashSet<string> m_FollowUpsDone = new HashSet<string>();
+        // Ingredients that have opened in this visit (the magnolia): open for the rest of it.
+        readonly HashSet<string> m_Bloomed = new HashSet<string>();
 
         /// <summary>Scene path of the world this visit leads to; set before the showroom loads.</summary>
         public string AssignedWorld { get; set; }
@@ -63,6 +65,12 @@ namespace Perfume
 
         /// <summary>True once <paramref name="ingredient"/> has been picked up in this visit.</summary>
         public bool HasPicked(string ingredient) => m_PickedIngredients.Contains(ingredient);
+
+        /// <summary>True once <paramref name="ingredient"/> has begun to open in this visit (it then stays open).</summary>
+        public bool HasBloomed(string ingredient) => m_Bloomed.Contains(ingredient);
+
+        /// <summary><paramref name="ingredient"/> begins to open: open for the rest of the visit.</summary>
+        public void MarkBloomed(string ingredient) => m_Bloomed.Add(ingredient);
 
         /// <summary>True once the follow-up card of <paramref name="ingredient"/> has had its one showing in this visit.</summary>
         public bool FollowUpDone(string ingredient) => m_FollowUpsDone.Contains(ingredient);

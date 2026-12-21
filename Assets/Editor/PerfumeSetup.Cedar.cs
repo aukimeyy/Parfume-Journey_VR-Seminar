@@ -85,7 +85,32 @@ public static partial class PerfumeSetup
         var reach = stemMesh.bounds;
         reach.Encapsulate(openPart.GetComponent<MeshFilter>().sharedMesh.bounds);
         reach.Encapsulate(budPart.GetComponent<MeshFilter>().sharedMesh.bounds);
-        MakeIngredient(magnolia, group, reach, "Magnolia", 1, glow: budPart.GetComponent<Renderer>());
+        var ingredient = MakeIngredient(magnolia, group, reach, "Magnolia", 1, glow: budPart.GetComponent<Renderer>());
+
+        // The bloom: the bud dissolves away and the open flower in (Perfume/Desert _BLOOM, on this material only), growing
+        // from its centre, where a faint gold light rises. The centre: the middle of the open flower's vertices (its petals
+        // spread evenly round it), in the object's space.
+        material.EnableKeyword("_BLOOM");
+        material.SetFloat("_UseBloom", 1f);
+        material.SetFloat("_Fade", 0f);
+        material.SetFloat("_FadeIn", 0f);
+        material.SetFloat("_FadeScale", 60f);
+        var openVertices = openPart.GetComponent<MeshFilter>().sharedMesh.vertices;
+        var centre = openVertices.Aggregate(Vector3.zero, (s, v) => s + v) / openVertices.Length;
+        centre = new Vector3((float)System.Math.Round(centre.x, 4), (float)System.Math.Round(centre.y, 4), (float)System.Math.Round(centre.z, 4));
+        material.SetVector("_GlowCentre", new Vector4(centre.x, centre.y, centre.z, 0.035f));
+        material.SetColor("_BloomGlow", Color.black);
+        EditorUtility.SetDirty(material);
+        var bloom = magnolia.AddComponent<IngredientBloom>();
+        Set(bloom, "m_Ingredient", ingredient);
+        Set(bloom, "m_Bud", budPart.GetComponent<Renderer>());
+        Set(bloom, "m_Open", openPart.GetComponent<Renderer>());
+        Set(bloom, "m_Seconds", 4f);
+        // From about the bud's size, so the open flower seems to unfold out of it rather than cover it at once.
+        Set(bloom, "m_FromScale", 0.45f);
+        var bloomCentre = new SerializedObject(bloom);
+        bloomCentre.FindProperty("m_Centre").vector3Value = centre;
+        bloomCentre.ApplyModifiedPropertiesWithoutUndo();
         return magnolia;
     }
 
