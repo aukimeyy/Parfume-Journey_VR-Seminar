@@ -463,8 +463,14 @@ public static partial class PerfumeSetup
             report(ps.Sum(p => p.main.maxParticles) <= 800, $"{name}: particles at most 800 ({ps.Sum(p => p.main.maxParticles)})");
             long tris = 0;
             var draws = 0;
+            // A bloom's pieces stand in for its open flower while it opens (never shown together, the same triangles):
+            // counted once, as the open flower.
+            var bloomPieces = new HashSet<Renderer>(roots.SelectMany(r => r.GetComponentsInChildren<IngredientBloom>(true))
+                .Where(b => b.PieceRoot != null).SelectMany(b => b.PieceRoot.GetComponentsInChildren<Renderer>(true)));
             foreach (var r in renderers)
             {
+                if (bloomPieces.Contains(r))
+                    continue;
                 var lod = r.GetComponentInParent<LODGroup>();
                 if (lod != null && !r.name.EndsWith("_LOD0"))
                     continue;

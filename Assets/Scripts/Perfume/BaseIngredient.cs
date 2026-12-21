@@ -41,6 +41,8 @@ namespace Perfume
         Material m_GlowMaterial;
         float m_GlowStart;
         bool m_Glowing;
+        float m_GlowFadeStart = -1f;
+        Color m_GlowFadeFrom;
         Transform m_HomeParent;
         Vector3 m_HomePosition;
         Quaternion m_HomeRotation;
@@ -57,6 +59,12 @@ namespace Perfume
 
         /// <summary>The emission colour the hint glow gives the ingredient right now (black when off).</summary>
         public Color GlowNow => m_GlowMaterial != null ? m_GlowMaterial.GetColor(s_EmissionColor) : Color.black;
+
+        /// <summary>
+        /// Seconds the hint glow takes to fade out at the first pick-up; 0 (the default): it stops at once. The magnolia's
+        /// petal bloom sets it, so the glow fades with the bud.
+        /// </summary>
+        public float GlowFadeOutSeconds { get; set; }
 
         /// <summary>The sound last played by <see cref="PlayOnce"/>, for tests; null before.</summary>
         public AudioClip LastSound { get; private set; }
@@ -165,10 +173,26 @@ namespace Perfume
                      IngredientResponses.GlowOn(inWorld, m_Session.Layer, m_Layer, m_Session.HasPickedPart(m_IngredientName, PartName));
             if (on && !m_Glowing)
                 m_GlowStart = Time.time;
+            if (!on && m_Glowing && GlowFadeOutSeconds > 0f && m_Session != null && m_Session.HasPickedPart(m_IngredientName, PartName))
+            {
+                // Picked up: from where the pulse is now down to nothing, once (leaving the tone still stops it at once).
+                m_GlowFadeFrom = m_GlowMaterial.GetColor(s_EmissionColor);
+                m_GlowFadeStart = Time.time;
+            }
             if (!on && !m_Glowing)
+            {
+                if (m_GlowFadeStart >= 0f)
+                {
+                    var t = (Time.time - m_GlowFadeStart) / GlowFadeOutSeconds;
+                    m_GlowMaterial.SetColor(s_EmissionColor, t >= 1f ? Color.black : m_GlowFadeFrom * (1f - Mathf.SmoothStep(0f, 1f, t)));
+                    if (t >= 1f)
+                        m_GlowFadeStart = -1f;
+                }
                 return;
+            }
             m_Glowing = on;
-            m_GlowMaterial.SetColor(s_EmissionColor, on ? response.glowColor * IngredientResponses.Pulse(Time.time - m_GlowStart, response.glowPeriod) : Color.black);
+            m_GlowMaterial.SetColor(s_EmissionColor, on ? response.glowColor * IngredientResponses.Pulse(Time.time - m_GlowStart, response.glowPeriod)
+                : m_GlowFadeStart >= 0f ? m_GlowFadeFrom : Color.black);
         }
 
         void Update()
