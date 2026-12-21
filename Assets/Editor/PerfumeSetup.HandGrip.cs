@@ -55,6 +55,7 @@ public static partial class PerfumeSetup
     /// interactor since the second version; an old one is removed; third version: within 8 cm of the top, not below half
     /// its height). Needs the closed-hand grab (6d) for the hand's grip input and joint events. Also the 'Thumb Readout'
     /// tuning aid (<see cref="ThumbReadout"/>), off when first made; a rerun keeps it on or off (menu 6f switches it).
+    /// Spray flow (2026-12-21): the ThumbPress components are switched off (code, objects and menu kept).
     /// Adds or updates, never duplicates.
     /// </summary>
     static void ConfigureThumbPress(XROrigin origin)
@@ -93,10 +94,12 @@ public static partial class PerfumeSetup
             values.FindProperty("m_Reach").floatValue = 0.08f;
             values.FindProperty("m_LowestFraction").floatValue = 0.5f;
             values.ApplyModifiedPropertiesWithoutUndo();
+            // Spray flow (2026-12-21): the free hand's index sprays; the thumb press stays in the scene, switched off.
+            thumb.enabled = false;
             foreach (var changed in new Object[] { go, thumb })
                 EditorUtility.SetDirty(changed);
             thumbs.Add(thumb);
-            Note($"Thumb press '{side}'", existing != null ? "updated" : "set", "the thumb tip pushing down within 8 cm of the top of the bottle this hand holds");
+            Note($"Thumb press '{side}'", existing != null ? "updated" : "set", "kept but OFF (spray flow: the free hand's index sprays); when on, the thumb tip pushing down within 8 cm of the top");
         }
 
         ConfigureThumbReadout(origin, thumbs);
