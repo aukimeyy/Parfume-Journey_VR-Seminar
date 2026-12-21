@@ -150,7 +150,8 @@ public static partial class PerfumeSetup
             var foot = new Vector3(at.x, GroundAt(land, at.x, at.y) - sink * height - sinkMetres, at.y);
             var turn = Quaternion.Euler(R(-tilt, tilt), yaw, R(-tilt, tilt));
             var place = Matrix4x4.TRS(foot, turn, Vector3.one * scale) * filter.transform.localToWorldMatrix;
-            (rock ? stones : plants)[Quarter(at)].AddTextured(filter.sharedMesh, place, keepColours: !rock);
+            // Plants keep their foot (naseberry, 2026-12-21: those near the standing spot come back to life as a whole).
+            (rock ? stones : plants)[Quarter(at)].AddTextured(filter.sharedMesh, place, keepColours: !rock, foot: rock ? (Vector2?)null : at);
             counts[species] = counts.TryGetValue(species, out var n) ? n + 1 : 1;
         }
 

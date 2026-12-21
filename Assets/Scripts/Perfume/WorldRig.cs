@@ -14,6 +14,9 @@ namespace Perfume
         static readonly int s_Ground = Shader.PropertyToID("_GroundColor");
         static readonly int s_Stars = Shader.PropertyToID("_Stars");
         static readonly int s_SkyTint = Shader.PropertyToID("_Tint");
+        // Naseberry (2026-12-21): read by Perfume/Vegetation, for the plants near the standing spot.
+        static readonly int s_Revive = Shader.PropertyToID("_PerfumeRevive");
+        static readonly int s_ReviveTint = Shader.PropertyToID("_PerfumeReviveTint");
         static readonly int s_Tone = Shader.PropertyToID("_PerfumeTone");
 
         [SerializeField] Light m_Sun;
@@ -112,6 +115,7 @@ namespace Perfume
             m_Session = FindFirstObjectByType<PerfumeSession>();
             m_RingBlock = new MaterialPropertyBlock();
             m_Ingredients = GetComponentsInChildren<BaseIngredient>(true);
+            ApplyRevive(0f, Color.white, 0f);
         }
 
         /// <summary>
@@ -200,6 +204,14 @@ namespace Perfume
         {
             if (m_SkyMaterial != null)
                 Destroy(m_SkyMaterial);
+            // The globals outlive the world: leave no plant tinted for the next one.
+            ApplyRevive(0f, Color.white, 0f);
+        }
+
+        static void ApplyRevive(float radius, Color tint, float amount)
+        {
+            Shader.SetGlobalVector(s_Revive, new Vector4(radius, amount, 0f, 0f));
+            Shader.SetGlobalVector(s_ReviveTint, tint);
         }
 
         /// <summary>
@@ -322,6 +334,8 @@ namespace Perfume
             Apply(look);
             if (m_SkyMaterial != null)
                 m_SkyMaterial.SetColor(s_SkyTint, m_Responses.SkyTint());
+            m_Responses.Revive(out var reviveRadius, out var reviveTint, out var reviveAmount);
+            ApplyRevive(reviveRadius, reviveTint, reviveAmount);
         }
 
         void Apply(in Look look)

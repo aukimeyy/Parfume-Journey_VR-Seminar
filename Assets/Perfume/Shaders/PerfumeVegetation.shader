@@ -4,6 +4,8 @@
 // Light as in Perfume/Desert (baked sun shadow per tone in RGB, sky shading in A). The vertex colours carry the sway,
 // so the baked light comes from the mesh's third UV (TEXCOORD2, a Vector4 per vertex) when "Baked light in UV3" is on,
 // otherwise from the constant _UnbakedLight. Dissolves and reveals with the world exactly like Perfume/Desert.
+// Naseberry (2026-12-21): plants whose foot (UV3 = x, z, 1) lies within _PerfumeRevive.x metres of the standing spot
+// turn towards _PerfumeReviveTint by _PerfumeRevive.y, the whole plant at once (globals set by WorldRig; 0 = no change).
 // The same shader without sway: Perfume/VegetationStatic.
 Shader "Perfume/Vegetation"
 {
@@ -45,6 +47,9 @@ Shader "Perfume/Vegetation"
                 float _Translucency; float _Group; float _NoiseScale;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            // Globals, not per material: x radius (m), y amount 0..1; tint rgb.
+            float4 _PerfumeRevive;
+            float4 _PerfumeReviveTint;
 
             struct Attributes
             {
@@ -52,6 +57,7 @@ Shader "Perfume/Vegetation"
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 float4 bakedLight : TEXCOORD2;
+                float4 foot : TEXCOORD3;
                 half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -63,6 +69,7 @@ Shader "Perfume/Vegetation"
                 float2 uv : TEXCOORD2;
                 float fog : TEXCOORD3;
                 half4 baked : TEXCOORD4;
+                half revive : TEXCOORD5;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -88,6 +95,8 @@ Shader "Perfume/Vegetation"
                 #else
                 o.baked = half4(_UnbakedLight);
                 #endif
+                // The whole plant or none of it: judged at its foot, only where a foot was written (z = 1).
+                o.revive = (half)(v.foot.z * step(length(v.foot.xy), _PerfumeRevive.x) * saturate(_PerfumeRevive.y));
                 return o;
             }
 
@@ -101,6 +110,7 @@ Shader "Perfume/Vegetation"
                 float alpha = saturate((tex.a - 0.5) / max(fwidth(tex.a), 0.0001) + 0.5);
                 clip(alpha - 0.02);
                 float3 albedo = tex.rgb * _BaseColor.rgb;
+                albedo *= lerp(float3(1.0, 1.0, 1.0), _PerfumeReviveTint.rgb, i.revive);
 
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
                 Light sun = GetMainLight();

@@ -94,6 +94,27 @@ namespace Perfume
             return tint;
         }
 
+        /// <summary>
+        /// The plants coming back to life (naseberry, 2026-12-21): the radius round the standing spot, the colour and how
+        /// far towards it, from the strongest running response that has one (amount 0 when none).
+        /// </summary>
+        public void Revive(out float radius, out Color tint, out float amount)
+        {
+            radius = 0f;
+            tint = Color.white;
+            amount = 0f;
+            foreach (var e in m_Entries)
+            {
+                var r = e.Data;
+                var a = r.reviveRadius > 0f ? r.reviveAmount * Mathf.SmoothStep(0f, 1f, e.Weight) : 0f;
+                if (a <= amount)
+                    continue;
+                radius = r.reviveRadius;
+                tint = r.reviveTint;
+                amount = a;
+            }
+        }
+
         /// <summary>How many motes each response should emit this step (its rate, scaled by its blend), kept as fractions in between.</summary>
         public int MotesToEmit(string ingredient, float deltaTime)
         {

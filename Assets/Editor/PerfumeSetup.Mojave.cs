@@ -326,6 +326,8 @@ public static partial class PerfumeSetup
         readonly List<Vector2> m_Sway = new List<Vector2>();
         readonly List<Color> m_Colors = new List<Color>();
         readonly List<int> m_Triangles = new List<int>();
+        // Naseberry (2026-12-21): each plant's foot (x, z) for its vertices, so a shader can treat a plant as a whole.
+        readonly List<(int start, int count, Vector2 foot)> m_Feet = new List<(int, int, Vector2)>();
 
         public void Add(Mesh shape, Matrix4x4 place, int colour)
         {
@@ -338,8 +340,12 @@ public static partial class PerfumeSetup
         }
 
         /// <summary>A textured model with its own UVs and tangents (for the normal map), and its vertex colours if kept.</summary>
-        public void AddTextured(Mesh shape, Matrix4x4 place, bool keepColours = false)
+        /// <param name="foot">The plant's foot on the ground (x, z): written to UV3 as (x, z, 1, 0) for all its vertices.</param>
+        public void AddTextured(Mesh shape, Matrix4x4 place, bool keepColours = false, Vector2? foot = null)
         {
+            if (foot.HasValue)
+                m_Feet.Add((m_Vertices.Count, shape.vertexCount, foot.Value));
+
             if (keepColours)
             {
                 var colours = shape.colors;
@@ -396,6 +402,16 @@ public static partial class PerfumeSetup
                 mesh.SetUVs(1, m_Sway);
             if (m_Colors.Count == m_Vertices.Count)
                 mesh.SetColors(m_Colors);
+            if (m_Feet.Count > 0)
+            {
+                // UV3 (TEXCOORD3): (x, z, 1, 0) at each plant's foot; (0, 0, 0, 0) where nothing was given (never tinted).
+                var feet = new Vector4[m_Vertices.Count];
+                foreach (var (start, count, foot) in m_Feet)
+                    for (var i = start; i < start + count; i++)
+                        feet[i] = new Vector4(foot.x, foot.y, 1f, 0f);
+                mesh.SetUVs(3, feet.ToList());
+            }
+
             mesh.SetTriangles(m_Triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
