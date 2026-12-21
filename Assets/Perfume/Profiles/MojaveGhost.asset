@@ -283,9 +283,9 @@ MonoBehaviour:
     reviveSaturation: 1.8
     particles:
       shape: 0
-      color: {r: 1, g: 0.85, b: 0.45, a: 0.75}
+      color: {r: 1, g: 0.88, b: 0.5, a: 0.9}
       speed: 0.12
-      size: 0.035
+      size: 0.07
       rate: 6
       lifetime: 4
       direction: {x: 0, y: 1, z: 0}
