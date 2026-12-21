@@ -414,6 +414,27 @@ test catches it). The stand-in hand did not lift the bottle in three of the stil
 
 Changed by hand (Ughurlu): ____
 
+### Session 31 (2026-12-21): magnolia petal split
+
+Ughurlu asked for the magnolia to open petal by petal, with the crossfade kept behind a switch. In Step 0 the AI inspected the
+model (9 petals of two shells each, separate loose parts, a clean base each, three rings of three; one material) and proposed
+the split, order, closed angles from the bud, the bud glow fading with the bud, and the scrub menu; it asked two questions
+(stamens grow from the bud's size, not stay still; the pieces give way to the one open model at the end); Ughurlu said "go"
+to both. Commits: Blender split, petal bloom with the switch and scrub, docs; nothing pushed; no APK built. **No EditMode or
+PlayMode tests were run, at Ughurlu's request** (the tests simulate interactors; the pick-up needs real hands).
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `build_magnolia_petals.py` and 11 piece models, IngredientBloom PetalSplit mode and piece poses, glow fade-out in BaseIngredient, builder `AddBloomPieces` (closed pose fitted from the bud), Bloom Scrub menu, scan change | Blender script twice; compile; menus 3e and 5a twice; scan; vertex and fit checks in the builder; Play mode state read-outs; six Editor stills | Ughurlu: headset check 3q, compare with Crossfade |
+
+Found in its own work: Blender writes new time stamps and ids into each FBX, so the script now writes a piece only when its
+geometry digest changes. The scan failed on scene triangles (150,556 > 150k) because it summed the bud, the open flower and the
+pieces, which are never shown together; it now counts the pieces once with the open flower (the AI changed a check, so the
+reviewer should look at it). Mesh asset names had spaces; renamed. The user's default was "6 to 9 petals in an outer and an
+inner ring": the model has 9 in three rings, kept as they are.
+
+Changed by hand (Ughurlu): ____
+
 ### Session 30 (2026-12-21): magnolia, midday
 
 Ughurlu asked for the midday magnolia: a glowing bud that opens when a closed hand picks it up, a card, and effects and sounds

@@ -1,5 +1,28 @@
 # Mojave Ghost tryout: status
 
+**Magnolia petal split (2026-12-21, branch `mojave-Interactions`, not pushed; changes only the bloom of the "Magnolia, midday"
+entry below).** The bloom now opens the flower petal by petal (IngredientBloom Mode **PetalSplit**, the default); the first
+version (**Crossfade**) stays behind the same field to compare on the Quest: flip it on the magnolia's IngredientBloom in the
+Inspector before building. New `Tools/Blender/build_magnolia_petals.py` splits the open magnolia into 9 petals
+(`StillLife_Magnolia_Petal_1..9.fbx`, origin at each petal's base), the stamens and the centre (cone and stalk end), plus
+`magnolia_petals.json`; no decimation (3094 triangles, as before), no new material or texture (recorded in
+`Docs/art/manifests/blender-product.json`). The builder cuts the baked open flower into those pieces and fits each piece's closed
+pose from the bud (turn and shift, checked on every vertex: within 0.000 mm). **Order over the 4 s:** outer ring (3 petals,
+closed 77 deg), middle (66 deg), inner (54 deg); a petal starts every 0.24 s within a ring, rings 0.4 s apart, starts over the
+first 55% (0 to 2.2 s), each turns about its base over 1.8 s, all end at 4 s; the stamens grow from the bud's size (x0.45) with
+the inner ring; the cone does not move; the gold rises from 43% (inner ring). **Bud cue:** unchanged before the pick-up (milky
+glow, 4 s breath, on the bud); at the first pick-up the bud dissolves away over 1 s while the outer petals start, and its glow
+fades with it over that second (before: stopped at once; leaving the tone still stops it at once). The pieces have no milky glow.
+At the end the pieces give way to the one open flower model (same vertices), so the open flower costs 1 draw call as before.
+Bloom while held, finished on the tray if let go, no second bloom, card, effects, sounds, CSV: unchanged. Budget (Editor,
+standing spot): closed 54 draw calls, opening 62-64 (SetPass 23-24), open 54-55; 138-141k triangles; no light, no particles.
+The scan now counts a bloom's pieces once with its open flower (never shown together). **No EditMode or PlayMode tests were run and no APK was built, as Ughurlu asked:** the automated tests drive simulated interactors, while the magnolia's pick-up depends on real hand input; Ughurlu builds the APK and tests on the Quest. Checked: compile 0 errors;
+the Blender script run twice (second run wrote nothing); menus 3e and 5a twice, second runs unchanged; scan all checks passed;
+Play mode (scripted stand-in hand, not a test) and the new menu Tools > Perfume Tryout > Debug > Bloom Scrub (Play mode only).
+Stills `Docs/review/2026-12-21/petals_*.png`. **Not checked on a Quest:** whether it reads as petals opening and is better than
+the crossfade, whether the glow is noticed and its fade reads, whether any petal passes through another while turning. Values
+need tuning there. Headset item 3q.
+
 **Magnolia, midday (2026-12-21, branch `mojave-Interactions`, not pushed).** The magnolia on the midday tray now starts as a
 closed bud (new models from `Tools/Blender/build_magnolia_bud.py`: stem, open flower, bud with the same vertices; the bud reuses
 the open flower's baked colours). The bud glows pale milky white, breathing every 4 s, at midday until the first pick-up. A
@@ -405,6 +428,12 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3q. **Magnolia petal split.** (APK built after 2026-12-21 "Magnolia petals"; replaces the bloom part of 3p.) Midday: the bud glows
+   as in 3p. Take it with a closed hand: does the bud's glow fade within about a second while the three outer petals start to
+   fold out, then the middle three, then the inner three with the stamens and the gold centre, all done after about 4 s? Does it
+   look like petals opening (not a fade)? Any petal passing through another, a flicker at the start, a jump at the end? Let go
+   during the opening: it finishes on the tray. Pick it up again: card, no second bloom. Then a second APK with Mode =
+   Crossfade on the magnolia's IngredientBloom: which reads better?
 3p. **Magnolia, midday.** (APK built after 2026-12-21 "Magnolia".) Choose Midday. On the tray: is there a closed white bud
    that glows softly every few seconds? Noticed from the standing spot? Pinch it (should not come up), take it with a closed
    hand: a soft breath and a gentle rising tone; over about 4 s does the bud seem to open into the flower (or just cross-fade)?

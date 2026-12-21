@@ -10,6 +10,21 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Magnolia petal split, 2026-12-21 (branch `mojave-Interactions`)
+
+**No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the magnolia's
+pick-up depends on real hand input, so Ughurlu tests on the Quest with real hands (an exception to the "tests after every
+sub-step" rule). No test was added or changed. Checked: compile 0 errors; `build_magnolia_petals.py` run twice (second run:
+all 11 pieces "unchanged", md5 of the 12 files equal); menu 3e twice and 5a twice (second runs unchanged, 387 objects); "7 Scan
+for Silent Bugs" all checks passed (scene triangles now count a bloom's pieces once with its open flower). Builder: 11 pieces
+cover all 2166 vertices of the open flower, closed fit within 0.000 mm. In Play mode (from Core, a scripted stand-in closed hand,
+not a test): glow 0.084 before, 0.003 at 0.84 s, bud gone by 1 s; let go mid-bloom: finished on the tray; then open model, card
+while held, effects and pad; second pick-up: card, no bloom; Crossfade (field switched in Play) still crossfades. Bloom stages
+via Tools > Perfume Tryout > Debug > Bloom Scrub. Stills in `Docs/review/2026-12-21/`: `petals_0_bud_glowing.png`,
+`petals_25_percent.png`, `petals_50_percent.png`, `petals_75_percent.png`, `petals_100_percent.png`,
+`petals_50_percent_from_standing_spot.png`. Editor frame stats from the standing spot: closed 54 draw calls, at 50% 64 (SetPass
+24), open 54; 138.3k triangles. **DEVICE:** STATUS check 3q.
+
 ## Magnolia, midday, 2026-12-21 (branch `mojave-Interactions`)
 
 **No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the magnolia's
