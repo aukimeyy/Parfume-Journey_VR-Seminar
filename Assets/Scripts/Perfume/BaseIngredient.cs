@@ -28,12 +28,16 @@ namespace Perfume
         int m_PartCount = 1;
         [SerializeField, Tooltip("The renderer that glows before the first pick-up (the magnolia's bud); empty: this object's own.")]
         Renderer m_GlowRenderer;
+        [SerializeField, Tooltip("A soft halo that breathes with the hint glow (Perfume/HintHalo; the magnolia's bud); empty: none.")]
+        Renderer m_GlowHalo;
         [SerializeField, Tooltip("Plays its response's loop (the magnolia's pad), when it has one.")]
         AudioSource m_LoopAudio;
         [SerializeField, Tooltip("Plays the ingredient's response sound, once, at its first pick-up (base notes step 3).")]
         AudioSource m_Audio;
 
         static readonly int s_EmissionColor = Shader.PropertyToID("_EmissionColor");
+        static readonly int s_HaloColor = Shader.PropertyToID("_Color");
+        static readonly int s_HaloGlow = Shader.PropertyToID("_Glow");
 
         XRGrabInteractable m_Grab;
         IngredientBloom m_Bloom;
@@ -42,7 +46,9 @@ namespace Perfume
         float m_GlowStart;
         bool m_Glowing;
         float m_GlowFadeStart = -1f;
-        Color m_GlowFadeFrom;
+        float m_GlowFadeFrom;
+        float m_GlowNow;
+        MaterialPropertyBlock m_HaloBlock;
         Transform m_HomeParent;
         Vector3 m_HomePosition;
         Quaternion m_HomeRotation;
@@ -56,6 +62,9 @@ namespace Perfume
         public int PartCount => m_PartCount;
         /// <summary>The hint glow is on: its tone shows and this object has not been picked up in this visit (base notes step 3).</summary>
         public bool IsGlowing => m_Glowing;
+
+        /// <summary>The hint's strength now, 0..1 (the share of its glow colour; the halo follows it).</summary>
+        public float GlowStrength => m_GlowNow;
 
         /// <summary>The emission colour the hint glow gives the ingredient right now (black when off).</summary>
         public Color GlowNow => m_GlowMaterial != null ? m_GlowMaterial.GetColor(s_EmissionColor) : Color.black;
@@ -176,7 +185,7 @@ namespace Perfume
             if (!on && m_Glowing && GlowFadeOutSeconds > 0f && m_Session != null && m_Session.HasPickedPart(m_IngredientName, PartName))
             {
                 // Picked up: from where the pulse is now down to nothing, once (leaving the tone still stops it at once).
-                m_GlowFadeFrom = m_GlowMaterial.GetColor(s_EmissionColor);
+                m_GlowFadeFrom = m_GlowNow;
                 m_GlowFadeStart = Time.time;
             }
             if (!on && !m_Glowing)
@@ -184,15 +193,33 @@ namespace Perfume
                 if (m_GlowFadeStart >= 0f)
                 {
                     var t = (Time.time - m_GlowFadeStart) / GlowFadeOutSeconds;
-                    m_GlowMaterial.SetColor(s_EmissionColor, t >= 1f ? Color.black : m_GlowFadeFrom * (1f - Mathf.SmoothStep(0f, 1f, t)));
+                    ShowGlow(response, t >= 1f ? 0f : m_GlowFadeFrom * (1f - Mathf.SmoothStep(0f, 1f, t)));
                     if (t >= 1f)
                         m_GlowFadeStart = -1f;
                 }
                 return;
             }
             m_Glowing = on;
-            m_GlowMaterial.SetColor(s_EmissionColor, on ? response.glowColor * IngredientResponses.Pulse(Time.time - m_GlowStart, response.glowPeriod)
-                : m_GlowFadeStart >= 0f ? m_GlowFadeFrom : Color.black);
+            ShowGlow(response, on ? IngredientResponses.Pulse(Time.time - m_GlowStart, response.glowPeriod) : m_GlowFadeStart >= 0f ? m_GlowFadeFrom : 0f);
+        }
+
+        /// <summary>The hint at <paramref name="strength"/> (0..1 of the response's glow colour), on the material and the halo.</summary>
+        void ShowGlow(IngredientResponse response, float strength)
+        {
+            m_GlowNow = strength;
+            m_GlowMaterial.SetColor(s_EmissionColor, response != null && strength > 0f ? response.glowColor * strength : Color.black);
+            if (m_GlowHalo == null)
+                return;
+            var halo = response != null ? response.haloColor : Color.black;
+            var shown = strength > 0.001f && halo.maxColorComponent > 0f;
+            m_GlowHalo.enabled = shown;
+            if (!shown)
+                return;
+            m_HaloBlock ??= new MaterialPropertyBlock();
+            m_GlowHalo.GetPropertyBlock(m_HaloBlock);
+            m_HaloBlock.SetColor(s_HaloColor, halo);
+            m_HaloBlock.SetFloat(s_HaloGlow, strength);
+            m_GlowHalo.SetPropertyBlock(m_HaloBlock);
         }
 
         void Update()

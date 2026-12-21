@@ -161,7 +161,11 @@ public static partial class PerfumeSetup
         {
             name = "Magnolia",
             onlyInLayer = 1,
-            glowColor = C(0.085f, 0.082f, 0.075f), glowPeriod = 4f,
+            // The bud's hint: pale milky white, breathing every 4 s; 4x the first value (0.085, 0.082, 0.075), 2026-12-21,
+            // so it reads from the standing spot.
+            glowColor = C(0.34f, 0.33f, 0.30f), glowPeriod = 4f,
+            // ... and a soft milky halo round the bud, breathing with it (the bud alone is pale already).
+            haloColor = C(0.9f, 0.9f, 0.82f),
             // Once the flower is open, at midday only, and not again once midday is left: the light a little brighter and
             // clearer (warm, not softer), a faint white mist drifting out from the flower, a soft pad fading in over 3 s.
             sunTint = C(1f, 0.97f, 0.9f), sunIntensity = 1.08f,

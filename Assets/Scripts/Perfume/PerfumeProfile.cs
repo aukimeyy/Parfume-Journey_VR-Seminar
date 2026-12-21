@@ -176,6 +176,8 @@ namespace Perfume
         [Header("Hint glow (before the first pick-up, while its tone shows)")]
         [ColorUsage(false, true)] public Color glowColor = new Color(0.1f, 0.065f, 0.025f);
         [Tooltip("Seconds per pulse.")] public float glowPeriod = 2f;
+        [Tooltip("A soft halo round the glowing object, breathing with the glow (needs the object's Hint Halo, made by the builder); black: none.")]
+        [ColorUsage(false, true)] public Color haloColor = Color.black;
     }
 
     /// <summary>A real-size ingredient on a coaster in front of the bottle, with its engraved label.</summary>

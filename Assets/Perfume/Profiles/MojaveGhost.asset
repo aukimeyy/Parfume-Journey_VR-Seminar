@@ -274,6 +274,7 @@ MonoBehaviour:
     followUpLatest: 10
     glowColor: {r: 0.1, g: 0.065, b: 0.025, a: 1}
     glowPeriod: 2
+    haloColor: {r: 0, g: 0, b: 0, a: 1}
   - name: Naseberry
     sunTint: {r: 1, g: 0.9, b: 0.72, a: 1}
     sunIntensity: 1.15
@@ -315,6 +316,7 @@ MonoBehaviour:
     followUpLatest: 10
     glowColor: {r: 0.12, g: 0.085, b: 0.02, a: 1}
     glowPeriod: 2
+    haloColor: {r: 0, g: 0, b: 0, a: 1}
   - name: Magnolia
     sunTint: {r: 1, g: 0.97, b: 0.9, a: 1}
     sunIntensity: 1.08
@@ -353,6 +355,7 @@ MonoBehaviour:
     followUpDelay: 2.5
     followUpSeconds: 7
     followUpLatest: 10
-    glowColor: {r: 0.085, g: 0.082, b: 0.075, a: 1}
+    glowColor: {r: 0.34, g: 0.33, b: 0.3, a: 1}
     glowPeriod: 4
+    haloColor: {r: 0.9, g: 0.9, b: 0.82, a: 1}
   showBox: 0

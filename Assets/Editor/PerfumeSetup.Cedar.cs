@@ -85,7 +85,8 @@ public static partial class PerfumeSetup
         var reach = stemMesh.bounds;
         reach.Encapsulate(openPart.GetComponent<MeshFilter>().sharedMesh.bounds);
         reach.Encapsulate(budPart.GetComponent<MeshFilter>().sharedMesh.bounds);
-        var ingredient = MakeIngredient(magnolia, group, reach, "Magnolia", 1, glow: budPart.GetComponent<Renderer>());
+        // The bud's hint: its glow and, so it reads from the standing spot, a soft halo 20 cm wide breathing with it.
+        var ingredient = MakeIngredient(magnolia, group, reach, "Magnolia", 1, glow: budPart.GetComponent<Renderer>(), haloSize: 0.2f);
 
         // The bloom: the bud dissolves away and the open flower in (Perfume/Desert _BLOOM, on this material only), growing
         // from its centre, where a faint gold light rises. The centre: the middle of the open flower's vertices (its petals
@@ -303,7 +304,8 @@ public static partial class PerfumeSetup
     /// Makes <paramref name="cedar"/> a picked-up ingredient: a solid box round <paramref name="bounds"/> (its own space),
     /// a kinematic closed-hand grab on the Default layer, a sound source, <see cref="BaseIngredient"/> and its card.
     /// </summary>
-    static BaseIngredient MakeIngredient(GameObject cedar, Transform group, Bounds bounds, string ingredientName, int layer, int partCount = 1, Renderer glow = null)
+    static BaseIngredient MakeIngredient(GameObject cedar, Transform group, Bounds bounds, string ingredientName, int layer, int partCount = 1, Renderer glow = null,
+                                         float haloSize = 0f)
     {
         // A box around the branch, at least 3 cm in every direction: the branch is flat, and a fist needs something to close on.
         var box = cedar.AddComponent<BoxCollider>();
@@ -340,7 +342,36 @@ public static partial class PerfumeSetup
         Set(ingredient, "m_Audio", audio);
         if (glow != null)
             Set(ingredient, "m_GlowRenderer", glow);
+        if (haloSize > 0f)
+            Set(ingredient, "m_GlowHalo", AddHintHalo(cedar.transform, glow != null ? glow : cedar.GetComponent<Renderer>(), haloSize));
         AddIngredientCard(group, ingredient);
         return ingredient;
+    }
+
+    /// <summary>
+    /// A hint halo (Perfume/HintHalo, 2026-12-21) round <paramref name="target"/>: one quad, <paramref name="size"/>
+    /// metres wide, at the middle of the target's bounds; it faces the eye by itself. Off until the hint glows; its colour
+    /// is the ingredient's response's haloColor (profile), its strength the glow's. Shared by every world's ingredients.
+    /// </summary>
+    static Renderer AddHintHalo(Transform parent, Renderer target, float size)
+    {
+        var quad = new Mesh { name = "Perfume_HintHalo_Quad" };
+        quad.SetVertices(new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) });
+        quad.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
+        quad.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
+        // Bounds big enough for any turn towards the eye (the shader moves the corners).
+        quad.bounds = new Bounds(Vector3.zero, Vector3.one * 1.5f);
+        // It shows and dissolves with the object it surrounds: the same reveal group (one material per group).
+        var group = target != null && target.sharedMaterial != null && target.sharedMaterial.HasProperty("_Group")
+            ? Mathf.RoundToInt(target.sharedMaterial.GetFloat("_Group")) : GroupWorld;
+        var material = new Material(Shader.Find("Perfume/HintHalo")) { name = $"M_HintHalo_G{group}" };
+        material.SetFloat("_Group", group);
+        material = SaveAsset(material, $"{k_Materials}/M_HintHalo_G{group}.mat");
+        var centre = target != null ? target.transform.InverseTransformPoint(target.bounds.center) : Vector3.zero;
+        var go = Part("Hint Halo", target != null ? target.transform : parent, SaveMesh(quad), material, centre, isStatic: false);
+        go.transform.localScale = Vector3.one * size / Mathf.Max(1e-4f, (target != null ? target.transform : parent).lossyScale.x);
+        var renderer = go.GetComponent<Renderer>();
+        renderer.enabled = false;
+        return renderer;
     }
 }
