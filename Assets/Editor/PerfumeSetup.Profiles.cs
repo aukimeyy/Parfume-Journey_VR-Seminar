@@ -162,6 +162,10 @@ public static partial class PerfumeSetup
             name = "Magnolia",
             onlyInLayer = 1,
             glowColor = C(0.085f, 0.082f, 0.075f), glowPeriod = 4f,
+            // Shown while the open flower is held at midday (not while it still opens).
+            cardTitle = "MAGNOLIA",
+            cardSubtitle = "Heart Note · Floral",
+            cardBody = "Magnolia brings a delicate, luminous floral character to Mojave Ghost, evoking the quiet beauty of flowers blooming against the harsh desert landscape.",
         },
     };
 

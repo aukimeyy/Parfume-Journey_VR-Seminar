@@ -34,6 +34,7 @@ namespace Perfume
         static readonly int s_EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         XRGrabInteractable m_Grab;
+        IngredientBloom m_Bloom;
         Renderer m_Renderer;
         Material m_GlowMaterial;
         float m_GlowStart;
@@ -75,6 +76,9 @@ namespace Perfume
         public Vector3 HomePosition => m_HomeParent != null ? m_HomeParent.TransformPoint(m_HomePosition) : m_HomePosition;
         public int Layer => m_Layer;
         public bool IsHeld => m_Grab != null && m_Grab.isSelected;
+
+        /// <summary>Its card may show: always, unless it opens first (the magnolia's card waits for the open flower).</summary>
+        public bool CardReady => m_Bloom == null || m_Bloom.IsOpen;
         public bool IsReturning => m_Return != null;
 
         /// <summary>At its place on the still life, under its spawn group.</summary>
@@ -90,6 +94,7 @@ namespace Perfume
         void Awake()
         {
             m_Grab = GetComponent<XRGrabInteractable>();
+            m_Bloom = GetComponent<IngredientBloom>();
             m_Renderer = m_GlowRenderer != null ? m_GlowRenderer : GetComponent<Renderer>();
             // Its own copy of its material, made once, so nothing else that shares it ever glows.
             if (m_Renderer != null && m_Renderer.sharedMaterial != null)

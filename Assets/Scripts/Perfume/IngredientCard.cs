@@ -158,7 +158,7 @@ namespace Perfume
 
             var response = Response();
             var inWorld = m_Session != null && m_Session.Entered && m_Session.Worlds.Current == PerfumeWorldManager.State.InWorld;
-            var show = ShouldShow(m_Ingredient.IsHeld, inWorld, m_Session != null ? m_Session.Layer : -1, m_Ingredient.Layer, response != null && response.HasCard);
+            var show = ShouldShow(m_Ingredient.IsHeld && m_Ingredient.CardReady, inWorld, m_Session != null ? m_Session.Layer : -1, m_Ingredient.Layer, response != null && response.HasCard);
 
             if (show && !m_Filled)
             {

@@ -336,9 +336,10 @@ MonoBehaviour:
       spin: 0
     sound: {fileID: 0}
     soundVolume: 0.35
-    cardTitle: 
-    cardSubtitle: 
-    cardBody: 
+    cardTitle: MAGNOLIA
+    cardSubtitle: "Heart Note \xB7 Floral"
+    cardBody: Magnolia brings a delicate, luminous floral character to Mojave Ghost,
+      evoking the quiet beauty of flowers blooming against the harsh desert landscape.
     followUpBody: 
     followUpDelay: 2.5
     followUpSeconds: 7
