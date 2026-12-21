@@ -11224,6 +11224,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02180a352ecd44726a9f98c1e89c0620, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Perfume.Runtime::Perfume.SprayHintCard
+  m_Kind: 0
   m_Text: {fileID: 1618410499}
   m_FadeSeconds: 0.25
   m_Lift: 0.14
@@ -16700,7 +16701,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Press the top with your free hand's index finger to spray on the strip.
+  m_text: Aim the bottle at the strip and press the top with your free hand's index
+    finger.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d956afd26cff747f7914514774ae504e, type: 2}
   m_sharedMaterial: {fileID: -7195814630212653483, guid: d956afd26cff747f7914514774ae504e, type: 2}

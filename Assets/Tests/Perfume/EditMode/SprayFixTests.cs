@@ -173,14 +173,13 @@ namespace Perfume.Tests
         // --- Spray card rule (spray flow) ---
 
         [Test]
-        public void Card_Shows_CapOff_BottleHeld_StripAtTheAim_InTheWorld()
+        public void Card1_Shows_CapOff_BottleHeld_StripNotDamp_InTheWorld()
         {
-            Assert.IsTrue(SprayHintCard.ShouldShow(inWorld: true, capOff: true, bottleHeld: true, stripAtAim: true, sprayedSinceFlight: false));
-            Assert.IsFalse(SprayHintCard.ShouldShow(false, true, true, true, false), "not in the world");
-            Assert.IsFalse(SprayHintCard.ShouldShow(true, false, true, true, false), "cap on");
-            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, false, true, false), "bottle let go");
-            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, true, false, false), "strip not at the aim point (on its stone or in a hand)");
-            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, true, true, true), "already sprayed since the strip flew");
+            Assert.IsTrue(SprayHintCard.ShouldShowAim(inWorld: true, capOff: true, bottleHeld: true, stripDamp: false));
+            Assert.IsFalse(SprayHintCard.ShouldShowAim(false, true, true, false), "not in the world");
+            Assert.IsFalse(SprayHintCard.ShouldShowAim(true, false, true, false), "cap on");
+            Assert.IsFalse(SprayHintCard.ShouldShowAim(true, true, false, false), "bottle let go");
+            Assert.IsFalse(SprayHintCard.ShouldShowAim(true, true, true, true), "the strip is damp");
         }
 
         // --- Strip flight rules ---
@@ -252,7 +251,7 @@ namespace Perfume.Tests
             Assert.IsEmpty(card.GetComponentsInChildren<Collider>(true));
             var text = new SerializedObject(card).FindProperty("m_Text").objectReferenceValue;
             Assert.IsNotNull(text);
-            Assert.AreEqual("Press the top with your free hand's index finger to spray on the strip.", new SerializedObject(text).FindProperty("m_text").stringValue);
+            Assert.AreEqual("Aim the bottle at the strip and press the top with your free hand's index finger.", new SerializedObject(text).FindProperty("m_text").stringValue);
         }
     }
 }

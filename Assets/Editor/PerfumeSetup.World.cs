@@ -95,23 +95,8 @@ public static partial class PerfumeSetup
                 added.Add("test paper stone");
             }
 
-            // 2026-12-21: the spray hint, the same in every world (its words updated in place for the spray flow).
-            var sprayCard = rig.transform.Find("Spray Card");
-            if (sprayCard == null)
-            {
-                AddSprayCard(rig.transform);
-                added.Add("spray card");
-            }
-            else
-            {
-                var words = sprayCard.GetComponentInChildren<TMPro.TMP_Text>(true);
-                if (words != null && words.text != SprayHintText)
-                {
-                    words.text = SprayHintText;
-                    EditorUtility.SetDirty(words);
-                    added.Add("spray card words");
-                }
-            }
+            // 2026-12-21: the spray hint, the same in every world (made once, then its words and kind kept up to date).
+            EnsureHintCard(rig.transform, "Spray Card", SprayHintText, SprayHintCard.Kind.Aim, added);
 
             // Base notes step 3: every world can answer an ingredient's first pick-up with motes (its profile says which).
             if (rig.transform.Find("Ingredient Motes") == null)
@@ -145,16 +130,47 @@ public static partial class PerfumeSetup
         return motes;
     }
 
-    /// <summary>The spray hint's words (2026-12-21), the same in every world.</summary>
-    public const string SprayHintText = "Press the top with your free hand's index finger to spray on the strip.";
+    /// <summary>Card 1's words (2026-12-21, spray flow revised), the same in every world.</summary>
+    public const string SprayHintText = "Aim the bottle at the strip and press the top with your free hand's index finger.";
 
     /// <summary>
-    /// The spray hint (<see cref="SprayHintCard"/>) on a world rig: 16 x 5 cm, the ingredient card's dark board and Jost
-    /// (7 mm), shown beside the bottle while the bottle and the strip are in different hands. Not interactive.
+    /// Makes a spray hint card on a world rig if it is missing; on an existing card it only brings the words and the kind
+    /// up to date, so a second run changes nothing.
     /// </summary>
-    static SprayHintCard AddSprayCard(Transform rig)
+    static void EnsureHintCard(Transform rig, string name, string words, SprayHintCard.Kind kind, List<string> added)
     {
-        var canvas = WorldCanvas("Spray Card", rig, new Vector2(160f, 50f), rig.position + new Vector3(0f, 1.2f, 0.5f), Quaternion.identity, false);
+        var existing = rig.Find(name);
+        if (existing == null)
+        {
+            AddSprayCard(rig, name, words, kind);
+            added.Add(name);
+            return;
+        }
+
+        var text = existing.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (text != null && text.text != words)
+        {
+            text.text = words;
+            EditorUtility.SetDirty(text);
+            added.Add(name + " words");
+        }
+
+        var card = existing.GetComponent<SprayHintCard>();
+        var kindProperty = card != null ? new SerializedObject(card).FindProperty("m_Kind") : null;
+        if (kindProperty != null && kindProperty.enumValueIndex != (int)kind)
+        {
+            Set(card, "m_Kind", (int)kind);
+            added.Add(name + " kind");
+        }
+    }
+
+    /// <summary>
+    /// A spray hint (<see cref="SprayHintCard"/>) on a world rig: 16 x 5 cm, the ingredient card's dark board and Jost
+    /// (7 mm), hidden until its rule shows it. Not interactive.
+    /// </summary>
+    static SprayHintCard AddSprayCard(Transform rig, string name = "Spray Card", string words = SprayHintText, SprayHintCard.Kind kind = SprayHintCard.Kind.Aim)
+    {
+        var canvas = WorldCanvas(name, rig, new Vector2(160f, 50f), rig.position + new Vector3(0f, 1.2f, 0.5f), Quaternion.identity, false);
         Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
         var fade = canvas.gameObject.AddComponent<CanvasGroup>();
         fade.alpha = 0f;
@@ -162,10 +178,11 @@ public static partial class PerfumeSetup
         fade.blocksRaycasts = false;
         canvas.GetComponent<Canvas>().enabled = false;
         Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.62f));
-        var text = Text(canvas, "Text", SprayHintText, 7f, TMPro.FontStyles.Normal, new Vector2(0.07f, 0.12f), new Vector2(0.93f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TMPro.TextAlignmentOptions.Center);
+        var text = Text(canvas, "Text", words, 7f, TMPro.FontStyles.Normal, new Vector2(0.07f, 0.12f), new Vector2(0.93f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TMPro.TextAlignmentOptions.Center);
         text.lineSpacing = 4f;
         var card = canvas.gameObject.AddComponent<SprayHintCard>();
         Set(card, "m_Text", text);
+        Set(card, "m_Kind", (int)kind);
         return card;
     }
 

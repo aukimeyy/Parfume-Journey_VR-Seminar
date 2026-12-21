@@ -130,7 +130,7 @@ namespace Perfume.Tests
             Assert.IsTrue(m_Paper.IsParked);
             Assert.Less(Vector3.Distance(m_Paper.transform.position, Aim()), 0.01f, "at the aim point");
             Assert.IsTrue(m_Card.Showing, "cap off, bottle held, strip at the aim point");
-            Assert.AreEqual("Press the top with your free hand's index finger to spray on the strip.", m_Card.Text);
+            Assert.AreEqual("Aim the bottle at the strip and press the top with your free hand's index finger.", m_Card.Text);
 
             // The strip follows the bottle while it waits.
             m_HandA.transform.position += new Vector3(0.05f, 0f, 0f);
