@@ -73,6 +73,15 @@ namespace Perfume
                 SetThumbCurl(curl);
         }
 
+        /// <summary>Wiring for objects made in code (tests): the poke, and the grip whose pinch blocks the thumb.</summary>
+        public void Wire(XRPokeInteractor poke, HandGripInput grip)
+        {
+            m_Poke = poke;
+            m_Grip = grip;
+            if (m_Poke != null)
+                m_Poke.enabled = false;
+        }
+
         /// <summary>New thumb curl (0 straight – 1 bent). Joint data calls it; tests too.</summary>
         public void SetThumbCurl(float curl)
         {

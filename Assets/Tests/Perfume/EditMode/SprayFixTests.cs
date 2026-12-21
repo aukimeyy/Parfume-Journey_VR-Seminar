@@ -1,0 +1,213 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Inputs;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+namespace Perfume.Tests
+{
+    /// <summary>
+    /// Minimal spray fix (2026-12-21): the mist rises away from the visitor, the strip is judged from its own aim point,
+    /// the thumb poke's rule, and the spray card's show and hide rules; plus what the builders made.
+    /// </summary>
+    public class SprayFixTests
+    {
+        static readonly string[] s_Bottles =
+        {
+            "Assets/Perfume/Prefabs/MojaveGhost_Bottle.prefab",
+            "Assets/Perfume/Prefabs/Empty_Bottle.prefab",
+        };
+
+        static string[] Worlds() =>
+            AssetDatabase.LoadAssetAtPath<WorldRegistry>("Assets/Perfume/WorldRegistry.asset").worlds.Select(w => w.scenePath)
+                .Append("Assets/Scenes/Worlds/PerfumeWorld_Template.unity").Distinct().ToArray();
+
+        // --- Mist and aim point (the visitor stands on the -Z side; the label faces them) ---
+
+        [Test]
+        public void Mist_RisesAbout35Degrees_AwayFromTheVisitor([ValueSource(nameof(s_Bottles))] string path)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            var mist = prefab.GetComponentInChildren<ParticleSystem>(true).transform.forward;
+            Assert.Greater(mist.z, 0.7f, "away from the visitor (+Z)");
+            Assert.AreEqual(0f, mist.x, 0.05f);
+            Assert.AreEqual(35f, Mathf.Asin(mist.y) * Mathf.Rad2Deg, 2f, "about 35 degrees above level");
+        }
+
+        [Test]
+        public void StripAim_12cmOutOnTheMistSide_ALittleBelow([ValueSource(nameof(s_Bottles))] string path)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            var bottle = prefab.GetComponent<PerfumeBottle>();
+            Assert.IsNotNull(bottle.StripAim, "the bottle has its strip aim point");
+            var hole = prefab.GetComponentInChildren<ParticleSystem>(true).transform.position;
+            var offset = bottle.StripAim.position - hole;
+            Assert.AreEqual(0.12f, offset.z, 0.01f, "12 cm out, on the mist's side");
+            Assert.AreEqual(0f, offset.x, 0.01f);
+            Assert.Less(offset.y, 0f, "a little below the nozzle");
+            Assert.Greater(offset.y, -0.05f);
+        }
+
+        static readonly Vector3 s_Nozzle = new Vector3(0f, 1f, 0f);
+        static readonly Vector3 s_Aim = new Vector3(0f, 0.97f, 0.12f);
+
+        static (Vector3, Vector3) Strip(Vector3 middle) => (middle + Vector3.up * 0.05f, middle - Vector3.up * 0.05f);
+
+        [Test]
+        public void Strip_AtTheAimPoint_IsHit()
+        {
+            var (a, b) = Strip(s_Aim);
+            Assert.IsTrue(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b));
+        }
+
+        [Test]
+        public void Strip_WhereTheMistGoes_ButFarFromTheAim_IsNotHit()
+        {
+            // 35 degrees up and 30 cm out: in the mist's path, but not where the strip is judged.
+            var mist = new Vector3(0f, Mathf.Sin(35f * Mathf.Deg2Rad), Mathf.Cos(35f * Mathf.Deg2Rad));
+            var (a, b) = Strip(s_Nozzle + mist * 0.3f);
+            Assert.IsFalse(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b));
+        }
+
+        [Test]
+        public void Strip_TowardsTheVisitor_IsNotHit()
+        {
+            var (a, b) = Strip(s_Nozzle + new Vector3(0f, -0.03f, -0.12f));
+            Assert.IsFalse(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b), "the face side never counts");
+        }
+
+        [Test]
+        public void Strip_Off25DegreesToTheSide_IsNotHit()
+        {
+            var side = Quaternion.AngleAxis(40f, Vector3.up) * (s_Aim - s_Nozzle);
+            var (a, b) = Strip(s_Nozzle + side);
+            Assert.IsFalse(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b), "40 degrees off the aim");
+            side = Quaternion.AngleAxis(15f, Vector3.up) * (s_Aim - s_Nozzle);
+            (a, b) = Strip(s_Nozzle + side);
+            Assert.IsTrue(SprayHit.HitsAround(s_Nozzle, s_Aim, a, b), "15 degrees off is still on");
+        }
+
+        // --- Thumb poke rule ---
+
+        [Test]
+        public void ThumbPoke_OnlyWhileHolding_WithTheThumbStraight_NotPinching()
+        {
+            Assert.IsTrue(ThumbPress.ShouldPoke(holdsBottle: true, thumbExtended: true, pinching: false));
+            Assert.IsFalse(ThumbPress.ShouldPoke(false, true, false), "no bottle in this hand");
+            Assert.IsFalse(ThumbPress.ShouldPoke(true, false, false), "the thumb is bent round the bottle");
+            Assert.IsFalse(ThumbPress.ShouldPoke(true, true, true), "a pinch (the cap) is not a press");
+        }
+
+        [Test]
+        public void ThumbPress_CountsAsExtended_OnlyAtLowCurl_AndNotBeforeAnyData()
+        {
+            var go = new GameObject("Thumb");
+            try
+            {
+                var thumb = go.AddComponent<ThumbPress>();
+                Assert.IsFalse(thumb.ThumbExtended, "no joint data yet");
+                thumb.SetThumbCurl(0.2f);
+                Assert.IsTrue(thumb.ThumbExtended);
+                thumb.SetThumbCurl(0.8f);
+                Assert.IsFalse(thumb.ThumbExtended);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void HoldingHandsIndex_StillBlocked_TheGuardIsUnchanged()
+        {
+            var guard = new SprayGuard();
+            Assert.IsFalse(guard.TryPress(10f, byHoldingHand: true, afterHandling: true), "the holding hand's index");
+            Assert.IsTrue(guard.TryPress(10f, byHoldingHand: false, afterHandling: true), "the thumb (passed as not the holding hand) or the other hand");
+            Assert.IsFalse(guard.TryPress(10.3f, false, true), "0.6 s cooldown");
+            guard.Handled(20f);
+            Assert.IsFalse(guard.TryPress(20.3f, false, true), "0.5 s after a grab or release");
+            Assert.IsTrue(guard.TryPress(20.6f, false, true));
+        }
+
+        // --- Spray card rule ---
+
+        [Test]
+        public void Card_Shows_OnlyWithBottleAndStripInDifferentHands_InTheWorld()
+        {
+            Assert.IsTrue(SprayHintCard.ShouldShow(inWorld: true, bottleHeld: true, paperHeld: true, differentHands: true, sprayedSinceBothHeld: false));
+            Assert.IsFalse(SprayHintCard.ShouldShow(false, true, true, true, false), "not in the world");
+            Assert.IsFalse(SprayHintCard.ShouldShow(true, false, true, true, false), "bottle not held");
+            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, false, true, false), "strip not held");
+            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, true, false, false), "one hand holds both");
+            Assert.IsFalse(SprayHintCard.ShouldShow(true, true, true, true, true), "already sprayed");
+        }
+
+        [Test]
+        public void Card_DifferentHands_ByTrackedHand_ElseByInteractor()
+        {
+            var root = new GameObject("Hands");
+            try
+            {
+                var a = new GameObject("A").AddComponent<XRDirectInteractor>();
+                var b = new GameObject("B").AddComponent<XRDirectInteractor>();
+                a.transform.SetParent(root.transform);
+                b.transform.SetParent(root.transform);
+                var left = new GameObject("L").AddComponent<TrackedHand>();
+                var right = new GameObject("R").AddComponent<TrackedHand>();
+                left.transform.SetParent(root.transform);
+                right.transform.SetParent(root.transform);
+                Assert.IsTrue(SprayHintCard.DifferentHands(a, left, b, right));
+                Assert.IsFalse(SprayHintCard.DifferentHands(a, left, b, left), "two interactors of one hand");
+                Assert.IsTrue(SprayHintCard.DifferentHands(a, null, b, null));
+                Assert.IsFalse(SprayHintCard.DifferentHands(a, null, a, null));
+                Assert.IsFalse(SprayHintCard.DifferentHands(null, null, b, null), "nothing holds the bottle");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        // --- What the builders made ---
+
+        [Test]
+        public void Core_EachHand_HasAThumbPress_OffAtStart()
+        {
+            var scene = EditorSceneManager.OpenScene(SessionManager.ScenePath, OpenSceneMode.Single);
+            var modality = scene.GetRootGameObjects().Select(r => r.GetComponentInChildren<XRInputModalityManager>(true)).First(m => m != null);
+            foreach (var hand in new[] { modality.leftHand, modality.rightHand })
+            {
+                var thumbs = hand.GetComponentsInChildren<ThumbPress>(true);
+                Assert.AreEqual(1, thumbs.Length, $"{hand.name}: one thumb press");
+                var so = new SerializedObject(thumbs[0]);
+                var poke = so.FindProperty("m_Poke").objectReferenceValue as XRPokeInteractor;
+                Assert.IsNotNull(poke);
+                Assert.IsFalse(poke.enabled, "off until the hand holds a bottle");
+                Assert.AreSame(thumbs[0].transform, poke.attachTransform);
+                Assert.AreEqual(0.0075f, poke.pokeWidth, 1e-5f, "sized like the index poke");
+                Assert.IsFalse(poke.enableUIInteraction);
+                Assert.IsNotNull(so.FindProperty("m_Tracking").objectReferenceValue, "joint data");
+                Assert.IsNotNull(so.FindProperty("m_Grip").objectReferenceValue, "pinch");
+            }
+        }
+
+        [Test]
+        public void EveryWorld_HasOneSprayCard_HiddenAndNotInteractive([ValueSource(nameof(Worlds))] string path)
+        {
+            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            var cards = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SprayHintCard>(true)).ToArray();
+            Assert.AreEqual(1, cards.Length, "one spray card");
+            var card = cards[0];
+            Assert.IsNotNull(card.GetComponentInParent<WorldRig>(true), "on the world rig");
+            Assert.IsFalse(card.GetComponent<Canvas>().enabled, "off until shown");
+            Assert.AreEqual(0f, card.GetComponent<CanvasGroup>().alpha);
+            Assert.IsFalse(card.GetComponentsInChildren<Component>(true).Any(c => c.GetType().Name.EndsWith("Raycaster")), "nothing to touch");
+            Assert.IsEmpty(card.GetComponentsInChildren<Collider>(true));
+            var text = new SerializedObject(card).FindProperty("m_Text").objectReferenceValue;
+            Assert.IsNotNull(text);
+            Assert.AreEqual("Press the top with your thumb to spray on the strip.", new SerializedObject(text).FindProperty("m_text").stringValue);
+        }
+    }
+}
