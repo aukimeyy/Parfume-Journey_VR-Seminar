@@ -155,6 +155,7 @@ public static partial class PerfumeSetup
         ConfigureHaptics(origin);
         ConfigureHands(origin);
         ConfigureHandGrip(origin);
+        ConfigureThumbPress(origin);
         EditorUtility.SetDirty(origin);
         return origin;
     }

@@ -32,6 +32,73 @@ public static partial class PerfumeSetup
         Summary("Closed-hand grab");
     }
 
+    [MenuItem(k_Menu + "6e Thumb Press (hands in Core)", priority = 59)]
+    public static void SetUpThumbPress()
+    {
+        var scene = OpenScene(SessionManager.ScenePath);
+        var origin = All<XROrigin>().FirstOrDefault();
+        if (origin == null)
+        {
+            Debug.LogError("[Perfume] No XR Origin in Core: run '6a Build Core' first.");
+            return;
+        }
+
+        ConfigureThumbPress(origin);
+        SaveScene(scene);
+        Summary("Thumb press");
+    }
+
+    /// <summary>
+    /// Spraying with the thumb while the bottle is held (2026-12-21): each tracked hand gets a 'Thumb Press' object with
+    /// a <see cref="ThumbPress"/> and its own poke interactor (off until the hand holds a bottle with the thumb straight,
+    /// not pinching), sized like the sample's index poke, on the Default interaction layer (the press target's), no UI.
+    /// Needs the closed-hand grab (6d) for the hand's grip input and joint events. Adds or updates, never duplicates.
+    /// </summary>
+    static void ConfigureThumbPress(XROrigin origin)
+    {
+        var modality = origin.GetComponentInChildren<XRInputModalityManager>(true);
+        if (modality == null)
+        {
+            Note("Thumb press", "MISSING", "no XR Input Modality Manager, so no hands found");
+            return;
+        }
+
+        foreach (var (hand, side) in new[] { (modality.leftHand, Handedness.Left), (modality.rightHand, Handedness.Right) })
+        {
+            if (hand == null)
+                continue;
+            var grip = hand.GetComponentsInChildren<HandGripInput>(true).FirstOrDefault();
+            var tracking = grip != null ? grip.GetComponent<XRHandTrackingEvents>() : null;
+            if (grip == null || tracking == null)
+            {
+                Note($"Thumb press '{side}'", "MISSING", "no HandGripInput with joint events on this hand: run 6d first");
+                continue;
+            }
+
+            var existing = hand.transform.Find("Thumb Press");
+            var go = existing != null ? existing.gameObject : new GameObject("Thumb Press");
+            go.transform.SetParent(hand.transform, false);
+            var poke = go.GetComponent<XRPokeInteractor>() ?? go.AddComponent<XRPokeInteractor>();
+            poke.handedness = side == Handedness.Left ? InteractorHandedness.Left : InteractorHandedness.Right;
+            poke.interactionLayers = 1 << k_DefaultLayer;
+            poke.attachTransform = go.transform;
+            poke.pokeDepth = 0.1f;
+            poke.pokeWidth = 0.0075f;
+            poke.pokeSelectWidth = 0.015f;
+            poke.pokeHoverRadius = 0.015f;
+            poke.pokeInteractionOffset = 0.005f;
+            poke.enableUIInteraction = false;
+            poke.enabled = false;
+            var thumb = go.GetComponent<ThumbPress>() ?? go.AddComponent<ThumbPress>();
+            Set(thumb, "m_Tracking", tracking);
+            Set(thumb, "m_Grip", grip);
+            Set(thumb, "m_Poke", poke);
+            foreach (var changed in new Object[] { go, poke, thumb })
+                EditorUtility.SetDirty(changed);
+            Note($"Thumb press '{side}'", existing != null ? "updated" : "set", "a thumb-tip poke, on only while this hand holds a bottle with the thumb straight");
+        }
+    }
+
     static void ConfigureHandGrip(XROrigin origin)
     {
         var modality = origin.GetComponentInChildren<XRInputModalityManager>(true);

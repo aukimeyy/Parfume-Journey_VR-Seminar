@@ -1,8 +1,9 @@
 namespace Perfume
 {
     /// <summary>
-    /// Decides whether a press on the bottle's top may spray. Never for a press by the hand that holds the bottle
-    /// (with hands, holding is a pinch, so that finger is busy), never in the half second after the bottle was
+    /// Decides whether a press on the bottle's top may spray. Never for an index press by the hand that holds the
+    /// bottle (its fingers are closed round it; only that hand's thumb may press, which the bottle passes as not by the
+    /// holding hand), never in the half second after the bottle was
     /// picked up or let go (fingers brush the top while grabbing), and at most one puff per cooldown.
     /// </summary>
     public sealed class SprayGuard

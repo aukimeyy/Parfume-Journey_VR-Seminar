@@ -8,7 +8,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace Perfume
 {
     /// <summary>
-    /// The press target on top of a bottle: an index fingertip (XRI poke, with a poke filter that only takes a
+    /// The press target on top of a bottle: an index fingertip, or the holding hand's thumb (<see cref="ThumbPress"/>), (XRI poke, with a poke filter that only takes a
     /// downward press of a few millimetres) pushing the cap's top, or the nozzle with the cap off, sprays one puff.
     /// Only poke interactors count, so a pinch near the top grabs the bottle or the cap as before. The target
     /// follows the cap: on its top while the cap is on, on the nozzle while it is off. The nozzle (and the cap)
@@ -59,7 +59,9 @@ namespace Perfume
         void OnPressed(SelectEnterEventArgs args)
         {
             // One press is one select: the poke lets go when the fingertip comes back up.
-            var sprayed = m_Bottle != null && m_Bottle.Press(TrackedHand.Of(args.interactorObject));
+            // The holding hand's thumb (ThumbPress) may press; its index may not.
+            var byThumb = args.interactorObject is Component c && c.GetComponent<ThumbPress>() != null;
+            var sprayed = m_Bottle != null && m_Bottle.Press(TrackedHand.Of(args.interactorObject), byThumb);
             if (sprayed && isActiveAndEnabled)
             {
                 if (m_Dipping != null)

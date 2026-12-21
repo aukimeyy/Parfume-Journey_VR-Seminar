@@ -159,8 +159,28 @@ namespace Perfume
             riser.selectFilters.Add(m_RiserSelect);
         }
 
+        static readonly System.Collections.Generic.List<PerfumeBottle> s_Enabled = new System.Collections.Generic.List<PerfumeBottle>();
+
+        /// <summary>True if <paramref name="hand"/> holds this bottle.</summary>
+        public bool IsHeldBy(TrackedHand hand) => hand != null && m_HoldingHands.Contains(hand);
+
+        /// <summary>True if <paramref name="hand"/> holds any bottle (for the thumb press).</summary>
+        public static bool AnyHeldBy(TrackedHand hand)
+        {
+            if (hand == null)
+                return false;
+            foreach (var bottle in s_Enabled)
+            {
+                if (bottle.IsHeldBy(hand))
+                    return true;
+            }
+
+            return false;
+        }
+
         void OnEnable()
         {
+            s_Enabled.Add(this);
             m_Grab.hoverEntered.AddListener(OnHoverChanged);
             m_Grab.hoverExited.AddListener(OnHoverChanged);
             m_Grab.selectEntered.AddListener(OnSelectEntered);
@@ -171,6 +191,7 @@ namespace Perfume
 
         void OnDisable()
         {
+            s_Enabled.Remove(this);
             m_Grab.hoverEntered.RemoveListener(OnHoverChanged);
             m_Grab.hoverExited.RemoveListener(OnHoverChanged);
             m_Grab.selectEntered.RemoveListener(OnSelectEntered);
@@ -404,16 +425,17 @@ namespace Perfume
         public bool Spray() => IsHeld && SprayIfAllowed(null, afterHandling: false);
 
         /// <summary>
-        /// A fingertip pressed the bottle's top (<see cref="PressToSpray"/>), held or resting. Never for the hand
-        /// holding the bottle, never just after a grab or release, at most once per 0.6 s.
+        /// A fingertip pressed the bottle's top (<see cref="PressToSpray"/>), held or resting. Never for an index of the
+        /// hand holding the bottle; the thumb of that hand may (<paramref name="byThumb"/>, from <see cref="ThumbPress"/>).
+        /// Never just after a grab or release, at most once per 0.6 s.
         /// </summary>
-        public bool Press(TrackedHand by) => !DisplayOnly && IsShown && SprayIfAllowed(by, afterHandling: true);
+        public bool Press(TrackedHand by, bool byThumb = false) => !DisplayOnly && IsShown && SprayIfAllowed(by, afterHandling: true, byThumb);
 
-        bool SprayIfAllowed(TrackedHand by, bool afterHandling)
+        bool SprayIfAllowed(TrackedHand by, bool afterHandling, bool byThumb = false)
         {
             if (m_SprayRequiresCapOff && m_Cap != null && m_Cap.IsOn)
                 return false;
-            if (!m_Guard.TryPress(Time.time, by != null && m_HoldingHands.Contains(by), afterHandling))
+            if (!m_Guard.TryPress(Time.time, by != null && m_HoldingHands.Contains(by) && !byThumb, afterHandling))
                 return false;
 
             if (m_Mist != null)
