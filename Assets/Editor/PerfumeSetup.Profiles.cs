@@ -128,7 +128,8 @@ public static partial class PerfumeSetup
             cardTitle = "CEDARWOOD",
             cardSubtitle = "Base Note · Woody",
             cardBody = "Cedarwood adds dry, warm woody depth to Mojave Ghost, balancing its delicate floral notes and creating a lasting impression of the desert's quiet warmth.",
-            glowColor = C(0.1f, 0.065f, 0.025f), glowPeriod = 2f,
+            // The hint, 3x the first value (0.1, 0.065, 0.025), 2026-12-21, so it reads from the standing spot.
+            glowColor = C(0.3f, 0.195f, 0.075f), glowPeriod = 2f,
         },
         new IngredientResponse
         {
@@ -151,7 +152,8 @@ public static partial class PerfumeSetup
             cardTitle = "NASEBERRY",
             cardSubtitle = "Top Note · Fruity",
             cardBody = "Naseberry brings a fresh, gently sweet fruity note to Mojave Ghost, adding brightness and a delicate sense of vitality to the fragrance's opening.",
-            glowColor = C(0.12f, 0.085f, 0.02f), glowPeriod = 2f,
+            // The hint, 3x the first value (0.12, 0.085, 0.02), 2026-12-21, so it reads from the standing spot.
+            glowColor = C(0.36f, 0.255f, 0.06f), glowPeriod = 2f,
             // Once per visit, 2.5 s after the response starts (later while a half is still held, at the latest 10 s), 7 s long.
             followUpBody = "Look around. The whole desert has grown brighter and more cheerful, just as naseberry lifts the fragrance with its fresh, sweet vitality.",
             followUpDelay = 2.5f, followUpSeconds = 7f, followUpLatest = 10f,

@@ -272,7 +272,7 @@ MonoBehaviour:
     followUpDelay: 2.5
     followUpSeconds: 7
     followUpLatest: 10
-    glowColor: {r: 0.1, g: 0.065, b: 0.025, a: 1}
+    glowColor: {r: 0.3, g: 0.195, b: 0.075, a: 1}
     glowPeriod: 2
     haloColor: {r: 0, g: 0, b: 0, a: 1}
   - name: Naseberry
@@ -314,7 +314,7 @@ MonoBehaviour:
     followUpDelay: 2.5
     followUpSeconds: 7
     followUpLatest: 10
-    glowColor: {r: 0.12, g: 0.085, b: 0.02, a: 1}
+    glowColor: {r: 0.36, g: 0.255, b: 0.06, a: 1}
     glowPeriod: 2
     haloColor: {r: 0, g: 0, b: 0, a: 1}
   - name: Magnolia

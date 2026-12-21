@@ -200,7 +200,7 @@ namespace Perfume
                 return;
             }
             m_Glowing = on;
-            ShowGlow(response, on ? IngredientResponses.Pulse(Time.time - m_GlowStart, response.glowPeriod) : m_GlowFadeStart >= 0f ? m_GlowFadeFrom : 0f);
+            ShowGlow(response, on ? IngredientResponses.HintPulse(Time.time - m_GlowStart, response.glowPeriod) : m_GlowFadeStart >= 0f ? m_GlowFadeFrom : 0f);
         }
 
         /// <summary>The hint at <paramref name="strength"/> (0..1 of the response's glow colour), on the material and the halo.</summary>

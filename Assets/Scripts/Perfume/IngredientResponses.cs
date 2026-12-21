@@ -159,5 +159,11 @@ namespace Perfume
 
         /// <summary>0..1..0 over <paramref name="period"/> seconds, starting dark.</summary>
         public static float Pulse(float time, float period) => 0.5f - 0.5f * Mathf.Cos(time / Mathf.Max(0.1f, period) * 2f * Mathf.PI);
+
+        /// <summary>The hint glow never goes fully dark while on (2026-12-21): it breathes between this share and full.</summary>
+        public const float HintFloor = 0.25f;
+
+        /// <summary>The hint glow's breath, <see cref="HintFloor"/>..1, starting low (the same in every world).</summary>
+        public static float HintPulse(float time, float period) => HintFloor + (1f - HintFloor) * Pulse(time, period);
     }
 }
