@@ -1,5 +1,19 @@
 # Mojave Ghost tryout: status
 
+**Thumb press, third version, and a thumb readout (2026-12-21, branch `mojave-Interactions`, not pushed).** On the Quest the
+second version still never sprayed. Ughurlu's screenshot shows why: the bottle sits where the fingers first touched it, in
+front of the curled fingers, and the thumb stands up beside it, about 5 to 6 cm from the top (estimated from the picture),
+outside the 3.5 cm cylinder. With hand tracking there is no real bottle to put the thumb on, so its position cannot be
+predicted. The thumb now only has to make the pressing movement: its tip **within 8 cm of the middle of the top** and **not
+below half the top's height** (in the bottle's space, so the fingers round the base do not count), pushing down along the
+bottle's axis 6 mm within 0.4 s. Everything else as in the second version. Risk: more chance of an unintended puff while
+adjusting the grip (still needs a quick 6 mm push, not within 0.5 s of the grab). **Thumb readout** (tuning aid, never for
+participants): with it on, a small yellow line above the held bottle shows per hand: distance of the thumb tip from the top,
+in or out of the zone, deepest push of the last 2 s, pushes/puffs. It is off in the committed Core scene; menu **6f** switches
+it. Two APKs: `Builds/PerfumeTryout.apk` (readout off) and `Builds/PerfumeTryout_ThumbReadout.apk` (readout on, for the
+friend's test only). Builder 6e twice: Core byte-identical. **Not checked on a Quest:** whether it now sprays, whether
+unintended puffs happen, and the actual thumb distances (that is what the readout APK is for).
+
 **Thumb press, second version, and the nozzle's hole turned (2026-12-21, branch `mojave-Interactions`, not pushed).** Found on
 the Quest by Ughurlu: the thumb could not reach the top, and the hole on the nozzle pointed the other way from the mist.
 (1) The hole was modelled on the label side, facing the visitor, while the mist went away from the visitor. The bottle builder
@@ -272,6 +286,11 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3j. **Thumb spray, third version, with the readout APK** (`PerfumeTryout_ThumbReadout.apk`; give participants the normal APK).
+   Hold the bottle in a closed hand, cap off. A yellow line appears above it: "R 5.2 cm in  push 0.0 mm  0/0". Put the thumb
+   where it feels natural and push it down firmly once. Take a screenshot of the line right after each push (the push value
+   stays for 2 s). 10 pushes: how many sprayed? Then 1 minute of turning the bottle, adjusting the grip, taking the cap off:
+   any puff you did not mean? Send the screenshots: the numbers set the zone and push size.
 3i. **Thumb spray, second version.** (APK built after the second thumb version.) Close a hand round the bottle, lift it, take
    the cap off with the other hand. Put the thumb of the bottle hand on or beside the nozzle and push down once, firmly. Write
    down: how many of 10 pushes sprayed, any puff you did not mean (while adjusting the grip, turning the bottle, taking the cap

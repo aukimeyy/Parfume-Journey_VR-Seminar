@@ -10,6 +10,15 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Thumb press third version and readout, 2026-12-21 (branch `mojave-Interactions`)
+
+In the open Editor, no headset. `SprayFixTests` (EditMode: zone within 8 cm of the top and not below half its height, incl.
+the Quest screenshot's thumb position; readout line format; readout off in Core with both hands). `ThumbPressTests`
+(PlayMode, 11: new case "thumb standing up beside the bottle sprays", outside case moved to 10 cm). EditMode 136 of 136; PlayMode 106 of
+107, the one failure the older `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`. Scan: no FAIL (after giving the
+readout canvas back its raycaster). Still: `Docs/review/2026-12-21/thumb_readout.png` (a push at the screenshot's thumb
+position, 5.7 cm from the top: in, 6.0 mm, 1 push, 1 puff). **DEVICE:** STATUS check 3j with the readout APK.
+
 ## Thumb press second version and nozzle hole, 2026-12-21 (branch `mojave-Interactions`)
 
 In the open Editor, no headset. `SprayFixTests` (EditMode, now 22: hole on the far side, mist starts at it, 10° up; strip 45 cm

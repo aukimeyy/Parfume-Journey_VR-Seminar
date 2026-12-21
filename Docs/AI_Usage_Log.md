@@ -375,6 +375,26 @@ within 0.2 m of the aim point, so it moved to 45 cm. Not checked: anything on a 
 
 Changed by hand (Ughurlu): ____
 
+### Session 24 (2026-12-21): thumb press third version, thumb readout
+
+Ughurlu sent a Quest screenshot: still no puff, the thumb could not reach. The AI read from the screenshot that the bottle
+sits in front of the fingers and the thumb stands beside it about 5 to 6 cm from the top (an estimate), proposed judging
+only the pushing movement within 8 cm of the top, plus an optional readout for tuning; Ughurlu said "go". Commits: thumb
+zone and readout, docs; nothing pushed; two APKs built, not installed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Wider thumb zone, `ThumbReadout` and menu 6f, two APKs | Core twice byte-identical; EditMode and PlayMode tests; readout still | Ughurlu: test 3j with the readout APK |
+
+Found in its own work: the second version's zone was sized from the bottle model, not from where a tracked thumb ends up;
+the readout's first builder deleted and remade it on every run (new IDs, so reruns changed the scene); it now updates in place.
+The scan then refused the readout canvas (no Tracked Device Graphic Raycaster), the build aborted, and the AI first renamed
+the old APK as if it were the new one; it noticed, renamed it back and only renamed after a "BUILD Succeeded" line. The
+readout keeps its raycaster now, catching nothing. Re-saving Core also filled in TextMeshPro cache fields (no other change).
+Not checked: anything on a Quest.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |
