@@ -10,6 +10,20 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Naseberry, top tone only, 2026-12-21 (branch `mojave-Interactions`)
+
+**No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the naseberry
+pick-up depends on real hand input, so Ughurlu tests it on the Quest with real hands (an exception to the "tests after every
+sub-step" rule). No test was added or changed. Checked: compile 0 errors; "7b Check Perfume Shaders" 0 with errors; menu 3e
+twice (profile unchanged on the second run); menu 5a twice (meshes and materials byte-identical, scene equal object by
+object); "7 Scan for Silent Bugs" all checks passed (both halves: closed hand, Default layer only, no socket, solid collider,
+kinematic, in Spawn Top, one hidden card); the plant meshes' UV3 feet: exactly six within 7.8 m. Editor stills (Play mode,
+stand-in closed hand placed by a script, not a test) in `Docs/review/2026-12-21/`: `naseberry_1_dawn_glow.png`,
+`naseberry_2_dawn_before_eye.png`, `naseberry_3_dawn_before_above.png`, `naseberry_4_dawn_after_eye.png`,
+`naseberry_5_dawn_after_above.png`, `naseberry_6_card.png`, `naseberry_7_midday_eye.png`, `naseberry_8_back_at_dawn_eye.png`.
+Editor frame stats at dawn (one eye, Editor, not the Quest): tray view 31 draw calls, 124k triangles; eye view turned left 22
+draw calls, 89k triangles. **DEVICE:** STATUS check 3m.
+
 ## Spray flow, revised, 2026-12-21 (branch `mojave-Interactions`)
 
 **No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but this flow

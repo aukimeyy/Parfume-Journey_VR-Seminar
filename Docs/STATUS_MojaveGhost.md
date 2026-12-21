@@ -1,5 +1,25 @@
 # Mojave Ghost tryout: status
 
+**Naseberry, top tone only (2026-12-21, branch `mojave-Interactions`, not pushed).** Both naseberry halves on the dawn tray
+are their own objects (Naseberry A and B, cut out of the dawn still life like the cedar); either one is the naseberry. Before
+the first pick-up both pulse a warm gold at dawn (0.12, 0.085, 0.02, every 2 s); the glow stops at the first pick-up and does
+not return. A closed hand picks a half up, a pinch does not; Default interaction layer, no socket takes it; each pick-up writes
+one `grab,Naseberry` row, the visit records the first. Card while held at dawn: NASEBERRY / Top Note · Fruity / the team's
+sentence. **Response, dawn only:** over 2 s the six plants whose foot lies within **7.8 m** of the standing spot (creosote
+6.39 and 7.43 m, galleta 6.79, 7.34, 7.72 m, yucca 6.87 m; the next plant is 9.0 m away) turn a lively, slightly warm
+yellow-green (tint 0.8/1.8/0.5 at 85%: the first value, 0.85/1.2/0.68 at 60%, hardly showed in the stills); the sun turns a
+warmer gold (1, 0.94, 0.82, x1.08), the ambient light gains blue only (1, 1, 1.1), the sky photo brightens and warms a touch
+(1.04, 1.02, 0.98), the fog stays; soft gold motes rise round the fruit (3/s, 3 s, in the shared 30-mote system); one soft
+chime (0.9 s, volume 0.25). Leaving dawn ends it in 1 s (plants, light, motes); back at dawn it returns without the chime,
+the record unchanged. How: each plant's foot is written to UV3 of the four combined plant meshes and Perfume/Vegetation tints a
+whole plant whose foot is within the radius (global shader values): no new object, material or light; +2 draw calls at dawn
+(the two halves); triangles unchanged; particles in the world at most 680 (< 800). The cedar is unchanged.
+**No EditMode or PlayMode tests were run and no APK was built, as Ughurlu asked:** the automated tests drive simulated interactors, while this feature depends on real hand input, so Ughurlu builds the APK and tests it on the Quest with real hands. Checked: compile 0 errors; shader check 0 errors; menus 3e and 5a twice, second run unchanged; scan all
+checks passed; the six feet within 7.8 m read from the meshes; eight Editor stills. Seen: the hint glow is very faint in the
+stills (same strength as the cedar's). **Not checked on a Quest:** whether the revival is visible from the standing spot,
+how the warmer light reads, whether the chime is pleasant, whether the glow is noticed; all values need tuning there.
+Headset item 3m.
+
 **Spray flow, revised (2026-12-21, branch `mojave-Interactions`, not pushed). Replaces the "new order" entry below: the
 strip no longer flies.** The visitor holds the bottle in a closed hand and pinches the cap off. **Card 1** ("Aim the bottle at
 the strip and press the top with your free hand's index finger.") follows the bottle while it is held with the cap off and
@@ -323,6 +343,12 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3m. **Naseberry, dawn.** (APK built after 2026-12-21 "Naseberry".) At dawn, look at the tray right of the bottle: do the two
+   naseberry halves glow warm gold now and then? Try to pick one up with a pinch (should not come up), then with a closed hand
+   (should). Is there a soft chime, does the card appear (NASEBERRY, Top Note · Fruity)? Look left and behind-left: do the
+   nearest bushes, grass and the yucca turn greener over about 2 s, while plants farther away stay as they were? Is the light
+   warmer and clearer (not softer)? Gold motes round the fruit? Then choose Midday: back to normal within about 1 s? Back to
+   Dawn: the green and warm light return, no chime, no glow. Note: too faint, too strong, does the green look natural?
 3l. **Spray flow, revised.** (APK built after 2026-12-21 "Spray flow, revised".) Lift the bottle with a closed hand, pinch the
    cap off with the other hand and put the cap down. Card 1 appears. Bring the bottle to the strip on its stone, label towards
    you, nozzle about 10 to 20 cm in front of the strip, and press the top with the free hand's index finger. Does the strip

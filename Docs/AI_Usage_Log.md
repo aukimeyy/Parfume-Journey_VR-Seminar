@@ -414,6 +414,26 @@ test catches it). The stand-in hand did not lift the bottle in three of the stil
 
 Changed by hand (Ughurlu): ____
 
+### Session 27 (2026-12-21): naseberry, top tone only
+
+Ughurlu asked for the naseberry response (dawn only). The AI first checked the plant list: within 7 m stood three plants,
+not the six Ughurlu named; it proposed 7.8 m for those six, and a slightly brighter, warmer sky; Ughurlu chose both and said
+"go" (and had the earlier plant-check files committed first). Commits: profile and card, glow and pick-up, plants revive, tone
+limit, light and motes, stronger plant tint, docs; nothing pushed; no APK built.
+**No EditMode or PlayMode tests were run, at Ughurlu's request** (the tests simulate interactors; the pick-up needs real
+hands, which Ughurlu tests on the Quest).
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Naseberry halves as ingredients, response with tone limit, plant feet in UV3 and the vegetation tint, gold motes, chime | Compile; shader check; menus 3e and 5a twice; scan; UV3 feet; eight Editor stills | Ughurlu: headset check 3m, tune values |
+
+Found in its own work: the first plant tint (0.85/1.2/0.68 at 60%) hardly changed the plants in the dawn stills; a forced
+all-green test showed the shader worked, and three strengths were compared before choosing 0.8/1.8/0.5 at 85%. A 5a rerun
+gives the scene new file IDs only; the scene was restored, since nothing in it changed. The hint glow is very faint in the
+stills (as the cedar's); left for the device test. Not checked: anything on a Quest, and no automated test.
+
+Changed by hand (Ughurlu): ____
+
 ### Session 26 (2026-12-21): spray flow, revised
 
 Ughurlu revised the flow: the strip stays on its stone, the visitor aims the bottle at it, card 1 asks to aim and press with
