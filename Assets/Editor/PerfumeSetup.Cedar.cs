@@ -143,7 +143,7 @@ public static partial class PerfumeSetup
     /// One picked-up ingredient cut out of its tone's still life (the cedar; the naseberry halves, 2026-12-21): its own object
     /// at its place on the tray, a closed-hand grab on the Default layer, a sound source for its response, its card.
     /// </summary>
-    static GameObject AddIngredient(string objectName, string ingredientName, int layer, StillLifePart part, Transform group, Mesh mesh, Material material)
+    static GameObject AddIngredient(string objectName, string ingredientName, int layer, StillLifePart part, Transform group, Mesh mesh, Material material, int partCount = 1)
     {
         // SaveMesh writes into the existing asset on a rerun and destroys the mesh passed in: use what it returns.
         mesh = SaveMesh(mesh);
@@ -184,6 +184,7 @@ public static partial class PerfumeSetup
         var ingredient = cedar.AddComponent<BaseIngredient>();
         Set(ingredient, "m_IngredientName", ingredientName);
         Set(ingredient, "m_Layer", layer);
+        Set(ingredient, "m_PartCount", partCount);
         Set(ingredient, "m_Audio", audio);
         AddIngredientCard(group, ingredient);
         return cedar;

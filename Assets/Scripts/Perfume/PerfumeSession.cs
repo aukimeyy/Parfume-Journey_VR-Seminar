@@ -30,6 +30,8 @@ namespace Perfume
         Coroutine m_BackToTable;
         // This visit only: PerfumeSession lives in Core, and Core is loaded anew for every visitor (SessionManager.Finish).
         readonly HashSet<string> m_PickedIngredients = new HashSet<string>();
+        // The pieces of each ingredient picked up in this visit (the naseberry's two halves); reset with Core, like the above.
+        readonly Dictionary<string, HashSet<string>> m_PickedParts = new Dictionary<string, HashSet<string>>();
 
         /// <summary>Scene path of the world this visit leads to; set before the showroom loads.</summary>
         public string AssignedWorld { get; set; }
@@ -60,10 +62,23 @@ namespace Perfume
         /// <summary>True once <paramref name="ingredient"/> has been picked up in this visit.</summary>
         public bool HasPicked(string ingredient) => m_PickedIngredients.Contains(ingredient);
 
-        /// <summary>A hand picked up <paramref name="ingredient"/>. Returns true the first time in this visit.</summary>
-        public bool OnIngredientPicked(string ingredient)
+        /// <summary>True once the piece <paramref name="part"/> of <paramref name="ingredient"/> has been picked up in this visit.</summary>
+        public bool HasPickedPart(string ingredient, string part) =>
+            m_PickedParts.TryGetValue(ingredient, out var parts) && parts.Contains(part ?? ingredient);
+
+        /// <summary>
+        /// A hand picked up <paramref name="part"/> (an object of its own; null: the ingredient is one object) of
+        /// <paramref name="ingredient"/>. Each piece counts once in this visit. The ingredient enters
+        /// <see cref="PickedIngredients"/> once all <paramref name="partCount"/> pieces have been picked up. Every
+        /// pick-up is logged. Returns true the first time this piece is picked up in this visit.
+        /// </summary>
+        public bool OnIngredientPicked(string ingredient, string part = null, int partCount = 1)
         {
-            var first = m_PickedIngredients.Add(ingredient);
+            if (!m_PickedParts.TryGetValue(ingredient, out var parts))
+                m_PickedParts[ingredient] = parts = new HashSet<string>();
+            var first = parts.Add(part ?? ingredient);
+            if (parts.Count >= Mathf.Max(1, partCount))
+                m_PickedIngredients.Add(ingredient);
             IngredientGrabbed?.Invoke(ingredient);
             return first;
         }

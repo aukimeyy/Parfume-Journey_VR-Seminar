@@ -24,6 +24,8 @@ namespace Perfume
         float m_ReturnSeconds = 0.8f;
         [SerializeField, Tooltip("Metres it rises mid-way on the way back, as the bottle does.")]
         float m_ReturnLift = 0.08f;
+        [SerializeField, Tooltip("Objects the ingredient is made of (the naseberry: two halves). Its response starts once every one has been picked up in the visit.")]
+        int m_PartCount = 1;
         [SerializeField, Tooltip("Plays the ingredient's response sound, once, at its first pick-up (base notes step 3).")]
         AudioSource m_Audio;
 
@@ -42,7 +44,10 @@ namespace Perfume
         Coroutine m_Return;
 
         public string IngredientName => m_IngredientName;
-        /// <summary>The hint glow is on: its tone shows and it has not been picked up in this visit (base notes step 3).</summary>
+        /// <summary>This object's name in the visit's record: the ingredient's own name when it is one object, else the object's (e.g. "Naseberry A").</summary>
+        public string PartName => m_PartCount > 1 ? name : m_IngredientName;
+        public int PartCount => m_PartCount;
+        /// <summary>The hint glow is on: its tone shows and this object has not been picked up in this visit (base notes step 3).</summary>
         public bool IsGlowing => m_Glowing;
 
         /// <summary>The emission colour the hint glow gives the ingredient right now (black when off).</summary>
@@ -118,7 +123,7 @@ namespace Perfume
 
         /// <summary>
         /// The hint: a slow pulse of the profile's glow colour on the ingredient's own material while its tone shows and
-        /// before its first pick-up in this visit. Off (black) otherwise; after the first pick-up it never returns.
+        /// before this object's first pick-up in this visit (each naseberry half for itself). Off (black) otherwise; after the first pick-up it never returns.
         /// </summary>
         void UpdateGlow()
         {
@@ -126,7 +131,7 @@ namespace Perfume
             var response = profile != null ? profile.Response(m_IngredientName) : null;
             var inWorld = m_Session != null && m_Session.Entered && m_Session.Worlds.Current == PerfumeWorldManager.State.InWorld;
             var on = response != null && m_GlowMaterial != null &&
-                     IngredientResponses.GlowOn(inWorld, m_Session.Layer, m_Layer, m_Session.HasPicked(m_IngredientName));
+                     IngredientResponses.GlowOn(inWorld, m_Session.Layer, m_Layer, m_Session.HasPickedPart(m_IngredientName, PartName));
             if (on && !m_Glowing)
                 m_GlowStart = Time.time;
             if (!on && !m_Glowing)
@@ -158,7 +163,7 @@ namespace Perfume
             m_Holder = TrackedHand.Of(args.interactorObject);
             m_Holder?.SetHolding(true);
             if (m_Session != null)
-                m_Session.OnIngredientPicked(m_IngredientName);
+                m_Session.OnIngredientPicked(m_IngredientName, PartName, m_PartCount);
         }
 
         void OnReleased(SelectExitEventArgs args)

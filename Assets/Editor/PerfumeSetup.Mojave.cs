@@ -1029,8 +1029,8 @@ public static partial class PerfumeSetup
                 var naseberryMaterial = DesertMaterial("M_Mojave_Naseberry", GroupOnlyTop + tone, stillAlbedo, normals: stillNormal);
                 naseberryMaterial.SetFloat("_Cull", 0f);
                 EditorUtility.SetDirty(naseberryMaterial);
-                AddIngredient("Naseberry A", "Naseberry", 0, s_NaseberryA, groups[tone], naseberryA, naseberryMaterial);
-                AddIngredient("Naseberry B", "Naseberry", 0, s_NaseberryB, groups[tone], naseberryB, naseberryMaterial);
+                AddIngredient("Naseberry A", "Naseberry", 0, s_NaseberryA, groups[tone], naseberryA, naseberryMaterial, 2);
+                AddIngredient("Naseberry B", "Naseberry", 0, s_NaseberryB, groups[tone], naseberryB, naseberryMaterial, 2);
             }
         }
 
