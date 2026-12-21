@@ -139,13 +139,14 @@ public static partial class PerfumeSetup
     /// <summary>
     /// The naseberry's look-around card (2026-12-21): the same card component as a follow-up, body only, fixed in front of
     /// the standing spot, above the tray and the bottle (they lie lower, about 0.9 m ahead), a little left, facing the eyes
-    /// of a visitor standing there (1.6 m). Larger than the held cards: it is read from about 1 m.
+    /// of a visitor standing there (1.6 m). Larger than the held cards (42 x 11 cm, 12-14 pt): it is read from about 1 m
+    /// (30 x 8 cm at 9-11 pt read too small in the Editor stills).
     /// </summary>
     static IngredientCard AddFollowUpCard(string name, Transform group, BaseIngredient[] parts)
     {
         var at = new Vector3(-0.05f, 1.47f, 0.95f);
         var facing = Quaternion.LookRotation(at - new Vector3(0f, 1.6f, 0f), Vector3.up);
-        var canvas = WorldCanvas(name, group, new Vector2(300f, 80f), at, facing, false);
+        var canvas = WorldCanvas(name, group, new Vector2(420f, 110f), at, facing, false);
         Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
         var fade = canvas.gameObject.AddComponent<CanvasGroup>();
         fade.alpha = 0f;
@@ -153,11 +154,11 @@ public static partial class PerfumeSetup
         fade.blocksRaycasts = false;
         canvas.GetComponent<Canvas>().enabled = false;
         Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.62f));
-        var body = Text(canvas, "Body", "", 11f, FontStyles.Normal, new Vector2(0.06f, 0.12f), new Vector2(0.94f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TextAlignmentOptions.Left);
+        var body = Text(canvas, "Body", "", 14f, FontStyles.Normal, new Vector2(0.06f, 0.12f), new Vector2(0.94f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TextAlignmentOptions.Left);
         body.lineSpacing = 4f;
         body.enableAutoSizing = true;
-        body.fontSizeMin = 9f;
-        body.fontSizeMax = 11f;
+        body.fontSizeMin = 12f;
+        body.fontSizeMax = 14f;
         var card = canvas.gameObject.AddComponent<IngredientCard>();
         Set(card, "m_Kind", (int)IngredientCard.CardKind.FollowUp);
         Set(card, "m_Ingredient", parts[0]);
