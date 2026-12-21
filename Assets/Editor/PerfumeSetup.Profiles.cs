@@ -156,6 +156,13 @@ public static partial class PerfumeSetup
             followUpBody = "Look around. The whole desert has grown brighter and more cheerful, just as naseberry lifts the fragrance with its fresh, sweet vitality.",
             followUpDelay = 2.5f, followUpSeconds = 7f, followUpLatest = 10f,
         },
+        // The magnolia (2026-12-21, heart tone): a closed bud breathing a pale milky white every 4 s until it is picked up.
+        new IngredientResponse
+        {
+            name = "Magnolia",
+            onlyInLayer = 1,
+            glowColor = C(0.085f, 0.082f, 0.075f), glowPeriod = 4f,
+        },
     };
 
     /// <summary>Puts the default notes, ingredient names and spec card back on the Mojave Ghost profile, keeping its models and tones.</summary>

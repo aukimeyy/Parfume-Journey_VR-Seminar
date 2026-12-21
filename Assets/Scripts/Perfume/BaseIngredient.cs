@@ -26,6 +26,8 @@ namespace Perfume
         float m_ReturnLift = 0.08f;
         [SerializeField, Tooltip("Objects the ingredient is made of (the naseberry: two halves). Its response starts once every one has been picked up in the visit.")]
         int m_PartCount = 1;
+        [SerializeField, Tooltip("The renderer that glows before the first pick-up (the magnolia's bud); empty: this object's own.")]
+        Renderer m_GlowRenderer;
         [SerializeField, Tooltip("Plays the ingredient's response sound, once, at its first pick-up (base notes step 3).")]
         AudioSource m_Audio;
 
@@ -88,7 +90,7 @@ namespace Perfume
         void Awake()
         {
             m_Grab = GetComponent<XRGrabInteractable>();
-            m_Renderer = GetComponent<Renderer>();
+            m_Renderer = m_GlowRenderer != null ? m_GlowRenderer : GetComponent<Renderer>();
             // Its own copy of its material, made once, so nothing else that shares it ever glows.
             if (m_Renderer != null && m_Renderer.sharedMaterial != null)
             {

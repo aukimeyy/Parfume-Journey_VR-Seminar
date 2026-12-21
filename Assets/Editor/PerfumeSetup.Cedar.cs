@@ -76,8 +76,16 @@ public static partial class PerfumeSetup
         magnolia.transform.localPosition = s_MagnoliaStem.Position;
         magnolia.transform.localRotation = s_MagnoliaStem.Rotation;
         magnolia.transform.localScale = Vector3.one * s_MagnoliaStem.Scale;
-        Part("Bud", magnolia.transform, SaveMesh(bud), material, Vector3.zero, isStatic: false);
-        Part("Open Flower", magnolia.transform, SaveMesh(open), material, Vector3.zero, isStatic: false).SetActive(false);
+        var budPart = Part("Bud", magnolia.transform, SaveMesh(bud), material, Vector3.zero, isStatic: false);
+        var openPart = Part("Open Flower", magnolia.transform, SaveMesh(open), material, Vector3.zero, isStatic: false);
+        openPart.SetActive(false);
+
+        // A closed hand takes it by the whole branch and flower (the open flower is the larger head); the bud glows.
+        var stemMesh = magnolia.GetComponent<MeshFilter>().sharedMesh;
+        var reach = stemMesh.bounds;
+        reach.Encapsulate(openPart.GetComponent<MeshFilter>().sharedMesh.bounds);
+        reach.Encapsulate(budPart.GetComponent<MeshFilter>().sharedMesh.bounds);
+        MakeIngredient(magnolia, group, reach, "Magnolia", 1, glow: budPart.GetComponent<Renderer>());
         return magnolia;
     }
 
@@ -233,9 +241,17 @@ public static partial class PerfumeSetup
         cedar.transform.localPosition = part.Position;
         cedar.transform.localRotation = part.Rotation;
         cedar.transform.localScale = Vector3.one * part.Scale;
+        MakeIngredient(cedar, group, mesh.bounds, ingredientName, layer, partCount);
+        return cedar;
+    }
 
+    /// <summary>
+    /// Makes <paramref name="cedar"/> a picked-up ingredient: a solid box round <paramref name="bounds"/> (its own space),
+    /// a kinematic closed-hand grab on the Default layer, a sound source, <see cref="BaseIngredient"/> and its card.
+    /// </summary>
+    static BaseIngredient MakeIngredient(GameObject cedar, Transform group, Bounds bounds, string ingredientName, int layer, int partCount = 1, Renderer glow = null)
+    {
         // A box around the branch, at least 3 cm in every direction: the branch is flat, and a fist needs something to close on.
-        var bounds = mesh.bounds;
         var box = cedar.AddComponent<BoxCollider>();
         box.center = bounds.center;
         box.size = Vector3.Max(bounds.size, Vector3.one * 0.03f);
@@ -268,7 +284,9 @@ public static partial class PerfumeSetup
         Set(ingredient, "m_Layer", layer);
         Set(ingredient, "m_PartCount", partCount);
         Set(ingredient, "m_Audio", audio);
+        if (glow != null)
+            Set(ingredient, "m_GlowRenderer", glow);
         AddIngredientCard(group, ingredient);
-        return cedar;
+        return ingredient;
     }
 }

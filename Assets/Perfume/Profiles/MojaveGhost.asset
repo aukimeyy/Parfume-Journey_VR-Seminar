@@ -309,4 +309,40 @@ MonoBehaviour:
     followUpLatest: 10
     glowColor: {r: 0.12, g: 0.085, b: 0.02, a: 1}
     glowPeriod: 2
+  - name: Magnolia
+    sunTint: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    ambientTint: {r: 1, g: 1, b: 1, a: 1}
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    fogTint: {r: 1, g: 1, b: 1, a: 1}
+    fogDistance: 1
+    blendSeconds: 2
+    onlyInLayer: 1
+    fadeOutSeconds: 1
+    reviveRadius: 0
+    reviveTint: {r: 1, g: 1, b: 1, a: 1}
+    reviveAmount: 0
+    reviveSaturation: 1
+    particles:
+      shape: 0
+      color: {r: 1, g: 1, b: 1, a: 1}
+      speed: 0.2
+      size: 0.02
+      rate: 0
+      lifetime: 6
+      direction: {x: 0, y: 1, z: 0}
+      spread: 0.05
+      emitHeight: 1.4
+      spin: 0
+    sound: {fileID: 0}
+    soundVolume: 0.35
+    cardTitle: 
+    cardSubtitle: 
+    cardBody: 
+    followUpBody: 
+    followUpDelay: 2.5
+    followUpSeconds: 7
+    followUpLatest: 10
+    glowColor: {r: 0.085, g: 0.082, b: 0.075, a: 1}
+    glowPeriod: 4
   showBox: 0
