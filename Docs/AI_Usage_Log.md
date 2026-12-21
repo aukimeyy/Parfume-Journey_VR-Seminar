@@ -340,6 +340,23 @@ anything on a Quest, in particular whether a thumb closed round the bottle can r
 
 Changed by hand (Ughurlu): ____
 
+### Session 22 (2026-12-21): held bottle moved with the thumb
+
+Ughurlu reported from the Quest that the held bottle moved with the thumb, so the thumb could not press it. The AI found the
+cause in the hand rig (held by the pinch pose between thumb and index), proposed holding closed-hand objects by the palm,
+Ughurlu said "go". Commits: grip anchor, tests, docs; nothing pushed; APK rebuilt, not installed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `GripAnchor`, builder in menu 6d | Core twice byte-identical; EditMode wiring test | Ughurlu: check on the Quest (3h) |
+| EditMode and PlayMode grip tests | The old way reproduces the bug in the test, the new way does not | Ughurlu: to review |
+
+Found in its own work: the Session 21 thumb tests used a stand-in hand without the rig's pinch pose, so they could not see this
+bug; the first version of the new test pushed the bottle into the table, which hid the movement in both cases (now lifted
+first). Not checked: anything on a Quest.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

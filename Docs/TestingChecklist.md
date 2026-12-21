@@ -10,6 +10,14 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Held bottle no longer moves with the thumb, 2026-12-21 (branch `mojave-Interactions`)
+
+In the open Editor, no headset. New: `GripAnchorTests` (EditMode, 3: palm-offset maths; each hand in Core holds by a Grip
+Anchor that copies the Pinch Grab Pose) and `GripAnchorPlayTests` (PlayMode, 4, stand-in hand, bottle lifted off the table:
+thumb push of 12 mm moves the bottle less than 1 mm, the palm moves it; held the old way by the pinch pose it moves more than
+8 mm, the reported bug; after letting go the anchor follows the pinch pose; a pinch hold of the cap follows the pinch pose).
+EditMode 131 of 131, PlayMode 103 of 103 (the older gaze test passed this run). **DEVICE:** check 3h in the STATUS headset list.
+
 ## Minimal spray fix, 2026-12-21 (branch `mojave-Interactions`)
 
 In the open Editor on a Mac through the Unity Pipeline package, no headset. New: `SprayFixTests` (EditMode, 19: mist 35° up

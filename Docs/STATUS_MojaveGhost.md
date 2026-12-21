@@ -1,5 +1,20 @@
 # Mojave Ghost tryout: status
 
+**Held bottle no longer moves with the thumb (2026-12-21, branch `mojave-Interactions`, not pushed).** Found on the Quest by
+Ughurlu: with the bottle in the closed hand and the cap off, pressing the top with the thumb moved the bottle with the thumb, so
+it never sprayed. Cause: the hand rig (XRI Hands sample) holds things by its `Pinch Grab Pose`, the middle of the thumb and
+index tips, so the thumb dragged the bottle along (by about half its own movement). Fix: each hand now holds things by a
+`Grip Anchor` (`GripAnchor`; the attach controller of the hand's Near-Far interactor follows it). It copies the pinch pose,
+so pinching, reaching and picking up are as before, until the hand picks up a closed-hand object (bottle, cedar); from then
+until it lets go it keeps its place on the palm (XR Hands Palm joint), so the thumb and fingers no longer move what the hand
+holds. No jump at the pick-up (it starts where the pinch pose was). Pinch holds (cap, test paper) unchanged. If the palm is
+lost, the point stays where the palm was last seen. Builder: menu 6d (and 6a); twice: Core byte-identical; against before
+only the two anchors and the follow target. Tests: `GripAnchorTests` (EditMode, 3), `GripAnchorPlayTests` (PlayMode, 4; the
+old way, held by the pinch pose, the lifted bottle moves more than 8 mm with a 12 mm thumb push; with the anchor, less than
+1 mm). The earlier thumb tests had missed this because their stand-in hand had no pinch pose. **Not checked on a Quest:**
+that the bottle now stays still under the thumb, whether holding by the palm feels as natural as before (turning the bottle
+with the fingers no longer turns it), whether the thumb reaches the top.
+
 **Minimal spray fix (2026-12-21, branch `mojave-Interactions`, not pushed).** Three changes. (1) The mist leaves the nozzle
 about 35° above level, **away from the visitor** (the label side faces the visitor, the mist goes the other way, +Z on the
 table), so it no longer flies at the face; the puff in the world uses the same direction. (2) Whether the strip is hit is no
@@ -240,6 +255,10 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3h. **Bottle still under the thumb.** (APK built after the grip anchor.) Close a hand round the bottle, lift it, take the cap
+   off with the other hand. Push the top down with the thumb of the bottle hand: does the bottle stay still in the hand (not
+   move down with the thumb)? Does it spray? Turn and move the hand: does the bottle follow as before? Pick up the paper strip
+   and the cap with a pinch: as before?
 3g. **Thumb spray.** (APK built after 2026-12-21 with the thumb press.) Close one hand round the bottle, take the paper strip
    in the other hand. Does the card "Press the top with your thumb to spray on the strip." appear above the bottle? Readable?
    Hold the strip a little in front of the bottle, on the far side from you, a bit lower than the top. Straighten the thumb of
