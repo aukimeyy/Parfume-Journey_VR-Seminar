@@ -110,6 +110,7 @@ public static partial class PerfumeSetup
         if (existing != null && existing.TryGetComponent<ThumbReadout>(out var kept))
         {
             Set(kept, "m_Thumbs", thumbs.Cast<Object>());
+            MakeReadoutUntouchable(existing.gameObject);
             EditorUtility.SetDirty(kept);
             Note("Thumb readout", existing.gameObject.activeSelf ? "ON" : "off", "already there; switch with menu 6f, keep off for participants");
             return;
@@ -117,15 +118,31 @@ public static partial class PerfumeSetup
 
         var wasOn = false;
         var canvas = WorldCanvas(k_ThumbReadout, origin.transform, new Vector2(130f, 24f), origin.transform.position, Quaternion.identity, false);
-        Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
         canvas.GetComponent<Canvas>().enabled = false;
         Panel(canvas, new Color(0f, 0f, 0f, 0.7f));
         var text = Text(canvas, "Text", "", 6f, TMPro.FontStyles.Normal, new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.92f), new Color(1f, 0.95f, 0.4f), TMPro.TextAlignmentOptions.Center);
         var readout = canvas.gameObject.AddComponent<ThumbReadout>();
         Set(readout, "m_Text", text);
         Set(readout, "m_Thumbs", thumbs.Cast<Object>());
+        MakeReadoutUntouchable(canvas.gameObject);
         canvas.gameObject.SetActive(wasOn);
         Note("Thumb readout", wasOn ? "ON" : "off", "a tuning aid showing the thumb's distance and push above the held bottle; switch with menu 6f, keep off for participants");
+    }
+
+    /// <summary>
+    /// The scan wants every world canvas to keep its Tracked Device Graphic Raycaster; the readout keeps it but blocks and
+    /// catches nothing (no raycast targets, a canvas group that does not block).
+    /// </summary>
+    static void MakeReadoutUntouchable(GameObject readout)
+    {
+        if (!readout.TryGetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>(out _))
+            readout.AddComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>();
+        if (!readout.TryGetComponent<CanvasGroup>(out var group))
+            group = readout.AddComponent<CanvasGroup>();
+        group.interactable = false;
+        group.blocksRaycasts = false;
+        foreach (var graphic in readout.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+            graphic.raycastTarget = false;
     }
 
     [MenuItem(k_Menu + "6f Thumb Readout On or Off (tuning aid)", priority = 59)]
