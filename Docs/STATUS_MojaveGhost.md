@@ -1,5 +1,25 @@
 # Mojave Ghost tryout: status
 
+**Spray flow, revised (2026-12-21, branch `mojave-Interactions`, not pushed). Replaces the "new order" entry below: the
+strip no longer flies.** The visitor holds the bottle in a closed hand and pinches the cap off. **Card 1** ("Aim the bottle at
+the strip and press the top with your free hand's index finger.") follows the bottle while it is held with the cap off and
+the strip is not yet damp; it hides when the strip is damp, the cap goes back on, the bottle is let go, or the world ends.
+The strip **stays on its stone**. The free hand's index presses the top (or the nozzle with the cap off); the bottle hand's
+index and thumb cannot spray (thumb press still off, code and menus 6e/6f kept, readout off). Guard unchanged (0.5 s after a
+grab or release, 0.6 s cooldown, about 6 mm press, `sprayRequiresCapOff` false). **Hit:** a point of the strip within
+**0.2 m of the nozzle** and within **25°** of the mist's direction (10° up, away from the visitor; the puff uses the same
+direction). The visitor must bring the nozzle within about 20 cm of the strip (strip on its stone at about 1.0 m height,
+about 72 cm from the start), label towards themselves, nozzle about at the strip's middle height. **Card 2** ("Pick up the
+damp test strip.") stands above the strip once it is damp and not held, until its first pick-up (then not again this visit)
+or the world end. Both cards: same in all four worlds, no sound, no log. The bottle's Strip Aim stays in the prefab, unused.
+**No EditMode or PlayMode tests were run and no APK was built, as Ughurlu asked:** the automated tests drive simulated
+interactors, while this flow depends on real hand input, so Ughurlu builds the APK and tests on the Quest with their own hands.
+Checked: compile without errors; menus 5 and 6e run twice, second run unchanged; three Editor stills. Seen in the stills:
+card 1 floats over the strip while aiming and partly hides it; card 2 overlaps the cedar tray behind the strip. **Not checked
+on a Quest:** whether the nozzle can be brought within range of the stone with real hands, whether the free hand's index
+press is comfortable, whether the mist reads well, whether the cards are readable. The hit range and angle may need to grow
+after the device test. Headset item 3l.
+
 **Spray flow, new order (2026-12-21, branch `mojave-Interactions`, not pushed).** Ughurlu changed the flow: the thumb no
 longer sprays; the **free hand's index finger** presses the top (or the nozzle with the cap off), as in the first version.
 (1) **Strip flight:** when the cap comes off, a strip resting on its stone flies in about 1 s (smooth ease) to the bottle's
@@ -303,7 +323,14 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
-3k. **Spray flow, new order.** (APK built after 2026-12-21 "Spray flow".) Lift the bottle with a closed hand. Take the cap
+3l. **Spray flow, revised.** (APK built after 2026-12-21 "Spray flow, revised".) Lift the bottle with a closed hand, pinch the
+   cap off with the other hand and put the cap down. Card 1 appears. Bring the bottle to the strip on its stone, label towards
+   you, nozzle about 10 to 20 cm in front of the strip, and press the top with the free hand's index finger. Does the strip
+   turn damp? How many tries? Does card 1 go and card 2 ("Pick up the damp test strip.") appear above the strip? Pick the strip
+   up: card 2 goes. Also try: pressing with the bottle hand's index (no puff), cap back on (card 1 goes). Note: could you get
+   close enough without stretching, was the press comfortable, did the mist look like it reached the strip, could you read
+   both cards, did card 1 hide the strip while aiming?
+3k. **Spray flow, new order.** (Superseded by 3l: the strip no longer flies.) (APK built after 2026-12-21 "Spray flow".) Lift the bottle with a closed hand. Take the cap
    off with the other hand: does the strip rise from its stone and fly behind the bottle in about 1 s? Does the card appear?
    Put the cap down, press the top with the **free** hand's index finger: does it spray onto the strip, and does the card go?
    Try pressing with the index of the bottle hand: no puff. Second round: take the strip in your hand first, then the cap off:

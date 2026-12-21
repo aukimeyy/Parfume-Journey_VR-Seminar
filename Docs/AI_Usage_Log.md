@@ -414,6 +414,25 @@ test catches it). The stand-in hand did not lift the bottle in three of the stil
 
 Changed by hand (Ughurlu): ____
 
+### Session 26 (2026-12-21): spray flow, revised
+
+Ughurlu revised the flow: the strip stays on its stone, the visitor aims the bottle at it, card 1 asks to aim and press with
+the free hand's index, card 2 asks to pick up the damp strip. The AI explained its plan (hit from the nozzle, keep 0.2 m and
+25°, card 2 not again after the first pick-up, delete the flight and its tests); Ughurlu said "go". Commits: card 1, hit and
+flight removed, card 2, docs; thumb press was already off (Core unchanged); nothing pushed; no APK built.
+**No EditMode or PlayMode tests were run, at Ughurlu's request** (the tests simulate interactors; this flow needs real hands,
+which Ughurlu tests on the Quest).
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Two-card `SprayHintCard`, hit from the nozzle along the mist, flight removed, builder `EnsureHintCard` | Compile 0 errors; menus 5 and 6e twice; three Editor stills | Ughurlu: headset check 3l, maybe widen range/angle |
+
+Found in its own work: the previous session's flight had to come out again; Perfume2-4 kept three unused flight fields
+until the card 2 run re-saved them. In the stills card 1 floats over the strip while aiming and card 2 overlaps the cedar
+tray; not changed (not asked), left for the device test. Not checked: anything on a Quest, and no automated test.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

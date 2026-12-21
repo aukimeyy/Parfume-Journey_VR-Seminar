@@ -10,6 +10,17 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Spray flow, revised, 2026-12-21 (branch `mojave-Interactions`)
+
+**No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but this flow
+depends on real hand input, so Ughurlu tests it on the Quest with real hands (an exception to the "tests after every sub-step"
+rule). Tests that described the removed flight (`SprayFlowTests`) were deleted; `SprayFixTests` was edited (hit from the
+nozzle, card 1 and card 2 rules) and only compiled, never run. Checked: project compiles in the Editor, 0 errors; menu 5 twice
+(Perfume2-4 byte-identical, template and Mojave equal object by object) and 6e twice (Core byte-identical, both thumb presses
+off). Editor stills (Play mode, stand-in hand placed by a script, not a test): `Docs/review/2026-12-21/aim_1_card1.png`
+(nozzle 15 cm from the strip, 13.8° off the mist, card 1 on), `aim_2_mist_side.png` (press, strip damp), `aim_3_card2_damp.png`
+(card 2 above the damp strip). **DEVICE:** STATUS check 3l.
+
 ## Spray flow, new order, 2026-12-21 (branch `mojave-Interactions`)
 
 In the open Editor, no headset. EditMode `SprayFixTests`: aim point 12 cm out, away, 2 cm lower (both bottles); the 10° mist
