@@ -10,6 +10,21 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Magnolia, midday, 2026-12-21 (branch `mojave-Interactions`)
+
+**No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the magnolia's
+pick-up depends on real hand input, so Ughurlu tests on the Quest with real hands (an exception to the "tests after every
+sub-step" rule). No test was added or changed. Checked: compile 0 errors; Perfume/Desert shader 0 errors; menu 3e twice and 5a
+twice (second runs unchanged); "7 Scan for Silent Bugs" all checks passed; the other wavs byte-identical after regenerating. In
+Play mode (from Core, a scripted stand-in closed hand, not a test), state read out: bud glowing before; first pick-up: glow off,
+2 sounds, bloom 4 s, no card until open; open: card while held, effects after the bloom (sun x1.57 from x1.45, 25 motes, pad
+0.12); released: card hidden; Base: all off; back at midday: open, no effects, pad 0; second pick-up: card, no bloom, no sound;
+CSV: one `grab,Magnolia,` row per pick-up. Bloom stages compared on frozen frames at 15/35/55/75%. Stills in
+`Docs/review/2026-12-21/`: `magnolia_1_midday_bud_glowing.png`, `magnolia_1b_midday_bud_from_standing_spot.png`,
+`magnolia_2_bloom_middle.png`, `magnolia_3_open_effects_card.png`, `magnolia_4_open_on_tray_effects.png`,
+`magnolia_5_back_at_midday_open_no_effects.png`. Editor frame stats from the standing spot: 54-55 draw calls, 138.3k triangles;
+61 / 140.8k with the flower held and the card. **DEVICE:** STATUS check 3p.
+
 ## Naseberry look-around card, 2026-12-21 (branch `mojave-Interactions`)
 
 **No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the halves and
@@ -388,7 +403,7 @@ Nothing in this section has been signed off. Mojave Ghost items are Ughurlu's; e
 ## Audio (27 synthesised clips, none listened to)
 
 - [ ] ESSENCE: 15 clips from `Tools/generate_audio.py` in `Assets/_Project/ESSENCE/Audio`. Assigned to: **All four (Isilay, Ya-chun, Kripa, Ughurlu)**. Listened to: ____ Date: ____
-- [ ] Perfume: 10 clips from `Tools/generate_perfume_audio.py` in `Assets/Audio/Perfume`. Assigned to: **Ughurlu**. Listened to: ____ Date: ____
+- [ ] Perfume: 10 clips (plus Cedar_Tone, Naseberry_Bloom, Magnolia_Breath, Magnolia_Bloom, Magnolia_Pad added later) from `Tools/generate_perfume_audio.py` in `Assets/Audio/Perfume`. Assigned to: **Ughurlu**. Listened to: ____ Date: ____
 - [ ] Showroom: `Assets/Audio/Placeholder_Click.wav`, `Placeholder_Pickup.wav`. Assigned to: **All four (Isilay, Ya-chun, Kripa, Ughurlu)**. Listened to: ____ Date: ____
 
 ## Visuals and comfort on a Quest 3

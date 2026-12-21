@@ -1,5 +1,27 @@
 # Mojave Ghost tryout: status
 
+**Magnolia, midday (2026-12-21, branch `mojave-Interactions`, not pushed).** The magnolia on the midday tray now starts as a
+closed bud (new models from `Tools/Blender/build_magnolia_bud.py`: stem, open flower, bud with the same vertices; the bud reuses
+the open flower's baked colours). The bud glows pale milky white, breathing every 4 s, at midday until the first pick-up. A
+closed hand takes it (a pinch does not); every pick-up of the bud or the open flower writes one `grab,Magnolia` row (value
+empty). **Bloom** at the first pick-up: over 4 s the bud dissolves away while the open flower dissolves in through the same
+noise (new `_BLOOM` variant of Perfume/Desert, only on `M_Mojave_Magnolia`), growing from 45% to full about its centre, with
+gold at the dissolving edges and a faint gold light rising at the centre (shader emission, not a quad). Let go during the
+bloom: it finishes on the tray. Open for the rest of the visit (flag in `PerfumeSession`); a second pick-up does not bloom or
+sound. **Card** MAGNOLIA / Heart Note · Floral / "Magnolia brings a delicate, ..." (texts in the profile) while the open flower
+is held at midday; while it still opens the card waits. **Effects** once the bloom ends, midday only, blended over 3 s: sun
+(1, 0.97, 0.9) x1.08, ambient (1.03, 1.03, 1.06), fog unchanged; faint white mist (5 cm dots, alpha 0.22, 5/s, 5 s, about 25
+alive in the shared 30-mote system) drifting out from the flower; a soft pad loop (volume 0.12, follows the blend). Leaving
+midday: all fade out in 1 s and **do not return** for the visit (new `endsWhenToneLeft`); back at midday the flower is open
+with no effects. If midday is left before the bloom ends, the effects never show. **Sounds** (new, generated, other wavs
+byte-identical): Magnolia_Breath 0.9 s at volume 0.2 and Magnolia_Bloom 4.2 s at 0.25 at the first pick-up; Magnolia_Pad loop
+at 0.12. Budget (Editor, eye view): bud 54 draw calls / 138.3k triangles; open with effects 55 / 138.3k; held with card 61 /
+140.8k; back at midday 54 / 138.3k; no new light; particles at most about 705 (< 800). **No EditMode or PlayMode tests were run and no APK was built, as Ughurlu asked:** the automated tests drive simulated interactors, while the magnolia's pick-up depends on real hand input; Ughurlu builds the APK and tests on the Quest. Checked: compile 0 errors;
+shader 0 errors; menus 3e and 5a twice, second runs unchanged; scan all checks passed; in Play mode (scripted stand-in hand, not a
+test) states read out and CSV rows seen (two pick-ups, two `grab,Magnolia,` rows). Stills `Docs/review/2026-12-21/magnolia_*.png`.
+**Not checked on a Quest:** whether the bloom reads as petals opening, whether the bud's glow is noticed from the standing
+spot, whether the sounds are pleasant, whether the card is readable. All values need tuning there. Headset item 3p.
+
 **Naseberry look-around card (2026-12-21, branch `mojave-Interactions`, not pushed; adds to the "two halves" entry below,
 which is unchanged).** Once both halves have been picked up and the response starts, a card asks the visitor to look around:
 "Look around. The whole desert has grown brighter and more cheerful, just as naseberry lifts the fragrance with its fresh,
@@ -383,6 +405,13 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3p. **Magnolia, midday.** (APK built after 2026-12-21 "Magnolia".) Choose Midday. On the tray: is there a closed white bud
+   that glows softly every few seconds? Noticed from the standing spot? Pinch it (should not come up), take it with a closed
+   hand: a soft breath and a gentle rising tone; over about 4 s does the bud seem to open into the flower (or just cross-fade)?
+   A faint gold at the centre? The card appears once it is open (readable?). Let it go: a slightly brighter, clearer light, a
+   faint white mist drifting from the flower, a soft pad. Another visit: let go during the opening: does it finish on the tray?
+   Choose Dusk and back to Midday: flower still open, no mist, no pad, no change in light. Pick it up again: card, no bloom, no
+   sound. Note: sounds pleasant? loud enough? mist visible?
 3o. **Naseberry look-around card.** (APK built after 2026-12-21 "look-around card"; do 3n first, in the same visit.) After the
    second half: let it go within a few seconds. About 2.5 s after the desert changes (or as soon as the hand is empty), does a
    dark card appear above the bottle: "Look around. The whole desert ..."? Readable from the standing spot without leaning?

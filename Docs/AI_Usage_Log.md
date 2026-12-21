@@ -414,6 +414,27 @@ test catches it). The stand-in hand did not lift the bottle in three of the stil
 
 Changed by hand (Ughurlu): ____
 
+### Session 30 (2026-12-21): magnolia, midday
+
+Ughurlu asked for the midday magnolia: a glowing bud that opens when a closed hand picks it up, a card, and effects and sounds
+at midday only. The AI explained the plan first (Step 0: crossfade between two models, not petal by petal); Ughurlu said "go".
+Commits: bud and open flower models, closed-hand pick-up and glow, bloom crossfade, card, effects and sounds, visit record and
+CSV rows (data dictionary), docs; nothing pushed; no APK built. **No EditMode or PlayMode tests were run, at Ughurlu's request**
+(the tests simulate interactors; the pick-up needs real hands, which Ughurlu tests on the Quest).
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Blender script and three magnolia models, bloom shader variant, IngredientBloom, card condition, once-only response with a loop sound, three generated sounds, builder wiring | Compile; shader check; menus 3e and 5a twice; scan; states and CSV rows read out in Play mode; frozen bloom stages; six Editor stills | Ughurlu: headset check 3p, listen to the sounds, tune values |
+
+Found in its own work: the first bud leaned the wrong way (axis taken from the stalk) and was open at the top; fixed in the
+Blender script. The builder first destroyed a mesh before using it (MissingReferenceException in 5a); reordered. The scan
+caught a material copy made in Start instead of Awake; moved. With the open flower growing only from 85% the bloom read as a
+plain cross-fade; it now grows from 45%. Chosen differently from the plan: the gold centre light is shader emission, not a
+quad; the effects end for the visit when midday is left (Ughurlu's "effects only while Heart shows" read together with "no
+effects after coming back").
+
+Changed by hand (Ughurlu): ____
+
 ### Session 29 (2026-12-21): naseberry look-around card
 
 Ughurlu repeated the two-halves task with one addition, a look-around card. The AI pointed out in Step 0 that the halves,
