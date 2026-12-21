@@ -395,6 +395,25 @@ Not checked: anything on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 25 (2026-12-21): spray flow, new order
+
+Ughurlu gave a new spray flow (strip flies to an aim point when the cap comes off, the free hand's index sprays, new card,
+thumb press off). The AI explained its plan and proposed three additions (cap on after a spray also sends the strip home;
+the bottle put down sends it home after 1 s; the APK left to Ughurlu); Ughurlu said "go!". Commits: aim/hit, strip flight,
+card, thumb off, tests, docs; nothing pushed; no APK built.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Aim point 2 cm lower, hit along the mist, `StripFlight` and the flight in `TestPaper`, new `SprayHintCard` rule and words, thumb press off | Builders 4, 5, 6e twice each; EditMode 139/139, PlayMode 111/112 (older gaze test); sabotage run; four stills | Ughurlu: headset check 3k, tune aim point and flight |
+
+Found in its own work: the new tests' stand-in hands were made in the showroom scene and vanished with it when the world
+loaded (all 7 failed until they were moved to the hands' own scene). A full run once failed `AmbientMotesTests` because it
+sprayed two frames after moving the held strip, which follows in physics steps; it and `TestPaperTests` now wait until the
+strip is there. The sabotage run showed the "not held" guard of the flight is redundant at run time (only the EditMode rule
+test catches it). The stand-in hand did not lift the bottle in three of the stills. Not checked: anything on a Quest.
+
+Changed by hand (Ughurlu): ____
+
 ## Problems the AI found in its own work and fixed
 
 | Date | Problem | How it was found | Fix |

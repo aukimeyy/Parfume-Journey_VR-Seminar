@@ -10,6 +10,19 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Spray flow, new order, 2026-12-21 (branch `mojave-Interactions`)
+
+In the open Editor, no headset. EditMode `SprayFixTests`: aim point 12 cm out, away, 2 cm lower (both bottles); the 10° mist
+19.5° from the aim (inside 25°); hit at the aim, not along the mist 45 cm out, not on the visitor's side, not 40° sideways or
+low under the nozzle, judged along the mist direction; card rule; strip flight rules; thumb press present but off in Core;
+new card words in all five world scenes. PlayMode `SprayFlowTests` (7, replaces `SprayCardTests`): cap off flies a resting
+strip to the aim and shows the card, the strip follows the bottle; held strip does not fly; grab mid-flight stops it; cap on
+and bottle down send it home; free hand's index sprays, bottle hand's index does not, card hides; strip outside the cone not
+hit, at the aim hit. EditMode 139 of 139; PlayMode 111 of 112, the one failure the older
+`SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle`. Builders: menu 4, 5 and 6e twice each, second run unchanged.
+Stills: `Docs/review/2026-12-21/flow_1_before_cap_off.png`, `flow_2_flying.png`, `flow_3_parked_card.png`,
+`flow_4_mist_side.png` (bottle in a stand-in hand; in 1 to 3 it stays at its spot). **DEVICE:** STATUS check 3k.
+
 ## Thumb press third version and readout, 2026-12-21 (branch `mojave-Interactions`)
 
 In the open Editor, no headset. `SprayFixTests` (EditMode: zone within 8 cm of the top and not below half its height, incl.

@@ -1,5 +1,22 @@
 # Mojave Ghost tryout: status
 
+**Spray flow, new order (2026-12-21, branch `mojave-Interactions`, not pushed).** Ughurlu changed the flow: the thumb no
+longer sprays; the **free hand's index finger** presses the top (or the nozzle with the cap off), as in the first version.
+(1) **Strip flight:** when the cap comes off, a strip resting on its stone flies in about 1 s (smooth ease) to the bottle's
+**aim point**, 12 cm out from the hole away from the visitor and 2 cm lower (about 9.5° below level), and waits there,
+following the bottle, until a hand takes it. A strip already in a hand does not fly; a grab mid-flight stops it. Cap back on
+(before or after a spray) sends it home; the bottle put down sends it home after 1 s. After a spray it stays at the aim
+point until grabbed. This decides part of the strip's timing (it now moves at cap removal). (2) **Hit:** a puff counts when a
+point of the strip is within 0.2 m of the aim point and within 25° of the mist's direction (10° up, away from the visitor;
+the aim point is 19.5° from it). (3) **Card**, same in all four worlds: "Press the top with your free hand's index finger to
+spray on the strip." Shown in the world while the bottle is held, cap off, strip at or flying to the aim point; hidden on a
+spray (until the next cap removal), cap on, bottle let go, world end. (4) **Thumb press off** (builder 6e disables both
+`ThumbPress` components; code, objects and menu 6e/6f kept; readout off). Unchanged: spray guard (0.5 s after grab/release,
+0.6 s cooldown, about 6 mm press, bottle hand's index never sprays), cap rules, smell moment, damp strip, cedar, tone panel,
+closed-hand grab. **APK not built** (Ughurlu builds it, steps in the report). **Not checked on a Quest:** reaching the aim
+point with the free hand, the index press, how the flight feels, the card's readability, whether the 10° mist reads well; the
+aim point and flight numbers need tuning there. Headset item 3k.
+
 **Thumb press, third version, and a thumb readout (2026-12-21, branch `mojave-Interactions`, not pushed).** On the Quest the
 second version still never sprayed. Ughurlu's screenshot shows why: the bottle sits where the fingers first touched it, in
 front of the curled fingers, and the thumb stands up beside it, about 5 to 6 cm from the top (estimated from the picture),
@@ -286,6 +303,13 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3k. **Spray flow, new order.** (APK built after 2026-12-21 "Spray flow".) Lift the bottle with a closed hand. Take the cap
+   off with the other hand: does the strip rise from its stone and fly behind the bottle in about 1 s? Does the card appear?
+   Put the cap down, press the top with the **free** hand's index finger: does it spray onto the strip, and does the card go?
+   Try pressing with the index of the bottle hand: no puff. Second round: take the strip in your hand first, then the cap off:
+   the strip stays in your hand. Third: cap off, grab the strip while it flies: it stays in your hand. Fourth: cap off, then
+   cap back on: the strip floats home. Note: is the strip easy to see and reach, is the flight too fast or slow, can you read
+   the card, does the mist look like it lands on the strip?
 3j. **Thumb spray, third version, with the readout APK** (`PerfumeTryout_ThumbReadout.apk`; give participants the normal APK).
    Hold the bottle in a closed hand, cap off. A yellow line appears above it: "R 5.2 cm in  push 0.0 mm  0/0". Put the thumb
    where it feels natural and push it down firmly once. Take a screenshot of the line right after each push (the push value
