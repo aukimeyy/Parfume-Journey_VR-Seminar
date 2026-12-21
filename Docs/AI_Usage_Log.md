@@ -414,6 +414,25 @@ test catches it). The stand-in hand did not lift the bottle in three of the stil
 
 Changed by hand (Ughurlu): ____
 
+### Session 29 (2026-12-21): naseberry look-around card
+
+Ughurlu repeated the two-halves task with one addition, a look-around card. The AI pointed out in Step 0 that the halves,
+record, response, sound and Top limit were already committed (Session 28) and that only the card was new; it proposed timing,
+place and edge cases; Ughurlu said "go". Commits: look-around card, card made larger, docs; nothing pushed; no APK built.
+**No EditMode or PlayMode tests were run, at Ughurlu's request** (the tests simulate interactors; the halves and the card's
+timing need real hands, which Ughurlu tests on the Quest).
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Follow-up kind of IngredientCard, profile fields, once-per-visit flag, builder card, scan check | Compile; menus 3e and 5a twice; scan; timings read out in two Play mode runs; eight Editor stills | Ughurlu: headset checks 3n and 3o, tune values |
+
+Found in its own work: the scan's "one card per ingredient" check counted the new card as a second held card and failed;
+it now skips follow-up cards, which get their own check. The first card (30 x 8 cm, 9-11 pt) read too small from about
+1 m in the still; enlarged to 42 x 11 cm, 12-14 pt. The AI read "appears anyway if the visitor holds nothing for 10 s" as
+"at the latest 10 s after the response starts"; Ughurlu may want it differently.
+
+Changed by hand (Ughurlu): ____
+
 ### Session 28 (2026-12-21): naseberry, two halves
 
 Ughurlu asked that each naseberry half glow and count on its own, and that the response come only after both halves, clearly

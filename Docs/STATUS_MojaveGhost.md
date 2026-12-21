@@ -1,5 +1,23 @@
 # Mojave Ghost tryout: status
 
+**Naseberry look-around card (2026-12-21, branch `mojave-Interactions`, not pushed; adds to the "two halves" entry below,
+which is unchanged).** Once both halves have been picked up and the response starts, a card asks the visitor to look around:
+"Look around. The whole desert has grown brighter and more cheerful, just as naseberry lifts the fragrance with its fresh,
+sweet vitality." Body only, the same card component (`IngredientCard`, new follow-up kind), text from the profile
+(`followUpBody`). It appears 2.5 s after the response starts; while a half is still held it waits for the hand to be empty,
+at the latest 10 s after the start; it fades in and out (0.5 s) and hides itself after 7 s. Once per visit (flag in
+`PerfumeSession`, new for each visitor). Leaving dawn hides it for good; if dawn is left before it appears it is given up.
+Back at dawn: the response returns, the card does not. No sound, no log line. Place: fixed (like the spray hint card, not
+following the head) at (-0.05, 1.47, 0.95), facing the eyes at 1.6 m, above the bottle and the tray, 42 x 11 cm, 12-14 pt
+(30 x 8 cm read too small in the first still). Budget: with the card and a held half's card in view +5 draw calls (Editor,
+ahead: 46 vs 41), +1.3k triangles; no light, no particles. **No EditMode or PlayMode tests were run and no APK was built, as Ughurlu asked:** the automated tests drive simulated interactors, while the halves and the card's timing depend on real hand input; Ughurlu builds the APK and tests on the Quest. Checked: compile 0 errors; menus 3e and 5a twice,
+second runs unchanged; scan all checks passed (a new check for follow-up cards; the held-card check now skips them). In Play
+mode (scripted stand-in hand, not a test), two runs: B let go 6.8 s after the start, card appeared then and hid 7 s later; B
+held on, card appeared at about 10 s while held. Midday: no response, no card; back at dawn: response, no card, sound count
+1. Stills `Docs/review/2026-12-21/look_*.png`. **Not checked on a Quest:** whether the second half is found after the first
+is let go, whether the response is noticed from the standing spot, whether the card is readable and comes at the right
+moment, whether the sound is pleasant, whether each half's glow reads. All values need tuning there. Headset item 3o.
+
 **Naseberry, two halves (2026-12-21, branch `mojave-Interactions`, not pushed; replaces the naseberry entry below where they
 differ).** The two halves on the dawn tray (Naseberry A and B) are pieces of one ingredient (`m_PartCount` 2). Each half has
 its own closed-hand grab (a pinch does not take it), its own card (NASEBERRY / Top Note · Fruity, shown while that half is held
@@ -365,6 +383,11 @@ the files are recognisable as tests. Turn on the OVR Metrics Tool overlay (frame
    the other hand, 10 times. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff you did **not** mean
    (while picking up, letting go or passing the bottle between hands). Take the cap off, put it on the table, and press the nozzle 3 times. Put
    the bottle on the rock and press its top 3 times.
+3o. **Naseberry look-around card.** (APK built after 2026-12-21 "look-around card"; do 3n first, in the same visit.) After the
+   second half: let it go within a few seconds. About 2.5 s after the desert changes (or as soon as the hand is empty), does a
+   dark card appear above the bottle: "Look around. The whole desert ..."? Readable from the standing spot without leaning?
+   Does it hide by itself after about 7 s? Does it cover the bottle or the tray? Then Midday and back to Dawn: the response
+   returns, the card does not. In another visit: keep holding the second half: does the card appear after about 10 s anyway?
 3n. **Naseberry, two halves.** (APK built after 2026-12-21 "Naseberry, two halves"; replaces 3m.) At dawn, on the tray right of
    the bottle: do both halves glow warm gold now and then? Pinch one (should not come up), then take it with a closed hand: its
    card appears, it stops glowing, and nothing else happens (no sound, no change in the desert). Let it go: does the other half

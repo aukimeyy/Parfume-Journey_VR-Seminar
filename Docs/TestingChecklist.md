@@ -10,6 +10,20 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Naseberry look-around card, 2026-12-21 (branch `mojave-Interactions`)
+
+**No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the halves and
+the card's timing depend on real hand input, so Ughurlu tests on the Quest with real hands (an exception to the "tests after
+every sub-step" rule). No test was added or changed. Checked: compile 0 errors; menu 3e twice and 5a twice (second runs
+unchanged); "7 Scan for Silent Bugs" all checks passed, including the new follow-up card check. In Play mode (from Core, a
+scripted stand-in closed hand, not a test), state read out with times: one half picked: no response, card hidden; second half
+held, let go after 6.8 s: card shown at once, hidden 7 s later, flag set; second run, held on: card shown at about 10 s while
+held; midday: no response, no card; back at dawn: response, no card. Stills in `Docs/review/2026-12-21/`:
+`look_1_dawn_both_glowing.png`, `look_2_one_half_B_still_glowing.png`, `look_3_one_half_no_response_no_card.png`,
+`look_4_both_response_card_still_holding.png`, `look_5_both_response_plants.png`, `look_6_midday_no_response_no_card.png`,
+`look_7_midday_plants.png`, `look_8_back_at_dawn_no_card.png`. Editor frame stats, ahead view at dawn: 46 draw calls with the
+card and the half's card, 41 without; 134-136k triangles. **DEVICE:** STATUS checks 3n and 3o.
+
 ## Naseberry, two halves, 2026-12-21 (branch `mojave-Interactions`)
 
 **No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the halves'
