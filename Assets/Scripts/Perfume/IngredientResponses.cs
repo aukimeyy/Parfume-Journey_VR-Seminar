@@ -6,7 +6,10 @@ namespace Perfume
     /// <summary>
     /// The ingredient responses running in the world this visit (base notes step 3). Each starts once, at the first
     /// pick-up of its ingredient, blends in over its own time and then holds; it is laid over whatever tone shows,
-    /// and several stack (their tints and factors multiply). Plain C#, so the rules can be tested without a scene.
+    /// and several stack (their tints and factors multiply). A response bound to one tone (the naseberry, 2026-12-21:
+    /// <see cref="IngredientResponse.onlyInLayer"/>) shows only while that tone shows: it fades out over its
+    /// fadeOutSeconds when the tone is left and blends in again on return (its sound is not repeated: that is
+    /// <see cref="Begin"/>'s, once per visit). Plain C#, so the rules can be tested without a scene.
     /// </summary>
     public sealed class IngredientResponses
     {
@@ -46,15 +49,28 @@ namespace Perfume
             return true;
         }
 
-        /// <summary>Moves every blend on by <paramref name="deltaTime"/>. True while any blend still moved this step.</summary>
-        public bool Step(float deltaTime)
+        /// <summary>True when <paramref name="response"/> may show while <paramref name="layer"/> shows (0 top, 1 heart, 2 base).</summary>
+        public static bool ShowsIn(IngredientResponse response, int layer) =>
+            response != null && (response.onlyInLayer < 0 || response.onlyInLayer == layer);
+
+        /// <summary>
+        /// Moves every blend on by <paramref name="deltaTime"/>, towards 1 while its tone shows (or for every tone) and towards
+        /// 0 otherwise. True while any blend still moved this step.
+        /// </summary>
+        public bool Step(float deltaTime, int layer = -1)
         {
             var moved = false;
             foreach (var e in m_Entries)
             {
-                if (e.Weight >= 1f)
+                var target = layer < 0 || ShowsIn(e.Data, layer) ? 1f : 0f;
+                if (Mathf.Approximately(e.Weight, target))
+                {
+                    e.Weight = target;
                     continue;
-                e.Weight = Mathf.Min(1f, e.Weight + deltaTime / Mathf.Max(0.05f, e.Data.blendSeconds));
+                }
+
+                var seconds = target > e.Weight ? e.Data.blendSeconds : e.Data.fadeOutSeconds;
+                e.Weight = Mathf.MoveTowards(e.Weight, target, deltaTime / Mathf.Max(0.05f, seconds));
                 moved = true;
             }
 

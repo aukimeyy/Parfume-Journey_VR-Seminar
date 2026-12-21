@@ -139,7 +139,8 @@ namespace Perfume
 
             if (m_Responses.Count == 0)
                 return false;
-            var changed = m_Responses.Step(Time.deltaTime);
+            // A response bound to a tone (the naseberry: dawn only) fades out when it is left and back in on return.
+            var changed = m_Responses.Step(Time.deltaTime, m_Session != null ? m_Session.Layer : -1);
             EmitIngredientMotes();
             return changed;
         }
