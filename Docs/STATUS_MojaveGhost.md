@@ -16,7 +16,7 @@ midday: all fade out in 1 s and **do not return** for the visit (new `endsWhenTo
 with no effects. If midday is left before the bloom ends, the effects never show. **Sounds** (new, generated, other wavs
 byte-identical): Magnolia_Breath 0.9 s at volume 0.2 and Magnolia_Bloom 4.2 s at 0.25 at the first pick-up; Magnolia_Pad loop
 at 0.12. Budget (Editor, eye view): bud 54 draw calls / 138.3k triangles; open with effects 55 / 138.3k; held with card 61 /
-140.8k; back at midday 54 / 138.3k; no new light; particles at most about 705 (< 800). **No EditMode or PlayMode tests were run and no APK was built, as Ughurlu asked:** the automated tests drive simulated interactors, while the magnolia's pick-up depends on real hand input; Ughurlu builds the APK and tests on the Quest. Checked: compile 0 errors;
+140.8k; back at midday 54 / 138.3k; no new light; particles in the world unchanged at most 680 (< 800; the mist shares the existing 30-mote system). **No EditMode or PlayMode tests were run and no APK was built, as Ughurlu asked:** the automated tests drive simulated interactors, while the magnolia's pick-up depends on real hand input; Ughurlu builds the APK and tests on the Quest. Checked: compile 0 errors;
 shader 0 errors; menus 3e and 5a twice, second runs unchanged; scan all checks passed; in Play mode (scripted stand-in hand, not a
 test) states read out and CSV rows seen (two pick-ups, two `grab,Magnolia,` rows). Stills `Docs/review/2026-12-21/magnolia_*.png`.
 **Not checked on a Quest:** whether the bloom reads as petals opening, whether the bud's glow is noticed from the standing
