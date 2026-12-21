@@ -440,6 +440,11 @@ public static partial class PerfumeSetup
                 report(body != null && body.isKinematic && grab != null && grab.movementType != XRBaseInteractable.MovementType.VelocityTracking && !grab.throwOnDetach,
                     $"{tag} is kinematic, follows the hand directly and is not thrown (it floats back)");
                 report(rig != null && ingredient.transform.parent == rig.SpawnGroup(ingredient.Layer), $"{tag} sits in the spawn group of its tone ({ingredient.Layer})");
+                // Its card (cedar card, 2026-12-21): one, in the same group, hidden until held, not something to touch.
+                var cards = roots.SelectMany(r => r.GetComponentsInChildren<IngredientCard>(true)).Where(c => c.Ingredient == ingredient).ToList();
+                report(cards.Count == 1 && cards[0].transform.parent == ingredient.transform.parent && !cards[0].GetComponent<Canvas>().enabled
+                       && cards[0].GetComponent<UnityEngine.EventSystems.BaseRaycaster>() == null && cards[0].GetComponentInChildren<Collider>(true) == null,
+                    $"{tag} has one card in its group, hidden until held, with nothing to touch (no raycaster, no collider)");
             }
 
             var ps = roots.SelectMany(r => r.GetComponentsInChildren<ParticleSystem>(true)).ToList();

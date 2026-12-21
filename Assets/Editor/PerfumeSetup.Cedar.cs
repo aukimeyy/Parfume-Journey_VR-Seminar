@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Perfume;
+using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -96,6 +97,42 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>The cedar as its own object in Spawn Base, at its place on the tray, drawn with its own copy of the sunset still-life material.</summary>
+    /// <summary>
+    /// The card beside an ingredient while it is held (<see cref="IngredientCard"/>): 16 x 10.5 cm, a dark see-through board
+    /// with three lines of Jost, sized to read at the 0.4 to 0.6 m a held branch is from the eyes (body text 7 mm, title 11 mm,
+    /// about 16 and 22 mm at 1 m: Meta's guidance for comfortable reading). The words come from the profile while the visit
+    /// runs, so they are left empty here. Not interactive: no raycaster. Sits in the ingredient's spawn group, not under the
+    /// ingredient, because it turns to the visitor on its own.
+    /// </summary>
+    static IngredientCard AddIngredientCard(Transform group, BaseIngredient ingredient)
+    {
+        var canvas = WorldCanvas($"{ingredient.IngredientName} Card", group, new Vector2(160f, 105f), ingredient.transform.position + Vector3.up * 0.12f, Quaternion.identity, false);
+        Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
+        var group2 = canvas.gameObject.AddComponent<CanvasGroup>();
+        group2.alpha = 0f;
+        group2.interactable = false;
+        group2.blocksRaycasts = false;
+        canvas.GetComponent<Canvas>().enabled = false;
+        Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.62f));
+        var ink = new Color(0.97f, 0.93f, 0.86f);
+        var sand = new Color(0.9f, 0.76f, 0.56f);
+        var title = Text(canvas, "Title", "", 11f, FontStyles.Normal, new Vector2(0.07f, 0.76f), new Vector2(0.93f, 0.93f), ink, TextAlignmentOptions.Left);
+        title.characterSpacing = 8f;
+        var subtitle = Text(canvas, "Subtitle", "", 6.5f, FontStyles.Normal, new Vector2(0.07f, 0.65f), new Vector2(0.93f, 0.76f), sand, TextAlignmentOptions.Left);
+        subtitle.characterSpacing = 3f;
+        var body = Text(canvas, "Body", "", 7f, FontStyles.Normal, new Vector2(0.07f, 0.07f), new Vector2(0.93f, 0.62f), ink, TextAlignmentOptions.TopLeft);
+        body.lineSpacing = 4f;
+        body.enableAutoSizing = true;
+        body.fontSizeMin = 6f;
+        body.fontSizeMax = 7f;
+        var card = canvas.gameObject.AddComponent<IngredientCard>();
+        Set(card, "m_Ingredient", ingredient);
+        Set(card, "m_Title", title);
+        Set(card, "m_Subtitle", subtitle);
+        Set(card, "m_Body", body);
+        return card;
+    }
+
     static GameObject AddCedar(Transform baseGroup, Mesh mesh, Material material)
     {
         // SaveMesh writes into the existing asset on a rerun and destroys the mesh passed in: use what it returns.
@@ -138,6 +175,7 @@ public static partial class PerfumeSetup
         Set(ingredient, "m_IngredientName", "Cedar");
         Set(ingredient, "m_Layer", 2);
         Set(ingredient, "m_Audio", audio);
+        AddIngredientCard(baseGroup, ingredient);
         return cedar;
     }
 }
