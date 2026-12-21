@@ -4,6 +4,7 @@ using Unity.XR.CoreUtils;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.XR.Hands;
+using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -113,7 +114,10 @@ public static partial class PerfumeSetup
             if (hand == null)
                 continue;
             foreach (var interactor in hand.GetComponentsInChildren<NearFarInteractor>(true))
+            {
                 ConfigureHandGrip(interactor, side);
+                ConfigureGripAnchor(interactor, side);
+            }
         }
     }
 
@@ -149,5 +153,47 @@ public static partial class PerfumeSetup
         }
 
         Note($"Closed-hand grab '{side}'", "set", $"'{interactor.name}' selects through HandGripInput (fist on ClosedHandGrip objects, else pinch from '{(pinch as Component)?.name}')");
+    }
+
+    /// <summary>
+    /// 2026-12-21: the hand holds things by a 'Grip Anchor' (<see cref="GripAnchor"/>) instead of the sample's pinch pose,
+    /// which moves with the thumb: it copies the pinch pose until the hand picks up a closed-hand object, then keeps its
+    /// place on the palm until it lets go. The interactor's attach controller follows it. On a second run the anchor
+    /// keeps the pinch pose it copies. Adds or updates, never duplicates.
+    /// </summary>
+    static void ConfigureGripAnchor(NearFarInteractor interactor, Handedness side)
+    {
+        if (!interactor.TryGetComponent<InteractionAttachController>(out var attach))
+        {
+            Note($"Grip anchor '{side}'", "MISSING", $"'{interactor.name}' has no InteractionAttachController; left unchanged");
+            return;
+        }
+
+        var hand = interactor.transform.parent;
+        var existing = hand.Find("Grip Anchor");
+        var go = existing != null ? existing.gameObject : new GameObject("Grip Anchor");
+        go.transform.SetParent(hand, false);
+        var anchor = go.GetComponent<GripAnchor>() ?? go.AddComponent<GripAnchor>();
+        var kept = new SerializedObject(anchor).FindProperty("m_Pinch").objectReferenceValue as Transform;
+        var pinch = attach.transformToFollow != null && attach.transformToFollow != go.transform ? attach.transformToFollow : kept;
+        if (pinch == null)
+        {
+            Note($"Grip anchor '{side}'", "MISSING", $"'{interactor.name}' follows nothing to copy; left unchanged");
+            return;
+        }
+
+        if (existing == null)
+            go.transform.SetPositionAndRotation(pinch.position, pinch.rotation);
+        Set(anchor, "m_Pinch", pinch);
+        Set(anchor, "m_Interactor", interactor);
+        Set(anchor, "m_Tracking", interactor.GetComponent<XRHandTrackingEvents>());
+        attach.transformToFollow = go.transform;
+        foreach (var changed in new Object[] { go, anchor, attach })
+        {
+            EditorUtility.SetDirty(changed);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(changed);
+        }
+
+        Note($"Grip anchor '{side}'", existing != null ? "updated" : "set", $"'{interactor.name}' holds by the palm while closed round an object, else by '{pinch.name}'");
     }
 }
