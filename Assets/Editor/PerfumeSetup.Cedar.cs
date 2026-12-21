@@ -14,6 +14,9 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 public static partial class PerfumeSetup
 {
     const string k_CedarModel = "StillLife_CedarBranch.fbx";
+    // Naseberry (2026-12-21, top tone): both halves on the dawn tray, each its own object; either one is the naseberry.
+    const string k_NaseberryModelA = "StillLife_NaseberryHalf_A.fbx";
+    const string k_NaseberryModelB = "StillLife_NaseberryHalf_B.fbx";
 
     /// <summary>Where one still-life item sits in its tone's mesh: a run of vertices, a run of triangle indices, and its place.</summary>
     struct StillLifePart
@@ -26,7 +29,7 @@ public static partial class PerfumeSetup
         public Matrix4x4 Place => Matrix4x4.TRS(Position, Rotation, Vector3.one * Scale);
     }
 
-    static StillLifePart s_Cedar;
+    static StillLifePart s_Cedar, s_NaseberryA, s_NaseberryB;
 
     /// <summary>
     /// Takes <paramref name="part"/> out of <paramref name="whole"/>: returns the part as a mesh in the item's own
@@ -106,7 +109,7 @@ public static partial class PerfumeSetup
     /// </summary>
     static IngredientCard AddIngredientCard(Transform group, BaseIngredient ingredient)
     {
-        var canvas = WorldCanvas($"{ingredient.IngredientName} Card", group, new Vector2(160f, 105f), ingredient.transform.position + Vector3.up * 0.12f, Quaternion.identity, false);
+        var canvas = WorldCanvas($"{ingredient.name} Card", group, new Vector2(160f, 105f), ingredient.transform.position + Vector3.up * 0.12f, Quaternion.identity, false);
         Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
         var group2 = canvas.gameObject.AddComponent<CanvasGroup>();
         group2.alpha = 0f;
@@ -133,14 +136,21 @@ public static partial class PerfumeSetup
         return card;
     }
 
-    static GameObject AddCedar(Transform baseGroup, Mesh mesh, Material material)
+    static GameObject AddCedar(Transform baseGroup, Mesh mesh, Material material) =>
+        AddIngredient("Cedar", "Cedar", 2, s_Cedar, baseGroup, mesh, material);
+
+    /// <summary>
+    /// One picked-up ingredient cut out of its tone's still life (the cedar; the naseberry halves, 2026-12-21): its own object
+    /// at its place on the tray, a closed-hand grab on the Default layer, a sound source for its response, its card.
+    /// </summary>
+    static GameObject AddIngredient(string objectName, string ingredientName, int layer, StillLifePart part, Transform group, Mesh mesh, Material material)
     {
         // SaveMesh writes into the existing asset on a rerun and destroys the mesh passed in: use what it returns.
         mesh = SaveMesh(mesh);
-        var cedar = Part("Cedar", baseGroup, mesh, material, Vector3.zero, isStatic: false);
-        cedar.transform.localPosition = s_Cedar.Position;
-        cedar.transform.localRotation = s_Cedar.Rotation;
-        cedar.transform.localScale = Vector3.one * s_Cedar.Scale;
+        var cedar = Part(objectName, group, mesh, material, Vector3.zero, isStatic: false);
+        cedar.transform.localPosition = part.Position;
+        cedar.transform.localRotation = part.Rotation;
+        cedar.transform.localScale = Vector3.one * part.Scale;
 
         // A box around the branch, at least 3 cm in every direction: the branch is flat, and a fist needs something to close on.
         var bounds = mesh.bounds;
@@ -172,10 +182,10 @@ public static partial class PerfumeSetup
         audio.minDistance = 0.3f;
         audio.maxDistance = 6f;
         var ingredient = cedar.AddComponent<BaseIngredient>();
-        Set(ingredient, "m_IngredientName", "Cedar");
-        Set(ingredient, "m_Layer", 2);
+        Set(ingredient, "m_IngredientName", ingredientName);
+        Set(ingredient, "m_Layer", layer);
         Set(ingredient, "m_Audio", audio);
-        AddIngredientCard(baseGroup, ingredient);
+        AddIngredientCard(group, ingredient);
         return cedar;
     }
 }

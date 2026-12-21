@@ -724,14 +724,20 @@ public static partial class PerfumeSetup
             foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
                 pile.AddTextured(filter.sharedMesh, place * filter.transform.localToWorldMatrix);
             // The cedar is cut out again after baking (base notes step 2): remember where it lies in the mesh.
+            var part = new StillLifePart
+            {
+                FirstVertex = firstVertex, VertexCount = pile.VertexCount - firstVertex,
+                FirstIndex = firstIndex, IndexCount = pile.IndexCount - firstIndex,
+                Position = place.GetPosition(), Rotation = new Quaternion(item.quaternion[0], item.quaternion[1], item.quaternion[2], item.quaternion[3]),
+                Scale = item.scale,
+            };
             if (tone == 2 && item.model == k_CedarModel)
-                s_Cedar = new StillLifePart
-                {
-                    FirstVertex = firstVertex, VertexCount = pile.VertexCount - firstVertex,
-                    FirstIndex = firstIndex, IndexCount = pile.IndexCount - firstIndex,
-                    Position = place.GetPosition(), Rotation = new Quaternion(item.quaternion[0], item.quaternion[1], item.quaternion[2], item.quaternion[3]),
-                    Scale = item.scale,
-                };
+                s_Cedar = part;
+            // The naseberry halves too (2026-12-21): cut out after the bake, at dawn.
+            if (tone == 0 && item.model == k_NaseberryModelA)
+                s_NaseberryA = part;
+            if (tone == 0 && item.model == k_NaseberryModelB)
+                s_NaseberryB = part;
         }
 
         return pile.ToMesh($"Mojave_StillLife_{tone}");
@@ -979,9 +985,17 @@ public static partial class PerfumeSetup
 
             EditorUtility.SetDirty(material);
             // Sunset: the cedar becomes its own object (base notes step 2), cut out after the bake so it looks the same.
-            Mesh cedar = null;
+            Mesh cedar = null, naseberryA = null, naseberryB = null;
             if (tone == 2)
                 cedar = SplitOff(still[tone], s_Cedar, "Mojave_Cedar", out still[tone]);
+            if (tone == 0)
+            {
+                // B lies after A in the mesh: take it out first, so A's vertex and index runs stay where they were noted.
+                Debug.Assert(s_NaseberryB.FirstVertex > s_NaseberryA.FirstVertex, "naseberry half B follows half A in the dawn mesh");
+                naseberryB = SplitOff(still[tone], s_NaseberryB, "Mojave_Naseberry_B", out still[tone]);
+                naseberryA = SplitOff(still[tone], s_NaseberryA, "Mojave_Naseberry_A", out still[tone]);
+            }
+
             Part("Still Life", groups[tone], SaveMesh(still[tone]), material, Vector3.zero, isStatic: false);
             if (cedar != null)
             {
@@ -991,6 +1005,16 @@ public static partial class PerfumeSetup
                 cedarMaterial.SetFloat("_Cull", 0f);
                 EditorUtility.SetDirty(cedarMaterial);
                 AddCedar(groups[tone], cedar, cedarMaterial);
+            }
+
+            if (naseberryA != null)
+            {
+                // Its own material for the warm gold hint glow, as the cedar's; one for both halves (each copies it at run time).
+                var naseberryMaterial = DesertMaterial("M_Mojave_Naseberry", GroupOnlyTop + tone, stillAlbedo, normals: stillNormal);
+                naseberryMaterial.SetFloat("_Cull", 0f);
+                EditorUtility.SetDirty(naseberryMaterial);
+                AddIngredient("Naseberry A", "Naseberry", 0, s_NaseberryA, groups[tone], naseberryA, naseberryMaterial);
+                AddIngredient("Naseberry B", "Naseberry", 0, s_NaseberryB, groups[tone], naseberryB, naseberryMaterial);
             }
         }
 
