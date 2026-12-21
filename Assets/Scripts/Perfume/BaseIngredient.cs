@@ -84,6 +84,13 @@ namespace Perfume
         {
             m_Grab = GetComponent<XRGrabInteractable>();
             m_Renderer = GetComponent<Renderer>();
+            // Its own copy of its material, made once, so nothing else that shares it ever glows.
+            if (m_Renderer != null && m_Renderer.sharedMaterial != null)
+            {
+                m_GlowMaterial = new Material(m_Renderer.sharedMaterial) { name = m_Renderer.sharedMaterial.name + " (glow)" };
+                m_Renderer.sharedMaterial = m_GlowMaterial;
+            }
+
             m_HomeParent = transform.parent;
             m_HomePosition = transform.localPosition;
             m_HomeRotation = transform.localRotation;
@@ -118,21 +125,13 @@ namespace Perfume
             var profile = m_Session != null && m_Session.Worlds != null ? m_Session.Worlds.ActiveProfile : null;
             var response = profile != null ? profile.Response(m_IngredientName) : null;
             var inWorld = m_Session != null && m_Session.Entered && m_Session.Worlds.Current == PerfumeWorldManager.State.InWorld;
-            var on = response != null && m_Renderer != null &&
+            var on = response != null && m_GlowMaterial != null &&
                      IngredientResponses.GlowOn(inWorld, m_Session.Layer, m_Layer, m_Session.HasPicked(m_IngredientName));
             if (on && !m_Glowing)
                 m_GlowStart = Time.time;
             if (!on && !m_Glowing)
                 return;
             m_Glowing = on;
-            // An instance of its own material, so nothing else that shares it ever glows.
-            // (Again if something else has since given the renderer another material.)
-            if (m_GlowMaterial == null || m_Renderer.sharedMaterial != m_GlowMaterial)
-            {
-                if (m_GlowMaterial != null)
-                    Destroy(m_GlowMaterial);
-                m_GlowMaterial = m_Renderer.material;
-            }
             m_GlowMaterial.SetColor(s_EmissionColor, on ? response.glowColor * IngredientResponses.Pulse(Time.time - m_GlowStart, response.glowPeriod) : Color.black);
         }
 
