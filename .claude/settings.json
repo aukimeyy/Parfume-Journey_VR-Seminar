@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./Assets/Perfume/Meshes/**/*)",
+      "Read(./Assets/_Project/ESSENCE/Scenes/Essence.unity)"
+    ]
+  }
+}
