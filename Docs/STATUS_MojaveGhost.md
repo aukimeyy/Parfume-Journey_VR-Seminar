@@ -62,7 +62,9 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 ## Open
 
 **Needs a decision or a fix**
-- The distance (5.3): picture ring or improved mountain meshes? See above.
+- The distance (5.3): picture ring (second version, recommended) or improved mountain meshes?
+- Behind the visitor: Ughurlu dislikes the stacked rocks. Open desert, low boulders or a boulder hill? Both choices: `Docs/review/2026-12-23/behind_and_ring/`.
+  `PERFUME_BEHIND=open|low|hill` builds a version; remove the switch and the other models once one is chosen.
 - Merge Kripa's survey update? It changes H1's question codes.
 - How a world is chosen once a second one is finished (the ID panel does not ask).
 - Should the rock stand closer to the start spot? It is about 1.7 m away, so a small boundary shows the real room. A change
@@ -70,9 +72,8 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
-- Up to 230k triangles per eye, over the team's 150k warning (Phase 5 allows 500k); square cuts still show on two small outcrops of the
-  rock face; the shaded ground at sunset is still far from its target colour. `Docs/review/2026-12-23/phase5_3_distance/`.
-- The naseberry's response turns the dead leaves under the yuccas green too.
+- Up to 230k triangles per eye, over the team's 150k warning (Phase 5 allows 500k); the Joshua crowns look like round
+  pom-poms; from the edge of the floor the slab's shadow looks detached. More in `Docs/review/2026-12-23/behind_and_ring/README.md`.
 - The wash has no white flowers now; the ghost flower gets its own model in 5.5.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
 - The template's return-rock blob shadow lies at the standing spot (0, 0): `Shadow()` takes a world position, the call passes a

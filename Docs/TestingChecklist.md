@@ -10,6 +10,12 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Alternatives behind the visitor, second ring, sunset ground, 2026-12-23 (branch `ughurlu/mojave-world-quality`)
+
+**PASS (auto):** EditMode 182 of 182; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Also run: `Capture_Bookmarks`, `Record_MojaveInteractions` (same logged events),
+`Measure_World` (at most 33 draw calls, 228,530 triangles per eye). The three alternatives were only built and photographed.
+**VISUAL:** `Docs/review/2026-12-23/behind_and_ring/`. **DEVICE (needs a new APK):** is the sunset ground warm but still clearly darker than midday?
+
 ## Four fixes and the distance prototypes (5.3), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
 
 **PASS (auto):** EditMode 182 of 182; PlayMode 125 passed, 0 failed, 13 skipped on purpose (one more: the new `Preview_Distance`); scan: all checks passed.

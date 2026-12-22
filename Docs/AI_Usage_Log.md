@@ -436,6 +436,19 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 45 (2026-12-23): alternatives to the rocks behind the visitor, second ring, three fixes
+
+Ughurlu: "fix the problems, and also i dont like rocks behind offer good solution, then we will choose what to move with". Interactions, timings and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Three alternatives to the rocks: open desert, low granite boulders, a boulder hill (`build_mojave_granite.py`). Not in the world | Built and photographed in the same views as today's rocks; triangles and draw calls; `art-reviewer` agent | Ughurlu: choose one (`Docs/review/2026-12-23/behind_and_ring/`) |
+| Second version of the midday picture ring. Not in the world, files only on Ughurlu's Mac | Same views, before and after; `art-reviewer` agent | Ughurlu: ring or mountain meshes? |
+| Warmer sunset ground; dead leaves and bark stay brown in the naseberry response | Stills in three tones, colour distance to the look target, a filmed visit with the same logged events | - |
+| No new unit tests | EditMode 182 of 182; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Not checked on a Quest | Ughurlu: agree with the open points? |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 44 (2026-12-23): four fixes and the distance prototypes (Phase 5.3)
 
 Ughurlu: "Fix all, and go to next phase, add more agent". Interactions, timings and data are unchanged; nothing pushed.
