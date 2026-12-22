@@ -16,6 +16,7 @@ Quest 3 with `adb`. It cannot see or feel the app in the headset.
 | 2026-11-16 | Claude Fable 5.2 | 15 |
 | 2026-11-23 to 2026-12-10 | Claude Opus 5.5 | 30 up to 2026-12-07, plus the 2026-12-08 clean-up and the 2026-12-10 audit |
 | 2026-12-17 | Claude Opus 5.5 | Local branch `ughurlu/mojave-steps`, not pushed |
+| 2026-12-22 | Claude Opus 5.6 | Session 33, local branch `ughurlu/mojave-steps`, not pushed |
 
 ## Sessions
 
@@ -411,6 +412,27 @@ loaded (all 7 failed until they were moved to the hands' own scene). A full run 
 sprayed two frames after moving the held strip, which follows in physics steps; it and `TestPaperTests` now wait until the
 strip is there. The sabotage run showed the "not held" guard of the flight is redundant at run time (only the EditMode rule
 test catches it). The stand-in hand did not lift the bottle in three of the stills. Not checked: anything on a Quest.
+
+Changed by hand (Ughurlu): ____
+
+### Session 33 (2026-12-22): clean-up of the old desert and a shorter STATUS
+
+Ughurlu asked for the changes that save the most AI reading cost in later sessions and agreed to three clean-ups. No feature and
+nothing in the app changed. Commits: Phase 2 desert code removed, its generated files removed, STATUS shortened; nothing pushed;
+no APK built.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `PerfumeSetup.Mojave.cs` from 1,080 to 622 lines (old ground, mountains, blockout shapes, plant cards); the rock face stays | Callers searched for every removed name; menu 5a in batch mode: every mesh, material and baked texture byte-identical, the scene's 405 objects equal apart from file ids | Ughurlu: look through the diff |
+| 62 generated files deleted (meshes, materials, textures) and their two credit rows | Each GUID searched in all scenes, prefabs, materials, assets and settings before and after: no reference; the 5a run made none of them again | Ughurlu: the list is in the commit message |
+| `Docs/STATUS_MojaveGhost.md` shortened from 792 to 273 lines; bottle trace moved to `Docs/validation/BottleTrace.md` | Open items and headset checks compared with the old file; sun, fog, cap and time values read again from the code | Ughurlu: check that no open item is missing |
+
+Tests: EditMode 147 of 154 passed (7 failed); PlayMode 97 passed, 12 failed, 10 skipped on purpose; scan passed. The failures are the ones that came with the dry-run commits; not fixed here.
+
+Corrected on the way: the old STATUS still gave the Phase 2 sun and fog values and said the cap could only float back. Dropped
+from the headset checklist: 3g, 3i, 3j (thumb press, now off), 3k and 3m (replaced). Left in place because it was not asked:
+the unused `Models/World/*.fbx`, three rock models and two shaders (listed under Open in the STATUS file). Not checked: anything
+on a Quest.
 
 Changed by hand (Ughurlu): ____
 

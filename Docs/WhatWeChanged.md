@@ -103,7 +103,6 @@ from Poly Haven (free to use). Plant colours and shapes follow public-domain pho
 - The sounds are generated, and nobody has reviewed them yet.
 - How the right world is chosen once a second world is finished. The ID panel asks only for the ID.
 - The other three worlds are empty starter scenes.
-- Unused files of the older desert are still in the project. They are not part of the app.
 
 ## 13. Where to change what
 

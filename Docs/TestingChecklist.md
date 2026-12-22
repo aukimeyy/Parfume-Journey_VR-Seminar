@@ -10,6 +10,11 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Clean-up of the Phase 2 desert, 2026-12-22 (branch `ughurlu/mojave-steps`)
+
+EditMode 147 of 154 passed (7 failed); PlayMode 97 passed, 12 failed, 10 skipped on purpose; scan passed. The failures are the same number as before the clean-up; they came with the dry-run commits. Menu 5a rebuilt the
+Mojave world with identical meshes, materials, light and scene objects. **DEVICE:** nothing new to check.
+
 ## Return reset, brighter cues, cap card, 2026-12-21 (branch `mojave-Interactions`)
 
 **No EditMode or PlayMode tests were run, as Ughurlu asked**: the automated tests use simulated interactors, but the bottle,
@@ -462,5 +467,5 @@ Nothing in this section has been signed off. Mojave Ghost items are Ughurlu's; e
   and spec card reproduce the real product. Assigned to: **Ughurlu**. Confirmed with instructor: ____ Date: ____
 - [ ] Reference photos in `Assets/Perfume/Reference~/MojaveGhost/` stay out of the build (`~` folder) and are not
   redistributed. Assigned to: **Ughurlu**. Checked: ____ Date: ____
-- [ ] Bottle measurements (`Docs/STATUS_MojaveGhost.md`, bottle trace) verified against the stimulus. Assigned to: **Ughurlu**. Verified: ____ Date: ____
+- [ ] Bottle measurements (`Docs/validation/BottleTrace.md`) verified against the stimulus. Assigned to: **Ughurlu**. Verified: ____ Date: ____
 - [ ] "ESSENCE" and the generated perfume names: no trademark search has been done. Assigned to: **All four (Isilay, Ya-chun, Kripa, Ughurlu)**. Decision: ____ Date: ____

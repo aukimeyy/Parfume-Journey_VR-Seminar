@@ -30,7 +30,8 @@ back; putting the bottle down rests it on the glowing rock, and the world stays.
 
 - **Teammates:** to fill your slot, follow [Docs/AddYourPerfume.md](AddYourPerfume.md). Never run **Build All**;
   **6 Build Entrance** is the only rebuild you need.
-- Status, adjustable settings, checks and the bottle trace: [Docs/STATUS_MojaveGhost.md](STATUS_MojaveGhost.md).
+- Status, adjustable settings and checks: [Docs/STATUS_MojaveGhost.md](STATUS_MojaveGhost.md). Bottle trace:
+  [Docs/validation/BottleTrace.md](validation/BottleTrace.md).
 - Performance (Session 7): [Docs/perf/session7.md](perf/session7.md). Credits: [Assets/Perfume/CREDITS.md](../Assets/Perfume/CREDITS.md).
 
 Still to verify by the team on a Quest 3: frame rate, comfort, sound and hand tracking (see
@@ -161,7 +162,8 @@ Docs/                                      guides, status pages, research drafts
 |---|---|
 | Project proposal (draft, latest status) | `Docs/ProjectProposal.md` |
 | Add your perfume (teammates) | `Docs/AddYourPerfume.md` |
-| Perfume tryout status, codes, checks, bottle trace | `Docs/STATUS_MojaveGhost.md` |
+| Perfume tryout status, codes, checks | `Docs/STATUS_MojaveGhost.md` |
+| Bottle trace, estimates, choices | `Docs/validation/BottleTrace.md` |
 | Session 7 performance | `Docs/perf/session7.md`, `Docs/perf/baseline_editor.md` |
 | Testing, and the **human sign-off and headset checklist** | `Docs/TestingChecklist.md` |
 | Runtime code guide (Perfume and ESSENCE) and ESSENCE architecture | `Docs/Architecture.md` |
