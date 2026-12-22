@@ -1,77 +1,196 @@
-"""Turns three Poly Haven HDR skies into the Mojave Ghost world's sky strips (Assets/Perfume/Textures/Sky).
+"""Turns Poly Haven HDR skies into sky strips for Perfume/Sky Photo: 360 degrees wide, from 8 degrees below the horizon
+to straight up, 4096 x 1024 (an approved exception to the 2K rule: 2048 looks blurry on a Quest 3).
 
-Each sky is turned so its sun stands where the world's sun is for that tone (see MojaveTones in
-Assets/Editor/PerfumeSetup.Profiles.cs), exposed, and cut above the highest land in the photo: below that the
-sky fades into a horizon haze in the tone's fog colour, so the photo's own hills never stand behind our mountains.
-Run: blender -b --python Tools/Blender/build_mojave_sky.py -- <polyhaven folder> <output folder>
+  blender -b --python Tools/Blender/build_mojave_sky.py -- <folder with *_4k.hdr> <output folder> [name ...]
+
+Per sky it
+- turns the photo so its sun stands at the world's sun for that tone (yaw), and raises the lower sky by a few degrees so
+  the sun and the coloured band at the horizon clear our own mountains (they reach 5-7 degrees), fading out higher up;
+- replaces land only where a photo has land, column by column, with the sky just above it. The "puresky" photos have
+  none: they are only cut at 0 degrees, below which they show a mirror image;
+- compresses the brightness around the sun while keeping its colour, and lays a soft coloured band over the horizon;
+- evens out the star a camera lens draws round the sun, which would look wrong in a headset;
+- draws a soft sun where the photo shows only a glow, so the visible sun is where the light comes from.
+Writes <tone 1-3>_<name>.png and sky_<name>.json (sun height, how far the sky was raised, land height).
 """
-import bpy, numpy as np, sys, json
-src = sys.argv[-2].rstrip('/') + '/'
-out = sys.argv[-1]
-# name, sky, wanted sun azimuth (deg, 0 ahead, 90 right), median sky brightness after exposure
-jobs = [('Dawn','klippad_sunrise_1',122,0.42),('Midday','goegap',200,0.62),('Sunset','rogland_sunset',290,0.5)]
-W, H, LO = 2048, 512, -8.0
-res = {}
-HAZE = {'Dawn': (0.72, 0.62, 0.66), 'Midday': (0.74, 0.84, 0.95), 'Sunset': (0.95, 0.7, 0.5)}
-GLOW = {'Dawn': (1.0, 0.62, 0.42), 'Midday': (0.0, 0.0, 0.0), 'Sunset': (1.0, 0.55, 0.25)}
-for name, sky, yaw, target in jobs:
-    im = bpy.data.images.load(f'{src}{sky}/{sky}_4k.hdr'); w, h = im.size
-    a = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[..., :3]; bpy.data.images.remove(im)
-    a = a[::-1]  # row 0 = top (zenith)
-    L = a @ np.array([.2126, .7152, .0722], np.float32)
-    k = 8; B = L[:h//k*k, :w//k*k].reshape(h//k, k, w//k, k).mean((1, 3)); y, x = np.unravel_index(B.argmax(), B.shape)
-    sun_u = (x + .5) / (w//k); sun_el = 90 - (y + .5) / (h//k) * 180
-    want_u = (0.5 + yaw / 360.0) % 1.0
-    a = np.roll(a, int(round((want_u - sun_u) * w)), axis=1); L = a @ np.array([.2126, .7152, .0722], np.float32)
-    el = 90 - (np.arange(h) + .5) / h * 180
-    band = (el > 10) & (el < 40)
-    e = target / np.median(L[band])
-    # Below 12 deg the photos show land, so there the sky is the colour at 12 deg fading into a horizon haze,
-    # plus the glow of a low sun. Our own mountains stand in front of most of it.
-    c = a * e
-    # Colour grade: sunset towards gold and amber near the horizon, dusky violet above.
-    if name == 'Sunset':
-        g = np.clip(el / 55.0, 0, 1)[:, None, None]
-        c = c * ((1 - g) * np.array([1.45, 0.98, 0.66]) + g * np.array([1.05, 0.88, 0.98]))
-    # The highest land: browner than the sky (red at least blue), away from the sun's white glow.
-    az0 = (np.arange(w) + .5) / w * 360.0; sa = want_u * 360.0
-    dd = np.radians((az0[None] - sa + 180) % 360 - 180); er = np.radians(el)[:, None]
-    near_sun = np.degrees(np.arccos(np.clip(np.sin(er) * np.sin(np.radians(sun_el)) + np.cos(er) * np.cos(np.radians(sun_el)) * np.cos(dd), -1, 1))) < 30
-    landish = (c[..., 0] >= c[..., 2] * 0.98) & ~near_sun & (el[:, None] > 0) & (el[:, None] < 45)
-    cols = landish.sum(0) > 0
-    frac = landish.mean(1)
-    top_land = el[np.where(frac > 0.002)[0].min()] if (frac > 0.002).any() else 0
-    CUT = 15.0 if name == 'Dawn' else max(12.5, float(top_land) + 2.0)  # dawn: warm clouds read as land
-    print(name, 'highest land', round(float(top_land), 1), 'cut', CUT)
-    cut = np.argmin(np.abs(el - CUT)); band = c[cut-8:cut].mean(0)
-    for ch in range(3): band[:, ch] = np.convolve(np.concatenate([band[-96:, ch], band[:, ch], band[:96, ch]]), np.ones(97)/97, 'same')[96:-96]
-    haze = np.array(HAZE[name], np.float32)
-    rows = np.arange(h)[:, None]
-    f = np.clip((el[:, None] - 1.0) / (CUT - 1.5), 0, 1); f = f * f * (3 - 2 * f)
-    low = band[None] * f[..., None] + haze[None, None] * (1 - f[..., None])
-    az = (np.arange(w) + .5) / w * 360.0
-    sun_az = want_u * 360.0
-    d_az = np.radians((az[None] - sun_az + 180) % 360 - 180); elr = np.radians(el)[:, None]
-    ang = np.degrees(np.arccos(np.clip(np.sin(elr) * np.sin(np.radians(sun_el)) + np.cos(elr) * np.cos(np.radians(sun_el)) * np.cos(d_az), -1, 1)))
-    glow = np.array(GLOW[name], np.float32)[None, None] * (np.exp(-ang / 18.0) * 0.6 + np.exp(-ang / 2.5) * 1.5 + (ang < 0.8) * 6.0)[..., None]
-    below = (el[:, None] < CUT)
-    blend = np.clip((CUT - el[:, None]) / 1.5, 0, 1)[..., None]
-    c = np.where(below[..., None], c * (1 - blend) + low * blend, c)
-    if GLOW[name][0] > 0 and sun_el < CUT:
-        c = c + glow * np.clip((CUT - el[:, None]) / 3.0, 0, 1)[..., None]
-    # Tone map: keep the sky as it is, roll off the sun.
-    c = c / (1 + np.maximum(c - 0.8, 0) * 0.9)
-    c = np.clip(c, 0, 1.0)
-    srgb = np.where(c < .0031308, 12.92 * c, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055)
-    # Keep -8..90 deg, 2048 x 512 (the 2K texture rule).
-    rows_keep = (el >= LO)
-    s = srgb[rows_keep]; hh = s.shape[0]
-    yi = np.clip(((np.arange(H) + .5) / H * hh).astype(int), 0, hh - 1); xi = ((np.arange(W) + .5) / W * w).astype(int)
-    s = s[yi][:, xi]
-    img = bpy.data.images.new(name, W, H); img.pixels = np.dstack([s[::-1], np.ones((H, W), np.float32)]).ravel().tolist()
-    img.filepath_raw = f'{out}/T_Sky_Mojave_{name}.jpg'; img.file_format = 'JPEG'; bpy.context.scene.render.image_settings.quality = 90; img.save(); bpy.data.images.remove(img)
-    lin = c
-    hor = lin[(el > 1) & (el < 5)].reshape(-1, 3).mean(0); up = lin[el > 25].reshape(-1, 3).mean(0); zen = lin[el > 70].reshape(-1, 3).mean(0)
-    res[name] = dict(sky=sky, sun_el=round(float(sun_el), 1), shift_u=round(float(want_u - sun_u), 4), exposure=float(e), horizon=hor.round(3).tolist(), upper=up.round(3).tolist(), zenith=zen.round(3).tolist())
-    print(name, res[name])
-json.dump(res, open(f'{out}/sky.json', 'w'), indent=1)
+import json
+import sys
+import bpy
+import numpy as np
+
+W, H, LO = 4096, 1024, -8.0
+LUMA = np.array([.2126, .7152, .0722], np.float32)
+# Yaw as in MojaveTones (PerfumeSetup.Profiles.cs). Band: colour (sRGB), share at the horizon towards and away from the
+# sun, height in degrees. Upper: colour multiplier for the sky above.
+TONES = {
+    1: dict(yaw=122, median=0.32, band=(0.96, 0.72, 0.55), share=(0.65, 0.5), height=10.0, upper=(1.0, 1.0, 1.0)),
+    2: dict(yaw=242, median=0.36, band=(0.78, 0.87, 0.94), share=(0.0, 0.0), height=6.0, upper=(0.84, 0.98, 1.12), white=99.9),
+    3: dict(yaw=290, median=0.20, band=(0.95, 0.55, 0.25), share=(0.75, 0.6), height=9.0, upper=(1.0, 0.86, 1.02)),
+}
+# tone, sun height in the photo (None: measured), sun height in the world, land in the photo, sun to be drawn.
+SKIES = {
+    "klippad_sunrise_2": (1, None, 10.0, True, True),
+    "kiara_1_dawn": (1, None, 7.0, True, True),
+    "rustig_koppie_puresky": (2, None, None, False, False),
+    "kloofendal_43d_clear_puresky": (2, None, None, False, True),
+    "syferfontein_0d_clear_puresky": (3, None, 8.5, False, True),
+    "belfast_sunset_puresky": (3, None, 8.5, False, True),
+    "kloppenheim_06_puresky": (3, None, 8.5, False, True),
+}
+LENS_STARS = {"kloofendal_43d_clear_puresky"}
+
+
+def to_linear(c):
+    c = np.asarray(c, np.float32)
+    return np.where(c < .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+
+
+def to_srgb(c):
+    return np.where(c < .0031308, 12.92 * c, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055)
+
+
+def blur_around(a, width):
+    """Box blur along the azimuth, twice, wrapping around."""
+    for _ in range(2):
+        padded = np.concatenate([a[-width:], a, a[:width]])
+        total = np.cumsum(np.concatenate([np.zeros_like(padded[:1]), padded]), axis=0)
+        a = ((total[2 * width + 1:] - total[:-2 * width - 1]) / (2 * width + 1))[:len(a)]
+    return a
+
+
+def land_top(light, el):
+    """Per column: height of the land's edge. Land is much darker than the sky at 13-18 degrees, both above it and all
+    round (haze under the sun is only darker than the glare), and reaches up from the horizon without a gap."""
+    sky = np.median(light[(el > 13) & (el < 18)], axis=0)
+    sky = np.minimum(sky, np.median(sky))
+    rows = np.where((el < 13) & (el > -2))[0][::-1]
+    dark = light[rows] < 0.6 * sky
+    solid = np.cumsum(dark, axis=0) >= 0.9 * np.arange(1, len(rows) + 1)[:, None]
+    top = np.where(solid.any(0), el[rows][len(rows) - 1 - solid[::-1].argmax(0)], 0.0)
+    padded = np.concatenate([top[-90:], top, top[:90]])
+    return blur_around(np.lib.stride_tricks.sliding_window_view(padded, 181).max(1), 40)
+
+
+def build(source, out, name):
+    tone, photo_sun, world_sun, has_land, draw_sun = SKIES[name]
+    look = TONES[tone]
+    image = bpy.data.images.load(f"{source}/{name}_4k.hdr")
+    w, h = image.size
+    a = np.empty(w * h * 4, np.float32)
+    image.pixels.foreach_get(a)
+    bpy.data.images.remove(image)
+    a = a.reshape(h, w, 4)[::-1, :, :3][:h // 2 + 180].copy()
+    el = 90 - (np.arange(len(a)) + .5) / h * 180
+    light = a @ LUMA
+
+    # The sun: the middle of the brightest part.
+    k = 4
+    blocks = light[:len(a) // k * k].reshape(len(a) // k, k, w // k, k).mean((1, 3))
+    y, x = np.unravel_index(blocks.argmax(), blocks.shape)
+    rows = np.arange(max(0, y * k - 60), min(len(a), y * k + 60))
+    patch = light[rows][:, np.arange(x * k - 60, x * k + 60) % w]
+    sun_rows, sun_columns = np.nonzero(patch > patch.max() * 0.5)
+    found = float(el[rows[sun_rows]].mean())
+    column = x * k - 60 + sun_columns.mean()
+    photo_sun = found if photo_sun is None else photo_sun
+    world_sun = photo_sun if world_sun is None else world_sun
+    turn = int(round((0.5 + look["yaw"] / 360.0) * w - column))
+    a = np.roll(a, turn, axis=1)
+    light = np.roll(light, turn, axis=1)
+
+    land = 0.0
+    if has_land:
+        top = land_top(light, el)
+        land = float(top.max())
+        edge = np.clip(np.searchsorted(-el, -(top + 0.8)), 8, len(a) - 1)
+        above = np.stack([a[edge - i, np.arange(w)] for i in range(8)]).mean(0)
+        # Close to the edge the colour of nearby sky, lower down that of a wide stretch: no streaks under single clouds.
+        near, wide = blur_around(above, 60), blur_around(above, 330)
+        down = np.clip((top - el[:, None]) / 3.0, 0, 1)[..., None]
+        share = np.clip((top + 2.5 - el[:, None]) / 2.0, 0, 1)
+        share = (share * share * (3 - 2 * share))[..., None]
+        a = a * (1 - share) + (near[None] * (1 - down) + wide[None] * down) * share
+    else:
+        # Below 0 degrees the photo is a mirror image: carry the colour of the horizon down instead.
+        rows = np.where((el > 0.2) & (el < 1.2))[0]
+        edge = a[rows].mean(0)
+        down = np.clip((0.2 - el[el < 0.2]) / 2.0, 0, 1)[:, None, None]
+        a[el < 0.2] = blur_around(edge, 30)[None] * (1 - down) + blur_around(edge, 330)[None] * down
+
+    # The strip, with the lower sky raised: the full amount up to the sun, none at 70 degrees and above.
+    raised = world_sun - photo_sun
+    strip = 90 - (np.arange(H) + .5) / H * (90 - LO)
+    t = np.clip((strip - world_sun) / (70 - world_sun), 0, 1)
+    wanted = np.maximum(strip - raised * (1 - t * t * (3 - 2 * t)), el[-1])
+    at = np.clip((90 - wanted) / 180 * h - .5, 0, len(a) - 1.001)
+    low = at.astype(int)
+    c = a[low] * (1 - (at - low))[:, None, None] + a[low + 1] * (at - low)[:, None, None]
+    del a
+
+    # Brightness: unchanged up to a knee, logarithmic above it, so the light round the sun keeps its colour.
+    light = c @ LUMA
+    c *= look["median"] / np.median(light[(strip > 10) & (strip < 40)])
+    light = np.maximum(c @ LUMA, 1e-6)
+    knee, white = 0.32, float(np.clip(np.percentile(light, look.get("white", 99.5)), 2.0, 8.0))
+    span = (white - knee) / (1 - knee)
+    b = 1.0
+    for _ in range(60):
+        b = np.log1p(span * b)
+    b = max(b, 1.0)
+    over = np.maximum(light - knee, 0) / (1 - knee)
+    mapped = np.where(light > knee, knee + (1 - knee) * np.minimum(np.log1p(over * b) / b, 1), light)
+    c *= (mapped / light)[..., None]
+    # What is still too strong in one channel goes towards grey of the same brightness, never to a flat clip.
+    peak = c.max(-1)
+    grey = np.minimum(mapped, 0.98)
+    mix = np.where(peak > 0.98, (0.98 - grey) / np.maximum(peak - grey, 1e-4), 1)[..., None]
+    c = grey[..., None] * (1 - mix) + c * mix
+
+    azimuth = np.radians((np.arange(W) + .5) / W * 360 - 180 - look["yaw"])
+    towards = 0.5 + 0.5 * np.cos(azimuth)[None]
+    up = np.clip((strip - 12) / 40, 0, 1)[:, None, None]
+    c *= 1 - up + up * np.asarray(look["upper"], np.float32)
+    share = (look["share"][1] + (look["share"][0] - look["share"][1]) * towards) * np.exp(-(np.maximum(strip - 4, 0) / look["height"]) ** 2)[:, None]
+    # The band takes on the sky's own brightness in part, so clouds and the sun's glow stay visible in it.
+    band = to_linear(look["band"])
+    own = (c @ LUMA) / float(band @ LUMA)
+    c = c * (1 - share[..., None]) + band * np.clip(own, 0.05, 4.0)[..., None] ** 0.35 * share[..., None]
+
+    e = np.radians(strip)[:, None]
+    s = np.radians(world_sun)
+    angle = np.degrees(np.arccos(np.clip(np.sin(e) * np.sin(s) + np.cos(e) * np.cos(s) * np.cos(azimuth)[None], -1, 1)))
+    if name in LENS_STARS:
+        # The average colour at each distance from the sun, in place of the star the camera's lens drew.
+        ring = np.minimum((angle * 4).astype(int), 60)
+        count = np.bincount(ring.ravel(), minlength=61)
+        even = np.stack([np.bincount(ring.ravel(), c[..., i].ravel(), 61) / np.maximum(count, 1) for i in range(3)], -1)
+        at = np.clip(angle * 4 - .5, 0, 59)
+        first = at.astype(int)
+        even = even[first] * (1 - (at - first))[..., None] + even[first + 1] * (at - first)[..., None]
+        share = np.clip((13 - angle) / 5, 0, 1)[..., None]
+        c = c * (1 - share) + even * share
+    if draw_sun:
+        glow = np.exp(-angle / 7.0) * 0.35 + 0.85 / (1 + (angle / 0.9) ** 2) ** 1.2
+        warm = to_linear((1.0, 0.93, 0.8) if tone == 3 else (1.0, 0.94, 0.86))
+        c = 1 - (1 - np.clip(c, 0, 1)) * (1 - np.clip(glow, 0, 1)[..., None] * warm)
+
+    s = to_srgb(np.clip(c, 0, 1))
+    # One step of noise before rounding to 8 bits: smooth gradients then show no steps.
+    random = np.random.default_rng(7)
+    noise = random.random(s.shape, np.float32) - random.random(s.shape, np.float32)
+    s = np.clip(np.round(s * 255 + 0.5 * noise), 0, 255) / 255
+    result = bpy.data.images.new(name, W, H)
+    result.pixels.foreach_set(np.dstack([s[::-1], np.ones((H, W))]).astype(np.float32).ravel())
+    result.filepath_raw, result.file_format = f"{out}/{tone}_{name}.png", "PNG"
+    result.save()
+    bpy.data.images.remove(result)
+    facts = dict(tone=tone, sun_in_photo=round(photo_sun, 1), sun_in_world=round(world_sun, 1), raised=round(raised, 1),
+                 land_in_photo=round(land, 1), sun_drawn=draw_sun, white=round(white, 1))
+    with open(f"{out}/sky_{name}.json", "w") as f:
+        json.dump(facts, f, indent=1)
+    print("SKY", name, facts, flush=True)
+
+
+arguments = sys.argv[sys.argv.index("--") + 1:]
+for sky in arguments[2:] or SKIES:
+    build(arguments[0].rstrip("/"), arguments[1].rstrip("/"), sky)

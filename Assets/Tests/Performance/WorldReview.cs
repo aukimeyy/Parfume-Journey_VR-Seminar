@@ -512,17 +512,8 @@ namespace Performance.Tests
         {
             var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
             Directory.CreateDirectory(folder);
-            yield return Begin();
+            yield return StandInMojave();
             var session = Object.FindFirstObjectByType<PerfumeSession>();
-            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
-            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
-            Grab(session.Assigned);
-            yield return Frames(10);
-            session.Enter();
-            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld && SceneManager.sceneCount == 2, "the world, alone with Core");
-            m_Interactor.interactionManager.SelectExit((IXRSelectInteractor)m_Interactor, session.Assigned.GetComponent<XRGrabInteractable>());
-            yield return WaitFor(() => session.Assigned.IsAway, "the rock");
-            m_Frame = new Texture2D(k_Width, k_Height, TextureFormat.RGBA32, false);
             var references = BookmarkReferences();
             var bottle = session.Assigned.transform.position + Vector3.up * 0.055f;
             for (var tone = 0; tone < 3; tone++)
@@ -560,6 +551,114 @@ namespace Performance.Tests
             m_Camera.fieldOfView = 70f;
             foreach (var reference in references.Values.Distinct())
                 Object.Destroy(reference);
+        }
+
+        /// <summary>
+        /// Phase 5.1: photographs candidate skies behind the scene as it is, so one can be chosen before the light is
+        /// matched to it. PERFUME_SKY_DIR holds strips from <c>Tools/Blender/build_mojave_sky.py</c>, named
+        /// <c>&lt;tone 1-3&gt;_&lt;name&gt;.png</c>; each is compressed as on the Quest (ASTC 6x6). Per sky: a sheet with
+        /// ahead, 60° left, 60° right and towards the sun. Also writes skyline.csv, how high the land beyond 200 m
+        /// stands in each direction; without PERFUME_SKY_DIR only that.
+        /// </summary>
+        [UnityTest, Explicit("Writes pictures; run by name"), Timeout(1800000)]
+        public IEnumerator Preview_Skies()
+        {
+            var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
+            Directory.CreateDirectory(folder);
+            yield return StandInMojave();
+            File.WriteAllLines(Path.Combine(folder, "skyline.csv"),
+                Skyline(200f).Select((height, yaw) => FormattableString.Invariant($"{yaw},{height:0.00}")).Prepend("yaw,degrees"));
+
+            var strips = Setting("PERFUME_SKY_DIR", "");
+            if (strips.Length == 0)
+                yield break;
+            var session = Object.FindFirstObjectByType<PerfumeSession>();
+            var rig = Object.FindFirstObjectByType<WorldRig>();
+            // The rig has made its own copy of the sky material, so the asset stays as it is.
+            var sky = rig.transform.Find("Sky").GetComponent<Renderer>().sharedMaterial;
+            var slots = new[] { "_SkyDawn", "_SkyMidday", "_SkySunset" };
+            m_Camera.fieldOfView = 70f;
+            for (var tone = 0; tone < 3; tone++)
+                yield return PhotographSky(session, rig, folder, $"{tone + 1}_now", tone);
+
+            sky.SetVector("_Exposure", Vector4.one);
+            sky.SetVector("_Turn", Vector4.zero);
+            foreach (var path in Directory.GetFiles(strips, "?_*.png").OrderBy(f => f))
+            {
+                var name = Path.GetFileNameWithoutExtension(path);
+                var slot = slots[name[0] - '1'];
+                var strip = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapModeU = TextureWrapMode.Repeat, wrapModeV = TextureWrapMode.Clamp };
+                strip.LoadImage(File.ReadAllBytes(path));
+                UnityEditor.EditorUtility.CompressTexture(strip, TextureFormat.ASTC_6x6, UnityEditor.TextureCompressionQuality.Normal);
+                sky.SetTexture(slot, strip);
+                yield return PhotographSky(session, rig, folder, name, name[0] - '1');
+                sky.SetTexture(slot, null);
+                Object.Destroy(strip);
+            }
+        }
+
+        IEnumerator PhotographSky(PerfumeSession session, WorldRig rig, string folder, string name, int tone)
+        {
+            if (session.Layer != tone)
+            {
+                session.ChooseLayer(tone);
+                yield return Seconds(4f);
+            }
+
+            var sunYaw = rig.Sun.transform.eulerAngles.y - 180f;
+            var sheet = new Texture2D(2 * k_Width, 2 * k_Height, TextureFormat.RGBA32, false);
+            var views = new[] { ("front", 0f, 2f), ("left60", -60f, 2f), ("right60", 60f, 2f), ("sun", sunYaw, tone == 1 ? -26f : -8f) };
+            for (var view = 0; view < views.Length; view++)
+            {
+                string label;
+                (label, m_Yaw, m_Pitch) = views[view];
+                yield return Seconds(0.25f);
+                Capture();
+                File.WriteAllBytes(Path.Combine(folder, $"{name}_{label}.png"), m_Frame.EncodeToPNG());
+                sheet.SetPixels32(view % 2 * k_Width, (1 - view / 2) * k_Height, k_Width, k_Height, m_Frame.GetPixels32());
+            }
+
+            File.WriteAllBytes(Path.Combine(folder, $"sky_{name}.jpg"), sheet.EncodeToJPG(88));
+            Object.Destroy(sheet);
+        }
+
+        /// <summary>For every whole degree of yaw: how many degrees above the eyes the land beyond <paramref name="from"/> metres reaches.</summary>
+        static float[] Skyline(float from)
+        {
+            var heights = new float[360];
+            var eyes = Vector3.up * k_EyeHeight;
+            foreach (var filter in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            {
+                if (filter.name == "Sky" || filter.sharedMesh == null || !filter.sharedMesh.isReadable)
+                    continue;
+                foreach (var vertex in filter.sharedMesh.vertices)
+                {
+                    var to = filter.transform.TransformPoint(vertex) - eyes;
+                    var across = new Vector2(to.x, to.z).magnitude;
+                    if (across < from)
+                        continue;
+                    var yaw = (Mathf.RoundToInt(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg) + 360) % 360;
+                    heights[yaw] = Mathf.Max(heights[yaw], Mathf.Atan2(to.y, across) * Mathf.Rad2Deg);
+                }
+            }
+
+            return heights;
+        }
+
+        /// <summary>A visit to the Mojave with the bottle put down on the rock, ready for stills from the standing spot.</summary>
+        IEnumerator StandInMojave()
+        {
+            yield return Begin();
+            var session = Object.FindFirstObjectByType<PerfumeSession>();
+            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
+            Grab(session.Assigned);
+            yield return Frames(10);
+            session.Enter();
+            yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld && SceneManager.sceneCount == 2, "the world, alone with Core");
+            m_Interactor.interactionManager.SelectExit((IXRSelectInteractor)m_Interactor, session.Assigned.GetComponent<XRGrabInteractable>());
+            yield return WaitFor(() => session.Assigned.IsAway, "the rock");
+            m_Frame = new Texture2D(k_Width, k_Height, TextureFormat.RGBA32, false);
         }
 
         /// <summary>The reference photos named in Docs/art/reference/bookmarks.txt, by "tone/view" or "*/view".</summary>
