@@ -3,7 +3,7 @@
 #   Tools/unity_batch.sh method BuildWorlds            a builder: PerfumeSetup.<name>
 #   Tools/unity_batch.sh test EditMode|PlayMode [filter]
 #   Tools/unity_batch.sh review Capture_Bookmarks <folder>   also Measure_World, Record_MojaveGhostVisit,
-#                                                    Record_MojaveInteractions, Sample_SessionFile
+#                                                    Record_MojaveInteractions, Sample_SessionFile, Preview_Distance
 # UNITY = path to the Unity 6000.3.26f1 executable (default: the Mac Hub path). Logs and results go to Logs/batch/.
 cd "$(dirname "$0")/.." || exit 1
 UNITY="${UNITY:-/Applications/Unity/Hub/6000.3.26f1/Unity.app/Contents/MacOS/Unity}"
