@@ -49,6 +49,49 @@ public static partial class PerfumeSetup
         Summary("Thumb press");
     }
 
+    [MenuItem(k_Menu + "6g Hand Tint Parts Off (hands in Core)", priority = 59)]
+    public static void SwitchHandTintsOff()
+    {
+        var scene = OpenScene(SessionManager.ScenePath);
+        var origin = All<XROrigin>().FirstOrDefault();
+        if (origin == null)
+        {
+            Debug.LogError("[Perfume] No XR Origin in Core: run '6a Build Core' first.");
+            return;
+        }
+
+        ConfigureHandTints(origin);
+        SaveScene(scene);
+        Summary("Hand tint parts");
+    }
+
+    /// <summary>
+    /// Switches off the sample's objects that tint the hands and the pinch pointer on hover and grab. They write to the
+    /// sample's own materials (a second hand material, _FingerColor_1, _BaseColor, _RimPower); with M_Hand they show
+    /// nothing and log errors on every frame. Pointing them at M_Hand instead would hide the fade of
+    /// <see cref="TrackedHand"/>: a property block for one material wins over the renderer's.
+    /// </summary>
+    static void ConfigureHandTints(XROrigin origin)
+    {
+        var modality = origin.GetComponentInChildren<XRInputModalityManager>(true);
+        foreach (var hand in modality == null ? new GameObject[0] : new[] { modality.leftHand, modality.rightHand })
+        {
+            if (hand == null)
+                continue;
+#pragma warning disable CS0618 // The sample hands still use XRI's deprecated affordance system.
+            var tints = hand.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Rendering.MaterialPropertyBlockHelper>(true);
+#pragma warning restore CS0618
+            foreach (var tint in tints)
+            {
+                tint.gameObject.SetActive(false);
+                EditorUtility.SetDirty(tint.gameObject);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(tint.gameObject);
+            }
+
+            Note($"Hand tint '{hand.name}'", "off", $"{tints.Length} object(s) of the sample that tint materials our hands do not have");
+        }
+    }
+
     /// <summary>
     /// Spraying with the thumb while the bottle is held (2026-12-21): each tracked hand gets a 'Thumb Press' object with
     /// a <see cref="ThumbPress"/>: the thumb tip pushing down near the top of the bottle this hand holds sprays (no poke

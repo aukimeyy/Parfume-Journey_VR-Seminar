@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.XR.Hands;
+using UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Rendering;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -153,6 +154,23 @@ namespace Perfume.Tests
                 if (interactor.transform.IsChildOf(modality.leftHand.transform) || interactor.transform.IsChildOf(modality.rightHand.transform))
                     continue;
                 Assert.IsNull(interactor.GetComponent<HandGripInput>(), $"controller interactor '{interactor.transform.parent.name}' got a HandGripInput");
+            }
+        }
+
+        /// <summary>The sample's tint parts want a second hand material and colours ours has not: on, they fail on every frame.</summary>
+        [Test]
+        public void Core_HandTintParts_AreOff_TheHandsAreNot()
+        {
+            var scene = EditorSceneManager.OpenScene(SessionManager.ScenePath, OpenSceneMode.Single);
+            var modality = scene.GetRootGameObjects().Select(r => r.GetComponentInChildren<XRInputModalityManager>(true)).First(m => m != null);
+            foreach (var hand in new[] { modality.leftHand, modality.rightHand })
+            {
+#pragma warning disable CS0618 // The sample hands still use XRI's deprecated affordance system.
+                foreach (var tint in hand.GetComponentsInChildren<MaterialPropertyBlockHelper>(true))
+#pragma warning restore CS0618
+                    Assert.IsFalse(tint.gameObject.activeSelf, $"'{tint.name}' of '{hand.name}' is on");
+                foreach (var skin in hand.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    Assert.IsTrue(skin.enabled && skin.gameObject.activeSelf, $"'{skin.name}' of '{hand.name}' is off");
             }
         }
     }
