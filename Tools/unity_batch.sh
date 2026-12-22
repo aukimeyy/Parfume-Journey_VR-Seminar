@@ -2,7 +2,8 @@
 # Runs Unity headless on this project (close the Editor first; one job at a time).
 #   Tools/unity_batch.sh method BuildWorlds            a builder: PerfumeSetup.<name>
 #   Tools/unity_batch.sh test EditMode|PlayMode [filter]
-#   Tools/unity_batch.sh review Capture_Bookmarks <folder>   also Measure_World, Record_MojaveGhostVisit, Sample_SessionFile
+#   Tools/unity_batch.sh review Capture_Bookmarks <folder>   also Measure_World, Record_MojaveGhostVisit,
+#                                                    Record_MojaveInteractions, Sample_SessionFile
 # UNITY = path to the Unity 6000.3.26f1 executable (default: the Mac Hub path). Logs and results go to Logs/batch/.
 cd "$(dirname "$0")/.." || exit 1
 UNITY="${UNITY:-/Applications/Unity/Hub/6000.3.26f1/Unity.app/Contents/MacOS/Unity}"
@@ -22,7 +23,7 @@ case "$1" in
           grep -hE "error CS|\[Perfume\] =====|SCAN FAIL|SCAN RESULT|BUILD |with errors|Mojave (land turn|flora)" "$OUT/$2.log" | sort -u;;
   test) tests "$2" "$3" "$2";;
   review) mkdir -p "$3"; export PERFUME_REVIEW_DIR="$3" PERFUME_PERF_REPORT="$OUT/perf"; tests PlayMode "Performance.Tests.WorldReview.$2" "$2";;
-  *) sed -n 2,7p "$0"; exit 2;;
+  *) sed -n 2,8p "$0"; exit 2;;
 esac
 # Files Unity rewrites as a side effect; they are not part of any change.
 git checkout -q -- ProjectSettings/ProjectSettings.asset ProjectSettings/QualitySettings.asset "Assets/Perfume/Fonts/Jost SDF.asset" Assets/Perfume/Materials/M_Particle_Dot.mat Docs/stills
