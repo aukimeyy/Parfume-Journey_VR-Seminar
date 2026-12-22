@@ -178,6 +178,17 @@ namespace Perfume.Tests
         }
 
         [Test]
+        public void Card3_Shows_BottleHeldWithItsCapOn_NeverTogetherWithTheAimCard()
+        {
+            Assert.IsTrue(SprayHintCard.ShouldShowRemoveCap(inWorld: true, capOn: true, bottleHeld: true));
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(false, true, true), "not in the world");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, false, true), "cap off");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, true, false), "bottle let go");
+            foreach (var capOn in new[] { true, false })
+                Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, capOn, true) && SprayHintCard.ShouldShowAim(true, !capOn, true, false), "both cards stand in the same place");
+        }
+
+        [Test]
         public void Readout_Line_ShowsDistanceZonePushAndCounts()
         {
             Assert.AreEqual("R 5.2 cm in  push 3.1 mm  2/1", ThumbReadout.Line("R", 0.052f, true, 0.0031f, 2, 1));

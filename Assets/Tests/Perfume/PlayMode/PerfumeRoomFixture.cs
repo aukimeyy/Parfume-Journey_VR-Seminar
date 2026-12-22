@@ -156,6 +156,20 @@ namespace Perfume.Tests
             Assert.IsTrue(m_Bottle.IsHeld);
         }
 
+        protected XRGrabInteractable CapGrab => m_Bottle.Cap.GetComponent<XRGrabInteractable>();
+
+        /// <summary>With the bottle in hand A, takes the cap off with hand B and carries it to <paramref name="at"/>; hand B keeps it.</summary>
+        protected IEnumerator TakeCapOff(Vector3 at)
+        {
+            yield return WaitFor(() => CapGrab.enabled, 1f, "the cap can be taken while the bottle is held");
+            m_HandB.transform.position = m_Bottle.Cap.Seat.position + Vector3.up * 0.01f;
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, CapGrab);
+            yield return null;
+            Assert.IsFalse(m_Bottle.Cap.IsOn, "the cap came off");
+            m_HandB.transform.position = at;
+            yield return WaitFor(() => Vector3.Distance(m_Bottle.Cap.transform.position, at) < 0.01f, 1f, "the cap follows hand B");
+        }
+
         /// <summary>Picks the bottle up, waits for the prompt, presses Enter and waits until only the world is there.</summary>
         protected IEnumerator HoldAndEnter()
         {

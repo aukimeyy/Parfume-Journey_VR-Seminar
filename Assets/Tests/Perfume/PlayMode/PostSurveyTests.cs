@@ -59,6 +59,20 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
+        public IEnumerator TimeUp_EmptiesTheHands_PutsTheCapOn_BeforeTheSurvey()
+        {
+            m_Visit.WorldSeconds = 3f;
+            yield return HoldAndEnter();
+            yield return TakeCapOff(m_HandB.transform.position);
+            yield return WaitFor(() => m_Visit.Ended, 5f, "the time runs out");
+            Assert.IsFalse(m_HandA.hasSelection || m_HandB.hasSelection, "both hands are empty");
+            Assert.IsTrue(m_Bottle.Cap.IsOn, "the cap is back on the bottle");
+            yield return WaitFor(() => m_Survey.Shown, 20f, "the survey opens in the boutique");
+            Assert.IsFalse(m_Bottle.IsHeld);
+            Assert.IsFalse(m_Bottle.IsShown, "the bottle is out of the way");
+        }
+
+        [UnityTest]
         public IEnumerator EveryTable_NoDefault_NextLockedUntilAllRowsAnswered_AnswersWrittenToCsv()
         {
             yield return StartQuestions();
