@@ -47,3 +47,5 @@ enough to show, not final.
 - To the right and behind, the ground is now plain; twigs would help there.
 - The old ground textures (`T_Mojave_Pavement`, `T_Mojave_Gravel`, `T_Mojave_Sand`) are no longer used. They stay until the new
   ground is approved.
+
+Update, 23 Dec: the first four points were worked on and the branches placed; see `../phase5_4_shrubs/README.md`.

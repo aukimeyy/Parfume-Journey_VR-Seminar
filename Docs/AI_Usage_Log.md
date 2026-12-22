@@ -436,6 +436,19 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 43 (2026-12-22 and 23): low shrubs, tall trees and stonier ground (part of Phase 5.4)
+
+Ughurlu: "Fix all, and i don't want it just to look like sahara dessert", then "a bit busier more plants more trees, more taller ones. Ground is seen a lot". Interactions, cards and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Four low shrubs, four grass tufts and new Joshua tree crowns (`build_mojave_shrubs.py`), three branches (`build_mojave_twigs.py`) | Preview pictures; Ughurlu approved the four shrubs before they were placed | Ughurlu: the Joshua crowns and the tufts on the teleport floor were not shown beforehand. Keep them? |
+| Denser planting, 19 tall trees placed by hand, gravelly ground, the open points of 5.2 | Stills of six views in three tones after every build; `art-reviewer` agent on several rounds, not on the last one; draw calls, triangles and textures counted; a filmed visit with the same logged events as before | Ughurlu: look at `Docs/review/2026-12-22/phase5_4_shrubs/` |
+| The AI's own mistakes, found and fixed: tufts that looked like cushions, dark holes in the crowns, front trees made shorter instead of taller, a stone 2.5 cm on the teleport floor | Reviewer agent, close-ups, and the test for the clear floor | - |
+| Tests for the plant cover and the tufts | EditMode 182 of 182; PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks passed. Not checked on a Quest | Ughurlu: agree with the open points? |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 42 (2026-12-22): Phase 5.1 fixes and Phase 5.2, ground and slab
 
 Ughurlu asked to "fix all and continue": the five open points of 5.1, then 5.2. Positions, interactions, cards and data are unchanged; nothing pushed.
