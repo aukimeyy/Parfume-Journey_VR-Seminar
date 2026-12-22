@@ -498,7 +498,7 @@ public static partial class PerfumeSetup
     static IEnumerable<Texture> TexturesOf(Material material) =>
         material.GetTexturePropertyNameIDs().Select(material.GetTexture).Where(t => t != null && AssetDatabase.Contains(t));
 
-    /// <summary>Session 7, GPU suspects: at most 2K on Android, compressed, with mipmaps (cubemaps and generated textures pass).</summary>
+    /// <summary>Session 7, GPU suspects: at most 2K on Android (sky strips 4K, approved 22 Dec 2026), compressed, with mipmaps (cubemaps and generated textures pass).</summary>
     static bool QuestReady(Texture texture, out string why)
     {
         if (!(AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(texture)) is TextureImporter importer))
@@ -511,8 +511,9 @@ public static partial class PerfumeSetup
         var maxSize = android.overridden ? android.maxTextureSize : importer.maxTextureSize;
         var compressed = android.overridden ? android.format != TextureImporterFormat.RGBA32 && android.format != TextureImporterFormat.RGB24 : importer.textureCompression != TextureImporterCompression.Uncompressed;
         var mips = importer.mipmapEnabled || importer.textureType == TextureImporterType.Sprite;
-        why = $"is at most 2048 on Quest ({maxSize}), compressed ({compressed}) and has mipmaps ({mips})";
-        return maxSize <= 2048 && compressed && mips;
+        var limit = importer.assetPath.StartsWith($"{k_Textures}/Sky/") ? 4096 : 2048;
+        why = $"is at most {limit} on Quest ({maxSize}), compressed ({compressed}) and has mipmaps ({mips})";
+        return maxSize <= limit && compressed && mips;
     }
 
     static IEnumerable<UniversalRendererData> RendererData(UniversalRenderPipelineAsset asset)

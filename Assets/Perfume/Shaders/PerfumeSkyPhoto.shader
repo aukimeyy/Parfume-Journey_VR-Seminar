@@ -10,7 +10,6 @@ Shader "Perfume/Sky Photo"
         [NoScaleOffset] _SkyMidday ("Midday", 2D) = "grey" {}
         [NoScaleOffset] _SkySunset ("Sunset", 2D) = "grey" {}
         _Exposure ("Brightness per tone (dawn, midday, sunset)", Vector) = (1,1,1,0)
-        _Turn ("Turn per tone in degrees, so each photo's sun matches the scene's sun (dawn, midday, sunset)", Vector) = (0,0,0,0)
         _Group ("Dissolve Group", Float) = 1
         _Tint ("Tint, set while the visit runs by an ingredient's response (white = the photo as it is)", Color) = (1,1,1,1)
     }
@@ -29,7 +28,7 @@ Shader "Perfume/Sky Photo"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float4 _Exposure; float4 _Turn; float4 _Tint; float _Group;
+                float4 _Exposure; float4 _Tint; float _Group;
             CBUFFER_END
             TEXTURE2D(_SkyDawn); TEXTURE2D(_SkyMidday); TEXTURE2D(_SkySunset);
             SAMPLER(sampler_SkyDawn);
@@ -62,11 +61,13 @@ Shader "Perfume/Sky Photo"
                 float2 dy = float2(abs(ddy(uv.x)) < abs(ddy(wrapped)) ? ddy(uv.x) : ddy(wrapped), ddy(uv.y));
                 float3 w = PerfumeToneWeights() * _Exposure.xyz;
                 float3 c = 0;
-                float3 turn = _Turn.xyz / 360.0;
-                UNITY_BRANCH if (w.x > 0.001) c += w.x * SAMPLE_TEXTURE2D_GRAD(_SkyDawn, sampler_SkyDawn, uv - float2(turn.x, 0.0), dx, dy).rgb;
-                UNITY_BRANCH if (w.y > 0.001) c += w.y * SAMPLE_TEXTURE2D_GRAD(_SkyMidday, sampler_SkyDawn, uv - float2(turn.y, 0.0), dx, dy).rgb;
-                UNITY_BRANCH if (w.z > 0.001) c += w.z * SAMPLE_TEXTURE2D_GRAD(_SkySunset, sampler_SkyDawn, uv - float2(turn.z, 0.0), dx, dy).rgb;
-                return half4(PerfumeHaze(c * _Tint.rgb, _Group), 1);
+                UNITY_BRANCH if (w.x > 0.001) c += w.x * SAMPLE_TEXTURE2D_GRAD(_SkyDawn, sampler_SkyDawn, uv, dx, dy).rgb;
+                UNITY_BRANCH if (w.y > 0.001) c += w.y * SAMPLE_TEXTURE2D_GRAD(_SkyMidday, sampler_SkyDawn, uv, dx, dy).rgb;
+                UNITY_BRANCH if (w.z > 0.001) c += w.z * SAMPLE_TEXTURE2D_GRAD(_SkySunset, sampler_SkyDawn, uv, dx, dy).rgb;
+                c = PerfumeHaze(c * _Tint.rgb, _Group);
+                // Up to half a step of 8-bit noise (sized for the sRGB target), so smooth gradients show no bands.
+                float noise = frac(52.9829189 * frac(dot(i.positionCS.xy, float2(0.06711056, 0.00583715)))) - 0.5;
+                return half4(c + noise * (2.0 / 255.0) * sqrt(max(c, 0.0)), 1);
             }
             ENDHLSL
         }

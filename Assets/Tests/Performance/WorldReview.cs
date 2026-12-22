@@ -582,7 +582,6 @@ namespace Performance.Tests
                 yield return PhotographSky(session, rig, folder, $"{tone + 1}_now", tone);
 
             sky.SetVector("_Exposure", Vector4.one);
-            sky.SetVector("_Turn", Vector4.zero);
             foreach (var path in Directory.GetFiles(strips, "?_*.png").OrderBy(f => f))
             {
                 var name = Path.GetFileNameWithoutExtension(path);

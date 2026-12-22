@@ -40,7 +40,7 @@ Material:
     m_Floats:
     - _BaseBottom: 0
     - _BaseLine: 0.6
-    - _BaseThickness: 0.01
+    - _BaseThickness: 0.012
     - _EdgeStart: 0.35
     - _F0: 0.05
     - _HighlightStrength: 1

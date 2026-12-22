@@ -156,9 +156,9 @@ public static partial class PerfumeSetup
         // Phase 4: clear glass with Fresnel reflections, a thick base and a rim glow from the sun (Perfume/BottleGlass).
         // It reflects the sky photo of the current tone.
         var glass = new Material(Shader.Find("Perfume/BottleGlass"));
-        glass.SetTexture("_CubeDawn", SkyCube("Dawn", 0f));
-        glass.SetTexture("_CubeMidday", SkyCube("Midday", k_MiddaySkyTurn));
-        glass.SetTexture("_CubeSunset", SkyCube("Sunset", 0f));
+        glass.SetTexture("_CubeDawn", SkyCube("Dawn"));
+        glass.SetTexture("_CubeMidday", SkyCube("Midday"));
+        glass.SetTexture("_CubeSunset", SkyCube("Sunset"));
         glass.SetFloat("_ToneCubes", 1f);
         glass.EnableKeyword("_TONE_CUBES");
         // Round 1 (shader-artist): hue-neutral clear glass that stays visible against pale skies and walls

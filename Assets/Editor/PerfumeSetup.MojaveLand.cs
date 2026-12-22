@@ -207,6 +207,8 @@ public static partial class PerfumeSetup
         // Tile sizes and macro area from blender-environment's manifest.
         m.SetVector("_Tiling", new Vector4(2f, 3f, 2f, 0f));
         m.SetVector("_MacroArea", new Vector4(0f, 0f, 256f, 0f));
+        // Phase 5.1: lighter, warmer ground in every tone (about 1.5x in linear light).
+        m.SetColor("_BaseColor", new Color(1.21f, 1.17f, 1.12f));
         m.SetFloat("_Group", GroupWorld);
         if (bakedLight != null)
         {

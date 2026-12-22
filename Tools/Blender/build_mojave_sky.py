@@ -2,6 +2,7 @@
 to straight up, 4096 x 1024 (an approved exception to the 2K rule: 2048 looks blurry on a Quest 3).
 
   blender -b --python Tools/Blender/build_mojave_sky.py -- <folder with *_4k.hdr> <output folder> [name ...]
+  ... -- Art/Incoming/mojave/skies Assets/Perfume/Textures/Sky --world     only the three chosen skies, as the world's textures
 
 Per sky it
 - turns the photo so its sun stands at the world's sun for that tone (yaw), and raises the lower sky by a few degrees so
@@ -21,11 +22,18 @@ import numpy as np
 W, H, LO = 4096, 1024, -8.0
 LUMA = np.array([.2126, .7152, .0722], np.float32)
 # Yaw as in MojaveTones (PerfumeSetup.Profiles.cs). Band: colour (sRGB), share at the horizon towards and away from the
-# sun, height in degrees. Upper: colour multiplier for the sky above.
+# sun, height in degrees; away: its colour opposite the sun, from 75 degrees beside it on. Upper: colour multiplier for the sky above.
 TONES = {
-    1: dict(yaw=122, median=0.32, band=(0.96, 0.72, 0.55), share=(0.65, 0.5), height=10.0, upper=(1.0, 1.0, 1.0)),
-    2: dict(yaw=242, median=0.36, band=(0.78, 0.87, 0.94), share=(0.0, 0.0), height=6.0, upper=(0.84, 0.98, 1.12), white=99.9),
+    1: dict(yaw=122, median=0.32, band=(0.99, 0.77, 0.6), share=(0.72, 0.8), height=10.5, flat=0.08, upper=(0.62, 0.8, 1.1), white=99.9),
+    2: dict(yaw=242, median=0.38, band=(0.78, 0.87, 0.94), share=(0.25, 0.4), height=8.0, upper=(0.62, 0.9, 1.16), white=99.9, upper_from=3),
     3: dict(yaw=290, median=0.20, band=(0.95, 0.55, 0.25), share=(0.75, 0.6), height=9.0, upper=(1.0, 0.86, 1.02)),
+}
+# Chosen on 22 Dec 2026, one per tone; Kloppenheim for its clouds, graded to amber.
+CHOSEN = {"klippad_sunrise_2": "Dawn", "kloofendal_43d_clear_puresky": "Midday", "kloppenheim_06_puresky": "Sunset"}
+# Changes to a tone's look for one sky. Clouds: their colour (sRGB) and its share low and high up; blue: multiplier for the clear sky.
+OWN_LOOK = {
+    "kloppenheim_06_puresky": dict(median=0.19, band=(0.97, 0.56, 0.22), away=(0.6, 0.36, 0.38), share=(0.8, 0.74), height=10.0, upper=(1.0, 1.0, 1.0),
+                                   clouds=(1.0, 0.64, 0.33), cloud_share=(0.85, 0.45), blue=(0.98, 0.66, 1.0)),
 }
 # tone, sun height in the photo (None: measured), sun height in the world, land in the photo, sun to be drawn.
 SKIES = {
@@ -71,9 +79,9 @@ def land_top(light, el):
     return blur_around(np.lib.stride_tricks.sliding_window_view(padded, 181).max(1), 40)
 
 
-def build(source, out, name):
+def build(source, out, name, world):
     tone, photo_sun, world_sun, has_land, draw_sun = SKIES[name]
-    look = TONES[tone]
+    look = {**TONES[tone], **OWN_LOOK.get(name, {})}
     image = bpy.data.images.load(f"{source}/{name}_4k.hdr")
     w, h = image.size
     a = np.empty(w * h * 4, np.float32)
@@ -148,13 +156,24 @@ def build(source, out, name):
 
     azimuth = np.radians((np.arange(W) + .5) / W * 360 - 180 - look["yaw"])
     towards = 0.5 + 0.5 * np.cos(azimuth)[None]
-    up = np.clip((strip - 12) / 40, 0, 1)[:, None, None]
+    opposite = np.clip((np.degrees(np.arccos(np.cos(azimuth))) - 75) / 65, 0, 1)
+    opposite = (opposite * opposite * (3 - 2 * opposite))[None, :, None]
+    up = np.clip((strip - look.get("upper_from", 12)) / 40, 0, 1)[:, None, None]
     c *= 1 - up + up * np.asarray(look["upper"], np.float32)
+    if "clouds" in look:
+        # Clouds are the parts without blue. They take the sun's colour, the clear sky turns purple.
+        cloud = np.clip((c[..., 0] / np.maximum(c[..., 2], 1e-4) - 0.55) / 0.35, 0, 1)[..., None]
+        low, high = look["cloud_share"]
+        warm = (low + (high - low) * np.clip((strip - 10) / 45, 0, 1))[:, None, None] * cloud * (1 - 0.45 * opposite)
+        amber = to_linear(look["clouds"])
+        clear = c * (1 - cloud) * np.asarray(look["blue"], np.float32) + c * cloud
+        c = clear * (1 - warm) + amber / float(amber @ LUMA) * (c @ LUMA)[..., None] * warm
+        c = np.minimum(c, 1)
     share = (look["share"][1] + (look["share"][0] - look["share"][1]) * towards) * np.exp(-(np.maximum(strip - 4, 0) / look["height"]) ** 2)[:, None]
     # The band takes on the sky's own brightness in part, so clouds and the sun's glow stay visible in it.
-    band = to_linear(look["band"])
-    own = (c @ LUMA) / float(band @ LUMA)
-    c = c * (1 - share[..., None]) + band * np.clip(own, 0.05, 4.0)[..., None] ** 0.35 * share[..., None]
+    band = to_linear(look["band"]) * (1 - opposite) + to_linear(look.get("away", look["band"])) * opposite
+    own = (c @ LUMA) / (band @ LUMA)
+    c = c * (1 - share[..., None]) + band * np.clip(own, 0.05, 4.0)[..., None] ** look.get("flat", 0.25) * share[..., None]
 
     e = np.radians(strip)[:, None]
     s = np.radians(world_sun)
@@ -181,16 +200,19 @@ def build(source, out, name):
     s = np.clip(np.round(s * 255 + 0.5 * noise), 0, 255) / 255
     result = bpy.data.images.new(name, W, H)
     result.pixels.foreach_set(np.dstack([s[::-1], np.ones((H, W))]).astype(np.float32).ravel())
-    result.filepath_raw, result.file_format = f"{out}/{tone}_{name}.png", "PNG"
+    file = f"T_Sky_Mojave_{CHOSEN[name]}" if world else f"{tone}_{name}"
+    result.filepath_raw, result.file_format = f"{out}/{file}.png", "PNG"
     result.save()
     bpy.data.images.remove(result)
     facts = dict(tone=tone, sun_in_photo=round(photo_sun, 1), sun_in_world=round(world_sun, 1), raised=round(raised, 1),
                  land_in_photo=round(land, 1), sun_drawn=draw_sun, white=round(white, 1))
-    with open(f"{out}/sky_{name}.json", "w") as f:
-        json.dump(facts, f, indent=1)
+    if not world:
+        with open(f"{out}/sky_{name}.json", "w") as f:
+            json.dump(facts, f, indent=1)
     print("SKY", name, facts, flush=True)
 
 
 arguments = sys.argv[sys.argv.index("--") + 1:]
-for sky in arguments[2:] or SKIES:
-    build(arguments[0].rstrip("/"), arguments[1].rstrip("/"), sky)
+for_world = "--world" in arguments
+for sky in CHOSEN if for_world else arguments[2:] or SKIES:
+    build(arguments[0].rstrip("/"), arguments[1].rstrip("/"), sky, for_world)

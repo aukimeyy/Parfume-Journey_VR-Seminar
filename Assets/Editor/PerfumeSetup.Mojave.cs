@@ -385,15 +385,12 @@ public static partial class PerfumeSetup
         return SaveAsset(m, $"{k_Materials}/{name}.mat");
     }
 
-    /// <summary>The photographed skies, made by Tools/Blender/build_mojave_sky.py from Poly Haven's klippad_sunrise_1, goegap, rogland_sunset.</summary>
-    const float k_MiddaySkyTurn = 42f;
-
     /// <summary>One tone's sky photo as a small cubemap for the bottle's reflections; the ground half is a dim warm grey.</summary>
-    static Cubemap SkyCube(string tone, float turn)
+    static Cubemap SkyCube(string tone)
     {
         const int size = 64;
         var strip = new Texture2D(2, 2);
-        strip.LoadImage(File.ReadAllBytes($"{k_Textures}/Sky/T_Sky_Mojave_{tone}.jpg"));
+        strip.LoadImage(File.ReadAllBytes($"{k_Textures}/Sky/T_Sky_Mojave_{tone}.png"));
         strip.wrapModeU = TextureWrapMode.Repeat;
         strip.wrapModeV = TextureWrapMode.Clamp;
         var cube = new Cubemap(size, TextureFormat.RGBA32, true) { name = $"C_Sky_{tone}" };
@@ -405,7 +402,7 @@ public static partial class PerfumeSetup
                 var d = CubeDirection(face, (i % size + 0.5f) / size * 2f - 1f, (i / size + 0.5f) / size * 2f - 1f);
                 // The same mapping as Perfume/Sky Photo: from 8 degrees below the horizon to straight up.
                 var up = Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;
-                var sky = strip.GetPixelBilinear(0.5f + Mathf.Atan2(d.x, d.z) / (2f * Mathf.PI) - turn / 360f, Mathf.Clamp01((up + 8f) / 98f));
+                var sky = strip.GetPixelBilinear(0.5f + Mathf.Atan2(d.x, d.z) / (2f * Mathf.PI), Mathf.Clamp01((up + 8f) / 98f));
                 pixels[i] = Color.Lerp(new Color(0.3f, 0.27f, 0.25f), sky, Mathf.InverseLerp(-4f, 1f, up));
             }
 
@@ -417,20 +414,25 @@ public static partial class PerfumeSetup
         return SaveAsset(cube, $"{k_Textures}/C_Sky_{tone}.asset");
     }
 
+    /// <summary>
+    /// The photographed skies: klippad_sunrise_2, kloofendal_43d_clear_puresky and kloppenheim_06_puresky (Poly Haven), made by
+    /// Tools/Blender/build_mojave_sky.py with each sun at its tone's yaw and height. 4096 wide is an approved exception to
+    /// the 2K rule: a strip covers 360 degrees.
+    /// </summary>
     static Material PhotoSky()
     {
         Texture2D Strip(string tone)
         {
-            var path = $"{k_Textures}/Sky/T_Sky_Mojave_{tone}.jpg";
+            var path = $"{k_Textures}/Sky/T_Sky_Mojave_{tone}.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.mipmapEnabled = true;
             importer.wrapModeU = TextureWrapMode.Repeat;
             importer.wrapModeV = TextureWrapMode.Clamp;
-            importer.maxTextureSize = 2048;
+            importer.maxTextureSize = 4096;
             importer.npotScale = TextureImporterNPOTScale.None;
             var android = importer.GetPlatformTextureSettings("Android");
             android.overridden = true;
-            android.maxTextureSize = 2048;
+            android.maxTextureSize = 4096;
             android.format = TextureImporterFormat.ASTC_6x6;
             importer.SetPlatformTextureSettings(android);
             importer.SaveAndReimport();
@@ -441,9 +443,6 @@ public static partial class PerfumeSetup
         m.SetTexture("_SkyDawn", Strip("Dawn"));
         m.SetTexture("_SkyMidday", Strip("Midday"));
         m.SetTexture("_SkySunset", Strip("Sunset"));
-        m.SetVector("_Exposure", new Vector4(1f, 0.86f, 0.92f, 0f));
-        // The midday photo was aligned to a sun at yaw 200; the look target moved that sun to 242.
-        m.SetVector("_Turn", new Vector4(0f, k_MiddaySkyTurn, 0f, 0f));
         m.SetFloat("_Group", GroupWorld);
         return SaveAsset(m, $"{k_Materials}/M_Sky_Mojave_Photo.mat");
     }
