@@ -10,9 +10,9 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `mojave-Interactions`, pulled on 22 Dec). Nothing is pushed without Ughurlu's OK.
 - **In the app:** Core, boutique, the Mojave world (Phase 4 land, plants, stones, bottle, still life), and Kripa's ID and
   post-survey panels. The other three worlds are empty starter scenes with the same shared parts.
-- **Tests:** EditMode 172 of 172 passed; PlayMode 124 passed, 0 failed, 10 skipped on purpose; scan: all checks
+- **Tests:** EditMode 173 of 173 passed; PlayMode 125 passed, 0 failed, 11 skipped on purpose; scan: all checks
   passed (22 Dec, batch mode in the Editor, not on a Quest).
-- **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `501e946`, 95.4 MB, 0 errors; not started on a Quest yet. A full visit
+- **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
@@ -64,10 +64,6 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The template's return-rock blob shadow lies at the standing spot (0, 0): `Shadow()` takes a world position, the call passes a
   local one.
 - At sunset the vetiver roots overlap the strip as seen from the standing spot.
-- **Fix before measuring frame rate:** the hands log `IndexOutOfRangeException` (XRI `MaterialHelperBase.cs:99`) 4 times per frame
-  for one hand, also when nothing is touched (counted in the Editor on 22 Dec with the right hand switched on by a script). The
-  sample prefabs `HandInteractorAffordances` and `HandPokeInteractorAffordances` colour material index 1, but `ConfigureHands`
-  gives the hands one material (`M_Hand`).
 - With the nozzle 14 cm from the strip the aim card stands in front of the strip: it hangs above the bottle, and the visitor looks
   down (`Docs/review/2026-12-22/04_nozzle_at_the_strip.jpg`). The strip's card overlaps the ingredient tray.
 - An APK built over an older one can carry empty space (139 MB instead of 95 MB on 22 Dec); it works the same.

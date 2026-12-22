@@ -10,6 +10,12 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Hand errors gone, 2026-12-22 (branch `ughurlu/mojave-steps`, code `f34ce27`)
+
+EditMode 173 of 173 passed; PlayMode 125 passed, 0 failed, 11 skipped on purpose; scan: all checks passed. New: `HandVisualTests` (both real hands
+on, no error logged, they still fade while holding) and one case in `ClosedHandGripSetupTests`; both failed before the fix. New APK, 95.4 MB.
+**DEVICE:** both hands and the small pinch pointer look as before and fade while holding; note the frame rate per tone.
+
 ## APK and a full visit, 2026-12-22 (branch `ughurlu/mojave-steps`, code `501e946`)
 
 **PASS (build):** development APK, 95.4 MB, 0 errors, 2 warnings; app id, hand tracking, arm64, signature and the three scenes checked in the file.

@@ -436,6 +436,17 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 38 (2026-12-22): the hands no longer log errors
+
+Ughurlu asked to fix the hand errors of Session 37. Nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Ten objects of the XRI sample (five per hand) switched off in Core, by the rig builder and the new menu 6g. They tint colours our hand material does not have, so they showed nothing and logged errors on every frame | Two new tests, which failed before the fix; the scene file changed in those ten switches only; then all tests and the scan | Ughurlu: do the hands look the same on the Quest? |
+| Development APK, 95.4 MB (not in git) | Build log and contents of the file; not started on a Quest | Friend: headset checklist in STATUS |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 37 (2026-12-22): APK and a filmed visit
 
 Ughurlu asked to try the build and look for bugs. No app code changed; nothing pushed.
