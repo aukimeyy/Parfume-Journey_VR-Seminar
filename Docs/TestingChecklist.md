@@ -10,6 +10,15 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## APK and a full visit, 2026-12-22 (branch `ughurlu/mojave-steps`, code `501e946`)
+
+**PASS (build):** development APK, 95.4 MB, 0 errors, 2 warnings; app id, hand tracking, arm64, signature and the three scenes checked in the file.
+**PASS (auto):** `WorldReview.Record_MojaveInteractions` (new, run by name) plays and films the whole visit in the Editor with a
+stand-in hand: cap, aim, spray, strip, both naseberry halves, magnolia, cedar, return with the cap in hand, survey. No errors in the
+log, all events in the session file. `Measure_World`: Mojave at most 33 draw calls and 123,656 triangles per eye, no view over a level.
+**Found:** the hand objects throw 4 errors per frame each (the stand-in hand does not show this); the aim card hides the strip.
+**DEVICE:** everything; this APK has not been started on a Quest.
+
 ## Motes end with their tone, 2026-12-22 (branch `ughurlu/mojave-steps`)
 
 EditMode 172 of 172 passed; PlayMode 124 passed, 0 failed, 10 skipped on purpose; scan: all checks passed. **DEVICE:** pick up both naseberry halves at dawn, wait until gold motes rise among the plants, then press the next tone:

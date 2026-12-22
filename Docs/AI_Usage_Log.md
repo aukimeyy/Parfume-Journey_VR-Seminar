@@ -436,6 +436,18 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 37 (2026-12-22): APK and a filmed visit
+
+Ughurlu asked to try the build and look for bugs. No app code changed; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Development APK, 95.4 MB (not in git; the APK of 20 Dec is kept beside it) | Build log, contents of the file; not started on a Quest | Friend: headset checklist in STATUS |
+| `WorldReview.Record_MojaveInteractions`: films a visit with every interaction, with 28 stills and the session file | Run once: no errors in the log; AI looked at the stills | Ughurlu: watch the film |
+| Two bugs described in STATUS (Known): errors from the hands on every frame, aim card in front of the strip | The hand errors were counted with a throwaway test, since removed; the card is visible in still 04 | Ughurlu: decide on the fixes |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 36 (2026-12-22): motes end with their tone
 
 Ughurlu asked to fix the flaw the tests of Session 35 had found. Nothing pushed; no APK built.

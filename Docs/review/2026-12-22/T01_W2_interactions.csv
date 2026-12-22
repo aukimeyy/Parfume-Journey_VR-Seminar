@@ -1,0 +1,62 @@
+time,event,object,value
+0.008,session_start,Mojave Ghost,2026-12-22T13:44:03Z
+0.561,gaze,Mojave Ghost,0
+0.938,grab,Mojave Ghost,0.00
+1.066,gaze,Mojave Ghost,0
+1.564,enter,Mojave Ghost,1.50
+1.609,gaze,Mojave Ghost,0
+3.593,gaze,Mojave Ghost,0
+5.173,gaze,Mojave Ghost,0
+5.428,world_start,Mojave Ghost,
+5.677,gaze,Mojave Ghost,0
+6.184,gaze,Mojave Ghost,0
+6.691,gaze,Mojave Ghost,0
+7.194,gaze,Mojave Ghost,0
+7.256,spray,Mojave Ghost,8.80
+7.701,gaze,Mojave Ghost,0
+8.058,release,Mojave Ghost,11.40
+8.204,gaze,Mojave Ghost,0
+8.551,rest,Mojave Ghost,11.40
+8.706,gaze,Mojave Ghost,0
+8.907,key_moment,test_paper,
+9.220,gaze,Mojave Ghost,0
+9.720,gaze,Mojave Ghost,0
+10.224,gaze,Mojave Ghost,0
+10.285,grab,Naseberry,
+10.728,gaze,Mojave Ghost,0
+11.235,gaze,Mojave Ghost,0
+11.721,grab,Naseberry,
+11.736,gaze,Mojave Ghost,0
+12.238,gaze,Mojave Ghost,0
+12.742,gaze,Mojave Ghost,0
+13.250,gaze,Mojave Ghost,0
+13.758,gaze,Mojave Ghost,0
+14.264,gaze,Mojave Ghost,0
+14.773,gaze,Mojave Ghost,0
+15.090,tone_change,Mojave Ghost,Heart
+15.274,gaze,Mojave Ghost,0
+15.776,gaze,Mojave Ghost,0
+16.281,gaze,Mojave Ghost,0
+16.536,grab,Magnolia,
+16.790,gaze,Mojave Ghost,0
+17.296,gaze,Mojave Ghost,0
+17.802,gaze,Mojave Ghost,0
+18.310,gaze,Mojave Ghost,0
+18.811,gaze,Mojave Ghost,0
+19.314,gaze,Mojave Ghost,0
+19.617,tone_change,Mojave Ghost,Base
+19.819,gaze,Mojave Ghost,0
+20.323,gaze,Mojave Ghost,0
+20.828,gaze,Mojave Ghost,0
+20.959,grab,Cedar,
+21.330,gaze,Mojave Ghost,0
+21.838,gaze,Mojave Ghost,0
+22.341,gaze,Mojave Ghost,0
+22.419,grab,Mojave Ghost,11.40
+22.845,gaze,Mojave Ghost,0
+22.994,world_end,Mojave Ghost,56.2
+22.994,leave,Mojave Ghost,13.30
+23.002,release,Mojave Ghost,13.30
+23.682,survey_start,,
+23.892,return,Mojave Ghost,13.30
+24.035,session_end,,finished

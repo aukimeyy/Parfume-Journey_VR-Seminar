@@ -12,6 +12,8 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   post-survey panels. The other three worlds are empty starter scenes with the same shared parts.
 - **Tests:** EditMode 172 of 172 passed; PlayMode 124 passed, 0 failed, 10 skipped on purpose; scan: all checks
   passed (22 Dec, batch mode in the Editor, not on a Quest).
+- **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `501e946`, 95.4 MB, 0 errors; not started on a Quest yet. A full visit
+  with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
 Byredo Mojave Ghost is reproduced as an academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds
@@ -62,9 +64,13 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The template's return-rock blob shadow lies at the standing spot (0, 0): `Shadow()` takes a world position, the call passes a
   local one.
 - At sunset the vetiver roots overlap the strip as seen from the standing spot.
-- Hover or grab with hands logs `IndexOutOfRangeException` each frame (XRI `MaterialHelperBase.cs:99`): the sample rig colours
-  material index 1, but the hands have one material (`M_Hand`).
-- In stills the aim card partly hides the strip, and the strip's card overlaps the cedar tray.
+- **Fix before measuring frame rate:** the hands log `IndexOutOfRangeException` (XRI `MaterialHelperBase.cs:99`) 4 times per frame
+  for one hand, also when nothing is touched (counted in the Editor on 22 Dec with the right hand switched on by a script). The
+  sample prefabs `HandInteractorAffordances` and `HandPokeInteractorAffordances` colour material index 1, but `ConfigureHands`
+  gives the hands one material (`M_Hand`).
+- With the nozzle 14 cm from the strip the aim card stands in front of the strip: it hangs above the bottle, and the visitor looks
+  down (`Docs/review/2026-12-22/04_nozzle_at_the_strip.jpg`). The strip's card overlaps the ingredient tray.
+- An APK built over an older one can carry empty space (139 MB instead of 95 MB on 22 Dec); it works the same.
 - A cap let go tipped at the nozzle falls through the bottle (they never collide). With the cap on the table, carrying the bottle
   more than 1.5 m away brings the cap to the hand.
 - Nobody has reviewed the generated sounds.
@@ -111,8 +117,8 @@ Everything in a visit is the same code for all four worlds. What goes into the d
 
 ## Headset checklist for the friend with the Quest
 
-Install the newest `Builds/PerfumeTryout.apk` (it must be built from the dry-run version or later; the copy on Ughurlu's Mac from
-20 Dec is older) and use your bare hands, no controllers. Use the ID `T01`, so the files are recognisable as tests. Turn on the
+Install the newest `Builds/PerfumeTryout.apk` (the one built on 22 Dec or later;
+`PerfumeTryout_2026-12-20.apk` is the old one) and use your bare hands, no controllers. Use the ID `T01`, so the files are recognisable as tests. Turn on the
 OVR Metrics Tool overlay (frame rate) before starting. The codes stay the same when items are dropped, because other files name
 them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
 
