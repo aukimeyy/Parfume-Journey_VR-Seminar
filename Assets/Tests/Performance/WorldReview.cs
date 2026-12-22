@@ -515,7 +515,6 @@ namespace Performance.Tests
             yield return StandInMojave();
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var references = BookmarkReferences();
-            var bottle = session.Assigned.transform.position + Vector3.up * 0.055f;
             for (var tone = 0; tone < 3; tone++)
             {
                 session.ChooseLayer(tone);
@@ -529,6 +528,7 @@ namespace Performance.Tests
                     if (view == 4)
                     {
                         // 35 cm from the bottle, from the visitor's side, slightly above.
+                        var bottle = session.Assigned.transform.position + Vector3.up * 0.055f;
                         var eye = bottle + new Vector3(0f, 0.12f, -0.33f).normalized * 0.35f;
                         m_Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(bottle - eye));
                     }
