@@ -10,8 +10,8 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `mojave-Interactions`, pulled on 22 Dec). Nothing is pushed without Ughurlu's OK.
 - **In the app:** Core, boutique, the Mojave world (Phase 4 land, plants, stones, bottle, still life), and Kripa's ID and
   post-survey panels. The other three worlds are empty starter scenes with the same shared parts.
-- **Tests:** EditMode 147 of 154 passed (7 failed); PlayMode 97 passed, 12 failed, 10 skipped on purpose; scan: all checks
-  passed (22 Dec, batch mode). The 19 failures came with the dry-run commits. New work must not add to them.
+- **Tests:** EditMode 154 of 154 passed; PlayMode 109 passed, 0 failed, 10 skipped on purpose; scan: all checks
+  passed (22 Dec, batch mode in the Editor, not on a Quest).
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
 Byredo Mojave Ghost is reproduced as an academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds
@@ -51,23 +51,13 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 ## Open
 
 **Needs a decision or a fix**
-- 19 failing automated tests, not fixed yet. EditMode: `EveryWorld_HasOneSprayCard_HiddenAndNotInteractive` (5 worlds),
-  `MojaveWorld_HasOneCedarCard_InTheBaseGroupOnly_HiddenAndNotTouchable`,
-  `Mojave_HasTheCedarsResponse_DryWarmAir_FewMotes_OneSound_AWarmSlowGlow`. PlayMode: `CedarCardTests` (3), `CedarGrabTests` (2),
-  `CedarResponseTests` (5), `HandlingStressTests.EnterAndBackSpam_NeverTwoWorlds_Settles`,
-  `MojaveGhostTests.BackButton_LeavesWithBottleInHand_PromptReturns`. The steps of 21 Dec from the revised spray flow on were
-  committed without running or adding tests, as Ughurlu asked.
+- The features of 21 Dec from the revised spray flow on (naseberry, magnolia, cap card, return of a held cap and strip) have no
+  PlayMode tests of their own; they were committed without tests, as Ughurlu asked.
 - Merge Kripa's survey update? It changes H1's question codes.
 - How a world is chosen once a second one is finished (the ID panel does not ask).
 - Should the rock stand closer to the start spot? It is about 1.7 m away, so a small boundary shows the real room. A change
   would apply to all four worlds.
 - The real lab bottle has not been measured; the model's size comes from a photo.
-- `SessionFlowTests.Gaze_IsOneWhenTheHeadPointsAtTheBottle` fails now and then (passed on 22 Dec): the Editor's tracked pose driver puts the head back each
-  frame; the test should stop that driver.
-
-- Next ingredient step, if wanted: vetiver and musk, then the three-ingredient hint (`Docs/BaseNotes_CedarPilot_Design.md`).
-- Left from the freeze plan (`Docs/prompts/phase-4-wave3-handoff.md`), nowhere recorded as done: the build number on the start panel,
-  a calm start room, softer showroom light, the tag `dryrun-rc1`.
 
 **Known, not fixed**
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.

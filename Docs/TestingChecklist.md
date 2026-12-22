@@ -10,6 +10,11 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Outdated tests brought up to date, 2026-12-22 (branch `ughurlu/mojave-steps`)
+
+EditMode 154 of 154 passed; PlayMode 109 passed, 0 failed, 10 skipped on purpose; scan: all checks passed. The 19 failures from the dry-run commits were outdated tests, not app faults: cards, cedar glow, which ingredient
+the cedar tests pick up, and the return that now empties the hands. No app code changed. **DEVICE:** nothing new to check.
+
 ## Clean-up of the Phase 2 desert, 2026-12-22 (branch `ughurlu/mojave-steps`)
 
 EditMode 147 of 154 passed (7 failed); PlayMode 97 passed, 12 failed, 10 skipped on purpose; scan passed. The failures are the same number as before the clean-up; they came with the dry-run commits. Menu 5a rebuilt the

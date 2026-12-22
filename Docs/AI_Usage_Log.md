@@ -436,6 +436,23 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 34 (2026-12-22): the 19 failing tests
+
+Ughurlu asked to fix the failing tests. The AI looked for the cause of each first: all 19 were tests that still described the app
+before the changes of 21 Dec. Only test files changed, no app code; nothing pushed; no APK built.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Cedar tests (10) find the cedar by name; they took the first ingredient in the scene, now sometimes a naseberry half or the magnolia | Affected tests alone, then all tests and the scan | Ughurlu: look through the diff |
+| Card tests (6) expect what the builder makes now: three spray cards per world, and in Mojave one card per ingredient piece plus the look-around card, each in its own tone | Same | Ughurlu |
+| Cedar glow test (1): limit from below 0.2 to 0.2–0.4, after the glow was raised to 0.30 on purpose (commit 7ddd5b1) | Same | Ughurlu: is 0.4 the right upper limit? |
+| Return tests (2): the hand is emptied at once, the cap is on, the bottle floats home, a new pick-up brings the prompt (commit c381314); before, the bottle had to stay in the hand | Same | Ughurlu |
+| Gaze test that failed now and then: the head's tracked pose driver is off during the test | Same | Ughurlu |
+
+Result: EditMode 154 of 154 passed; PlayMode 109 passed, 0 failed, 10 skipped on purpose; scan: all checks passed.
+
+Changed by hand (Ughurlu): ____
+
 ### Session 32 (2026-12-21): return reset, brighter cues, cap card
 
 Ughurlu asked for four changes: reset on return, a brighter bud, a brighter hint glow, and a card after the bottle is picked up.
