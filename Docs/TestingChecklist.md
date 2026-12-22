@@ -10,6 +10,12 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Phase 5.0 baseline, 2026-12-22 (branch `ughurlu/mojave-world-quality`, app code `f34ce27`)
+
+**PASS (auto):** `ClosedHandGripSetupTests` 8 of 8; `HandVisualTests` passes, and fails on the Core scene from before the hand fix
+("MaterialPropertyBlock index 1 is out of range"); `Capture_Bookmarks`; `Measure_World`: Mojave at most 33 draw calls and 123,656
+triangles per eye. The full suites were not run again: no app code changed. **DEVICE:** `Docs/perf/phase5_quest_measuring.md`.
+
 ## Hand errors gone, 2026-12-22 (branch `ughurlu/mojave-steps`, code `f34ce27`)
 
 EditMode 173 of 173 passed; PlayMode 125 passed, 0 failed, 11 skipped on purpose; scan: all checks passed. New: `HandVisualTests` (both real hands

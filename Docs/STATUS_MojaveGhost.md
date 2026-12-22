@@ -10,6 +10,9 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `mojave-Interactions`, pulled on 22 Dec). Nothing is pushed without Ughurlu's OK.
 - **In the app:** Core, boutique, the Mojave world (Phase 4 land, plants, stones, bottle, still life), and Kripa's ID and
   post-survey panels. The other three worlds are empty starter scenes with the same shared parts.
+- **Phase 5, world quality** (branch `ughurlu/mojave-world-quality`, from `ughurlu/mojave-steps`): only 5.0, the baseline, is done; the
+  app is unchanged. Numbers and findings: `Docs/perf/phase5_baseline.md`; brief: `Docs/prompts/phase-5-world-quality.md`. Next: 5.1,
+  light, sky and colour, after Ughurlu's "go". Frame rate on a Quest: `Docs/perf/phase5_quest_measuring.md`, still to be done.
 - **Tests:** EditMode 173 of 173 passed; PlayMode 125 passed, 0 failed, 11 skipped on purpose; scan: all checks
   passed (22 Dec, batch mode in the Editor, not on a Quest).
 - **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. A full visit
@@ -261,3 +264,4 @@ world registry (next free code), and rebuilds the table. Fill the new world's To
 | 20 Dec | Kripa's panels merged; closed-hand grab; cap as a physical object; no floating motes; cedar can be picked up and answers |
 | 21 Dec | Cedar warm instead of cool, with a card; three thumb-press versions, then off; spray flow with the strip on its stone; naseberry; magnolia; return reset, brighter cues, cap card; dry run |
 | 22 Dec | Dry-run version pulled; Phase 2 desert code and files removed; this file shortened |
+| 22 Dec | Phase 5.0: baseline stills, colours and cost of the world, asset kit checked |

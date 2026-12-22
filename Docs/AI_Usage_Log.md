@@ -436,6 +436,19 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 39 (2026-12-22): Phase 5.0, baseline of the world
+
+Ughurlu asked for Phase 5.0 only. No app code, scene or asset changed; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| "Before" stills of all tones and views | AI looked at the sheets; reviewed by the `art-reviewer` agent | Ughurlu: look at the three sheets |
+| `Tools/sample_look_colours.py`: measures the front view's colours against the look target | Gives nearly the same values as Ughurlu's own samples on the 19 Dec stills | Ughurlu: are the four areas the right ones? |
+| `Docs/perf/phase5_baseline.md` and the measuring checklist for the Quest | Counts from `Measure_World`; Meta's numbers read on its page; checklist not tried on a headset | Friend: run the checklist |
+| Hand fix of `f34ce27` confirmed | `HandVisualTests` fails on the scene from before the fix and passes on the current one | Friend: hands on the Quest |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 38 (2026-12-22): the hands no longer log errors
 
 Ughurlu asked to fix the hand errors of Session 37. Nothing pushed.
