@@ -47,7 +47,7 @@ namespace Perfume.Tests
             Assert.That(c.soundVolume, Is.InRange(0.1f, 0.5f), "under the ambience, not over it");
 
             Assert.That(c.glowPeriod, Is.InRange(1.5f, 2.5f), "a slow pulse of about 2 s");
-            Assert.Less(c.glowColor.maxColorComponent, 0.2f, "low");
+            Assert.That(c.glowColor.maxColorComponent, Is.InRange(0.2f, 0.4f), "seen from the standing spot (0.10 was too faint), still a hint");
             Assert.Less(c.glowColor.b, c.glowColor.r * 0.5f, "amber, far more saturated than the bottle's pale hover glow (0.25, 0.22, 0.18)");
         }
 

@@ -51,18 +51,33 @@ namespace Perfume.Tests
         }
 
         [Test]
-        public void MojaveWorld_HasOneCedarCard_InTheBaseGroupOnly_HiddenAndNotTouchable()
+        public void MojaveWorld_HasACardPerIngredientPiece_InItsToneOnly_HiddenAndNotTouchable()
         {
             var scene = EditorSceneManager.OpenScene(k_Mojave, OpenSceneMode.Single);
             var rig = scene.GetRootGameObjects().Select(g => g.GetComponent<WorldRig>()).First(r => r != null);
-            var cards = rig.GetComponentsInChildren<IngredientCard>(true);
-            Assert.AreEqual(1, cards.Length, "one card");
-            var card = cards[0];
-            Assert.IsNotNull(card.Ingredient);
-            Assert.AreEqual("Cedar", card.Ingredient.IngredientName);
-            Assert.AreSame(rig.SpawnGroup(2), card.transform.parent, "in Spawn Base");
-            Assert.AreEqual(0, rig.SpawnGroup(0).GetComponentsInChildren<IngredientCard>(true).Length, "none at dawn");
-            Assert.AreEqual(0, rig.SpawnGroup(1).GetComponentsInChildren<IngredientCard>(true).Length, "none at midday");
+            var expected = new[]
+            {
+                new[] { "Naseberry FollowUp", "Naseberry WhileHeld", "Naseberry WhileHeld" },
+                new[] { "Magnolia WhileHeld" },
+                new[] { "Cedar WhileHeld" },
+            };
+            for (var tone = 0; tone < 3; tone++)
+            {
+                var cards = rig.SpawnGroup(tone).GetComponentsInChildren<IngredientCard>(true);
+                CollectionAssert.AreEqual(expected[tone], cards.Select(c => $"{c.Ingredient.IngredientName} {c.Kind}").OrderBy(n => n).ToArray(), $"the cards of tone {tone}");
+                Assert.AreEqual(cards.Count(c => c.Kind == IngredientCard.CardKind.WhileHeld), cards.Where(c => c.Kind == IngredientCard.CardKind.WhileHeld).Select(c => c.Ingredient).Distinct().Count(), "one per piece");
+                foreach (var card in cards)
+                {
+                    Assert.AreEqual(tone, card.Ingredient.Layer, $"{card.name}: its ingredient belongs to this tone");
+                    AssertHiddenAndNotTouchable(card);
+                }
+            }
+
+            Assert.AreEqual(expected.Sum(e => e.Length), rig.GetComponentsInChildren<IngredientCard>(true).Length, "and none outside the tones");
+        }
+
+        static void AssertHiddenAndNotTouchable(IngredientCard card)
+        {
             Assert.IsFalse(card.GetComponent<Canvas>().enabled, "hidden until held");
             Assert.AreEqual(0f, card.GetComponent<CanvasGroup>().alpha);
             Assert.IsNull(card.GetComponent<UnityEngine.EventSystems.BaseRaycaster>(), "nothing to point at");
@@ -70,7 +85,7 @@ namespace Perfume.Tests
             Assert.IsNull(card.GetComponentInChildren<Light>(true));
             Assert.IsNull(card.GetComponentInChildren<AudioSource>(true));
             Assert.IsNull(card.GetComponentInChildren<ParticleSystem>(true));
-            foreach (var line in new[] { "Title", "Subtitle", "Body" })
+            foreach (var line in card.Kind == IngredientCard.CardKind.FollowUp ? new[] { "Body" } : new[] { "Title", "Subtitle", "Body" })
             {
                 var child = card.transform.Find(line);
                 Assert.IsNotNull(child, line);

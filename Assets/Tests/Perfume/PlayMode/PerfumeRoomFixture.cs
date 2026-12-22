@@ -122,6 +122,23 @@ namespace Perfume.Tests
 
         protected static PerfumeBottle BottleNamed(string displayName) => Bottles().FirstOrDefault(b => b.Profile != null && b.Profile.displayName == displayName);
 
+        /// <summary>The loaded world's ingredient of this name (its first piece, if it has several).</summary>
+        protected static BaseIngredient Ingredient(string name)
+        {
+            var ingredient = Object.FindObjectsByType<BaseIngredient>(FindObjectsSortMode.None).FirstOrDefault(i => i.IngredientName == name);
+            Assert.IsNotNull(ingredient, $"the world has no {name}");
+            return ingredient;
+        }
+
+        /// <summary>After a return: every hand was emptied, the cap is on, and the bottle floats to its riser by itself.</summary>
+        protected IEnumerator WaitForBottleHome()
+        {
+            yield return WaitFor(() => m_Bottle.IsHome, 5f, "the bottle floats back to its riser");
+            yield return WaitFor(() => m_Session.Active == null, 1f, "nothing active");
+            Assert.IsFalse(m_Bottle.IsHeld, "not in a hand");
+            Assert.IsTrue(m_Bottle.Cap.IsOn, "with its cap on");
+        }
+
         static XRDirectInteractor StandIn(string name, Vector3 position)
         {
             var go = new GameObject(name);

@@ -28,8 +28,7 @@ namespace Perfume.Tests
             yield return HoldAndEnter();
             m_Session.ChooseLayer(2);
             yield return Wait(0.2f);
-            m_Cedar = Object.FindFirstObjectByType<BaseIngredient>();
-            Assert.IsNotNull(m_Cedar, "the world has the cedar");
+            m_Cedar = Ingredient("Cedar");
             m_Home = m_Cedar.transform.position;
 
             var go = new GameObject("Test Tracked Hand Interactor");

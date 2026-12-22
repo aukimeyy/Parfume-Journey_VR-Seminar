@@ -165,15 +165,20 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
-        public IEnumerator BackButton_LeavesWithBottleInHand_PromptReturns()
+        public IEnumerator BackButton_EmptiesTheHand_BottleGoesHome_PickUpBringsThePromptAgain()
         {
             yield return HoldAndEnter();
             m_Menu.ToneButton(2).onClick.Invoke();
             m_Menu.LeaveButton.onClick.Invoke();
             Assert.IsFalse(m_Session.Entered);
+            Assert.IsFalse(m_Bottle.IsHeld, "the hand is emptied at once");
+            Assert.IsTrue(m_Bottle.IsFrozen, "the bottle hangs still where the hand left it");
             yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 6f, "back in the entrance");
-            Assert.IsTrue(m_Bottle.IsHeld, "still in hand");
             Assert.AreEqual(-1, m_Session.Layer, "no tone in the boutique");
+            yield return WaitForBottleHome();
+            Assert.IsFalse(m_Menu.PromptShown, "no Enter prompt while the bottle rests");
+
+            yield return Hold();
             yield return WaitFor(() => m_Menu.PromptShown, 1f, "Enter prompt again");
             Assert.IsFalse(m_Menu.TonesShown);
 

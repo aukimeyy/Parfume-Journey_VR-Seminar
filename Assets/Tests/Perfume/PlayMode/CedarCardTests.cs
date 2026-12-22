@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -25,8 +26,8 @@ namespace Perfume.Tests
         {
             yield return HoldAndEnter();
             m_Session.ChooseLayer(2);
-            m_Cedar = Object.FindFirstObjectByType<BaseIngredient>();
-            m_Card = Object.FindFirstObjectByType<IngredientCard>();
+            m_Cedar = Ingredient("Cedar");
+            m_Card = Object.FindObjectsByType<IngredientCard>(FindObjectsSortMode.None).FirstOrDefault(c => c.Ingredient == m_Cedar);
             Assert.IsNotNull(m_Card, "the world has the cedar card");
             m_Data = m_Session.Worlds.ActiveProfile.Response("Cedar");
 

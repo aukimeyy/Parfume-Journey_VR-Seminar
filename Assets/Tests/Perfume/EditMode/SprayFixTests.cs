@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -211,20 +212,28 @@ namespace Perfume.Tests
         }
 
         [Test]
-        public void EveryWorld_HasOneSprayCard_HiddenAndNotInteractive([ValueSource(nameof(Worlds))] string path)
+        public void EveryWorld_HasTheThreeSprayCards_HiddenAndNotInteractive([ValueSource(nameof(Worlds))] string path)
         {
+            var words = new Dictionary<SprayHintCard.Kind, string>
+            {
+                { SprayHintCard.Kind.RemoveCap, PerfumeProfile.DefaultCapHint },
+                { SprayHintCard.Kind.Aim, "Aim the bottle at the strip and press the top with your free hand's index finger." },
+                { SprayHintCard.Kind.PickUp, "Pick up the damp test strip." },
+            };
             var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
             var cards = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SprayHintCard>(true)).ToArray();
-            Assert.AreEqual(1, cards.Length, "one spray card");
-            var card = cards[0];
-            Assert.IsNotNull(card.GetComponentInParent<WorldRig>(true), "on the world rig");
-            Assert.IsFalse(card.GetComponent<Canvas>().enabled, "off until shown");
-            Assert.AreEqual(0f, card.GetComponent<CanvasGroup>().alpha);
-            Assert.IsFalse(card.GetComponentsInChildren<Component>(true).Any(c => c.GetType().Name.EndsWith("Raycaster")), "nothing to touch");
-            Assert.IsEmpty(card.GetComponentsInChildren<Collider>(true));
-            var text = new SerializedObject(card).FindProperty("m_Text").objectReferenceValue;
-            Assert.IsNotNull(text);
-            Assert.AreEqual("Aim the bottle at the strip and press the top with your free hand's index finger.", new SerializedObject(text).FindProperty("m_text").stringValue);
+            CollectionAssert.AreEquivalent(words.Keys, cards.Select(c => c.CardKind), "one card of each kind");
+            foreach (var card in cards)
+            {
+                Assert.IsNotNull(card.GetComponentInParent<WorldRig>(true), $"{card.name}: on the world rig");
+                Assert.IsFalse(card.GetComponent<Canvas>().enabled, $"{card.name}: off until shown");
+                Assert.AreEqual(0f, card.GetComponent<CanvasGroup>().alpha);
+                Assert.IsFalse(card.GetComponentsInChildren<Component>(true).Any(c => c.GetType().Name.EndsWith("Raycaster")), $"{card.name}: nothing to touch");
+                Assert.IsEmpty(card.GetComponentsInChildren<Collider>(true));
+                var text = new SerializedObject(card).FindProperty("m_Text").objectReferenceValue;
+                Assert.IsNotNull(text);
+                Assert.AreEqual(words[card.CardKind], new SerializedObject(text).FindProperty("m_text").stringValue);
+            }
         }
     }
 }

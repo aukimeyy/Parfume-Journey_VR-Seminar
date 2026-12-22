@@ -26,8 +26,7 @@ namespace Perfume.Tests
         {
             yield return HoldAndEnter();
             m_Session.ChooseLayer(2);
-            m_Cedar = Object.FindFirstObjectByType<BaseIngredient>();
-            Assert.IsNotNull(m_Cedar, "the world has the cedar");
+            m_Cedar = Ingredient("Cedar");
             m_Data = m_Session.Worlds.ActiveProfile.Response("Cedar");
             Assert.IsNotNull(m_Data, "the profile has the cedar's response");
 

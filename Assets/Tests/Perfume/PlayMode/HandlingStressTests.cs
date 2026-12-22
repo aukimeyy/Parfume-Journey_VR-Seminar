@@ -88,7 +88,7 @@ namespace Perfume.Tests
                 m_Menu.LeaveButton.onClick.Invoke();
             yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.Entrance, m_Worlds.ExitSeconds + 10f, "back in the entrance");
             yield return WaitFor(() => PerfumeWorldManager.CountLoadedWorlds() == 0, 3f, "world unloaded");
-            Assert.IsTrue(m_Bottle.IsHeld, "still in hand after the spam");
+            yield return WaitForBottleHome();
             Assert.IsTrue(Bottles().Length == 4 && Bottles().All(b => b.IsShown), "every bottle visible again, each once");
         }
 
