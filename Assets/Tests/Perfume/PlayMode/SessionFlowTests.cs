@@ -124,6 +124,10 @@ namespace Perfume.Tests
         {
             yield return StartVisit(2);
             var head = Camera.main.transform;
+            // The camera's tracked pose driver (fed by the Editor's simulated headset) would put the head back every frame.
+            // Core, and the camera with it, is loaded anew for every test, so it stays off.
+            foreach (var driver in head.GetComponents<Behaviour>().Where(b => b.GetType().Name == "TrackedPoseDriver"))
+                driver.enabled = false;
             head.position = new Vector3(m_Bottle.transform.position.x, 1.5f, 0.2f);
             head.LookAt(m_Bottle.transform.position + Vector3.up * 0.05f);
             yield return Wait(1.2f);
