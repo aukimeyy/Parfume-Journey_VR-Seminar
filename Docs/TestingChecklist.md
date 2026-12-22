@@ -10,6 +10,11 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Tests for the features of 21 Dec, 2026-12-22 (branch `ughurlu/mojave-steps`)
+
+EditMode 170 of 170 passed; PlayMode 124 passed, 0 failed, 10 skipped on purpose; scan: all checks passed. New: `NaseberryTests`, `MagnoliaTests`, `SprayCardTests`, `ReturnResetTests`, one test in `PostSurveyTests` and EditMode
+cases for the rules. No app code changed. **DEVICE:** nothing new to check; looks, sound and feel still need the headset.
+
 ## Outdated tests brought up to date, 2026-12-22 (branch `ughurlu/mojave-steps`)
 
 EditMode 154 of 154 passed; PlayMode 109 passed, 0 failed, 10 skipped on purpose; scan: all checks passed. The 19 failures from the dry-run commits were outdated tests, not app faults: cards, cedar glow, which ingredient

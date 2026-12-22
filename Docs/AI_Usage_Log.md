@@ -436,6 +436,22 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 35 (2026-12-22): tests for the features of 21 Dec
+
+Ughurlu asked for tests of what was committed on 21 Dec without any. Only test files changed, no app code; nothing pushed; no APK built.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Naseberry (4 PlayMode tests): a glow and card per half, the response only after both, only at dawn, the look-around card once | The app code was broken on purpose in 12 places and restored: each of the 15 new PlayMode tests failed when its feature was broken; then all tests and the scan | Ughurlu: do the tests say what you want the app to do? |
+| Magnolia (3): opens once in about 4 s, card and response wait for the open flower, the response is over once midday is left | Same | Ughurlu |
+| Spray cards (2): cap card, aim card, strip card, one at a time | Same | Ughurlu |
+| Return (5, and 1 for the time limit): both hands empty at once, cap on, strip on its stone, bottle home | Same | Ughurlu |
+| 16 EditMode cases for the rules behind them | Run with all tests; not checked by breaking the code | Ughurlu |
+
+Result: EditMode 170 of 170 passed; PlayMode 124 passed, 0 failed, 10 skipped on purpose; scan: all checks passed. Found on the way: the last motes of a tone's response end up to about 2 s after the tone is left, not 1 s (STATUS, Known).
+
+Changed by hand (Ughurlu): ____
+
 ### Session 34 (2026-12-22): the 19 failing tests
 
 Ughurlu asked to fix the failing tests. The AI looked for the cause of each first: all 19 were tests that still described the app

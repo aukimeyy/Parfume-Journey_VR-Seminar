@@ -10,7 +10,7 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `mojave-Interactions`, pulled on 22 Dec). Nothing is pushed without Ughurlu's OK.
 - **In the app:** Core, boutique, the Mojave world (Phase 4 land, plants, stones, bottle, still life), and Kripa's ID and
   post-survey panels. The other three worlds are empty starter scenes with the same shared parts.
-- **Tests:** EditMode 154 of 154 passed; PlayMode 109 passed, 0 failed, 10 skipped on purpose; scan: all checks
+- **Tests:** EditMode 170 of 170 passed; PlayMode 124 passed, 0 failed, 10 skipped on purpose; scan: all checks
   passed (22 Dec, batch mode in the Editor, not on a Quest).
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
@@ -51,8 +51,6 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 ## Open
 
 **Needs a decision or a fix**
-- The features of 21 Dec from the revised spray flow on (naseberry, magnolia, cap card, return of a held cap and strip) have no
-  PlayMode tests of their own; they were committed without tests, as Ughurlu asked.
 - Merge Kripa's survey update? It changes H1's question codes.
 - How a world is chosen once a second one is finished (the ID panel does not ask).
 - Should the rock stand closer to the start spot? It is about 1.7 m away, so a small boundary shows the real room. A change
@@ -60,6 +58,8 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
+- When a tone is left, the last motes of the naseberry or magnolia end up to about 2 s later, not 1 s: a few still start while the
+  response fades out (`WorldRig.EmitIngredientMotes`). The code comment says none are left when the response is gone.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
 - The template's return-rock blob shadow lies at the standing spot (0, 0): `Shadow()` takes a world position, the call passes a
   local one.
