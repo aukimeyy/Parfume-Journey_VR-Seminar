@@ -11,7 +11,7 @@
 - T_Mojave_Slab_{Diffuse,Normal}.png, 2048 x 2048: the sandstone of the slab, tan: a few cracked areas
   (rock_boulder_cracked) in plain weathered stone (tiger_rock, third folder).
 - T_Mojave_GroundMacro.png, 1024 x 1024 over 256 m, linear, seamless: R brightness (0.5 = none), G warmth (0.5 = none),
-  B where gravel lies, A where the crust is cracked. Sand round the standing spot, which is the middle of the texture.
+  B where gravel lies, A where the crust is cracked. Stony soil is the rule and bare sand the exception: the Mojave is not a dune sea.
 All photos: Poly Haven, CC0 (Assets/Perfume/CREDITS.md).
 """
 import os
@@ -82,7 +82,7 @@ def ramp(a, low, high):
 
 
 source, gravels, stones, out = sys.argv[sys.argv.index("--") + 1:][:4]
-save([detail(source, "gravelly_sand", 0.15, 0.6), twice(detail(gravels, "terrain_red_01", 0.27, 0)),
+save([detail(source, "gravelly_sand", 0.15, 0.6), twice(detail(gravels, "terrain_red_01", 0.34, 0)),
       twice(detail(source, "mud_cracked_dry_03", 0.2, 0.8)), detail(source, "sandy_gravel", 0.13, 0.5)], f"{out}/T_Mojave_GroundDetail.png")
 
 
@@ -112,7 +112,7 @@ radius = np.hypot(x, z)
 brightness = 0.5 + 0.10 * (noise(rng, 38) - .5) + 0.12 * (noise(rng, 9) - .5) + 0.08 * (noise(rng, 2.5) - .5)
 warmth = 0.5 + 0.30 * (noise(rng, 26) - .5) + 0.16 * (noise(rng, 5) - .5)
 patches = 0.6 * noise(rng, 7) + 0.4 * noise(rng, 2.2)
-gravel = ramp(patches, 0.42, 0.95) * (0.3 + 0.7 * ramp(radius, 1.0, 3.0))
+gravel = 0.25 + 0.75 * ramp(patches, 0.18, 0.62)
 flats = 0.75 * noise(rng, 11) + 0.25 * noise(rng, 2)
 crust = ramp(flats, 0.8, 0.96) * ramp(radius, 2.0, 3.5)
 # One crust patch the visitor sees from the standing spot: front left, between the yucca and the slab.

@@ -126,15 +126,16 @@ Shader "Perfume/Desert"
                 return o;
             }
             #if defined(_WORLDTILE)
-            // The flat coordinates of p seen along a world axis (axis is 1 for x, y or z, else 0).
+            // The flat coordinates of p seen along a world axis (axis is 1 for x, y or z, else 0). On the sides the photo
+            // lies turned by a quarter, so its grain runs level like the beds of sandstone instead of down like streaks.
             float2 AlongAxis(float3 p, float3 axis)
             {
-                return p.zy * axis.x + p.xz * axis.y + p.xy * axis.z;
+                return p.yz * axis.x + p.xz * axis.y + p.yx * axis.z;
             }
             // The same the other way round: a slope in those coordinates as a world direction.
             float3 FromAxis(float2 slope, float3 axis)
             {
-                return float3(0.0, slope.y, slope.x) * axis.x + float3(slope.x, 0.0, slope.y) * axis.y + float3(slope, 0.0) * axis.z;
+                return float3(0.0, slope.x, slope.y) * axis.x + float3(slope.x, 0.0, slope.y) * axis.y + float3(slope.y, slope.x, 0.0) * axis.z;
             }
             #endif
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target

@@ -274,6 +274,65 @@ public static partial class PerfumeSetup
         return mesh;
     }
 
+    /// <summary>
+    /// The rock under the bottle as the Mojave shows it: the shape of the shared stone (<paramref name="solid"/>, which stays
+    /// its collider), its top untouched, its flank weathered and running out onto the slab in a soft foot. The stone's own flank
+    /// has normals that point up, which draws the photo out into streaks, and meets the slab in a hard line.
+    /// </summary>
+    static Mesh BottleRockMesh(MeshCollider solid)
+    {
+        const int around = 128, inner = 24, foot = 6;
+        const float slab = 0.935f, reach = 0.06f;
+        var at = solid.transform.position;
+        float Height(float a, float r) =>
+            solid.Raycast(new Ray(at + new Vector3(Mathf.Cos(a) * r, 2f, Mathf.Sin(a) * r), Vector3.down), out var hit, 3f) ? hit.point.y - at.y : 0f;
+        var top = Height(0f, 0f);
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        for (var i = 0; i <= inner + foot; i++)
+        {
+            for (var j = 0; j < around; j++)
+            {
+                var a = 2f * Mathf.PI * j / around;
+                float c = Mathf.Cos(a), s = Mathf.Sin(a);
+                var edge = 0.06f;
+                while (edge < 0.4f && Height(a, edge) > slab + 0.004f)
+                    edge += 0.002f;
+                // Wide steps on the flat top, narrow ones on the flank.
+                var r = i <= inner ? edge * (1f - Mathf.Pow(1f - i / (float)inner, 1.8f)) : edge + reach * (i - inner) / foot;
+                var y = 0f;
+                for (var k = -2; k <= 2; k++)
+                    y += Mathf.Max(Height(a, Mathf.Max(0f, r + k * 0.004f)), slab) / 5f;
+                var flank = Mathf.InverseLerp(top - 0.0015f, top - 0.008f, y);
+                var rough = Mathf.PerlinNoise(c * r * 24f + 40f, s * r * 24f + 40f) - 0.5f;
+                y += flank * Mathf.InverseLerp(slab, slab + 0.012f, y) * 0.012f * rough;
+                // The foot sinks into the slab at an uneven distance.
+                y -= 0.01f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(edge - 0.005f, edge + reach, r));
+                verts.Add(new Vector3(c * r, Mathf.Min(y, top), s * r));
+                if (i == 0)
+                    continue;
+                int here = i * around + j, next = i * around + (j + 1) % around;
+                tris.AddRange(new[] { here - around, next - around, here, here, next - around, next });
+            }
+        }
+
+        var mesh = new Mesh { name = "Mojave_BottleRock" };
+        mesh.SetVertices(verts);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateNormals();
+        if (mesh.normals[0].y < 0f || mesh.normals[around * 4].y < 0f)
+        {
+            mesh.SetTriangles(tris.Select((t, i) => tris[i / 3 * 3 + 2 - i % 3]).ToList(), 0);
+            mesh.RecalculateNormals();
+        }
+
+        // The middle is one point many times over. At the foot the normals turn up like the slab's, so no line of light divides them.
+        mesh.SetNormals(mesh.normals.Select((n, i) => i < around ? Vector3.up : Vector3.Slerp(n, Vector3.up, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(slab + 0.007f, slab + 0.001f, verts[i].y)))).ToList());
+        mesh.SetUVs(0, verts.Select(v => new Vector2(v.x, v.z)).ToList());
+        mesh.RecalculateTangents();
+        return mesh;
+    }
+
     /// <summary>The height whose outline the visible side takes: the outline wanders less towards the ground, so no corner is undercut.</summary>
     static float SlabSide(float y) => y > 0.74f ? y : 0.74f - (0.74f - y) * 0.3f;
 
@@ -503,6 +562,8 @@ public static partial class PerfumeSetup
         // The land (blender-environment): near ground, outer ring, ranges. Things are placed on its collider.
         var (ground, ring, ranges) = MojaveLand();
         var land = Blocker(ground);
+        var outer = Blocker(ring);
+        s_OuterLand = outer;
         Physics.SyncTransforms();
         CheckLandTurn(land);
 
@@ -513,9 +574,10 @@ public static partial class PerfumeSetup
         foreach (var face in faces)
             AddRock(faceQuarters[Quarter(face.At)], rockModels, face, land);
         var plantQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
+        var shadeQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var stoneQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var nearStones = new List<Vector3>();
-        var flora = ScatterFlora(land, plantQuarters, stoneQuarters, faces.Select(f => (f.At, f.Size.x * 0.6f + 1f)).ToList(), nearStones);
+        var flora = ScatterFlora(land, plantQuarters, shadeQuarters, stoneQuarters, faces.Select(f => (f.At, f.Size.x * 0.6f + 1f)).ToList(), nearStones);
         // The loose sand joins the outer ring: the same material, so no extra draw call.
         var skirt = ring.vertexCount;
         var sand = new Pile();
@@ -536,7 +598,9 @@ public static partial class PerfumeSetup
         slabMesh.name = "Mojave_Slab";
         var still = Enumerable.Range(0, 3).Select(StillLifeMesh).ToArray();
 
-        foreach (var (_, mesh) in plants.Concat(stones).Concat(rockMeshes))
+        s_OuterLand = null;
+        outer.enabled = false;
+        foreach (var mesh in stones.Concat(rockMeshes).Select(m => m.Item2).Concat(shadeQuarters.Where(q => !q.IsEmpty).Select((q, i) => q.ToMesh($"Shade_{i}"))))
             Blocker(mesh);
         Blocker(slabMesh);
         var range = Blocker(ranges);
@@ -596,6 +660,8 @@ public static partial class PerfumeSetup
             if (stone == null)
                 continue;
             // The slab's material reads its light from the vertices: bake the sun into these two as well.
+            if (stoneName == "Return Rock")
+                stone.GetComponent<MeshFilter>().sharedMesh = SaveMesh(BottleRockMesh(stone.GetComponent<MeshCollider>()));
             var mesh = stone.GetComponent<MeshFilter>().sharedMesh;
             BakeIntoVertices(mesh, stone.localToWorldMatrix, suns, 1.5f);
             EditorUtility.SetDirty(mesh);

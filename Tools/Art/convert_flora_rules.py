@@ -94,6 +94,29 @@ for name, source, density, cluster, radius, outer, scales in (('near_cobbles', '
                       clusterMin=cluster[0], clusterMax=cluster[1], clusterRadius=radius, spacing=0.1, otherSpacing=0.12,
                       scaleMin=scales[0], scaleMax=scales[1], lodEnds=[8] + BY_NAME[source]['lodEnds'][1:]))
 
+# Phase 5.4 (brought forward): the Mojave is stony and covered in knee-high shrubs, not a dune sea. Again last in the list.
+def add(name, source, **changes):
+    rules.append(dict(BY_NAME[source], species=name, **changes))
+
+add('plain_cobbles', 'cobbles', densityWash=5, densityPlain=11, innerRadius=6.5, outerRadius=26, clusterMin=2, clusterMax=9, clusterRadius=1.6,
+    spacing=0.15, otherSpacing=0.15, scaleMin=0.35, scaleMax=1.2, lodEnds=[4, 9, 40])
+add('plain_rocks', 'small_rocks', densityWash=0.8, densityPlain=0.9, innerRadius=7.5, outerRadius=48, clusterMin=1, clusterMax=4, clusterRadius=1.8,
+    scaleMin=0.4, scaleMax=1.2, lodEnds=[4, 14, 60])
+add('dead_branches', 'cobbles', assets=['Twig_A', 'Twig_B', 'Twig_C'], weights=[0.45, 0.3, 0.25], densityWash=5, densityPlain=2.2, innerRadius=6.9,
+    outerRadius=24, clusterMin=1, clusterMax=3, clusterRadius=0.9, spacing=0.4, otherSpacing=0.2, scaleMin=0.8, scaleMax=1.5, tiltMax=5,
+    sinkMin=0.05, sinkMax=0.2, lodEnds=[9, 16, 40])
+# More Joshua trees on the plain, the plant that says Mojave; the builder keeps the middle of the view free of them.
+rules.append(dict(BY_NAME['mojave_yucca'], species='joshua_plain', assets=[f'JoshuaTree_{c}' for c in 'ABCDE'], weights=[0.08, 0.14, 0.3, 0.28, 0.2],
+                  densityWash=0.1, densityPlain=0.13, innerRadius=36, outerRadius=195, clusterMin=1, clusterMax=4, clusterRadius=16, spacing=7,
+                  scaleMin=0.6, scaleMax=1.25, sinkMetres=0.02, lodEnds=[22, 55, 600], cull=600))
+# Low shrubs, build_mojave_shrubs.py: thick close by, single cards further out, thinning towards the horizon. In groups
+# with bare ground between them.
+for i, (inner, outer, plain, wash) in enumerate(((6.9, 13, 34, 22), (7.0, 30, 24, 16), (30, 80, 20, 14), (80, 130, 12, 10), (130, 195, 7, 7))):
+    rules.append(dict(BY_NAME['creosote'], species=f'low_shrubs_{i}', assets=['Shrub_Bursage', 'Shrub_Sage', 'Shrub_Gold', 'Shrub_Straw'],
+                      weights=[0.42, 0.24, 0.16, 0.18], densityWash=wash, densityPlain=plain, innerRadius=inner, outerRadius=outer, clusterMin=3, clusterMax=11,
+                      clusterRadius=(1.8, 2.6, 5, 5, 5)[i], spacing=0.55, otherSpacing=0.25, scaleMin=0.6, scaleMax=1.35, tiltMax=4, sinkMetres=0.02,
+                      lodEnds=[16, 36, 200], cull=200, low=True))
+
 cob = json.load(open(COBBLES))
 items = cob['cobbles'] if isinstance(cob, dict) else cob
 wash_cobbles = [{'x': c['x'], 'y': c['y'], 'z': c['z'], 'scale': c['scale'], 'yaw': c['yaw']} for c in items]

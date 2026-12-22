@@ -115,7 +115,9 @@ Shader "Perfume/Vegetation"
                 albedo = saturate(lerp(grey.xxx, albedo, lerp(1.0, max(_PerfumeRevive.z, 0.0), i.revive)));
                 albedo *= lerp(float3(1.0, 1.0, 1.0), _PerfumeReviveTint.rgb, i.revive);
 
-                float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
+                // Cards carry normals that point up on both sides: turning those over would make every second bush dark.
+                float3 n = normalize(i.normalWS);
+                n *= front || n.y > 0.75 ? 1.0 : -1.0;
                 Light sun = GetMainLight();
                 float sunlit = dot(i.baked.rgb, PerfumeToneWeights());
                 float ndl = dot(n, sun.direction);

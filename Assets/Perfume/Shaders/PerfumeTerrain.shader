@@ -23,6 +23,8 @@ Shader "Perfume/Terrain"
         _BlendContrast ("Blend sharpness (1 soft, 8 crisp)", Range(1,8)) = 3
         [NoScaleOffset] _MacroMap ("R brightness, G warmth (0.5 none), B stones, A crust", 2D) = "grey" {}
         _MacroArea ("Macro map: centre x, centre z, size, small size (m)", Vector) = (0, 0, 256, 19.7)
+        _ScrubColor ("Far plain: tint where low shrubs cover it (A how much)", Color) = (0.8,0.82,0.74,0)
+        _ScrubReach ("Far plain: starts at, full at (m)", Vector) = (45, 150, 0, 0)
         [Toggle(_BAKED_TEXTURE)] _BakedTexture ("Baked light from texture (else from UV3)", Float) = 0
         [NoScaleOffset] _LightMap ("Baked light of the ground (top-down)", 2D) = "white" {}
         _LightArea ("Baked area: centre x, centre z, size (m)", Vector) = (0,0,48,0)
@@ -49,7 +51,7 @@ Shader "Perfume/Terrain"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor; float4 _SandColor; float4 _StonyColor; float4 _CrustColor; float4 _WashColor;
-                float4 _DetailTile; float4 _MacroArea; float4 _LightArea; float4 _EmissionColor;
+                float4 _DetailTile; float4 _MacroArea; float4 _LightArea; float4 _EmissionColor; float4 _ScrubColor; float4 _ScrubReach;
                 float _HeightBlend; float _BlendContrast; float _Group; float _NoiseScale;
             CBUFFER_END
             TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap);
@@ -124,6 +126,10 @@ Shader "Perfume/Terrain"
                 float3 albedo = _SandColor.rgb * bright.x + _StonyColor.rgb * bright.y + _CrustColor.rgb * bright.z + _WashColor.rgb * bright.w;
                 float warmth = macro.g - 0.5 + 0.5 * (small.g - 0.5);
                 albedo *= _BaseColor.rgb * (2.0 * macro.r) * (0.7 + 0.6 * small.r) * (1.0 + warmth * float3(0.3, 0.0, -0.4));
+
+                // Seen flat from far away, shrubs too small to draw one by one still colour the plain, in drifts; the wash stays pale.
+                float far = smoothstep(_ScrubReach.x, _ScrubReach.y, length(xz)) * (1.0 - wash);
+                albedo *= lerp(float3(1, 1, 1), _ScrubColor.rgb, saturate(far * _ScrubColor.a * (0.55 + 1.8 * macro.g - 0.45)));
 
                 #if defined(_BAKED_TEXTURE)
                 half4 baked = SAMPLE_TEXTURE2D(_LightMap, sampler_LightMap, (xz - _LightArea.xy) / _LightArea.z + 0.5);

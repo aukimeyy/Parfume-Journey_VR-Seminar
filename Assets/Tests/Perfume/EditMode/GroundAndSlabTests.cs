@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -54,6 +55,34 @@ namespace Perfume.Tests
                 Assert.Less(v.y, 0.25f, "up the stone");
                 Assert.Less(Mathf.Min(v.y, 0.01f), v.z < 0.2f ? 0.01f : 1f, "none at the visitor's feet");
             }
+        }
+
+        // Phase 5.4: the Mojave is a shrub desert, not a dune sea. A build that loses its plants would show bare sand again.
+        [Test]
+        public void TheDesert_IsCoveredInPlants_InEveryDirection()
+        {
+            var feet = new List<Vector4>();
+            foreach (var plants in Named("Plants"))
+            {
+                var all = new List<Vector4>();
+                plants.sharedMesh.GetUVs(3, all);
+                feet.AddRange(all.Where(f => f.z > 0.5f).Distinct());
+            }
+
+            foreach (var (from, to, least) in new[] { (0f, 30f, 60), (30f, 80f, 300) })
+            {
+                for (var side = 0; side < 4; side++)
+                {
+                    // Behind the visitor the rock face stands in the way.
+                    if (side == 2 && to < 31f)
+                        continue;
+                    var here = feet.Count(f => new Vector2(f.x, f.y).magnitude is var r && r >= from && r < to
+                        && (Mathf.RoundToInt(Mathf.Atan2(f.x, f.y) / (0.5f * Mathf.PI)) + 4) % 4 == side);
+                    Assert.Greater(here, least, $"plants {from} to {to} m away, side {side} (0 ahead, 1 right, 2 behind, 3 left)");
+                }
+            }
+
+            Assert.IsEmpty(feet.Where(f => new Vector2(f.x, f.y).magnitude < k_Floor), "nothing grows on the teleport floor");
         }
 
         [Test]

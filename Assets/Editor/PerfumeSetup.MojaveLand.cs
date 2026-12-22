@@ -33,7 +33,8 @@ public static partial class PerfumeSetup
         public float spacing, otherSpacing, clusterRadius, densityWash, densityPlain, washBand, innerRadius, outerRadius;
         public float scaleMin, scaleMax, tiltMax, sinkMin, sinkMax, sinkMetres, cull;
         public int clusterMin, clusterMax;
-        public bool rock;
+        // low: a knee-high shrub made of cards; its last detail level is one card that faces the standing spot.
+        public bool rock, low;
     }
 
     [System.Serializable]
@@ -85,9 +86,54 @@ public static partial class PerfumeSetup
         return (near, ring, ranges.ToMesh("Mojave_Ranges"));
     }
 
-    /// <summary>The height of the land under (x, z), from its collider.</summary>
-    static float GroundAt(Collider land, float x, float z) =>
-        land.Raycast(new Ray(new Vector3(x, 300f, z), Vector3.down), out var hit, 600f) ? hit.point.y : 0f;
+    // The outer ring's collider while the world is being built: the near ground ends at 60 m.
+    static Collider s_OuterLand;
+
+    /// <summary>The height of the land under (x, z), from its collider, or from the outer ring's beyond its edge.</summary>
+    static float GroundAt(Collider land, float x, float z)
+    {
+        var down = new Ray(new Vector3(x, 300f, z), Vector3.down);
+        return land.Raycast(down, out var hit, 600f) || (s_OuterLand != null && s_OuterLand.Raycast(down, out hit, 600f)) ? hit.point.y : 0f;
+    }
+
+    /// <summary>A coarse dome, 1 m across and high, standing on the ground: what a low shrub blocks of the light.</summary>
+    static Mesh CushionMesh()
+    {
+        const int sides = 6;
+        var corners = new List<Vector3> { Vector3.up };
+        var tris = new List<int>();
+        for (var i = 0; i < sides; i++)
+        {
+            var a = 2f * Mathf.PI * i / sides;
+            var side = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            corners.Add(side * 0.42f + Vector3.up * 0.65f);
+            corners.Add(side * 0.5f);
+            int high = 1 + 2 * i, nextHigh = 1 + 2 * ((i + 1) % sides);
+            tris.AddRange(new[] { 0, nextHigh, high, high, nextHigh, high + 1, high + 1, nextHigh, nextHigh + 1 });
+        }
+
+        var mesh = new Mesh();
+        mesh.SetVertices(corners);
+        mesh.SetNormals(corners);
+        mesh.SetTriangles(tris, 0);
+        return mesh;
+    }
+
+    /// <summary>
+    /// Where low shrubs would hide the wash: on its bed, and ahead of the visitor on most of the near bank and in a
+    /// winding gap further out, so the pale sand leads the eye towards the mountains.
+    /// </summary>
+    static bool KeepsWashOpen(Vector2 at)
+    {
+        if (WashDistance(at.x, at.y) < 1.8f)
+            return true;
+        if (at.y <= 0f)
+            return false;
+        var angle = Mathf.Atan2(at.x, at.y) * Mathf.Rad2Deg;
+        if (at.magnitude < 10f)
+            return Mathf.Abs(angle) < 32f && Mathf.PerlinNoise(at.x * 0.45f + 31f, at.y * 0.45f + 17f) < 0.6f;
+        return at.magnitude < 45f && Mathf.Abs(angle - 5f * Mathf.Sin(at.magnitude * 0.16f)) < 4.5f;
+    }
 
     /// <summary>Logs whether the wash bed lies ahead of the visitor, as it must if the land's turn is right.</summary>
     static void CheckLandTurn(Collider land)
@@ -104,9 +150,10 @@ public static partial class PerfumeSetup
     /// <summary>
     /// Places the plants and stones from the flora rules on <paramref name="land"/>: plants into <paramref name="plants"/>,
     /// stones into <paramref name="stones"/>, one pile per quarter. Keeps clear of <paramref name="avoid"/> (the rock face).
+    /// What the plants block of the light goes into <paramref name="shade"/>: the plants themselves, or a cushion for a low shrub.
     /// Stones near the visitor that are large enough to hold a drift of sand go into <paramref name="nearStones"/> (x, z, radius).
     /// </summary>
-    static string ScatterFlora(Collider land, Pile[] plants, Pile[] stones, IReadOnlyList<(Vector2 at, float radius)> avoid, List<Vector3> nearStones)
+    static string ScatterFlora(Collider land, Pile[] plants, Pile[] shade, Pile[] stones, IReadOnlyList<(Vector2 at, float radius)> avoid, List<Vector3> nearStones)
     {
         var plan = JsonUtility.FromJson<FloraPlan>(File.ReadAllText($"{k_Flora}/scatter_rules.json"));
         var rules = plan.rules.Select(r => new ScatterPlanner.Rule
@@ -123,6 +170,7 @@ public static partial class PerfumeSetup
         float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
         var counts = new Dictionary<string, int>();
         var meshes = new Dictionary<string, MeshFilter>();
+        var cushion = CushionMesh();
 
         MeshFilter Lod(string asset, int lod)
         {
@@ -139,10 +187,14 @@ public static partial class PerfumeSetup
             throw new System.InvalidOperationException($"No LOD of {asset} in {k_Flora}.");
         }
 
-        void Place(string species, string asset, float[] lodEnds, float cull, Vector2 at, float yaw, float scale, float sink, float sinkMetres, float tilt, bool rock)
+        void Place(string species, string asset, float[] lodEnds, float cull, Vector2 at, float yaw, float scale, float sink, float sinkMetres, float tilt, bool rock, bool low = false)
         {
             var distance = at.magnitude;
-            if (distance > cull || avoid.Any(a => (a.at - at).magnitude < a.radius))
+            if (low && KeepsWashOpen(at))
+                return;
+            // Small things gather at the foot of the rock face; larger ones keep clear of it.
+            var room = low || species.StartsWith("plain_") || species == "dead_branches" ? 0.6f : 1f;
+            if (distance > cull || avoid.Any(a => (a.at - at).magnitude < a.radius * room))
                 return;
             var lod = 0;
             while (lod < lodEnds.Length - 1 && distance > lodEnds[lod])
@@ -152,13 +204,22 @@ public static partial class PerfumeSetup
             // Tall things stay out of a narrow corridor straight ahead, so the wash leads the eye to the mountains.
             if (!rock && height > 0.8f && at.y > 0f && distance < 20f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < 15f * Mathf.Deg2Rad)
                 return;
+            // The Joshua trees scattered over the plain frame the mountains instead of standing in front of them.
+            if (species == "joshua_plain" && at.y > 0f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < 12f * Mathf.Deg2Rad)
+                return;
             var foot = new Vector3(at.x, GroundAt(land, at.x, at.y) - sink * height - sinkMetres, at.y);
+            if (low && lod == lodEnds.Length - 1)
+                yaw = Mathf.Atan2(at.x, at.y) * Mathf.Rad2Deg;
             var turn = Quaternion.Euler(R(-tilt, tilt), yaw, R(-tilt, tilt));
             var place = Matrix4x4.TRS(foot, turn, Vector3.one * scale) * filter.transform.localToWorldMatrix;
             // Plants keep their foot (naseberry, 2026-12-21: those near the standing spot come back to life as a whole).
             (rock ? stones : plants)[Quarter(at)].AddTextured(filter.sharedMesh, place, keepColours: !rock, foot: rock ? (Vector2?)null : at);
-            counts[species] = counts.TryGetValue(species, out var n) ? n + 1 : 1;
             var size = Vector3.Scale(filter.sharedMesh.bounds.size, filter.transform.lossyScale) * scale;
+            if (!rock && !low)
+                shade[Quarter(at)].AddTextured(filter.sharedMesh, place);
+            else if (low && distance < k_BakedSize * 0.55f)
+                shade[Quarter(at)].AddTextured(cushion, Matrix4x4.TRS(foot, turn, new Vector3(size.x * 0.95f, height * 0.9f, size.x * 0.95f)));
+            counts[species] = counts.TryGetValue(species, out var n) ? n + 1 : 1;
             var radius = 0.25f * (Mathf.Abs(size.x) + Mathf.Abs(size.z));
             if (rock && distance < k_ReliefRadius && radius > 0.07f && radius < 0.5f)
                 nearStones.Add(new Vector3(at.x, at.y, radius));
@@ -169,7 +230,7 @@ public static partial class PerfumeSetup
             var rule = bySpecies[p.species];
             var pick = Pick(rule.weights, random);
             var scale = rule.scaleMins.Length == rule.assets.Length ? R(rule.scaleMins[pick], rule.scaleMaxs[pick]) : p.scale;
-            Place(rule.species, rule.assets[pick], rule.lodEnds, rule.cull, p.position, p.yaw, scale, p.sink, rule.sinkMetres, rule.tiltMax, rule.rock);
+            Place(rule.species, rule.assets[pick], rule.lodEnds, rule.cull, p.position, p.yaw, scale, p.sink, rule.sinkMetres, rule.tiltMax, rule.rock, rule.low);
         }
 
         var trees = avoid.Count;
@@ -222,14 +283,14 @@ public static partial class PerfumeSetup
             mesh.RecalculateNormals();
             // Flat again towards the edge: with a low sun, a slope would stand out from the flat ground like a plate.
             float Depth(Vector3 v) => Mathf.Clamp01((v.y - GroundAt(land, v.x, v.z)) / 0.05f);
-            mesh.SetNormals(mesh.normals.Select((n, i) => Vector3.Lerp(Vector3.up, n, 0.65f * Depth(verts[i])).normalized).ToList());
-            // A little of the wash's paler sand, fading to none at the edge.
-            mesh.SetColors(verts.Select(v => new Color(0f, 0f, 0.5f * Depth(v), 1f)).ToList());
+            mesh.SetNormals(mesh.normals.Select((n, i) => Vector3.Lerp(Vector3.up, n, 0.3f * Depth(verts[i])).normalized).ToList());
+            // The same soil as around it, so it does not stand out as a pale band.
+            mesh.SetColors(verts.Select(v => new Color(0f, 0f, 0.08f * Depth(v), 1f)).ToList());
             mesh.SetTangents(verts.Select(_ => new Vector4(1f, 0f, 0f, 1f)).ToList());
             return mesh;
         }
 
-        // The skirt: from inside the stone outwards, 8 to 15 cm high where it meets the stone, running out over 22 to 42 cm
+        // The skirt: from inside the stone outwards, 4 to 8 cm high where it meets the stone, running out over 22 to 42 cm
         // (22 to 28 cm on the visitor's side), uneven all the way.
         ring.AddTextured(Patch(k_SkirtOut, k_SkirtRound, (outward, around) =>
         {
@@ -237,7 +298,7 @@ public static partial class PerfumeSetup
             float c = Mathf.Cos(a), s = Mathf.Sin(a);
             float Noise(float size, float shift) => Mathf.PerlinNoise(c * size + shift, s * size + shift);
             var wide = Mathf.Lerp(0.22f, s < 0f ? Mathf.Lerp(0.42f, 0.28f, -s) : 0.42f, Noise(1.9f, 9f));
-            var high = Mathf.Lerp(0.13f, 0.24f, Mathf.Clamp01(0.7f * Noise(2.6f, 3f) + 0.3f * Noise(7f, 23f)));
+            var high = Mathf.Lerp(0.07f, 0.15f, Mathf.Clamp01(0.7f * Noise(2.6f, 3f) + 0.3f * Noise(7f, 23f)));
             var away = new Vector2(c, s * 1.6f).normalized;
             var at = SlabEdge(a, k_SlabFoot, SlabSide(0.05f)) + away * ((wide + 0.09f) * outward - 0.09f);
             var fall = 1f - outward;
@@ -264,7 +325,7 @@ public static partial class PerfumeSetup
 
     /// <summary>
     /// Evens out the baked light of the sand skirt, whose points begin at <paramref name="start"/>: a shadow's edge between
-    /// its points would otherwise show as a row of teeth.
+    /// its points would otherwise show as a row of teeth. Then darkens it where it touches the stone, as every contact is.
     /// </summary>
     static void SmoothSkirtLight(Mesh sand, int start)
     {
@@ -284,6 +345,13 @@ public static partial class PerfumeSetup
                     light[start + j * (k_SkirtOut + 1) + i] = sum / 15f;
                 }
             }
+        }
+
+        for (var n = 0; n < (k_SkirtRound + 1) * (k_SkirtOut + 1); n++)
+        {
+            // Metres from the stone, for a skirt of middling width.
+            var away = 0.4f * (n % (k_SkirtOut + 1)) / k_SkirtOut - 0.09f;
+            light[start + n] *= Mathf.Lerp(0.4f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.02f, 0.1f, away)));
         }
 
         sand.SetUVs(2, light);
@@ -310,11 +378,13 @@ public static partial class PerfumeSetup
         // Four unrelated grounds share the channels, so this one is packed finer than the other textures.
         m.SetTexture("_DetailMap", MojaveTexture("T_Mojave_GroundDetail", colour: false, size: 2048, format: TextureImporterFormat.ASTC_5x5, aniso: 4));
         m.SetTexture("_MacroMap", MojaveTexture("T_Mojave_GroundMacro", colour: false));
-        // Mojave tan: the kit's photos are redder.
-        m.SetColor("_SandColor", new Color(0.612f, 0.538f, 0.436f));
-        m.SetColor("_StonyColor", new Color(0.565f, 0.5f, 0.42f));
+        // Mojave tan: the kit's photos are redder. The stony soil is a little darker and warmer than the sand, so it does
+        // not turn to asphalt grey under the blue and purple light of dawn and sunset.
+        m.SetColor("_SandColor", new Color(0.604f, 0.528f, 0.434f));
+        m.SetColor("_StonyColor", new Color(0.56f, 0.49f, 0.41f));
         m.SetColor("_CrustColor", new Color(0.635f, 0.565f, 0.465f));
         m.SetColor("_WashColor", new Color(0.682f, 0.622f, 0.532f));
+        m.SetColor("_ScrubColor", new Color(0.7f, 0.73f, 0.66f, 0.8f));
         m.SetFloat("_Group", GroupWorld);
         if (bakedLight != null)
         {
