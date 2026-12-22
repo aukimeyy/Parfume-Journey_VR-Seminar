@@ -1,28 +1,28 @@
-// Desert floor (Phase 4 C): three ground layers blended by vertex colour (R desert pavement, G looser gravel,
-// B pale wash sand), each a photo tiled in world XZ at its own size, sharpened by the photos' alpha (height) where
-// they meet, and a large macro colour-variation texture over world XZ that breaks the repetition. 4 texture samples.
+// Desert floor (Phase 4 C, rebuilt in Phase 5.2): sandy soil, stony patches, cracked crust and pale wash sand. One
+// texture holds the four grounds as brightness (R, G, B, A); each gets its colour here. It is read twice, the second
+// time turned and at another size, and noise with the grounds' own relief picks between the two readings, so no tile
+// repeats. A macro map over 256 m says where stones and crust lie and varies brightness and warmth; a second, smaller
+// reading of it breaks up the edges. Vertex colour B is the wash, G adds stones. Made by build_mojave_ground.py.
+// 4 texture samples, 5 with the baked light from a texture.
 // Light as in Perfume/Desert: the sun without realtime shadows, its baked shadow at dawn, midday and sunset in
-// R, G, B and soft sky shading in A, blended with _PerfumeTone. The vertex colours hold the layers, so the baked light
-// comes from the mesh's third UV (TEXCOORD2, a Vector4 per vertex), or with "Baked light from texture" from the
-// top-down _LightMap that Perfume/Desert's ground uses (one more texture sample, 5 in all).
+// R, G, B and soft sky shading in A, blended with _PerfumeTone. The baked light comes from the mesh's third UV
+// (TEXCOORD2, a Vector4 per vertex), or with "Baked light from texture" from the top-down _LightMap.
 // Dissolves and reveals with the world exactly like Perfume/Desert (_Group, PerfumeCommon.hlsl).
 Shader "Perfume/Terrain"
 {
     Properties
     {
         _BaseColor ("Base Color (tint over everything)", Color) = (1,1,1,1)
-        _PavementMap ("R: desert pavement (alpha: height)", 2D) = "grey" {}
-        _PavementTint ("Pavement tint", Color) = (1,1,1,1)
-        _GravelMap ("G: looser gravel (alpha: height)", 2D) = "grey" {}
-        _GravelTint ("Gravel tint", Color) = (1,1,1,1)
-        _SandMap ("B: wash sand (alpha: height)", 2D) = "grey" {}
-        _SandTint ("Sand tint", Color) = (1,1,1,1)
-        _Tiling ("Tile size in m: pavement, gravel, sand", Vector) = (1.5, 2, 3, 0)
-        _HeightBlend ("Height blend (0 plain mix, 1 the photos' alpha decides)", Range(0,1)) = 0.5
+        [NoScaleOffset] _DetailMap ("Brightness of R sand, G stony soil, B crust, A wash sand", 2D) = "grey" {}
+        _DetailTile ("Tile size in m: first and second reading", Vector) = (2, 2.9, 0, 0)
+        _SandColor ("Sandy soil", Color) = (0.6,0.54,0.45,1)
+        _StonyColor ("Stony soil", Color) = (0.55,0.5,0.42,1)
+        _CrustColor ("Cracked crust", Color) = (0.63,0.57,0.48,1)
+        _WashColor ("Wash sand", Color) = (0.68,0.62,0.53,1)
+        _HeightBlend ("Height blend (0 plain mix, 1 the relief decides)", Range(0,1)) = 0.7
         _BlendContrast ("Blend sharpness (1 soft, 8 crisp)", Range(1,8)) = 3
-        [NoScaleOffset] _MacroMap ("Macro colour variation (grey 0.5 = none)", 2D) = "grey" {}
-        _MacroArea ("Macro texture: centre x, centre z, size (m)", Vector) = (0, 0, 160, 0)
-        _MacroStrength ("Macro strength", Range(0,1)) = 1
+        [NoScaleOffset] _MacroMap ("R brightness, G warmth (0.5 none), B stones, A crust", 2D) = "grey" {}
+        _MacroArea ("Macro map: centre x, centre z, size, small size (m)", Vector) = (0, 0, 256, 19.7)
         [Toggle(_BAKED_TEXTURE)] _BakedTexture ("Baked light from texture (else from UV3)", Float) = 0
         [NoScaleOffset] _LightMap ("Baked light of the ground (top-down)", 2D) = "white" {}
         _LightArea ("Baked area: centre x, centre z, size (m)", Vector) = (0,0,48,0)
@@ -48,13 +48,11 @@ Shader "Perfume/Terrain"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float4 _BaseColor; float4 _PavementTint; float4 _GravelTint; float4 _SandTint;
-                float4 _Tiling; float4 _MacroArea; float4 _LightArea; float4 _EmissionColor;
-                float _HeightBlend; float _BlendContrast; float _MacroStrength; float _Group; float _NoiseScale;
+                float4 _BaseColor; float4 _SandColor; float4 _StonyColor; float4 _CrustColor; float4 _WashColor;
+                float4 _DetailTile; float4 _MacroArea; float4 _LightArea; float4 _EmissionColor;
+                float _HeightBlend; float _BlendContrast; float _Group; float _NoiseScale;
             CBUFFER_END
-            TEXTURE2D(_PavementMap); SAMPLER(sampler_PavementMap);
-            TEXTURE2D(_GravelMap);
-            TEXTURE2D(_SandMap);
+            TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap);
             TEXTURE2D(_MacroMap);
             TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
 
@@ -104,21 +102,28 @@ Shader "Perfume/Terrain"
                 PerfumeDissolveClip(_Group, i.positionWS, _NoiseScale);
 
                 float2 xz = i.positionWS.xz;
-                half4 pavement = SAMPLE_TEXTURE2D(_PavementMap, sampler_PavementMap, xz / _Tiling.x);
-                half4 gravel = SAMPLE_TEXTURE2D(_GravelMap, sampler_PavementMap, xz / _Tiling.y);
-                half4 sand = SAMPLE_TEXTURE2D(_SandMap, sampler_PavementMap, xz / _Tiling.z);
-                half3 macro = SAMPLE_TEXTURE2D(_MacroMap, sampler_PavementMap, (xz - _MacroArea.xy) / _MacroArea.z + 0.5).rgb;
+                half4 macro = SAMPLE_TEXTURE2D(_MacroMap, sampler_DetailMap, (xz - _MacroArea.xy) / _MacroArea.z + 0.5);
+                half4 small = SAMPLE_TEXTURE2D(_MacroMap, sampler_DetailMap, xz.yx / _MacroArea.w);
+                // The second reading is turned by 37 degrees.
+                float2 turned = float2(0.7986 * xz.x - 0.6018 * xz.y, 0.6018 * xz.x + 0.7986 * xz.y);
+                half4 one = SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, xz / _DetailTile.x);
+                half4 two = SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, turned / _DetailTile.y + 0.37);
+                half4 relief = lerp(one, two, saturate((small.g - 0.5) * 9.0 + 0.5 + (two.r - one.r)));
 
-                // Layer shares from the vertex colours, biased by each photo's height and sharpened, so stones of
-                // the pavement poke through the sand at the edge of the wash instead of a soft smear.
-                half3 w = max(i.layers, half3(0, 0, 0));
-                w /= max(w.x + w.y + w.z, half(0.001));
-                half3 heights = half3(pavement.a, gravel.a, sand.a);
-                half3 b = pow(max(w * lerp(half3(1, 1, 1), heights, half(_HeightBlend)), half3(0.0001, 0.0001, 0.0001)), half(_BlendContrast));
-                b /= max(b.x + b.y + b.z, half(0.0001));
+                // Shares: the wash first, then crust, then stones; sand is what is left. The relief sharpens the edges, so
+                // stones stand out of the sand and the crust's cracks fill with it.
+                half edge = (small.r - 0.5) * 2.0 + (small.g - 0.5);
+                half wash = saturate(i.layers.b);
+                half crust = saturate(macro.a * 1.8 + edge * 2.5 - 0.6) * (1.0 - wash);
+                half stony = saturate(macro.b * 1.6 + 0.5 * i.layers.g + edge * 2.5 - 0.5) * (1.0 - wash - crust);
+                half4 share = half4(max(1.0 - wash - crust - stony, 0.0), stony, crust, wash);
+                share = pow(max(share * lerp(half4(1, 1, 1, 1), 2.0 * relief, half(_HeightBlend)), half(0.0001)), half(_BlendContrast));
+                share /= dot(share, half4(1, 1, 1, 1));
 
-                float3 albedo = pavement.rgb * _PavementTint.rgb * b.x + gravel.rgb * _GravelTint.rgb * b.y + sand.rgb * _SandTint.rgb * b.z;
-                albedo *= _BaseColor.rgb * lerp(float3(1, 1, 1), 2.0 * macro, _MacroStrength);
+                float4 bright = 2.0 * relief * share;
+                float3 albedo = _SandColor.rgb * bright.x + _StonyColor.rgb * bright.y + _CrustColor.rgb * bright.z + _WashColor.rgb * bright.w;
+                float warmth = macro.g - 0.5 + 0.5 * (small.g - 0.5);
+                albedo *= _BaseColor.rgb * (2.0 * macro.r) * (0.7 + 0.6 * small.r) * (1.0 + warmth * float3(0.3, 0.0, -0.4));
 
                 #if defined(_BAKED_TEXTURE)
                 half4 baked = SAMPLE_TEXTURE2D(_LightMap, sampler_LightMap, (xz - _LightArea.xy) / _LightArea.z + 0.5);

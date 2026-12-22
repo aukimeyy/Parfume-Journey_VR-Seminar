@@ -487,7 +487,9 @@ public static partial class PerfumeSetup
             var estimate = staticGroups + dynamicDraws + ps.Count;
             var memory = roots.SelectMany(r => r.GetComponentsInChildren<MeshFilter>(true)).Select(f => f.sharedMesh).Where(m => m != null).Distinct().Sum(m => UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m));
             report(estimate <= 150, $"{name}: about {estimate} draw calls after static batching (limit 150; {draws} before)");
-            report(tris <= 150000, $"{name}: {tris:N0} triangles in the scene, nearest LOD (limit 150k)");
+            // Ughurlu, 22 Dec 2026: 500k for the Mojave in Phase 5; the other worlds keep the team's 150k.
+            var limit = name == Path.GetFileNameWithoutExtension(MojaveWorldPath) ? 500000 : 150000;
+            report(tris <= limit, $"{name}: {tris:N0} triangles in the scene, nearest LOD (limit {limit / 1000}k)");
             Debug.Log($"[Perfume] BUDGET {name}: ~{estimate} draws, {tris:N0} triangles, {ps.Sum(p => p.main.maxParticles)} max particles, meshes ~{memory / (1024f * 1024f):0.0} MB in the editor (limit 250 MB for the scene)");
             foreach (var texture in renderers.SelectMany(r => r.sharedMaterials).Where(m => m != null).Distinct().SelectMany(TexturesOf).Distinct())
                 report(QuestReady(texture, out var why), $"{name}: texture '{texture.name}' {why}");

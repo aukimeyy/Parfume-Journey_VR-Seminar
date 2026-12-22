@@ -214,12 +214,31 @@ public static partial class PerfumeSetup
         rocks.AddTextured(models.Face, Matrix4x4.TRS(ground, Quaternion.Euler(0f, s.Yaw, 0f), size));
     }
 
-    /// <summary>The stone slab around the glowing rock, 2.5 cm lower, so the bottle's spot stays as it is.</summary>
+    // How wide the slab stands on the ground, as a share of its widest outline.
+    const float k_SlabFoot = 1.05f;
+    const int k_SlabAround = 144;
+
+    /// <summary>The slab's outline at angle <paramref name="a"/> and height <paramref name="y"/>: a rounded rectangle 1.7 m by 0.75 m with a broken edge.</summary>
+    static Vector2 SlabEdge(float a, float reach, float y)
+    {
+        float c = Mathf.Cos(a), s = Mathf.Sin(a);
+        var box = 1f / Mathf.Pow(Mathf.Pow(Mathf.Abs(c), 4f) + Mathf.Pow(Mathf.Abs(s), 4f), 0.25f);
+        var edge = reach * box * (1f + 0.16f * (Mathf.PerlinNoise(c * 2.3f + 4f, s * 2.3f + y * 2.5f + 4f) - 0.5f));
+        return new Vector2(c * edge * 0.85f, k_SocketBase.z + 0.06f + s * edge * 0.375f);
+    }
+
+    /// <summary>
+    /// The stone slab around the glowing rock, 2.5 cm lower, so the bottle's spot stays as it is. It stands broad on the
+    /// ground, and its sides are broken into beds and blocks (Phase 5.2). Only to look at: it has no collider, because a
+    /// solid slab knocks the held bottle over while the visitor sprays the strip.
+    /// </summary>
     static Mesh SlabMesh()
     {
         const float top = 0.935f;
-        const int around = 72;
-        var rings = new[] { (0.82f, 0f), (0.88f, 0.16f), (0.85f, 0.2f), (0.95f, 0.4f), (0.96f, 0.6f), (0.91f, 0.64f), (1f, 0.74f), (1f, 0.88f), (0.97f, top - 0.012f), (0.93f, top) };
+        const int around = k_SlabAround;
+        var edge = new[] { (1f, 0.74f), (1f, 0.88f), (0.97f, top - 0.012f), (0.93f, top) };
+        var side = Enumerable.Range(0, 26).Select(i => i / 26f * 0.79f - 0.05f).Select(y => (Mathf.Lerp(k_SlabFoot, 1f, Mathf.Clamp01(y / 0.7f)), y)).ToArray();
+        var rings = side.Concat(edge).ToArray();
         var verts = new List<Vector3>();
         var tris = new List<int>();
         const int steps = 7;
@@ -231,12 +250,8 @@ public static partial class PerfumeSetup
             for (var j = 0; j <= around; j++)
             {
                 var a = 2f * Mathf.PI * (j % around) / around;
-                float c = Mathf.Cos(a), s = Mathf.Sin(a);
-                // A rounded rectangle 1.7 m by 0.75 m with a broken edge.
-                var box = 1f / Mathf.Pow(Mathf.Pow(Mathf.Abs(c), 4f) + Mathf.Pow(Mathf.Abs(s), 4f), 0.25f);
-                var edge = reach * box * (1f + 0.16f * (Mathf.PerlinNoise(c * 2.3f + 4f, s * 2.3f + y * 2.5f + 4f) - 0.5f));
-                var outer = new Vector3(c * edge * 0.85f, y, k_SocketBase.z + 0.06f + s * edge * 0.375f);
-                verts.Add(Vector3.Lerp(outer, new Vector3(c * 0.168f, y, k_SocketBase.z + s * 0.14f), toRock));
+                var at = SlabEdge(a, reach - SlabBreak(a, y), SlabSide(y));
+                verts.Add(Vector3.Lerp(new Vector3(at.x, y, at.y), new Vector3(Mathf.Cos(a) * 0.168f, y, k_SocketBase.z + Mathf.Sin(a) * 0.14f), toRock));
             }
         }
 
@@ -253,15 +268,32 @@ public static partial class PerfumeSetup
         mesh.SetVertices(verts);
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateNormals();
-        // The stone photo from above on the top, from the side on the edges (about 0.9 m per tile).
-        var normals = mesh.normals;
-        mesh.SetUVs(0, verts.Select((v, i) =>
-        {
-            var up = Mathf.Clamp01(normals[i].y);
-            return new Vector2(v.x + v.z * Mathf.Abs(normals[i].x), Mathf.Lerp(v.y, v.z, up)) / 0.9f;
-        }).ToList());
+        // The stone photo is laid on by world position (_WORLDTILE), so the UVs only serve the tangents.
+        mesh.SetUVs(0, verts.Select(v => new Vector2(v.x, v.z)).ToList());
         mesh.RecalculateTangents();
         return mesh;
+    }
+
+    /// <summary>The height whose outline the visible side takes: the outline wanders less towards the ground, so no corner is undercut.</summary>
+    static float SlabSide(float y) => y > 0.74f ? y : 0.74f - (0.74f - y) * 0.3f;
+
+    /// <summary>How deep the slab's side is broken away, as a share of its outline: beds of uneven height, blocks and dents. None near the top.</summary>
+    static float SlabBreak(float a, float y)
+    {
+        float c = Mathf.Cos(a), s = Mathf.Sin(a);
+        float Noise(float size, float shift) => Mathf.PerlinNoise(c * size + shift, s * size + shift + y * 0.6f);
+        // Three bedding planes that rise and fall a little round the stone: a narrow groove, and each bed set back by its own amount.
+        var deep = 0f;
+        var beds = new[] { 0.16f, 0.35f, 0.55f };
+        for (var i = 0; i < beds.Length; i++)
+        {
+            var plane = beds[i] + 0.09f * (Noise(1.4f, 11f + 7f * i) - 0.5f);
+            deep += 0.05f * Mathf.Exp(-Mathf.Pow((y - plane) / 0.018f, 2f)) * Mathf.Clamp01(3f * Noise(2.2f, 31f + 5f * i) - 0.6f);
+            deep += y < plane ? 0.05f * (Noise(1.9f, 51f + 9f * i) - 0.42f) : 0f;
+        }
+
+        deep += 0.05f * (Mathf.PerlinNoise(c * 5f + 71f, s * 5f + y * 6f + 71f) - 0.5f) + 0.02f * (Mathf.PerlinNoise(c * 13f + 91f, s * 13f + y * 15f + 91f) - 0.5f);
+        return deep * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.74f, 0.58f, y));
     }
 
     const string k_StillLife = Root + "/Models/MojaveStillLife";
@@ -346,7 +378,8 @@ public static partial class PerfumeSetup
     // ------------------------------------------------------------------ Building and baking
 
     /// <summary>A texture made by Tools/Blender/slim_polyhaven_rocks.py, imported for the Quest.</summary>
-    static Texture2D MojaveTexture(string name, bool normal = false, bool colour = true, int size = 1024, bool clamp = false, bool cutOut = false)
+    static Texture2D MojaveTexture(string name, bool normal = false, bool colour = true, int size = 1024, bool clamp = false, bool cutOut = false,
+        TextureImporterFormat format = TextureImporterFormat.ASTC_6x6, int aniso = 1)
     {
         var path = $"{k_Textures}/Mojave/{name}.png";
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -355,6 +388,7 @@ public static partial class PerfumeSetup
         importer.mipmapEnabled = true;
         importer.wrapMode = clamp ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
         importer.maxTextureSize = size;
+        importer.anisoLevel = aniso;
         // A cut-out keeps the same share of the plant in every mipmap, so far plants do not thin away.
         importer.alphaIsTransparency = cutOut;
         importer.mipMapsPreserveCoverage = cutOut;
@@ -362,7 +396,7 @@ public static partial class PerfumeSetup
         var android = importer.GetPlatformTextureSettings("Android");
         android.overridden = true;
         android.maxTextureSize = size;
-        android.format = TextureImporterFormat.ASTC_6x6;
+        android.format = format;
         importer.SetPlatformTextureSettings(android);
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -480,7 +514,14 @@ public static partial class PerfumeSetup
             AddRock(faceQuarters[Quarter(face.At)], rockModels, face, land);
         var plantQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var stoneQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
-        var flora = ScatterFlora(land, plantQuarters, stoneQuarters, faces.Select(f => (f.At, f.Size.x * 0.6f + 1f)).ToList());
+        var nearStones = new List<Vector3>();
+        var flora = ScatterFlora(land, plantQuarters, stoneQuarters, faces.Select(f => (f.At, f.Size.x * 0.6f + 1f)).ToList(), nearStones);
+        // The loose sand joins the outer ring: the same material, so no extra draw call.
+        var skirt = ring.vertexCount;
+        var sand = new Pile();
+        sand.AddTextured(ring, Matrix4x4.identity, true);
+        AddSand(sand, land, nearStones);
+        ring = sand.ToMesh(ring.name);
         // The naseberry's motes rise among the plants within its reach; the rig picks them by the profile's radius.
         Set(rig, "m_RevivePlants", plantQuarters.SelectMany(p => p.PlantsWithin(12f))
             .Select(p => new Vector4((float)System.Math.Round(p.x, 3), (float)System.Math.Round(p.y, 3), (float)System.Math.Round(p.z, 3), (float)System.Math.Round(p.w, 3)))
@@ -511,7 +552,8 @@ public static partial class PerfumeSetup
         foreach (var (_, mesh) in plants)
             BakeIntoUV3(mesh, suns, 1.5f);
         BakeIntoVertices(slabMesh, Matrix4x4.identity, suns, 1.5f);
-        BakeIntoUV3(ring, suns, 6f);
+        BakeIntoUV3(ring, suns, 6f, s_GroundShadowFade);
+        SmoothSkirtLight(ring, skirt);
         var groundLight = BakeGround("T_Mojave_GroundLight", land, s_BakedCentre, k_BakedSize, 1024, suns);
         foreach (var mesh in still)
         {
@@ -538,10 +580,12 @@ public static partial class PerfumeSetup
             normals: MojaveTexture("T_Mojave_Rocks_Normal", normal: true, size: 2048, clamp: true));
         foreach (var (name, mesh) in rockMeshes)
             Part(name, props, SaveMesh(mesh), rockMaterial, Vector3.zero, isStatic: false);
-        var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse"), normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true));
-        Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = slabMesh;
-        // The stone photo is laid on by world position, 40 cm a tile: sharp at 35 cm, no stretched sides and no seam.
-        slabMaterial.SetFloat("_WorldTile", 0.4f);
+        var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse", size: 2048),
+            normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true, size: 2048));
+        Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false);
+        // The stone photo is laid on by world position, 1.3 m a tile: sharp at 35 cm, no stretched sides and no seam.
+        slabMaterial.SetFloat("_WorldTile", 1.3f);
+        slabMaterial.SetFloat("_BumpScale", 0.7f);
         slabMaterial.SetFloat("_UseWorldTile", 1f);
         slabMaterial.EnableKeyword("_WORLDTILE");
         EditorUtility.SetDirty(slabMaterial);

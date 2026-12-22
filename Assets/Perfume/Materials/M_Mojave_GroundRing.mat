@@ -23,8 +23,8 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
-    - _GravelMap:
-        m_Texture: {fileID: 2800000, guid: fec9dd1d9547f474e807fde7001e595e, type: 3}
+    - _DetailMap:
+        m_Texture: {fileID: 2800000, guid: c905c4139f3044f6b02447ba46a7738b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LightMap:
@@ -35,30 +35,22 @@ Material:
         m_Texture: {fileID: 2800000, guid: 2246fa86c01f7444ba6cbc1748975c0e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
-    - _PavementMap:
-        m_Texture: {fileID: 2800000, guid: cc4860fcfcf1747f08457f1eeecba87c, type: 3}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _SandMap:
-        m_Texture: {fileID: 2800000, guid: 98c8ad0be0b9b43349a90054f07d726d, type: 3}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _BakedTexture: 0
     - _BlendContrast: 3
     - _Group: 1
-    - _HeightBlend: 0.5
-    - _MacroStrength: 1
+    - _HeightBlend: 0.7
     - _NoiseScale: 7
     m_Colors:
-    - _BaseColor: {r: 1.21, g: 1.17, b: 1.12, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _CrustColor: {r: 0.635, g: 0.565, b: 0.465, a: 1}
+    - _DetailTile: {r: 2, g: 2.9, b: 0, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _GravelTint: {r: 1, g: 1, b: 1, a: 1}
     - _LightArea: {r: 0, g: 0, b: 48, a: 0}
-    - _MacroArea: {r: 0, g: 0, b: 256, a: 0}
-    - _PavementTint: {r: 1, g: 1, b: 1, a: 1}
-    - _SandTint: {r: 1, g: 1, b: 1, a: 1}
-    - _Tiling: {r: 2, g: 3, b: 2, a: 0}
+    - _MacroArea: {r: 0, g: 0, b: 256, a: 19.7}
+    - _SandColor: {r: 0.612, g: 0.538, b: 0.436, a: 1}
+    - _StonyColor: {r: 0.565, g: 0.5, b: 0.42, a: 1}
+    - _WashColor: {r: 0.682, g: 0.622, b: 0.532, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

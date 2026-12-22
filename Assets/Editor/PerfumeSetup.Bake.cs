@@ -17,6 +17,8 @@ public static partial class PerfumeSetup
     const int k_SunRays = 10, k_SkyRays = 28, k_RaysPerPoint = 3 * k_SunRays + k_SkyRays;
     const int k_PointsPerBatch = 20000;
     const float k_SunSoftness = 0.022f;
+    // With a low sun, bushes 8 m away and more drew long dark lanes across the floor at the visitor's feet.
+    static readonly Vector2 s_GroundShadowFade = new Vector2(4f, 13f);
 
     static Vector3[] SunDirections(WorldLayer[] tones) =>
         tones.Select(t => Quaternion.Euler(t.sunPitch, t.sunYaw + 180f, 0f) * Vector3.back).ToArray();
@@ -91,21 +93,21 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>Writes the baked light into the mesh's vertex colours.</summary>
-    static void BakeIntoVertices(Mesh mesh, Matrix4x4 toWorld, Vector3[] suns, float skyReach)
+    static void BakeIntoVertices(Mesh mesh, Matrix4x4 toWorld, Vector3[] suns, float skyReach, Vector2? shadowFade = null)
     {
         var points = mesh.vertices.Select(v => toWorld.MultiplyPoint3x4(v)).ToArray();
         var normals = mesh.normals.Select(n => toWorld.MultiplyVector(n).normalized).ToArray();
-        mesh.colors = BakeLight(points, normals, suns, skyReach);
+        mesh.colors = BakeLight(points, normals, suns, skyReach, shadowFade);
     }
 
     /// <summary>
     /// Writes the baked light into the mesh's third UV (a Vector4 per vertex) and keeps its vertex colours, which hold
     /// something else: the plants' sway weights, the ground's texture layers.
     /// </summary>
-    static void BakeIntoUV3(Mesh mesh, Vector3[] suns, float skyReach)
+    static void BakeIntoUV3(Mesh mesh, Vector3[] suns, float skyReach, Vector2? shadowFade = null)
     {
         var colours = mesh.colors;
-        BakeIntoVertices(mesh, Matrix4x4.identity, suns, skyReach);
+        BakeIntoVertices(mesh, Matrix4x4.identity, suns, skyReach, shadowFade);
         mesh.SetUVs(2, mesh.colors.Select(c => new Vector4(c.r, c.g, c.b, c.a)).ToList());
         mesh.colors = colours;
     }
@@ -130,8 +132,7 @@ public static partial class PerfumeSetup
             }
         }
 
-        // With a low sun, bushes 8 m away and more drew long dark lanes across the floor at the visitor's feet.
-        var light = BakeLight(points, normals, suns, 6f, new Vector2(4f, 13f));
+        var light = BakeLight(points, normals, suns, 6f, s_GroundShadowFade);
         var texture = new Texture2D(pixels, pixels, TextureFormat.RGBA32, false, true);
         for (var y = 0; y < pixels; y++)
         {

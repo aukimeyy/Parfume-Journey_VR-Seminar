@@ -16,6 +16,10 @@ public static partial class PerfumeSetup
 {
     const string k_Land = Root + "/Models/MojaveLand";
     const string k_Flora = Root + "/Models/MojaveFlora";
+    // Small stones, their drifts and the bank at the slab are modelled up to here; beyond, the texture is enough.
+    const float k_ReliefRadius = 9.5f;
+    // The sand skirt round the slab: points outwards, points round.
+    const int k_SkirtOut = 12, k_SkirtRound = 192;
 
     // The wave-1 land was modelled with a wrong axis rule (Docs/art/AgentRules.md), so Unity shows it turned by 180°.
     static readonly Matrix4x4 s_LandTurn = Matrix4x4.Rotate(Quaternion.Euler(0f, 180f, 0f));
@@ -100,8 +104,9 @@ public static partial class PerfumeSetup
     /// <summary>
     /// Places the plants and stones from the flora rules on <paramref name="land"/>: plants into <paramref name="plants"/>,
     /// stones into <paramref name="stones"/>, one pile per quarter. Keeps clear of <paramref name="avoid"/> (the rock face).
+    /// Stones near the visitor that are large enough to hold a drift of sand go into <paramref name="nearStones"/> (x, z, radius).
     /// </summary>
-    static string ScatterFlora(Collider land, Pile[] plants, Pile[] stones, IReadOnlyList<(Vector2 at, float radius)> avoid)
+    static string ScatterFlora(Collider land, Pile[] plants, Pile[] stones, IReadOnlyList<(Vector2 at, float radius)> avoid, List<Vector3> nearStones)
     {
         var plan = JsonUtility.FromJson<FloraPlan>(File.ReadAllText($"{k_Flora}/scatter_rules.json"));
         var rules = plan.rules.Select(r => new ScatterPlanner.Rule
@@ -153,6 +158,10 @@ public static partial class PerfumeSetup
             // Plants keep their foot (naseberry, 2026-12-21: those near the standing spot come back to life as a whole).
             (rock ? stones : plants)[Quarter(at)].AddTextured(filter.sharedMesh, place, keepColours: !rock, foot: rock ? (Vector2?)null : at);
             counts[species] = counts.TryGetValue(species, out var n) ? n + 1 : 1;
+            var size = Vector3.Scale(filter.sharedMesh.bounds.size, filter.transform.lossyScale) * scale;
+            var radius = 0.25f * (Mathf.Abs(size.x) + Mathf.Abs(size.z));
+            if (rock && distance < k_ReliefRadius && radius > 0.07f && radius < 0.5f)
+                nearStones.Add(new Vector3(at.x, at.y, radius));
         }
 
         foreach (var p in placements)
@@ -182,6 +191,104 @@ public static partial class PerfumeSetup
         return string.Join(", ", counts.OrderByDescending(c => c.Value).Select(c => $"{c.Value} {c.Key}"));
     }
 
+    /// <summary>
+    /// Loose sand on the flat ground, drawn with the ground's own shader so it runs on without a seam: a low bank round the
+    /// slab's foot, and a small drift behind each stone near the visitor (<paramref name="stones"/>: x, z, radius). Only to
+    /// look at: no collider, so the teleport floor stays flat.
+    /// </summary>
+    static void AddSand(Pile ring, Collider land, IReadOnlyList<Vector3> stones)
+    {
+        Mesh Patch(int across, int along, System.Func<float, float, (Vector2 at, float height)> shape, bool closed)
+        {
+            var verts = new List<Vector3>();
+            var tris = new List<int>();
+            for (var j = 0; j <= along; j++)
+            {
+                for (var i = 0; i <= across; i++)
+                {
+                    var (at, height) = shape(i / (float)across, closed && j == along ? 0f : j / (float)along);
+                    verts.Add(new Vector3(at.x, GroundAt(land, at.x, at.y) + height, at.y));
+                    if (i < across && j < along)
+                    {
+                        var a = j * (across + 1) + i;
+                        tris.AddRange(new[] { a, a + across + 1, a + 1, a + 1, a + across + 1, a + across + 2 });
+                    }
+                }
+            }
+
+            var mesh = new Mesh();
+            mesh.SetVertices(verts);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            // Flat again towards the edge: with a low sun, a slope would stand out from the flat ground like a plate.
+            float Depth(Vector3 v) => Mathf.Clamp01((v.y - GroundAt(land, v.x, v.z)) / 0.05f);
+            mesh.SetNormals(mesh.normals.Select((n, i) => Vector3.Lerp(Vector3.up, n, 0.65f * Depth(verts[i])).normalized).ToList());
+            // A little of the wash's paler sand, fading to none at the edge.
+            mesh.SetColors(verts.Select(v => new Color(0f, 0f, 0.5f * Depth(v), 1f)).ToList());
+            mesh.SetTangents(verts.Select(_ => new Vector4(1f, 0f, 0f, 1f)).ToList());
+            return mesh;
+        }
+
+        // The skirt: from inside the stone outwards, 8 to 15 cm high where it meets the stone, running out over 22 to 42 cm
+        // (22 to 28 cm on the visitor's side), uneven all the way.
+        ring.AddTextured(Patch(k_SkirtOut, k_SkirtRound, (outward, around) =>
+        {
+            var a = 2f * Mathf.PI * around;
+            float c = Mathf.Cos(a), s = Mathf.Sin(a);
+            float Noise(float size, float shift) => Mathf.PerlinNoise(c * size + shift, s * size + shift);
+            var wide = Mathf.Lerp(0.22f, s < 0f ? Mathf.Lerp(0.42f, 0.28f, -s) : 0.42f, Noise(1.9f, 9f));
+            var high = Mathf.Lerp(0.13f, 0.24f, Mathf.Clamp01(0.7f * Noise(2.6f, 3f) + 0.3f * Noise(7f, 23f)));
+            var away = new Vector2(c, s * 1.6f).normalized;
+            var at = SlabEdge(a, k_SlabFoot, SlabSide(0.05f)) + away * ((wide + 0.09f) * outward - 0.09f);
+            var fall = 1f - outward;
+            var ripple = 0.012f * (Mathf.PerlinNoise(at.x * 9f + 40f, at.y * 9f + 40f) - 0.5f) * 4f * outward * fall;
+            return (at, high * Mathf.Pow(fall, 2.2f) + ripple - 0.006f * outward);
+        }, true), Matrix4x4.identity, true);
+
+        // The wind comes from the left front: a tail of sand on the far side of each stone, up its flank.
+        var wind = new Vector2(0.86f, -0.5f);
+        var aside = new Vector2(wind.y, -wind.x);
+        foreach (var stone in stones)
+        {
+            var r = stone.z;
+            ring.AddTextured(Patch(6, 7, (u, v) =>
+            {
+                var side = 2f * u - 1f;
+                var width = r * Mathf.Lerp(1.5f, 0.35f, v * v);
+                var at = new Vector2(stone.x, stone.y) + wind * (r * Mathf.Lerp(-0.9f, 3.6f, v)) + aside * (side * width);
+                var top = Mathf.Sin(Mathf.PI * Mathf.Pow(v, 0.6f)) * (1f - side * side);
+                return (at, 0.62f * r * top - 0.005f);
+            }, false), Matrix4x4.identity, true);
+        }
+    }
+
+    /// <summary>
+    /// Evens out the baked light of the sand skirt, whose points begin at <paramref name="start"/>: a shadow's edge between
+    /// its points would otherwise show as a row of teeth.
+    /// </summary>
+    static void SmoothSkirtLight(Mesh sand, int start)
+    {
+        var light = new List<Vector4>();
+        sand.GetUVs(2, light);
+        for (var pass = 0; pass < 3; pass++)
+        {
+            var before = light.ToArray();
+            for (var j = 0; j <= k_SkirtRound; j++)
+            {
+                for (var i = 0; i <= k_SkirtOut; i++)
+                {
+                    var sum = Vector4.zero;
+                    for (var dj = -2; dj <= 2; dj++)
+                        for (var di = -1; di <= 1; di++)
+                            sum += before[start + (j + dj + k_SkirtRound) % k_SkirtRound * (k_SkirtOut + 1) + Mathf.Clamp(i + di, 0, k_SkirtOut)];
+                    light[start + j * (k_SkirtOut + 1) + i] = sum / 15f;
+                }
+            }
+        }
+
+        sand.SetUVs(2, light);
+    }
+
     static int Pick(float[] weights, System.Random random)
     {
         var total = weights.Sum();
@@ -196,19 +303,18 @@ public static partial class PerfumeSetup
         return weights.Length - 1;
     }
 
-    /// <summary>The ground's material: three layers from the vertex colours, light from the baked texture or from UV3.</summary>
+    /// <summary>The ground's material: four grounds from one texture, light from the baked texture or from UV3.</summary>
     static Material TerrainMaterial(string name, Texture2D bakedLight)
     {
         var m = new Material(Shader.Find("Perfume/Terrain"));
-        m.SetTexture("_PavementMap", MojaveTexture("T_Mojave_Pavement", size: 2048));
-        m.SetTexture("_GravelMap", MojaveTexture("T_Mojave_Gravel"));
-        m.SetTexture("_SandMap", MojaveTexture("T_Mojave_Sand"));
+        // Four unrelated grounds share the channels, so this one is packed finer than the other textures.
+        m.SetTexture("_DetailMap", MojaveTexture("T_Mojave_GroundDetail", colour: false, size: 2048, format: TextureImporterFormat.ASTC_5x5, aniso: 4));
         m.SetTexture("_MacroMap", MojaveTexture("T_Mojave_GroundMacro", colour: false));
-        // Tile sizes and macro area from blender-environment's manifest.
-        m.SetVector("_Tiling", new Vector4(2f, 3f, 2f, 0f));
-        m.SetVector("_MacroArea", new Vector4(0f, 0f, 256f, 0f));
-        // Phase 5.1: lighter, warmer ground in every tone (about 1.5x in linear light).
-        m.SetColor("_BaseColor", new Color(1.21f, 1.17f, 1.12f));
+        // Mojave tan: the kit's photos are redder.
+        m.SetColor("_SandColor", new Color(0.612f, 0.538f, 0.436f));
+        m.SetColor("_StonyColor", new Color(0.565f, 0.5f, 0.42f));
+        m.SetColor("_CrustColor", new Color(0.635f, 0.565f, 0.465f));
+        m.SetColor("_WashColor", new Color(0.682f, 0.622f, 0.532f));
         m.SetFloat("_Group", GroupWorld);
         if (bakedLight != null)
         {

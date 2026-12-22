@@ -85,6 +85,15 @@ for rule in list(rules):
                     densityWash=rule['densityWash'] * keep, densityPlain=rule['densityPlain'] * keep)
         rules.append(ring)
 
+# Phase 5.2: real relief just beyond the teleport floor, from the stones that are already there. Last in the list, so
+# everything placed before them stays where it was.
+BY_NAME = {r['species']: r for r in rules}
+for name, source, density, cluster, radius, outer, scales in (('near_cobbles', 'cobbles', 26, (2, 6), 0.7, 9.5, (0.45, 1.3)),
+                                                              ('near_pebbles', 'pebbles', 150, (3, 9), 0.6, 9.0, (0.35, 1.3))):
+    rules.append(dict(BY_NAME[source], species=name, densityWash=density, densityPlain=density, innerRadius=6.4, outerRadius=outer,
+                      clusterMin=cluster[0], clusterMax=cluster[1], clusterRadius=radius, spacing=0.1, otherSpacing=0.12,
+                      scaleMin=scales[0], scaleMax=scales[1], lodEnds=[8] + BY_NAME[source]['lodEnds'][1:]))
+
 cob = json.load(open(COBBLES))
 items = cob['cobbles'] if isinstance(cob, dict) else cob
 wash_cobbles = [{'x': c['x'], 'y': c['y'], 'z': c['z'], 'scale': c['scale'], 'yaw': c['yaw']} for c in items]
