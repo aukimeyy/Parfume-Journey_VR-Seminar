@@ -37,6 +37,22 @@ namespace Perfume.Tests
             Assert.AreEqual(expected, IngredientCard.ShouldShow(held, inWorld, layer, ingredientLayer, hasCard));
         }
 
+        // Delay 2.5 s, shown for 7 s, at the latest 10 s after the response starts.
+        [TestCase(-1f, true, false, -1f, false, false, TestName = "FollowUp_BeforeTheResponse_Hidden")]
+        [TestCase(2.4f, true, false, -1f, false, false, TestName = "FollowUp_BeforeTheDelay_Hidden")]
+        [TestCase(2.5f, true, false, -1f, true, false, TestName = "FollowUp_AfterTheDelay_Shows")]
+        [TestCase(5f, true, true, -1f, false, false, TestName = "FollowUp_WhileAHalfIsHeld_Waits")]
+        [TestCase(10f, true, true, -1f, true, false, TestName = "FollowUp_AtTheLatest_ShowsEvenWhileHeld")]
+        [TestCase(6f, true, true, 3f, true, false, TestName = "FollowUp_Shown_StaysWhenAHalfIsPickedUp")]
+        [TestCase(9.5f, true, false, 7f, false, true, TestName = "FollowUp_AfterItsTime_Done")]
+        [TestCase(1f, false, false, -1f, false, true, TestName = "FollowUp_ToneLeftBeforeItAppears_GivenUp")]
+        [TestCase(5f, false, false, 2f, false, true, TestName = "FollowUp_ToneLeftWhileShown_Done")]
+        public void FollowUp_ShowsOnceAfterTheDelay(float sinceStart, bool inTone, bool anyHeld, float shownFor, bool expected, bool expectedDone)
+        {
+            Assert.AreEqual(expected, IngredientCard.FollowUpShows(sinceStart, inTone, anyHeld, shownFor, 2.5f, 7f, 10f, out var done));
+            Assert.AreEqual(expectedDone, done, "done");
+        }
+
         [Test]
         public void Card_SitsAboveTheIngredient_FacesTheHead_Upright()
         {

@@ -150,6 +150,69 @@ namespace Perfume.Tests
             Assert.AreEqual(0f, IngredientResponses.Pulse(2f, 2f), 1e-5f);
         }
 
+        [Test]
+        public void HintPulse_NeverGoesDark_PeaksHalfway()
+        {
+            Assert.AreEqual(0.25f, IngredientResponses.HintPulse(0f, 2f), 1e-5f, "a quarter at its lowest");
+            Assert.AreEqual(1f, IngredientResponses.HintPulse(1f, 2f), 1e-5f);
+            Assert.AreEqual(0.25f, IngredientResponses.HintPulse(2f, 2f), 1e-5f);
+        }
+
+        [Test]
+        public void OneToneResponse_FadesOutWhenItsToneIsLeft_AndComesBack()
+        {
+            var responses = new IngredientResponses();
+            responses.Begin(new IngredientResponse { name = "Top", onlyInLayer = 0, blendSeconds = 2f, fadeOutSeconds = 1f });
+            responses.Step(2f, 0);
+            Assert.AreEqual(1f, responses.Weight("Top"));
+            responses.Step(0.5f, 1);
+            Assert.AreEqual(0.5f, responses.Weight("Top"), 1e-5f, "halfway out after half its fade-out");
+            responses.Step(0.5f, 1);
+            Assert.AreEqual(0f, responses.Weight("Top"));
+            Assert.IsFalse(responses.Ended("Top"));
+            responses.Step(2f, 0);
+            Assert.AreEqual(1f, responses.Weight("Top"), "back in its tone");
+        }
+
+        [Test]
+        public void OneToneResponse_ThatEndsWhenLeft_StaysOff()
+        {
+            var responses = new IngredientResponses();
+            responses.Begin(new IngredientResponse { name = "Heart", onlyInLayer = 1, endsWhenToneLeft = true, blendSeconds = 2f, fadeOutSeconds = 1f });
+            responses.Step(1f, 0);
+            Assert.IsFalse(responses.Ended("Heart"), "not shown yet: nothing to end");
+            responses.Step(2f, 1);
+            Assert.AreEqual(1f, responses.Weight("Heart"));
+            responses.Step(1f, 2);
+            Assert.AreEqual(0f, responses.Weight("Heart"));
+            Assert.IsTrue(responses.Ended("Heart"));
+            responses.Step(5f, 1);
+            Assert.AreEqual(0f, responses.Weight("Heart"), "back in its tone it stays off");
+        }
+
+        [Test]
+        public void BloomPiece_OpensOverItsOwnWindow()
+        {
+            Assert.AreEqual(0f, IngredientBloom.PieceOpen(0.2f, 0.22f, 0.45f), "before its start");
+            Assert.AreEqual(0.5f, IngredientBloom.PieceOpen(0.445f, 0.22f, 0.45f), 1e-4f, "halfway through its window");
+            Assert.AreEqual(1f, IngredientBloom.PieceOpen(0.7f, 0.22f, 0.45f), "open after it");
+        }
+
+        [TestCase("Naseberry", 0, false, "NASEBERRY", "Top Note · Fruity")]
+        [TestCase("Magnolia", 1, true, "MAGNOLIA", "Heart Note · Floral")]
+        public void Mojave_IngredientOfOneTone_ItsToneCardMotesAndHint(string ingredient, int tone, bool endsWhenLeft, string title, string subtitle)
+        {
+            var r = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(k_Profile).Response(ingredient);
+            Assert.IsNotNull(r, ingredient);
+            Assert.AreEqual(tone, r.onlyInLayer);
+            Assert.AreEqual(endsWhenLeft, r.endsWhenToneLeft);
+            Assert.AreEqual(title, r.cardTitle);
+            Assert.AreEqual(subtitle, r.cardSubtitle);
+            Assert.IsTrue(r.HasCard);
+            Assert.LessOrEqual(r.particles.rate * r.particles.lifetime, 30f, "no more than 30 alive");
+            Assert.That(r.glowColor.maxColorComponent, Is.InRange(0.2f, 0.4f), "the hint reads from the standing spot");
+        }
+
         static readonly string[] s_Worlds =
         {
             "Assets/Scenes/Worlds/PerfumeWorld_Template.unity",
