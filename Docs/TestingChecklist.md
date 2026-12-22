@@ -10,6 +10,14 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Four fixes and the distance prototypes (5.3), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
+
+**PASS (auto):** EditMode 182 of 182; PlayMode 125 passed, 0 failed, 13 skipped on purpose (one more: the new `Preview_Distance`); scan: all checks passed.
+Also run: `Capture_Bookmarks`, `Preview_Distance`, `Record_MojaveInteractions` (same logged events) and `Measure_World` (at most 33 draw calls, 230k triangles per eye).
+**VISUAL:** `Docs/review/2026-12-23/phase5_3_distance/`. The two distance prototypes are midday only and not in the world; `Preview_Distance` takes their pictures.
+**DEVICE (needs a new APK):** frame rate looking straight ahead; can you read the "Look around" card? Is the naseberry's green natural? Do the
+far trees flicker? Once a distance version is built in: does the ring look flat with two eyes, or slide when you walk to the edge?
+
 ## Low shrubs, tall trees, stonier ground (part of 5.4), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
 
 **PASS (auto):** EditMode 182 of 182 (new in `GroundAndSlabTests`: plant cover, tufts on the floor); PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all

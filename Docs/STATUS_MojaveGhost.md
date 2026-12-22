@@ -14,10 +14,12 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   (`Docs/perf/phase5_baseline.md`; brief: `Docs/prompts/phase-5-world-quality.md`). 5.1, light, sky and colour: Klippad (dawn, sun 10°),
   Kloofendal with thin clouds from Rustig Koppie (midday, 42.9°) and Kloppenheim graded to amber (sunset, 8.5°); its five open points were
   fixed on 22 Dec (`c7c4efb`). 5.2, ground and slab, is done:
-  `Docs/review/2026-12-22/phase5_2_ground/`. **Part of 5.4 was brought forward (low shrubs, tall Joshua trees, grass tufts, branches,
-  stonier ground) and waits for Ughurlu's look:** `Docs/review/2026-12-22/phase5_4_shrubs/`. Next: 5.3, only after a separate "go". Frame rate on a Quest:
+  `Docs/review/2026-12-22/phase5_2_ground/`. Part of 5.4 was brought forward (low shrubs, tall Joshua trees, grass tufts, branches,
+  stonier ground): `Docs/review/2026-12-22/phase5_4_shrubs/`. **5.3, the distance: two midday prototypes (mountain meshes, picture ring) wait for
+  Ughurlu's choice; neither is in the world:** `Docs/review/2026-12-23/phase5_3_distance/`. Their generators and files are only on Ughurlu's Mac
+  (`Art/Work/blender-environment/{ring,ranges}`, `Art/Incoming/blender-environment/{ring,ranges}`), not in git; commit the chosen one with its script. Frame rate on a Quest:
   `Docs/perf/phase5_quest_measuring.md`, still to be done.
-- **Tests:** EditMode 182 of 182 passed; PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks
+- **Tests:** EditMode 182 of 182 passed; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks
   passed (23 Dec, batch mode in the Editor, not on a Quest).
 - **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. **It contains nothing of Phase 5.** A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
@@ -42,7 +44,7 @@ All cues, cards and rules below are shared code; only texts, colours and values 
 - **Cedar (sunset):** amber hint glow until the first pick-up; then one wooden note, and the whole view turns warmer and drier for
   the rest of the visit, in every tone. A card shows while it is held.
 - **Naseberry (dawn):** two halves, each with its own glow and card. After both were picked up: a chime, all plants within
-  7.8 m turn green (many more since 23 Dec), warmer light, gold motes; then once a "Look around" card. Only at dawn; it returns there without the chime.
+  7.8 m turn green (softer since 23 Dec, because there are many more), warmer light, gold motes; then once a "Look around" card. Only at dawn; it returns there without the chime.
 - **Magnolia (midday):** a glowing bud with a soft halo. The first pick-up opens it petal by petal in 4 s (PetalSplit; Crossfade
   is kept behind the Mode field of `IngredientBloom`), then clearer light, white mist and a soft pad until midday is left.
 - **Return:** Back or the time limit logs `world_end`, empties both hands (a held bottle then writes `release`), puts the cap on,
@@ -60,6 +62,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 ## Open
 
 **Needs a decision or a fix**
+- The distance (5.3): picture ring or improved mountain meshes? See above.
 - Merge Kripa's survey update? It changes H1's question codes.
 - How a world is chosen once a second one is finished (the ID panel does not ask).
 - Should the rock stand closer to the start spot? It is about 1.7 m away, so a small boundary shows the real room. A change
@@ -67,9 +70,9 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
-- After the shrubs: up to 230k triangles per eye, over the team's 150k warning (Phase 5 allows 500k); the Joshua trees look alike side by
-  side; some rock-face edges curl; the shaded ground at sunset is far from its target colour. `Docs/review/2026-12-22/phase5_4_shrubs/`.
-- The naseberry's green is strong now that it reaches so many plants, and its "Look around" card is harder to read in front of them.
+- Up to 230k triangles per eye, over the team's 150k warning (Phase 5 allows 500k); square cuts still show on two small outcrops of the
+  rock face; the shaded ground at sunset is still far from its target colour. `Docs/review/2026-12-23/phase5_3_distance/`.
+- The naseberry's response turns the dead leaves under the yuccas green too.
 - The wash has no white flowers now; the ghost flower gets its own model in 5.5.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
 - The template's return-rock blob shadow lies at the standing spot (0, 0): `Shadow()` takes a world position, the call passes a

@@ -436,6 +436,21 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 44 (2026-12-23): four fixes and the distance prototypes (Phase 5.3)
+
+Ughurlu: "Fix all, and go to next phase, add more agent". Interactions, timings and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Four new Joshua trees (`build_joshua2.py`, `pack_joshua_far.py`), closed edges of the rock face (`close_rock_edges.py`), softer naseberry green, darker "Look around" card, calmer gravel, warmer shade at sunset, grass in groups | Stills of six views in three tones after every build; `art-reviewer` agent before and after the corrections; a filmed visit; draw calls, triangles and textures counted | Ughurlu: the four trees were placed before you approved their preview. Keep them? |
+| Two prototypes for the far background at midday: improved mountain meshes, and a pre-rendered picture ring with the shader `Perfume/DistanceRing`. Neither is in the world | The same six views of each, from the middle and the edge of the teleport floor; triangles, draw calls and texture memory; `art-reviewer` agent | Ughurlu: choose one (`Docs/review/2026-12-23/phase5_3_distance/`) |
+| The AI's own mistakes, found and fixed: a first film with the old naseberry colours (profile not updated), dark dashes beside far trees (pictures too close to a dark tile), wide trees that shaded the slab at sunset, tufts slightly over 20 cm | Stills, reviewer agent, EditMode test | - |
+| No new unit tests; one new picture test, `Preview_Distance` | EditMode 182 of 182; PlayMode 125 passed, 0 failed, 13 skipped on purpose (one more: the new `Preview_Distance`); scan: all checks passed. Not checked on a Quest | Ughurlu: agree with the open points? |
+
+Five helper agents (ring, mountains, rock face, trees, shader) worked in their own folders under `Art/`; the lead session put their parts into the project.
+
+Changed by hand (Ughurlu): ____
+
 ### Session 43 (2026-12-22 and 23): low shrubs, tall trees and stonier ground (part of Phase 5.4)
 
 Ughurlu: "Fix all, and i don't want it just to look like sahara dessert", then "a bit busier more plants more trees, more taller ones. Ground is seen a lot". Interactions, cards and data are unchanged; nothing pushed.
