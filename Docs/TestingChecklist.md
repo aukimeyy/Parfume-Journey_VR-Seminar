@@ -10,6 +10,14 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Phase 5.1 fixes and 5.2, ground and slab, 2026-12-22 (branch `ughurlu/mojave-world-quality`)
+
+**PASS (auto):** EditMode 180 of 180 (new: `GroundAndSlabTests`, 4); PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks passed. Also run: `Capture_Bookmarks`, `Record_MojaveInteractions` and
+`Measure_World` (at most 33 draw calls, 149k triangles per eye).
+**VISUAL:** before and after in `Docs/review/2026-12-22/phase5_2_ground/`. **DEVICE (needs a new APK):** does the floor feel like sand
+when you look down? Do you see a pattern that repeats, or a line between two grounds? Does the ground shimmer when you move
+your head? Does the slab stand firmly in the sand? (Hands and bottle pass through the slab, as before.)
+
 ## Phase 5.1, light, sky and colour, 2026-12-22 (branch `ughurlu/mojave-world-quality`)
 
 **PASS (auto):** EditMode 176 of 176 (new: `SkySunTests`, 3); PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks passed; `Capture_Bookmarks`,

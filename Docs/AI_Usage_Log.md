@@ -436,6 +436,20 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 42 (2026-12-22): Phase 5.1 fixes and Phase 5.2, ground and slab
+
+Ughurlu asked to "fix all and continue": the five open points of 5.1, then 5.2. Positions, interactions, cards and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Five fixes: peach dawn light, morning mist, label no longer washed out, midday clouds and haze, neutral naseberry light | Stills and colour measurements; a filmed visit; EditMode 176 of 176 | Ughurlu: look at the first commit |
+| New ground (textures by `build_mojave_ground.py`, shader `Perfume/Terrain`), more small stones with sand drifts, new slab shape and stone, sand skirt | First build and three tuning rounds with stills and colour measurements; `art-reviewer` agent twice; a filmed visit; draw calls, triangles and textures counted; scene positions compared before and after | Ughurlu: look at `Docs/review/2026-12-22/phase5_2_ground/` |
+| A mistake of the AI's own, found and undone: the new slab became solid by accident, and the held bottle knocked against it while spraying the strip. The slab is "not solid" again, as since Phase 4 | Caught by PlayMode and the filmed visit; cause confirmed in the scene files; the spray test and the film pass again, with the same logged events | Ughurlu: is "hands pass through the slab" what you want? |
+| Three twigs, prepared but not placed (`build_mojave_twigs.py`) | Preview picture | Ughurlu: approve or refuse |
+| Test `GroundAndSlabTests`; the scan's triangle limit raised to 500k for the Mojave only, as decided for Phase 5 | EditMode 180 of 180 (new: `GroundAndSlabTests`, 4); PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks passed. Not checked on a Quest | Ughurlu: agree with the open points? |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 41 (2026-12-22): Phase 5.1, light, sky and colour
 
 Ughurlu chose the skies: Klippad, Kloofendal, and Kloppenheim "for clouds just with amber". Interactions, cards and data are unchanged; nothing pushed.

@@ -11,14 +11,14 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
 - **In the app:** Core, boutique, the Mojave world (Phase 4 land, plants, stones, bottle, still life), and Kripa's ID and
   post-survey panels. The other three worlds are empty starter scenes with the same shared parts.
 - **Phase 5, world quality** (branch `ughurlu/mojave-world-quality`, from `ughurlu/mojave-steps`): 5.0, the baseline, is done
-  (`Docs/perf/phase5_baseline.md`; brief: `Docs/prompts/phase-5-world-quality.md`). **5.1, light, sky
-  and colour, is done and waits for Ughurlu's look:** Klippad (dawn, sun 10°), Kloofendal (midday, 42.9°) and Kloppenheim graded to amber (sunset, 8.5°),
-  with sun, baked shadows, ambient light, fog and a lighter ground matched to them. Before and after, colours, cost and open points:
-  `Docs/review/2026-12-22/phase5_1_after/`. Next: 5.2, ground and slab, only after a separate "go". Frame rate on a Quest:
+  (`Docs/perf/phase5_baseline.md`; brief: `Docs/prompts/phase-5-world-quality.md`). 5.1, light, sky and colour: Klippad (dawn, sun 10°),
+  Kloofendal with thin clouds from Rustig Koppie (midday, 42.9°) and Kloppenheim graded to amber (sunset, 8.5°); its five open points were
+  fixed on 22 Dec (`c7c4efb`). **5.2, ground and slab, is done and waits for Ughurlu's look and an OK for the twigs:**
+  `Docs/review/2026-12-22/phase5_2_ground/`. Next: 5.3, only after a separate "go". Frame rate on a Quest:
   `Docs/perf/phase5_quest_measuring.md`, still to be done.
-- **Tests:** EditMode 176 of 176 passed; PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks
+- **Tests:** EditMode 180 of 180 passed; PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks
   passed (22 Dec, batch mode in the Editor, not on a Quest).
-- **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. **It does not contain Phase 5.1.** A full visit
+- **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. **It does not contain Phase 5.1 or 5.2.** A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
@@ -66,6 +66,8 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
+- After 5.2: the sand at the slab's foot reads as a pale band and lacks a shadow line at the front; the small rock under the bottle is
+  streaked; the ground to the right and behind is plain.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
 - The template's return-rock blob shadow lies at the standing spot (0, 0): `Shadow()` takes a world position, the call passes a
   local one.

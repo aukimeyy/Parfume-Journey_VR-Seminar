@@ -40,6 +40,10 @@ the 2K rule): 1.9 MB → 7.5 MB calculated. All loaded textures: 35.2 MB → 40.
 
 ## Still open
 
+> Later on 22 Dec (`c7c4efb`) the five points Ughurlu asked to fix were worked on: the dawn stone, the dawn label, a more morning-like dawn,
+> clouds and paler air at midday, and the naseberry's violet ground. Those pictures are the "before" side of `../phase5_2_ground/`. The list
+> below is the state before that.
+
 The `art-reviewer` agent looked at rounds 2 and 3. Its verdict on the last one: good enough to show; dawn's teal shadows and the
 all-round orange at sunset are fixed. It leaves open:
 
