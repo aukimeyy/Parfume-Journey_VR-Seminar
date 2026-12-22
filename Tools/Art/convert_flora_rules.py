@@ -88,9 +88,11 @@ for rule in list(rules):
 # Phase 5.2: real relief just beyond the teleport floor, from the stones that are already there. Last in the list, so
 # everything placed before them stays where it was.
 BY_NAME = {r['species']: r for r in rules}
+# The white flowers' coarse blocks read as litter in the wash; the ghost flower gets a model of its own in Phase 5.5.
+BY_NAME['spring_flowers']['weights'] = [0, 1, 0]
 for name, source, density, cluster, radius, outer, scales in (('near_cobbles', 'cobbles', 26, (2, 6), 0.7, 9.5, (0.45, 1.3)),
                                                               ('near_pebbles', 'pebbles', 150, (3, 9), 0.6, 9.0, (0.35, 1.3))):
-    rules.append(dict(BY_NAME[source], species=name, densityWash=density, densityPlain=density, innerRadius=6.4, outerRadius=outer,
+    rules.append(dict(BY_NAME[source], species=name, densityWash=density, densityPlain=density, innerRadius=6.6, outerRadius=outer,
                       clusterMin=cluster[0], clusterMax=cluster[1], clusterRadius=radius, spacing=0.1, otherSpacing=0.12,
                       scaleMin=scales[0], scaleMax=scales[1], lodEnds=[8] + BY_NAME[source]['lodEnds'][1:]))
 
@@ -102,20 +104,41 @@ add('plain_cobbles', 'cobbles', densityWash=5, densityPlain=11, innerRadius=6.5,
     spacing=0.15, otherSpacing=0.15, scaleMin=0.35, scaleMax=1.2, lodEnds=[4, 9, 40])
 add('plain_rocks', 'small_rocks', densityWash=0.8, densityPlain=0.9, innerRadius=7.5, outerRadius=48, clusterMin=1, clusterMax=4, clusterRadius=1.8,
     scaleMin=0.4, scaleMax=1.2, lodEnds=[4, 14, 60])
-add('dead_branches', 'cobbles', assets=['Twig_A', 'Twig_B', 'Twig_C'], weights=[0.45, 0.3, 0.25], densityWash=5, densityPlain=2.2, innerRadius=6.9,
+add('dead_branches', 'cobbles', assets=['Twig_A', 'Twig_B', 'Twig_C'], weights=[0.45, 0.3, 0.25], densityWash=5, densityPlain=2.2, innerRadius=8.2,
     outerRadius=24, clusterMin=1, clusterMax=3, clusterRadius=0.9, spacing=0.4, otherSpacing=0.2, scaleMin=0.8, scaleMax=1.5, tiltMax=5,
     sinkMin=0.05, sinkMax=0.2, lodEnds=[9, 16, 40])
 # More Joshua trees on the plain, the plant that says Mojave; the builder keeps the middle of the view free of them.
-rules.append(dict(BY_NAME['mojave_yucca'], species='joshua_plain', assets=[f'JoshuaTree_{c}' for c in 'ABCDE'], weights=[0.08, 0.14, 0.3, 0.28, 0.2],
-                  densityWash=0.1, densityPlain=0.13, innerRadius=36, outerRadius=195, clusterMin=1, clusterMax=4, clusterRadius=16, spacing=7,
-                  scaleMin=0.6, scaleMax=1.25, sinkMetres=0.02, lodEnds=[22, 55, 600], cull=600))
+rules.append(dict(BY_NAME['mojave_yucca'], species='joshua_plain', assets=[f'JoshuaTree_{c}' for c in 'ABCDE'], weights=[0.08, 0.12, 0.28, 0.27, 0.25],
+                  densityWash=0.2, densityPlain=0.3, innerRadius=24, outerRadius=195, clusterMin=1, clusterMax=5, clusterRadius=14, spacing=5.5,
+                  scaleMin=0.7, scaleMax=1.5, sinkMetres=0.15, lodEnds=[22, 55, 600], cull=600))
+# Ughurlu, 22 Dec: busier, taller, less bare ground. Tall trees by hand (x right, z ahead), framing the mountains, over the
+# rock face and on both sides; the builder leaves out any whose shadow would reach the slab.
+for tree, x, z, scale, yaw in (('C', -11.5, 12, 1.5, 60), ('D', -7.5, 18.5, 1.5, 140), ('E', -14, 7.5, 1.25, 200), ('E', -20, 27, 1.3, 210), ('D', -13, 36, 1.3, 15),
+                               ('E', 12.5, 15, 1.4, 100), ('C', 9, 21, 1.5, 250), ('C', 15.5, 9.5, 1.1, 330), ('E', 18, 30, 1.3, 45), ('C', 11, 37, 1.3, 190),
+                               ('D', 16, 2, 1.2, 60), ('E', 22, -3, 1.2, 280), ('C', 14.5, -7, 1.15, 120), ('B', 11, 5, 1.2, 66),
+                               ('D', -15.5, -2, 1.2, 170), ('E', -21, 3, 1.25, 300), ('C', -14, -9, 1.2, 95), ('B', -11, 2.5, 1.2, 283),
+                               ('E', -6, -19, 1.35, 40), ('D', 4, -21, 1.4, 200), ('E', 10, -17, 1.25, 150), ('C', -12, -16, 1.35, 320)):
+    fixed.append({'species': 'joshua_tall', 'asset': f'JoshuaTree_{tree}', 'x': x, 'z': z, 'scale': scale, 'yaw': yaw, 'lodEnds': [17, 45, 600], 'cull': 600, 'rock': False})
+add('tall_creosote', 'creosote', densityWash=2.6, densityPlain=2.2, innerRadius=7.6, outerRadius=60, clusterMin=1, clusterMax=4, clusterRadius=4, spacing=2.2,
+    scaleMin=1.15, scaleMax=1.9, lodEnds=[8, 18, 80])
+add('tall_yucca', 'mojave_yucca', densityWash=0.4, densityPlain=0.6, innerRadius=7.4, outerRadius=110, clusterMin=1, clusterMax=3, clusterRadius=3, spacing=3.5,
+    scaleMin=1.0, scaleMax=1.75, lodEnds=[8, 30, 150])
+# The tall skirted yucca at the front left, a landmark close by.
+fixed.append({'species': 'landmark_yucca', 'asset': 'Yucca_B', 'x': -5.9, 'z': 7.0, 'scale': 1.25, 'yaw': 30, 'lodEnds': [11, 30, 150], 'cull': 150, 'rock': False})
+add('more_grass', 'galleta_grass', densityWash=16, densityPlain=18, innerRadius=6.3, outerRadius=22, clusterMin=3, clusterMax=9, clusterRadius=1.6, spacing=0.4,
+    otherSpacing=0.25, scaleMin=0.7, scaleMax=1.6, lodEnds=[9, 40])
+add('more_cholla', 'cholla', densityWash=0.1, densityPlain=0.4, innerRadius=8, outerRadius=70, scaleMin=0.9, scaleMax=1.5, lodEnds=[7, 20, 80])
 # Low shrubs, build_mojave_shrubs.py: thick close by, single cards further out, thinning towards the horizon. In groups
 # with bare ground between them.
-for i, (inner, outer, plain, wash) in enumerate(((6.9, 13, 34, 22), (7.0, 30, 24, 16), (30, 80, 20, 14), (80, 130, 12, 10), (130, 195, 7, 7))):
+for i, (inner, outer, plain, wash) in enumerate(((6.3, 13, 130, 60), (7.0, 30, 60, 34), (30, 80, 30, 20), (80, 130, 16, 12), (130, 195, 8, 8))):
     rules.append(dict(BY_NAME['creosote'], species=f'low_shrubs_{i}', assets=['Shrub_Bursage', 'Shrub_Sage', 'Shrub_Gold', 'Shrub_Straw'],
                       weights=[0.42, 0.24, 0.16, 0.18], densityWash=wash, densityPlain=plain, innerRadius=inner, outerRadius=outer, clusterMin=3, clusterMax=11,
-                      clusterRadius=(1.8, 2.6, 5, 5, 5)[i], spacing=0.55, otherSpacing=0.25, scaleMin=0.6, scaleMax=1.35, tiltMax=4, sinkMetres=0.02,
+                      clusterRadius=(1.8, 2.6, 5, 5, 5)[i], spacing=(0.4, 0.5, 0.55, 0.55, 0.55)[i], otherSpacing=0.22, scaleMin=0.6, scaleMax=1.55, tiltMax=4, sinkMetres=0.02,
                       lodEnds=[16, 36, 200], cull=200, low=True))
+# Ankle-high tufts on the teleport floor itself and between the first shrubs, so the floor has no edge: only to look at, without a collider, none within 2.6 m of the standing spot.
+rules.append(dict(rules[-1], species='floor_tufts', assets=['Tuft_A', 'Tuft_B', 'Tuft_C', 'Tuft_D'], densityWash=1700, densityPlain=1700, innerRadius=2.6, outerRadius=8.6,
+                  clusterMin=4, clusterMax=26, clusterRadius=0.5, weights=[0.36, 0.26, 0.22, 0.16], spacing=0.07, otherSpacing=0.07, scaleMin=0.4, scaleMax=1.15,
+                  sinkMetres=0.005, lodEnds=[200], floor=True))
 
 cob = json.load(open(COBBLES))
 items = cob['cobbles'] if isinstance(cob, dict) else cob

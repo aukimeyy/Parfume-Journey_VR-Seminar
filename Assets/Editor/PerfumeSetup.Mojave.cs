@@ -577,7 +577,7 @@ public static partial class PerfumeSetup
         var shadeQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var stoneQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var nearStones = new List<Vector3>();
-        var flora = ScatterFlora(land, plantQuarters, shadeQuarters, stoneQuarters, faces.Select(f => (f.At, f.Size.x * 0.6f + 1f)).ToList(), nearStones);
+        var flora = ScatterFlora(land, plantQuarters, shadeQuarters, stoneQuarters, faces.Select(f => (f.At, f.Size.x * 0.6f + 1f)).ToList(), nearStones, suns);
         // The loose sand joins the outer ring: the same material, so no extra draw call.
         var skirt = ring.vertexCount;
         var sand = new Pile();
@@ -585,7 +585,7 @@ public static partial class PerfumeSetup
         AddSand(sand, land, nearStones);
         ring = sand.ToMesh(ring.name);
         // The naseberry's motes rise among the plants within its reach; the rig picks them by the profile's radius.
-        Set(rig, "m_RevivePlants", plantQuarters.SelectMany(p => p.PlantsWithin(12f))
+        Set(rig, "m_RevivePlants", plantQuarters.SelectMany(p => p.PlantsWithin(12f)).Where(p => new Vector2(p.x, p.z).magnitude >= k_FlatRadius)
             .Select(p => new Vector4((float)System.Math.Round(p.x, 3), (float)System.Math.Round(p.y, 3), (float)System.Math.Round(p.z, 3), (float)System.Math.Round(p.w, 3)))
             .OrderBy(p => p.x * p.x + p.z * p.z).ToArray());
 

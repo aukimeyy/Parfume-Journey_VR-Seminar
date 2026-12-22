@@ -141,7 +141,7 @@ public static partial class PerfumeSetup
             skyTint = C(1.06f, 1.03f, 0.97f),
             fogTint = C(1f, 1f, 1f), fogDistance = 1f, blendSeconds = 2f,
             onlyInLayer = 0, fadeOutSeconds = 1f,
-            // The six nearest plants (creosote 6.4 and 7.4 m, yucca 6.9 m, galleta 6.8, 7.3, 7.7 m); the next stands at 9.0 m.
+            // Every plant within 7.8 m: the grass tufts on the floor and the first row of shrubs behind it.
             // Saturation first (greens vivid), then a green-gold tint (the dry grass lifts towards fresh green-gold).
             reviveRadius = 7.8f, reviveTint = C(0.9f, 1.45f, 0.6f), reviveAmount = 1f, reviveSaturation = 1.8f,
             // Rise among those plants (6 to 8 m away), so far larger than the cedar's (3.5 cm hardly showed in the stills):

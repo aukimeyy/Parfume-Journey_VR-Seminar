@@ -414,9 +414,9 @@
     "Drift_DesertLily"
    ],
    "weights": [
-    0.4,
-    0.4,
-    0.2
+    0,
+    1,
+    0
    ],
    "spacing": 2.5,
    "otherSpacing": 0.8,
@@ -827,7 +827,7 @@
    "densityWash": 26,
    "densityPlain": 26,
    "washBand": 6.0,
-   "innerRadius": 6.4,
+   "innerRadius": 6.6,
    "outerRadius": 9.5,
    "scaleMin": 0.45,
    "scaleMax": 1.3,
@@ -881,7 +881,7 @@
    "densityWash": 150,
    "densityPlain": 150,
    "washBand": 6.0,
-   "innerRadius": 6.4,
+   "innerRadius": 6.6,
    "outerRadius": 9.0,
    "scaleMin": 0.35,
    "scaleMax": 1.3,
@@ -1019,7 +1019,7 @@
    "densityWash": 5,
    "densityPlain": 2.2,
    "washBand": 6.0,
-   "innerRadius": 6.9,
+   "innerRadius": 8.2,
    "outerRadius": 24,
    "scaleMin": 0.8,
    "scaleMax": 1.5,
@@ -1048,27 +1048,27 @@
    ],
    "weights": [
     0.08,
-    0.14,
-    0.3,
+    0.12,
     0.28,
-    0.2
+    0.27,
+    0.25
    ],
-   "spacing": 7,
+   "spacing": 5.5,
    "otherSpacing": 0.8,
    "clusterMin": 1,
-   "clusterMax": 4,
-   "clusterRadius": 16,
-   "densityWash": 0.1,
-   "densityPlain": 0.13,
+   "clusterMax": 5,
+   "clusterRadius": 14,
+   "densityWash": 0.2,
+   "densityPlain": 0.3,
    "washBand": 6.0,
-   "innerRadius": 36,
+   "innerRadius": 24,
    "outerRadius": 195,
-   "scaleMin": 0.6,
-   "scaleMax": 1.25,
+   "scaleMin": 0.7,
+   "scaleMax": 1.5,
    "tiltMax": 5,
    "sinkMin": 0,
    "sinkMax": 0,
-   "sinkMetres": 0.02,
+   "sinkMetres": 0.15,
    "scaleMins": [],
    "scaleMaxs": [],
    "lodEnds": [
@@ -1077,6 +1077,165 @@
     600
    ],
    "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "tall_creosote",
+   "assets": [
+    "Creosote_A",
+    "Creosote_B",
+    "Creosote_C",
+    "Creosote_D"
+   ],
+   "weights": [
+    0.3,
+    0.3,
+    0.15,
+    0.25
+   ],
+   "spacing": 2.2,
+   "otherSpacing": 0.8,
+   "clusterMin": 1,
+   "clusterMax": 4,
+   "clusterRadius": 4,
+   "densityWash": 2.6,
+   "densityPlain": 2.2,
+   "washBand": 6.0,
+   "innerRadius": 7.6,
+   "outerRadius": 60,
+   "scaleMin": 1.15,
+   "scaleMax": 1.9,
+   "tiltMax": 4,
+   "sinkMin": 0,
+   "sinkMax": 0,
+   "sinkMetres": 0.03,
+   "scaleMins": [],
+   "scaleMaxs": [],
+   "lodEnds": [
+    8,
+    18,
+    80
+   ],
+   "cull": 80,
+   "rock": false
+  },
+  {
+   "species": "tall_yucca",
+   "assets": [
+    "Yucca_A",
+    "Yucca_B",
+    "Yucca_C"
+   ],
+   "weights": [
+    0.45,
+    0.25,
+    0.3
+   ],
+   "spacing": 3.5,
+   "otherSpacing": 0.8,
+   "clusterMin": 1,
+   "clusterMax": 3,
+   "clusterRadius": 3,
+   "densityWash": 0.4,
+   "densityPlain": 0.6,
+   "washBand": 6.0,
+   "innerRadius": 7.4,
+   "outerRadius": 110,
+   "scaleMin": 1.0,
+   "scaleMax": 1.75,
+   "tiltMax": 5,
+   "sinkMin": 0,
+   "sinkMax": 0,
+   "sinkMetres": 0.06,
+   "scaleMins": [],
+   "scaleMaxs": [],
+   "lodEnds": [
+    8,
+    30,
+    150
+   ],
+   "cull": 150,
+   "rock": false
+  },
+  {
+   "species": "more_grass",
+   "assets": [
+    "Galleta_A",
+    "Galleta_B",
+    "Galleta_C",
+    "Galleta_D",
+    "Galleta_E",
+    "Galleta_F"
+   ],
+   "weights": [
+    0.22,
+    0.12,
+    0.24,
+    0.18,
+    0.1,
+    0.14
+   ],
+   "spacing": 0.4,
+   "otherSpacing": 0.25,
+   "clusterMin": 3,
+   "clusterMax": 9,
+   "clusterRadius": 1.6,
+   "densityWash": 16,
+   "densityPlain": 18,
+   "washBand": 6.0,
+   "innerRadius": 6.3,
+   "outerRadius": 22,
+   "scaleMin": 0.7,
+   "scaleMax": 1.6,
+   "tiltMax": 6,
+   "sinkMin": 0,
+   "sinkMax": 0,
+   "sinkMetres": 0.02,
+   "scaleMins": [],
+   "scaleMaxs": [],
+   "lodEnds": [
+    9,
+    40
+   ],
+   "cull": 40,
+   "rock": false
+  },
+  {
+   "species": "more_cholla",
+   "assets": [
+    "Cholla_A",
+    "Cholla_B",
+    "Cholla_C"
+   ],
+   "weights": [
+    0.45,
+    0.35,
+    0.2
+   ],
+   "spacing": 2.5,
+   "otherSpacing": 0.8,
+   "clusterMin": 2,
+   "clusterMax": 5,
+   "clusterRadius": 4,
+   "densityWash": 0.1,
+   "densityPlain": 0.4,
+   "washBand": 6.0,
+   "innerRadius": 8,
+   "outerRadius": 70,
+   "scaleMin": 0.9,
+   "scaleMax": 1.5,
+   "tiltMax": 4,
+   "sinkMin": 0,
+   "sinkMax": 0,
+   "sinkMetres": 0.05,
+   "scaleMins": [],
+   "scaleMaxs": [],
+   "lodEnds": [
+    7,
+    20,
+    80
+   ],
+   "cull": 80,
    "rock": false
   },
   {
@@ -1093,18 +1252,18 @@
     0.16,
     0.18
    ],
-   "spacing": 0.55,
-   "otherSpacing": 0.25,
+   "spacing": 0.4,
+   "otherSpacing": 0.22,
    "clusterMin": 3,
    "clusterMax": 11,
    "clusterRadius": 1.8,
-   "densityWash": 22,
-   "densityPlain": 34,
+   "densityWash": 60,
+   "densityPlain": 130,
    "washBand": 6.0,
-   "innerRadius": 6.9,
+   "innerRadius": 6.3,
    "outerRadius": 13,
    "scaleMin": 0.6,
-   "scaleMax": 1.35,
+   "scaleMax": 1.55,
    "tiltMax": 4,
    "sinkMin": 0,
    "sinkMax": 0,
@@ -1134,18 +1293,18 @@
     0.16,
     0.18
    ],
-   "spacing": 0.55,
-   "otherSpacing": 0.25,
+   "spacing": 0.5,
+   "otherSpacing": 0.22,
    "clusterMin": 3,
    "clusterMax": 11,
    "clusterRadius": 2.6,
-   "densityWash": 16,
-   "densityPlain": 24,
+   "densityWash": 34,
+   "densityPlain": 60,
    "washBand": 6.0,
    "innerRadius": 7.0,
    "outerRadius": 30,
    "scaleMin": 0.6,
-   "scaleMax": 1.35,
+   "scaleMax": 1.55,
    "tiltMax": 4,
    "sinkMin": 0,
    "sinkMax": 0,
@@ -1176,17 +1335,17 @@
     0.18
    ],
    "spacing": 0.55,
-   "otherSpacing": 0.25,
+   "otherSpacing": 0.22,
    "clusterMin": 3,
    "clusterMax": 11,
    "clusterRadius": 5,
-   "densityWash": 14,
-   "densityPlain": 20,
+   "densityWash": 20,
+   "densityPlain": 30,
    "washBand": 6.0,
    "innerRadius": 30,
    "outerRadius": 80,
    "scaleMin": 0.6,
-   "scaleMax": 1.35,
+   "scaleMax": 1.55,
    "tiltMax": 4,
    "sinkMin": 0,
    "sinkMax": 0,
@@ -1217,17 +1376,17 @@
     0.18
    ],
    "spacing": 0.55,
-   "otherSpacing": 0.25,
+   "otherSpacing": 0.22,
    "clusterMin": 3,
    "clusterMax": 11,
    "clusterRadius": 5,
-   "densityWash": 10,
-   "densityPlain": 12,
+   "densityWash": 12,
+   "densityPlain": 16,
    "washBand": 6.0,
    "innerRadius": 80,
    "outerRadius": 130,
    "scaleMin": 0.6,
-   "scaleMax": 1.35,
+   "scaleMax": 1.55,
    "tiltMax": 4,
    "sinkMin": 0,
    "sinkMax": 0,
@@ -1258,17 +1417,17 @@
     0.18
    ],
    "spacing": 0.55,
-   "otherSpacing": 0.25,
+   "otherSpacing": 0.22,
    "clusterMin": 3,
    "clusterMax": 11,
    "clusterRadius": 5,
-   "densityWash": 7,
-   "densityPlain": 7,
+   "densityWash": 8,
+   "densityPlain": 8,
    "washBand": 6.0,
    "innerRadius": 130,
    "outerRadius": 195,
    "scaleMin": 0.6,
-   "scaleMax": 1.35,
+   "scaleMax": 1.55,
    "tiltMax": 4,
    "sinkMin": 0,
    "sinkMax": 0,
@@ -1283,6 +1442,46 @@
    "cull": 200,
    "rock": false,
    "low": true
+  },
+  {
+   "species": "floor_tufts",
+   "assets": [
+    "Tuft_A",
+    "Tuft_B",
+    "Tuft_C",
+    "Tuft_D"
+   ],
+   "weights": [
+    0.36,
+    0.26,
+    0.22,
+    0.16
+   ],
+   "spacing": 0.07,
+   "otherSpacing": 0.07,
+   "clusterMin": 4,
+   "clusterMax": 26,
+   "clusterRadius": 0.5,
+   "densityWash": 1700,
+   "densityPlain": 1700,
+   "washBand": 6.0,
+   "innerRadius": 2.6,
+   "outerRadius": 8.6,
+   "scaleMin": 0.4,
+   "scaleMax": 1.15,
+   "tiltMax": 4,
+   "sinkMin": 0,
+   "sinkMax": 0,
+   "sinkMetres": 0.005,
+   "scaleMins": [],
+   "scaleMaxs": [],
+   "lodEnds": [
+    200
+   ],
+   "cull": 200,
+   "rock": false,
+   "low": true,
+   "floor": true
   }
  ],
  "fixed": [
@@ -1374,6 +1573,351 @@
     600
    ],
    "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_C",
+   "x": -11.5,
+   "z": 12,
+   "scale": 1.5,
+   "yaw": 60,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_D",
+   "x": -7.5,
+   "z": 18.5,
+   "scale": 1.5,
+   "yaw": 140,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_E",
+   "x": -14,
+   "z": 7.5,
+   "scale": 1.25,
+   "yaw": 200,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_E",
+   "x": -20,
+   "z": 27,
+   "scale": 1.3,
+   "yaw": 210,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_D",
+   "x": -13,
+   "z": 36,
+   "scale": 1.3,
+   "yaw": 15,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_E",
+   "x": 12.5,
+   "z": 15,
+   "scale": 1.4,
+   "yaw": 100,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_C",
+   "x": 9,
+   "z": 21,
+   "scale": 1.5,
+   "yaw": 250,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_C",
+   "x": 15.5,
+   "z": 9.5,
+   "scale": 1.1,
+   "yaw": 330,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_E",
+   "x": 18,
+   "z": 30,
+   "scale": 1.3,
+   "yaw": 45,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_C",
+   "x": 11,
+   "z": 37,
+   "scale": 1.3,
+   "yaw": 190,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_D",
+   "x": 16,
+   "z": 2,
+   "scale": 1.2,
+   "yaw": 60,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_E",
+   "x": 22,
+   "z": -3,
+   "scale": 1.2,
+   "yaw": 280,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_C",
+   "x": 14.5,
+   "z": -7,
+   "scale": 1.15,
+   "yaw": 120,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_B",
+   "x": 11,
+   "z": 5,
+   "scale": 1.2,
+   "yaw": 66,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_D",
+   "x": -15.5,
+   "z": -2,
+   "scale": 1.2,
+   "yaw": 170,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_E",
+   "x": -21,
+   "z": 3,
+   "scale": 1.25,
+   "yaw": 300,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_C",
+   "x": -14,
+   "z": -9,
+   "scale": 1.2,
+   "yaw": 95,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_B",
+   "x": -11,
+   "z": 2.5,
+   "scale": 1.2,
+   "yaw": 283,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_E",
+   "x": -6,
+   "z": -19,
+   "scale": 1.35,
+   "yaw": 40,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_D",
+   "x": 4,
+   "z": -21,
+   "scale": 1.4,
+   "yaw": 200,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_E",
+   "x": 10,
+   "z": -17,
+   "scale": 1.25,
+   "yaw": 150,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "joshua_tall",
+   "asset": "JoshuaTree_C",
+   "x": -12,
+   "z": -16,
+   "scale": 1.35,
+   "yaw": 320,
+   "lodEnds": [
+    17,
+    45,
+    600
+   ],
+   "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "landmark_yucca",
+   "asset": "Yucca_B",
+   "x": -5.9,
+   "z": 7.0,
+   "scale": 1.25,
+   "yaw": 30,
+   "lodEnds": [
+    11,
+    30,
+    150
+   ],
+   "cull": 150,
    "rock": false
   }
  ],

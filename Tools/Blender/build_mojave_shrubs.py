@@ -11,7 +11,10 @@ Art/Incoming/mojave/references/) and writes them into the plants' shared texture
 The Joshua trees keep their trunks and dead leaves; the single live leaves (1.7 cm wide, thinner than a pixel from 12 m, so
 the trees looked dead) become three crossed crowns per branch end, on the far cards too.
 Models Shrub_{Bursage,Sage,Gold,Straw}.fbx at real size, pivot at the foot, LODs: 9 cards, 3 cards, 1 card (18, 6, 2
-triangles; the single card is turned towards the standing spot by the builder). Also renders preview.png.
+triangles; the single card is turned towards the standing spot by the builder).
+Models Tuft_{A..D}.fbx: ankle-high tufts for the teleport floor, two cards that are never both seen edge-on. Few, broad blades:
+the shrubs' fine pictures turned to solid lumps at that size. In the tile of the desert lily, which is no longer placed.
+Vertex colour blue = 1 marks crossed cards, which the shader hides while they are seen edge-on. Also renders preview.png.
 """
 import math
 import sys
@@ -111,14 +114,15 @@ def bleed(a, steps=40):
 
 
 def mound(seed, stems, tall, colour, twig, leaf, forks=2, spread=0.55, lift=0.05, flat=0.75):
-    """A rounded cushion about 1 wide each way: stems leave the foot in every direction of the upper half."""
+    """A loose, lopsided shrub about 1 wide each way: stems of very different length leave the foot in every direction of the upper half."""
     plant = Plant(seed)
     for i in range(stems):
         turn = i * 2.39996 + plant.rng.normal(0, 0.3)
         up = plant.rng.uniform(0.04, 1) ** flat
         flatness = math.sqrt(max(0, 1 - up * up))
         d = np.array([math.cos(turn) * flatness, math.sin(turn) * flatness, up * tall])
-        size = np.linalg.norm(d) * plant.rng.uniform(0.62, 1.0) * 0.72
+        lobe = 1 + 0.22 * math.sin(2 * turn + seed) + 0.14 * math.sin(3 * turn + 2 * seed)
+        size = np.linalg.norm(d) * lobe * (plant.rng.uniform(0.35, 0.9) if i % 4 else plant.rng.uniform(0.95, 1.25)) * 0.72
         plant.twig(np.append(plant.rng.normal(0, 0.05, 2), 0), d / np.linalg.norm(d), size, twig, colour, forks, spread, lift, leaf)
     return plant
 
@@ -178,6 +182,20 @@ for name, (x, y, plant, _, _) in SHRUBS.items():
     atlas[y:y + 256, x:x + 512] = plant.draw(512, 256, BOX)
 
 # The far creosotes keep their places and outlines' size in the sheet (blender-flora's CARD_SLOTS and cards/fit.json).
+# The trunks were nearly black at midday.
+atlas[0:512, 512:1024, :3] *= 1.3
+
+TUFTS = {}
+for n, (name, colours, blades, lean) in enumerate((("Tuft_A", ((212, 188, 132), (188, 160, 108)), 13, 0.6), ("Tuft_B", ((196, 172, 118), (150, 142, 96)), 9, 0.85),
+                                                   ("Tuft_C", ((140, 146, 98), (168, 166, 118)), 12, 0.7), ("Tuft_D", ((184, 170, 150), (156, 142, 122)), 10, 0.95))):
+    plant = Plant(400 + n)
+    for i in range(blades):
+        a = lean * (2 * (i + 0.5) / blades - 1) + plant.rng.normal(0, 0.08)
+        d = np.array([math.sin(a), plant.rng.normal(0, 0.3), math.cos(a)])
+        plant.twig((plant.rng.normal(0, 0.06), 0, 0), d / np.linalg.norm(d), plant.rng.uniform(0.5, 1.05), 0.055, srgb(*colours[i % 2]), 0, 0, -0.05, None, 0.1)
+    TUFTS[name] = 256 + 128 * (n % 2), 1024 + 128 * (n // 2)
+    atlas[TUFTS[name][1]:TUFTS[name][1] + 128, TUFTS[name][0]:TUFTS[name][0] + 128] = plant.draw(128, 128, (0.07, 0.93, 0.9), dark=0.5)
+
 OLIVE, GOLD, GREY = srgb(146, 148, 92), srgb(176, 152, 88), srgb(148, 144, 110)
 FAR = [((1280, 512), 0.6979, OLIVE), ((1536, 512), 0.6224, GOLD), ((1792, 512), 0.6944, OLIVE), ((1280, 768), 0.6291, GREY),
        ((1792, 1280), 0.6661, OLIVE), ((1024, 1536), 0.7266, GREY), ((1280, 1536), 0.6877, GOLD), ((1536, 1536), 0.6517, OLIVE)]
@@ -198,7 +216,7 @@ def daggers(plant, heart, size, count, low, colour, width):
             plant.strokes.append((a + d * length * s / 3, a + d * length * (s + 1) / 3, width * (1 - 0.3 * s), shade * (0.8 + 0.13 * s)))
 
 
-LEAF, YUCCA, DEAD, TRUNK = srgb(104, 116, 70), srgb(136, 142, 100), srgb(168, 148, 118), srgb(112, 94, 78)
+LEAF, YUCCA, DEAD, TRUNK = srgb(104, 116, 70), srgb(114, 124, 82), srgb(168, 148, 118), srgb(112, 94, 78)
 YUCCAS = [((1536, 768), (0.0614, 0.9386, 0.8286), [(0, 0.78, 0.76)]), ((1792, 768), (0.1089, 0.8911, 0.8772), [(-0.28, 1.35, 0.66), (0.36, 0.8, 0.56)]),
           ((1024, 1024), (0.0614, 0.9386, 0.5548), [(0, 0.22, 0.7)])]
 for n, ((x, y), box, heads) in enumerate(YUCCAS):
@@ -247,7 +265,14 @@ def crowned(name, slot):
         turn = world.to_3x3().normalized()
         uv, tint, corner = mesh.uv_layers[0].data, mesh.color_attributes[0], mesh.corner_normals
         points, faces, lookup, leaves = [], [], {}, []
+        if lod == "0":
+            tips = np.array([(world @ p.center)[:] for p in mesh.polygons if tuple(np.mean([uv[l].uv[:] for l in p.loop_indices], 0) * ATLAS // 256) == (0, 2)]).reshape(-1, live, 3)
+            heads = [(Vector(e.mean(0)), 1.5 * (np.percentile(np.linalg.norm(e - e.mean(0), axis=1), 90) + 0.16)) for e in tips]
         for p in mesh.polygons:
+            # The branch ends inside a crown showed through its cards as a dark eye.
+            if live and any((world @ p.center - h).length < 0.3 * size for h, size in heads):
+                if tuple(np.mean([uv[l].uv[:] for l in p.loop_indices], 0) * ATLAS // 256) != (0, 2):
+                    continue
             middle = np.mean([uv[l].uv[:] for l in p.loop_indices], 0) * ATLAS // 256
             if live and tuple(middle) == (0, 2):
                 leaves.append((world @ p.center)[:])
@@ -262,17 +287,15 @@ def crowned(name, slot):
         points = list(lookup)
         if live:
             assert len(leaves) % live == 0, (name, len(leaves))
-            ends = np.array(leaves).reshape(-1, live, 3)
-            if lod == "0":
-                heads = [(Vector(e.mean(0)), 1.5 * (np.percentile(np.linalg.norm(e - e.mean(0), axis=1), 90) + 0.16)) for e in ends]
             for h, (middle, size) in enumerate(heads):
+                wide, tall = 0.88 + 0.28 * ((h * 0.618) % 1), 0.85 + 0.25 * ((h * 0.382 + 0.3) % 1)
                 for k in range(3 if lod == "0" else 2):
                     a = h * 1.3 + math.pi * k / (3 if lod == "0" else 2)
-                    half, up = Vector((math.cos(a), math.sin(a), 0)) * size / 2, Vector((0, 0, size / 2))
+                    half, up = Vector((math.cos(a), math.sin(a), 0)) * size * wide / 2, Vector((0, 0, size * tall / 2))
                     start = len(points)
                     for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
                         n = (half.normalized() * 0.35 * s + Vector((0, 0, 1))).normalized()
-                        points.append((*(middle + half * s + up * t), (CROWN[0] + 128 + 122 * s) / ATLAS, (CROWN[1] + 128 + 124 * t) / ATLAS, *n, 0, 0, 0, 1))
+                        points.append((*(middle + half * s + up * t), (CROWN[0] + 128 + 122 * s) / ATLAS, (CROWN[1] + 128 + 124 * t) / ATLAS, *n, 0, 0, 1, 1))
                     faces.append([start, start + 1, start + 2, start + 3])
         made = bpy.data.meshes.new(f"{name}_LOD{lod}")
         made.from_pydata([p[:3] for p in points], [], faces)
@@ -319,10 +342,10 @@ crowned_trees = [crowned(name, slot) for name, slot in TREES.items()]
 write(atlas, f"{out}/T_Flora_Albedo.png")
 
 
-def cards(name, x, width, height, places):
+def cards(name, x, width, height, places, y=1792, w=512, h=256, box=BOX):
     """Upright cards from (turn in degrees, sideways m, depth m, share of the full size, lean) with mostly-up normals."""
     verts, faces, uvs, normals = [], [], [], []
-    left, right, low, high = (x + 512 * BOX[0]) / ATLAS, (x + 512 * BOX[1]) / ATLAS, 1794 / ATLAS, (1792 + 256 * BOX[2]) / ATLAS
+    left, right, low, high = (x + w * box[0]) / ATLAS, (x + w * box[1]) / ATLAS, (y + 2) / ATLAS, (y + h * box[2]) / ATLAS
     for n, (turn, side, depth, share, lean) in enumerate(places):
         a = math.radians(turn)
         across, away = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
@@ -345,7 +368,7 @@ def cards(name, x, width, height, places):
     # Red: how far the tips sway in the wind (the foot stands still).
     colour = mesh.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
     for i in range(len(verts)):
-        colour.data[i].color = (0.25 if i % 4 > 1 else 0, 0, 0, 1)
+        colour.data[i].color = (0.25 if i % 4 > 1 else 0, 0, 1 if len(places) > 1 else 0, 1)
     made = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(made)
     return made
@@ -356,11 +379,14 @@ models = []
 for name, (x, _, _, width, height) in SHRUBS.items():
     near = [(20, 0, 0, 1, 0), (80, 0, 0, 0.95, 0), (140, 0, 0, 1, 0)]
     # Six smaller ones round the outside, leaning outwards: the mound has a front and a back from every side.
-    near += [(60 * i + rng.uniform(-12, 12), rng.uniform(-0.05, 0.05), -width * 0.2, rng.uniform(0.52, 0.66), -0.35) for i in range(6)]
+    near += [(60 * i + rng.uniform(-12, 12), rng.uniform(-0.05, 0.05), -width * 0.2, rng.uniform(0.42, 0.78), -0.35) for i in range(6)]
     lods = [cards(f"{name}_LOD{i}", x, width, height, c) for i, c in enumerate((near, near[:3], [(0, 0, 0, 1, 0)]))]
     export(name, lods)
     models.append(lods)
     print("SHRUB", name, [2 * len(o.data.polygons) for o in lods], flush=True)
+
+for name, (x, y) in TUFTS.items():
+    export(name, [cards(f"{name}_LOD0", x, 0.17, 0.11, [(38, 0.012, 0, 1, 0.1), (-38, -0.012, 0, 0.9, 0.1)], y, 128, 128, (0.07, 0.93, 0.9))])
 
 # The preview: each shrub from 2 m at its three detail levels, on sand.
 material = bpy.data.materials.new("shrub")

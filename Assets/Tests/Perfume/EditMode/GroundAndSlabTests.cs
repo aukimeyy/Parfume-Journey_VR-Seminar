@@ -82,7 +82,30 @@ namespace Perfume.Tests
                 }
             }
 
-            Assert.IsEmpty(feet.Where(f => new Vector2(f.x, f.y).magnitude < k_Floor), "nothing grows on the teleport floor");
+        }
+
+        [Test]
+        public void OnTheTeleportFloor_OnlyAnkleHighTuftsGrow_WithoutColliders_AwayFromTheVisitor()
+        {
+            var tufts = 0;
+            foreach (var plants in Named("Plants"))
+            {
+                Assert.IsNull(plants.GetComponent<Collider>());
+                var feet = new List<Vector4>();
+                plants.sharedMesh.GetUVs(3, feet);
+                var verts = plants.sharedMesh.vertices;
+                for (var i = 0; i < verts.Length; i++)
+                {
+                    var foot = new Vector2(feet[i].x, feet[i].y).magnitude;
+                    if (feet[i].z < 0.5f || foot >= k_Floor)
+                        continue;
+                    tufts++;
+                    Assert.Greater(foot, 2.5f, "a tuft at the visitor's feet");
+                    Assert.Less(verts[i].y, 0.2f, "higher than an ankle");
+                }
+            }
+
+            Assert.Greater(tufts, 0);
         }
 
         [Test]

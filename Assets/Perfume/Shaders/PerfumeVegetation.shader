@@ -71,6 +71,7 @@ Shader "Perfume/Vegetation"
                 float fog : TEXCOORD3;
                 half4 baked : TEXCOORD4;
                 half revive : TEXCOORD5;
+                half card : TEXCOORD6;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -98,6 +99,7 @@ Shader "Perfume/Vegetation"
                 #endif
                 // The whole plant or none of it: judged at its foot, only where a foot was written (z = 1).
                 o.revive = (half)(v.foot.z * step(length(v.foot.xy), _PerfumeRevive.x) * saturate(_PerfumeRevive.y));
+                o.card = v.color.b;
                 return o;
             }
 
@@ -109,6 +111,10 @@ Shader "Perfume/Vegetation"
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 // A sharp edge one pixel wide, which MSAA turns into soft coverage (alpha to coverage).
                 float alpha = saturate((tex.a - 0.5) / max(fwidth(tex.a), 0.0001) + 0.5);
+                // Crossed cards (vertex colour blue) vanish while seen edge-on, where they would be a hard vertical line.
+                float3 face = normalize(cross(ddy(i.positionWS), ddx(i.positionWS)));
+                float side = abs(dot(face, GetWorldSpaceNormalizeViewDir(i.positionWS)));
+                alpha *= lerp(1.0, smoothstep(0.12, 0.32, side), i.card);
                 clip(alpha - 0.02);
                 float3 albedo = tex.rgb * _BaseColor.rgb;
                 float grey = dot(albedo, float3(0.299, 0.587, 0.114));
@@ -123,7 +129,7 @@ Shader "Perfume/Vegetation"
                 float ndl = dot(n, sun.direction);
                 float direct = (saturate(ndl) + saturate(-ndl) * _Translucency) * sunlit;
                 float3 ambient = SampleSH(n) * (0.8 + 0.3 * n.y) + sun.color * float3(0.14, 0.11, 0.08) * (0.5 - 0.5 * n.y);
-                float3 color = albedo * (sun.color * direct + ambient * i.baked.a) + _EmissionColor.rgb;
+                float3 color = albedo * (sun.color * direct + ambient * max(i.baked.a, 0.4)) + _EmissionColor.rgb;
                 color = MixFog(color, i.fog);
                 return half4(PerfumeHaze(color, _Group), alpha);
             }

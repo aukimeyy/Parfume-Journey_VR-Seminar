@@ -34,7 +34,8 @@ public static partial class PerfumeSetup
         public float scaleMin, scaleMax, tiltMax, sinkMin, sinkMax, sinkMetres, cull;
         public int clusterMin, clusterMax;
         // low: a knee-high shrub made of cards; its last detail level is one card that faces the standing spot.
-        public bool rock, low;
+        // floor: ankle-high, allowed on the teleport floor.
+        public bool rock, low, floor;
     }
 
     [System.Serializable]
@@ -96,7 +97,10 @@ public static partial class PerfumeSetup
         return land.Raycast(down, out var hit, 600f) || (s_OuterLand != null && s_OuterLand.Raycast(down, out hit, 600f)) ? hit.point.y : 0f;
     }
 
-    /// <summary>A coarse dome, 1 m across and high, standing on the ground: what a low shrub blocks of the light.</summary>
+    /// <summary>
+    /// A coarse dome, 1 m across and high, standing on the ground: what a low shrub blocks of the light. Every other side is
+    /// open, as light falls through the twigs; a closed one left a black pad on the ground.
+    /// </summary>
     static Mesh CushionMesh()
     {
         const int sides = 6;
@@ -109,7 +113,8 @@ public static partial class PerfumeSetup
             corners.Add(side * 0.42f + Vector3.up * 0.65f);
             corners.Add(side * 0.5f);
             int high = 1 + 2 * i, nextHigh = 1 + 2 * ((i + 1) % sides);
-            tris.AddRange(new[] { 0, nextHigh, high, high, nextHigh, high + 1, high + 1, nextHigh, nextHigh + 1 });
+            if (i % 2 == 0)
+                tris.AddRange(new[] { 0, nextHigh, high, high, nextHigh, high + 1, high + 1, nextHigh, nextHigh + 1 });
         }
 
         var mesh = new Mesh();
@@ -120,18 +125,18 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>
-    /// Where low shrubs would hide the wash: on its bed, and ahead of the visitor on most of the near bank and in a
+    /// Where shrubs and grass would hide the wash: on its bed, and ahead of the visitor on most of the near bank and in a
     /// winding gap further out, so the pale sand leads the eye towards the mountains.
     /// </summary>
     static bool KeepsWashOpen(Vector2 at)
     {
-        if (WashDistance(at.x, at.y) < 1.8f)
+        if (WashDistance(at.x, at.y) < 2f)
             return true;
         if (at.y <= 0f)
             return false;
         var angle = Mathf.Atan2(at.x, at.y) * Mathf.Rad2Deg;
         if (at.magnitude < 10f)
-            return Mathf.Abs(angle) < 32f && Mathf.PerlinNoise(at.x * 0.45f + 31f, at.y * 0.45f + 17f) < 0.6f;
+            return Mathf.Abs(angle) < 28f && Mathf.PerlinNoise(at.x * 0.45f + 31f, at.y * 0.45f + 17f) < 0.52f;
         return at.magnitude < 45f && Mathf.Abs(angle - 5f * Mathf.Sin(at.magnitude * 0.16f)) < 4.5f;
     }
 
@@ -145,27 +150,39 @@ public static partial class PerfumeSetup
             Debug.LogWarning("[Perfume] The wash is not lower ahead of the visitor: check the land's 180 degree turn.");
     }
 
+    /// <summary>Whether something <paramref name="height"/> tall at <paramref name="at"/> stands between the slab and the sun.</summary>
+    static bool ShadesSlab(Vector2 at, float height, Vector3 sun)
+    {
+        var towards = new Vector2(sun.x, sun.z);
+        var from = at - new Vector2(k_SocketBase.x, k_SocketBase.z);
+        var along = Vector2.Dot(from, towards.normalized);
+        var aside = (from - towards.normalized * along).magnitude;
+        return along > 0f && along * sun.y / towards.magnitude < height && aside < 1.2f + 0.3f * height;
+    }
+
     static int Quarter(Vector2 at) => (Mathf.RoundToInt(Mathf.Atan2(at.x, at.y) / (0.5f * Mathf.PI)) + 4) % 4;
 
     /// <summary>
     /// Places the plants and stones from the flora rules on <paramref name="land"/>: plants into <paramref name="plants"/>,
     /// stones into <paramref name="stones"/>, one pile per quarter. Keeps clear of <paramref name="avoid"/> (the rock face).
     /// What the plants block of the light goes into <paramref name="shade"/>: the plants themselves, or a cushion for a low shrub.
+    /// Trees whose shadow would fall on the slab under one of the <paramref name="suns"/> are left out.
     /// Stones near the visitor that are large enough to hold a drift of sand go into <paramref name="nearStones"/> (x, z, radius).
     /// </summary>
-    static string ScatterFlora(Collider land, Pile[] plants, Pile[] shade, Pile[] stones, IReadOnlyList<(Vector2 at, float radius)> avoid, List<Vector3> nearStones)
+    static string ScatterFlora(Collider land, Pile[] plants, Pile[] shade, Pile[] stones, IReadOnlyList<(Vector2 at, float radius)> avoid, List<Vector3> nearStones, Vector3[] suns)
     {
         var plan = JsonUtility.FromJson<FloraPlan>(File.ReadAllText($"{k_Flora}/scatter_rules.json"));
-        var rules = plan.rules.Select(r => new ScatterPlanner.Rule
+        ScatterPlanner.Rule Rule(FloraRule r) => new ScatterPlanner.Rule
         {
             species = r.species, spacing = r.spacing, otherSpacing = r.otherSpacing, clusterMin = r.clusterMin, clusterMax = r.clusterMax,
             clusterRadius = r.clusterRadius, densityWash = r.densityWash, densityPlain = r.densityPlain, washBand = r.washBand,
             innerRadius = r.innerRadius, outerRadius = r.outerRadius, scaleMin = r.scaleMin, scaleMax = r.scaleMax, sinkMin = r.sinkMin, sinkMax = r.sinkMax,
-        }).ToList();
+        };
         var bySpecies = plan.rules.ToDictionary(r => r.species);
         // Nothing grows inside a Joshua tree's foot (round 1 review: a cactus stood in one).
         avoid = avoid.Concat(plan.@fixed.Select(f => (new Vector2(f.x, f.z), 2f))).ToList();
-        var placements = ScatterPlanner.Plan(rules, p => WashDistance(p.x, p.y), k_FlatRadius, 4242);
+        var placements = ScatterPlanner.Plan(plan.rules.Where(r => !r.floor).Select(Rule).ToList(), p => WashDistance(p.x, p.y), k_FlatRadius, 4242)
+            .Concat(ScatterPlanner.Plan(plan.rules.Where(r => r.floor).Select(Rule).ToList(), null, 0f, 77)).ToList();
         var random = new System.Random(99);
         float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
         var counts = new Dictionary<string, int>();
@@ -190,35 +207,58 @@ public static partial class PerfumeSetup
         void Place(string species, string asset, float[] lodEnds, float cull, Vector2 at, float yaw, float scale, float sink, float sinkMetres, float tilt, bool rock, bool low = false)
         {
             var distance = at.magnitude;
-            if (low && KeepsWashOpen(at))
-                return;
             // Small things gather at the foot of the rock face; larger ones keep clear of it.
-            var room = low || species.StartsWith("plain_") || species == "dead_branches" ? 0.6f : 1f;
+            var extra = species.StartsWith("tall_") || species.StartsWith("more_");
+            var tuft = species == "floor_tufts";
+            if ((low || extra) && !tuft && distance >= k_FlatRadius && KeepsWashOpen(at))
+                return;
+            // The first shrubs stand in bays and points, not in a ring round the floor.
+            if (low && !tuft && Mathf.PerlinNoise(at.x * 0.55f + 71f, at.y * 0.55f + 13f) < 0.55f - 0.2f * (distance - k_FlatRadius))
+                return;
+            var room = low || species.StartsWith("plain_") || species == "dead_branches" ? 0.6f : extra ? 0.8f : 1f;
             if (distance > cull || avoid.Any(a => (a.at - at).magnitude < a.radius * room))
                 return;
             var lod = 0;
             while (lod < lodEnds.Length - 1 && distance > lodEnds[lod])
                 lod++;
             var filter = Lod(asset, lod);
-            var height = filter.sharedMesh.bounds.size.y * filter.transform.lossyScale.y * scale;
+            // Low shrubs grow wide or tall, so no two mounds look alike.
+            var shape = low ? new Vector3(R(0.8f, 1.25f), R(0.75f, 1.5f), R(0.8f, 1.25f)) * scale : Vector3.one * scale;
+            // The same for the five Joshua trees, seen side by side.
+            if (species.StartsWith("joshua_"))
+                shape = Vector3.Scale(shape, new Vector3(R(0.86f, 1.15f), R(0.95f, 1.2f), R(0.86f, 1.15f)));
+            var height = filter.sharedMesh.bounds.size.y * filter.transform.lossyScale.y * shape.y;
             // Tall things stay out of a narrow corridor straight ahead, so the wash leads the eye to the mountains.
-            if (!rock && height > 0.8f && at.y > 0f && distance < 20f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < 15f * Mathf.Deg2Rad)
+            if (!rock && height > 0.8f && at.y > 0f && distance < 20f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < 10f * Mathf.Deg2Rad)
+                return;
+            if (!rock && height > 1.5f && suns.Any(sun => ShadesSlab(at, height, sun)))
                 return;
             // The Joshua trees scattered over the plain frame the mountains instead of standing in front of them.
-            if (species == "joshua_plain" && at.y > 0f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < 12f * Mathf.Deg2Rad)
+            if (species == "joshua_plain" && at.y > 0f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < 7f * Mathf.Deg2Rad)
+                return;
+            // Behind the rock face only their crowns would show, as if they grew out of the boulders.
+            if (species == "joshua_plain" && at.y < 0f && distance < 70f && Mathf.Abs(Mathf.Atan2(at.x, -at.y)) < 28f * Mathf.Deg2Rad)
                 return;
             var foot = new Vector3(at.x, GroundAt(land, at.x, at.y) - sink * height - sinkMetres, at.y);
+            // The last detail level is one card, which faces the standing spot, or two crossed ones, both seen at 45 degrees:
+            // a card seen edge-on is a smear.
+            var facing = Mathf.Atan2(at.x, at.y) * Mathf.Rad2Deg;
             if (low && lod == lodEnds.Length - 1)
-                yaw = Mathf.Atan2(at.x, at.y) * Mathf.Rad2Deg;
+                yaw = facing;
+            else if (!rock && lod > 0 && filter.sharedMesh.vertexCount <= 8)
+                yaw = facing + 45f + 90f * random.Next(4);
             var turn = Quaternion.Euler(R(-tilt, tilt), yaw, R(-tilt, tilt));
-            var place = Matrix4x4.TRS(foot, turn, Vector3.one * scale) * filter.transform.localToWorldMatrix;
+            var place = Matrix4x4.TRS(foot, turn, shape) * filter.transform.localToWorldMatrix;
+            // No stone reaches onto the teleport floor.
+            if (rock && distance < 9f && filter.sharedMesh.vertices.Any(v => new Vector2(place.MultiplyPoint3x4(v).x, place.MultiplyPoint3x4(v).z).magnitude < k_FlatRadius + 0.02f))
+                return;
             // Plants keep their foot (naseberry, 2026-12-21: those near the standing spot come back to life as a whole).
             (rock ? stones : plants)[Quarter(at)].AddTextured(filter.sharedMesh, place, keepColours: !rock, foot: rock ? (Vector2?)null : at);
             var size = Vector3.Scale(filter.sharedMesh.bounds.size, filter.transform.lossyScale) * scale;
             if (!rock && !low)
                 shade[Quarter(at)].AddTextured(filter.sharedMesh, place);
             else if (low && distance < k_BakedSize * 0.55f)
-                shade[Quarter(at)].AddTextured(cushion, Matrix4x4.TRS(foot, turn, new Vector3(size.x * 0.95f, height * 0.9f, size.x * 0.95f)));
+                shade[Quarter(at)].AddTextured(cushion, Matrix4x4.TRS(foot, turn, new Vector3(size.x * 0.8f, height * 0.9f, size.x * 0.8f)));
             counts[species] = counts.TryGetValue(species, out var n) ? n + 1 : 1;
             var radius = 0.25f * (Mathf.Abs(size.x) + Mathf.Abs(size.z));
             if (rock && distance < k_ReliefRadius && radius > 0.07f && radius < 0.5f)
@@ -236,7 +276,7 @@ public static partial class PerfumeSetup
         var trees = avoid.Count;
         avoid = avoid.Take(trees - plan.@fixed.Length).ToList();
         foreach (var f in plan.@fixed)
-            Place(f.species, f.asset, f.lodEnds, f.cull, new Vector2(f.x, f.z), f.yaw, f.scale, 0f, 0.02f, 0f, false);
+            Place(f.species, f.asset, f.lodEnds, f.cull, new Vector2(f.x, f.z), f.yaw, f.scale, 0f, f.species.StartsWith("joshua_") ? 0.15f : 0.02f, 0f, false);
 
         // Cobbles along the wash banks (blender-environment): scale is the stone's width in metres.
         var cobbles = bySpecies["cobbles"];
@@ -381,7 +421,7 @@ public static partial class PerfumeSetup
         // Mojave tan: the kit's photos are redder. The stony soil is a little darker and warmer than the sand, so it does
         // not turn to asphalt grey under the blue and purple light of dawn and sunset.
         m.SetColor("_SandColor", new Color(0.604f, 0.528f, 0.434f));
-        m.SetColor("_StonyColor", new Color(0.56f, 0.49f, 0.41f));
+        m.SetColor("_StonyColor", new Color(0.585f, 0.495f, 0.4f));
         m.SetColor("_CrustColor", new Color(0.635f, 0.565f, 0.465f));
         m.SetColor("_WashColor", new Color(0.682f, 0.622f, 0.532f));
         m.SetColor("_ScrubColor", new Color(0.7f, 0.73f, 0.66f, 0.8f));
@@ -415,7 +455,7 @@ public static partial class PerfumeSetup
     static Material FloraMaterial()
     {
         var m = new Material(Shader.Find("Perfume/Vegetation"));
-        m.SetTexture("_BaseMap", MojaveTexture("T_Flora_Albedo", size: 2048, cutOut: true));
+        m.SetTexture("_BaseMap", MojaveTexture("T_Flora_Albedo", size: 2048, cutOut: true, aniso: 2));
         m.SetFloat("_Group", GroupWorld);
         m.SetFloat("_BakedUV3", 1f);
         m.EnableKeyword("_BAKED_UV3");
