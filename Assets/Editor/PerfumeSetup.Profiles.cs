@@ -247,7 +247,7 @@ public static partial class PerfumeSetup
             // Reviews 1 and 2: sunset = amber light with blue-violet shadows; more red in the shade turned it magenta.
             // Phase 5.1: more of both, for the amber Kloppenheim sky.
             sunColor = C(1f, 0.74f, 0.36f), sunIntensity = 3.2f, sunPitch = 8.5f, sunYaw = -70f,
-            ambientColor = C(0.64f, 0.57f, 0.6f), fogColor = Hex("#A8604F"), fogStart = 200f, fogEnd = 2800f,
+            ambientColor = C(0.72f, 0.6f, 0.58f), fogColor = Hex("#A8604F"), fogStart = 200f, fogEnd = 2800f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.66f, 0.34f, 0.6f), speed = 0.1f, size = 0.0065f, rate = 0f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
             ambientClip = Clip("Mojave_Dusk"), ambientVolume = 0.48f, sparkleClip = Clip("Mojave_Crickets"), sparkleVolume = 0.2f,
         },

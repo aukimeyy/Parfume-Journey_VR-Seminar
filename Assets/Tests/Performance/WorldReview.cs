@@ -650,7 +650,8 @@ namespace Performance.Tests
             using var triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
             var home = m_Camera.transform.position;
             foreach (var (view, yaw, away) in new[] { ("ahead", 0f, Vector3.zero), ("left60", -60f, Vector3.zero), ("right60", 60f, Vector3.zero), ("back", 180f, Vector3.zero),
-                                                      ("ahead_from_the_edge", 0f, new Vector3(5.5f, 0f, 2f)), ("right_from_the_edge", 60f, new Vector3(-4f, 0f, -4f)) })
+                                                      ("ahead_from_the_edge", 0f, new Vector3(5.5f, 0f, 2f)), ("right_from_the_edge", 60f, new Vector3(-4f, 0f, -4f)),
+                                                      ("back_left", 140f, Vector3.zero), ("back_right", 220f, Vector3.zero), ("back_from_the_edge", 180f, new Vector3(0f, 0f, -5.5f)) })
             {
                 (m_Yaw, m_Pitch) = (yaw, 2f);
                 yield return Seconds(0.3f);

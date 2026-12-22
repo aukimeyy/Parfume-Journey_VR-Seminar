@@ -184,6 +184,7 @@ public static partial class PerfumeSetup
         var placements = ScatterPlanner.Plan(plan.rules.Where(r => !r.floor).Select(Rule).ToList(), p => WashDistance(p.x, p.y), k_FlatRadius, 4242)
             .Concat(ScatterPlanner.Plan(plan.rules.Where(r => r.floor).Select(Rule).ToList(), null, 0f, 77)).ToList();
         var random = new System.Random(99);
+        var picks = new System.Random(99);
         float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
         var counts = new Dictionary<string, int>();
         var meshes = new Dictionary<string, MeshFilter>();
@@ -206,6 +207,8 @@ public static partial class PerfumeSetup
 
         void Place(string species, string asset, float[] lodEnds, float cull, Vector2 at, float yaw, float scale, float sink, float sinkMetres, float tilt, bool rock, bool low = false)
         {
+            // Every plant has its own dice, so one plant more or less never changes the others.
+            random = new System.Random(Mathf.RoundToInt(at.x * 100f) * 7919 + Mathf.RoundToInt(at.y * 100f));
             var distance = at.magnitude;
             // Small things gather at the foot of the rock face; larger ones keep clear of it.
             var extra = species.StartsWith("tall_") || species.StartsWith("more_");
@@ -239,8 +242,8 @@ public static partial class PerfumeSetup
             // The Joshua trees scattered over the plain frame the mountains instead of standing in front of them.
             if (species == "joshua_plain" && at.y > 0f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < (distance < 70f ? 14.5f : 7f) * Mathf.Deg2Rad)
                 return;
-            // Behind the rock face only their crowns would show, as if they grew out of the boulders.
-            if (species == "joshua_plain" && at.y < 0f && distance < 70f && Mathf.Abs(Mathf.Atan2(at.x, -at.y)) < 28f * Mathf.Deg2Rad)
+            // Behind the rocks only their crowns would show, as if they grew out of the boulders.
+            if (Behind is "wall" or "hill" && species == "joshua_plain" && at.y < 0f && distance < 70f && Mathf.Abs(Mathf.Atan2(at.x, -at.y)) < 28f * Mathf.Deg2Rad)
                 return;
             var foot = new Vector3(at.x, GroundAt(land, at.x, at.y) - sink * height - sinkMetres, at.y);
             // The last detail level is one card, which faces the standing spot, or two crossed ones, both seen at 45 degrees:
@@ -271,7 +274,7 @@ public static partial class PerfumeSetup
         foreach (var p in placements)
         {
             var rule = bySpecies[p.species];
-            var pick = Pick(rule.weights, random);
+            var pick = Pick(rule.weights, picks);
             var scale = rule.scaleMins.Length == rule.assets.Length ? R(rule.scaleMins[pick], rule.scaleMaxs[pick]) : p.scale;
             Place(rule.species, rule.assets[pick], rule.lodEnds, rule.cull, p.position, p.yaw, scale, p.sink, rule.sinkMetres, rule.tiltMax, rule.rock, rule.low);
         }

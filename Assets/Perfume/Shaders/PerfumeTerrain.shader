@@ -142,7 +142,8 @@ Shader "Perfume/Terrain"
                 // Light exactly as Perfume/Desert.
                 float3 n = normalize(i.normalWS);
                 Light sun = GetMainLight();
-                float direct = saturate(dot(n, sun.direction)) * dot(baked.rgb, PerfumeToneWeights());
+                // Grains and small stones catch a low sun that only grazes the flat ground.
+                float direct = saturate((dot(n, sun.direction) + 0.14) / 1.14) * dot(baked.rgb, PerfumeToneWeights());
                 float3 ambient = SampleSH(n) * (0.8 + 0.3 * n.y) + sun.color * float3(0.14, 0.11, 0.08) * (0.5 - 0.5 * n.y);
                 float3 color = albedo * (sun.color * direct + ambient * baked.a) + _EmissionColor.rgb;
                 color = MixFog(color, i.fog);

@@ -172,7 +172,7 @@ MonoBehaviour:
     sunIntensity: 3.2
     sunPitch: 8.5
     sunYaw: -70
-    ambientColor: {r: 0.64, g: 0.57, b: 0.6, a: 1}
+    ambientColor: {r: 0.72, g: 0.6, b: 0.58, a: 1}
     fogColor: {r: 0.65882355, g: 0.3764706, b: 0.30980393, a: 1}
     fogStart: 200
     fogEnd: 2800
