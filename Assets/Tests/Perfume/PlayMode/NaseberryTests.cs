@@ -102,8 +102,7 @@ namespace Perfume.Tests
             yield return Wait(m_Data.fadeOutSeconds + 0.4f);
             Assert.AreEqual(0f, Rig.Responses.Weight("Naseberry"), 1e-4f, "gone at midday");
             Assert.AreEqual(0f, Revived, 1e-4f, "the plants are back");
-            // A few motes still start while the response fades out, so the last ends up to one more fade-out later.
-            yield return WaitFor(() => Motes == 0, m_Data.fadeOutSeconds, "its motes go too");
+            Assert.AreEqual(0, Motes, "its motes went with it");
 
             m_Session.ChooseLayer(0);
             yield return Wait(m_Data.blendSeconds + 0.4f);

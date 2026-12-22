@@ -138,8 +138,7 @@ namespace Perfume.Tests
             Assert.AreEqual(0f, Rig.Responses.Weight("Magnolia"), 1e-4f, "gone at sunset");
             Assert.AreEqual(0f, m_Magnolia.LoopVolume, "the pad has stopped");
             Assert.IsTrue(m_Session.ResponseEnded("Magnolia"));
-            // A few motes still start while the response fades out, so the last ends up to one more fade-out later.
-            yield return WaitFor(() => Motes == 0, m_Data.fadeOutSeconds, "the mist goes too");
+            Assert.AreEqual(0, Motes, "the mist went with it");
 
             m_Session.ChooseLayer(1);
             yield return Wait(1f);

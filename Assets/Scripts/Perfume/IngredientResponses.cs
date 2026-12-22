@@ -19,6 +19,7 @@ namespace Perfume
             public float Weight;
             public float Owed;
             public bool Ended;
+            public bool Leaving;
         }
 
         readonly List<Entry> m_Entries = new List<Entry>();
@@ -71,6 +72,7 @@ namespace Perfume
                 if (!shows && e.Data.endsWhenToneLeft && e.Weight > 0f)
                     e.Ended = true;
                 var target = shows && !e.Ended ? 1f : 0f;
+                e.Leaving = target <= 0f;
                 if (Mathf.Approximately(e.Weight, target))
                 {
                     e.Weight = target;
@@ -141,11 +143,14 @@ namespace Perfume
             }
         }
 
-        /// <summary>How many motes each response should emit this step (its rate, scaled by its blend), kept as fractions in between.</summary>
+        /// <summary>
+        /// How many motes each response should emit this step (its rate, scaled by its blend), kept as fractions in between.
+        /// None while it fades out: a mote started then would outlive the response.
+        /// </summary>
         public int MotesToEmit(string ingredient, float deltaTime)
         {
             var e = Find(ingredient);
-            if (e == null || e.Data.particles == null || e.Data.particles.rate <= 0f)
+            if (e == null || e.Leaving || e.Data.particles == null || e.Data.particles.rate <= 0f)
                 return 0;
             e.Owed += e.Data.particles.rate * Mathf.SmoothStep(0f, 1f, e.Weight) * deltaTime;
             var count = Mathf.FloorToInt(e.Owed);

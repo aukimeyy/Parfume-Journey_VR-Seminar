@@ -190,6 +190,28 @@ namespace Perfume.Tests
             Assert.AreEqual(0f, responses.Weight("Heart"), "back in its tone it stays off");
         }
 
+        [TestCase(false, TestName = "Motes_ToneLeft_NoNewOnes_UntilItIsBack")]
+        [TestCase(true, TestName = "Motes_EndedResponse_NoNewOnes_EvenBackInItsToneWhileItFades")]
+        public void Motes_NoneStartWhileTheResponseFadesOut(bool endsWhenLeft)
+        {
+            var responses = new IngredientResponses();
+            responses.Begin(new IngredientResponse
+            {
+                name = "Top", onlyInLayer = 0, endsWhenToneLeft = endsWhenLeft, blendSeconds = 2f, fadeOutSeconds = 1f,
+                particles = new ParticlePreset { rate = 10f, lifetime = 3f },
+            });
+            responses.Step(2f, 0);
+            Assert.AreEqual(10, responses.MotesToEmit("Top", 1f), "at its rate in its tone");
+
+            responses.Step(0.1f, 1);
+            Assert.Greater(responses.Weight("Top"), 0.8f, "still fading out");
+            Assert.AreEqual(0, responses.MotesToEmit("Top", 1f), "but no new motes: they would outlive it");
+
+            responses.Step(0.1f, 0);
+            Assert.Greater(responses.Weight("Top"), 0.7f);
+            Assert.AreEqual(endsWhenLeft, responses.MotesToEmit("Top", 1f) == 0, "back in its tone");
+        }
+
         [Test]
         public void BloomPiece_OpensOverItsOwnWindow()
         {
