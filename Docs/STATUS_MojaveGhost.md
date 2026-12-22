@@ -11,12 +11,14 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
 - **In the app:** Core, boutique, the Mojave world (Phase 4 land, plants, stones, bottle, still life), and Kripa's ID and
   post-survey panels. The other three worlds are empty starter scenes with the same shared parts.
 - **Phase 5, world quality** (branch `ughurlu/mojave-world-quality`, from `ughurlu/mojave-steps`): 5.0, the baseline, is done
-  (`Docs/perf/phase5_baseline.md`; brief: `Docs/prompts/phase-5-world-quality.md`). 5.1 has started: seven skies are ready to choose from,
-  with sun heights and shadow lengths, in `Docs/review/2026-12-22/phase5_1_skies/`. **The app is unchanged.** Next: Ughurlu picks one sky per
-  tone, then sun, baked shadows, ambient light and fog are matched to it. Frame rate on a Quest: `Docs/perf/phase5_quest_measuring.md`, still to be done.
-- **Tests:** EditMode 173 of 173 passed; PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks
+  (`Docs/perf/phase5_baseline.md`; brief: `Docs/prompts/phase-5-world-quality.md`). **5.1, light, sky
+  and colour, is done and waits for Ughurlu's look:** Klippad (dawn, sun 10°), Kloofendal (midday, 42.9°) and Kloppenheim graded to amber (sunset, 8.5°),
+  with sun, baked shadows, ambient light, fog and a lighter ground matched to them. Before and after, colours, cost and open points:
+  `Docs/review/2026-12-22/phase5_1_after/`. Next: 5.2, ground and slab, only after a separate "go". Frame rate on a Quest:
+  `Docs/perf/phase5_quest_measuring.md`, still to be done.
+- **Tests:** EditMode 176 of 176 passed; PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks
   passed (22 Dec, batch mode in the Editor, not on a Quest).
-- **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. A full visit
+- **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. **It does not contain Phase 5.1.** A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
@@ -64,6 +66,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
+- After 5.1: at dawn, sunlit stone is a little too yellow and the end of "GHOST" on the label is faint; midday has no clouds straight ahead.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
 - The template's return-rock blob shadow lies at the standing spot (0, 0): `Shadow()` takes a world position, the call passes a
   local one.
@@ -222,9 +225,9 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
 | W1 | Land, plants, stones | `PerfumeSetup.MojaveLand.cs`; plant and stone rules in `Models/MojaveFlora/scatter_rules.json`; flat within 6.15 m |
 | W3 | Rock face behind | Eight Poly Haven cliff pieces 7–10 m away, `MojaveLayout()` in `PerfumeSetup.Mojave.cs` |
 | W7 | Return rock | Flat top at 0.96 m exactly under the table socket, glowing ring, in a stone slab 1.7 × 0.75 m (top 0.935 m) |
-| W8 | Top / dawn | Photo sky Klippad Sunrise 1; sun 6° high, yaw 122°; fog 200–2,600 m |
-| W9 | Heart / midday | Photo sky Goegap; sun 47°, yaw 242°; fog 400–5,000 m |
-| W10 | Base / sunset | Photo sky Rogland Sunset; sun 8.5°, yaw −70°; fog 200–2,800 m |
+| W8 | Top / dawn | Photo sky Klippad Sunrise 2; sun 10° high, yaw 122°; fog 100–2,600 m |
+| W9 | Heart / midday | Photo sky Kloofendal 43d Clear; sun 42.9°, yaw 242°; fog 400–5,000 m |
+| W10 | Base / sunset | Photo sky Kloppenheim 06, graded to amber; sun 8.5°, yaw −70°; fog 200–2,800 m |
 | W12 | Shadows | None in real time: the sun of all three tones is baked into vertices and one ground texture (menu 5a) |
 | B4 | Cap | Snap 2 cm and 25°; floats back 0.4 m below its surface or 1.5 m from the bottle, after 1.5 s |
 | B5 | `sprayRequiresCapOff` | false (spray works with the cap on) |

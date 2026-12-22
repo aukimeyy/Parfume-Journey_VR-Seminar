@@ -436,6 +436,17 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 41 (2026-12-22): Phase 5.1, light, sky and colour
+
+Ughurlu chose the skies: Klippad, Kloofendal, and Kloppenheim "for clouds just with amber". Interactions, cards and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Three graded 4096 x 1024 skies, new sun, ambient light, fog and ground values, shadows baked again, new bottle reflections | Three tuning rounds with stills and colour measurements (10 of 12 colours closer to the target); a filmed visit with all three ingredient responses and the same logged events; `art-reviewer` agent after rounds 2 and 3 | Ughurlu: look at `Docs/review/2026-12-22/phase5_1_after/` |
+| Test `SkySunTests`: each sky's sun stands where the light comes from; the scan allows 4096 for the three skies only | EditMode 176 of 176; PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan passed. Not checked on a Quest | Ughurlu: agree with the open points? |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 40 (2026-12-22): Phase 5.1, seven skies to choose from
 
 Ughurlu asked to see all seven skies behind the scene before the light is matched to any. The world itself is unchanged; nothing pushed.

@@ -10,6 +10,14 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Phase 5.1, light, sky and colour, 2026-12-22 (branch `ughurlu/mojave-world-quality`)
+
+**PASS (auto):** EditMode 176 of 176 (new: `SkySunTests`, 3); PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks passed; `Capture_Bookmarks`,
+`Record_MojaveInteractions` (same logged events as before) and `Measure_World` (at most 33 draw calls, 124k triangles per eye).
+**VISUAL:** before and after in `Docs/review/2026-12-22/phase5_1_after/`. **DEVICE (needs a new APK):** in each tone, name the time of day
+without thinking; look for stripes or blocks in the sky; does the light come from the sun you see? Is the label readable at dawn?
+Frame rate per tone with `Docs/perf/phase5_quest_measuring.md`.
+
 ## Phase 5.1, seven skies to choose from, 2026-12-22 (branch `ughurlu/mojave-world-quality`, app unchanged)
 
 **PASS (auto):** EditMode 173 of 173; PlayMode 125 passed, 0 failed, 12 skipped on purpose (one more: `Preview_Skies`, run by name);

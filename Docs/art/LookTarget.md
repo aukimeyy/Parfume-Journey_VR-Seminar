@@ -5,7 +5,7 @@ Written 18 Dec 2026 by the art-researcher agent. Reference photos are in `Docs/a
 pixel-sampled (no colour picker is available to the agents), so treat them as a starting point and adjust on the headset.
 Sun angles use the AgentRules convention (yaw 0 = straight ahead, +90 = right; pitch = height above the horizon).
 
-## Dawn (TOP), sky: Klippad Sunrise 1
+## Dawn (TOP), sky: Klippad Sunrise 2 (since Phase 5.1; before: Klippad Sunrise 1)
 
 - **Sun:** yaw 122, pitch 6 (right and a bit behind). Keep it. The sunrise photos (`dawn_eagle-mtns_sunrise-clouds`,
   `dawn_cholla_sunrise-sky`) show the strongest colour at pitch 0–5°, but below about 5° the ground goes too dark for
@@ -20,7 +20,7 @@ Sun angles use the AgentRules convention (yaw 0 = straight ahead, +90 = right; p
   stay cold.
 - **Mood:** a cool, quiet desert just waking up, fresh and light, with the first warmth only on the mountain tops.
 
-## Midday (HEART), sky: Goegap
+## Midday (HEART), sky: Kloofendal 43d Clear (since Phase 5.1; before: Goegap)
 
 - **Sun:** pitch 47 is right (`midday_cinder-cones_joshua-yucca`, `midday_bajada_joshua-yucca` show short, crisp shadows).
   **Suggested change:** yaw 200 puts the sun almost straight behind the participant, so the front view is lit flat. This
@@ -38,7 +38,7 @@ Sun angles use the AgentRules convention (yaw 0 = straight ahead, +90 = right; p
   blue from the sky, so the scene is bright but not grey.
 - **Mood:** bright, open and clear; the vast desert at full strength, calm and still.
 
-## Sunset (BASE), sky: Rogland Sunset (warmed)
+## Sunset (BASE), sky: Kloppenheim 06, amber (since Phase 5.1; before: Rogland Sunset)
 
 - **Sun:** yaw −70 (front-left) is good: back-light gives the rim-lit plants and long shadows towards the participant seen
   in `sunset_malapai-hill_joshua`. **Suggested change:** pitch 13 is too high for "gold to amber, orange-red mountains";
