@@ -142,8 +142,9 @@ public static partial class PerfumeSetup
             fogTint = C(1f, 1f, 1f), fogDistance = 1f, blendSeconds = 2f,
             onlyInLayer = 0, fadeOutSeconds = 1f,
             // Every plant within 7.8 m: the grass tufts on the floor and the first row of shrubs behind it.
-            // Saturation first (greens vivid), then a green-gold tint (the dry grass lifts towards fresh green-gold).
-            reviveRadius = 7.8f, reviveTint = C(0.9f, 1.45f, 0.6f), reviveAmount = 1f, reviveSaturation = 1.8f,
+            // Saturation first, then a green tint. Softer since the grass covers the floor (2026-12-23): on six plants the
+            // vivid version was a hint, on hundreds it was neon.
+            reviveRadius = 7.8f, reviveTint = C(0.88f, 1.2f, 0.7f), reviveAmount = 1f, reviveSaturation = 1.35f,
             // Rise among those plants (6 to 8 m away), so far larger than the cedar's (3.5 cm hardly showed in the stills):
             // about 24 alive (shared cap 30).
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.88f, 0.5f, 0.9f), speed = 0.12f, size = 0.07f, rate = 6f, lifetime = 4f, direction = new Vector3(0f, 1f, 0f), spread = 0.03f, emitHeight = 0f },
@@ -246,7 +247,7 @@ public static partial class PerfumeSetup
             // Reviews 1 and 2: sunset = amber light with blue-violet shadows; more red in the shade turned it magenta.
             // Phase 5.1: more of both, for the amber Kloppenheim sky.
             sunColor = C(1f, 0.74f, 0.36f), sunIntensity = 3.2f, sunPitch = 8.5f, sunYaw = -70f,
-            ambientColor = C(0.56f, 0.57f, 0.67f), fogColor = Hex("#A8604F"), fogStart = 200f, fogEnd = 2800f,
+            ambientColor = C(0.64f, 0.57f, 0.6f), fogColor = Hex("#A8604F"), fogStart = 200f, fogEnd = 2800f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.66f, 0.34f, 0.6f), speed = 0.1f, size = 0.0065f, rate = 0f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
             ambientClip = Clip("Mojave_Dusk"), ambientVolume = 0.48f, sparkleClip = Clip("Mojave_Crickets"), sparkleVolume = 0.2f,
         },

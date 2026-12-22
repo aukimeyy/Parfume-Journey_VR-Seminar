@@ -172,7 +172,7 @@ MonoBehaviour:
     sunIntensity: 3.2
     sunPitch: 8.5
     sunYaw: -70
-    ambientColor: {r: 0.56, g: 0.57, b: 0.67, a: 1}
+    ambientColor: {r: 0.64, g: 0.57, b: 0.6, a: 1}
     fogColor: {r: 0.65882355, g: 0.3764706, b: 0.30980393, a: 1}
     fogStart: 200
     fogEnd: 2800
@@ -286,9 +286,9 @@ MonoBehaviour:
     onlyInLayer: 0
     fadeOutSeconds: 1
     reviveRadius: 7.8
-    reviveTint: {r: 0.9, g: 1.45, b: 0.6, a: 1}
+    reviveTint: {r: 0.88, g: 1.2, b: 0.7, a: 1}
     reviveAmount: 1
-    reviveSaturation: 1.8
+    reviveSaturation: 1.35
     particles:
       shape: 0
       color: {r: 1, g: 0.88, b: 0.5, a: 0.9}

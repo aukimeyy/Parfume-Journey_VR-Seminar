@@ -150,14 +150,14 @@ public static partial class PerfumeSetup
             Debug.LogWarning("[Perfume] The wash is not lower ahead of the visitor: check the land's 180 degree turn.");
     }
 
-    /// <summary>Whether something <paramref name="height"/> tall at <paramref name="at"/> stands between the slab and the sun.</summary>
-    static bool ShadesSlab(Vector2 at, float height, Vector3 sun)
+    /// <summary>Whether something <paramref name="height"/> tall and <paramref name="reach"/> wide to each side at <paramref name="at"/> stands between the slab and the sun.</summary>
+    static bool ShadesSlab(Vector2 at, float height, float reach, Vector3 sun)
     {
         var towards = new Vector2(sun.x, sun.z);
         var from = at - new Vector2(k_SocketBase.x, k_SocketBase.z);
         var along = Vector2.Dot(from, towards.normalized);
         var aside = (from - towards.normalized * along).magnitude;
-        return along > 0f && along * sun.y / towards.magnitude < height && aside < 1.2f + 0.3f * height;
+        return along > 0f && along * sun.y / towards.magnitude < height && aside < 1.2f + Mathf.Max(0.3f * height, reach);
     }
 
     static int Quarter(Vector2 at) => (Mathf.RoundToInt(Mathf.Atan2(at.x, at.y) / (0.5f * Mathf.PI)) + 4) % 4;
@@ -216,7 +216,7 @@ public static partial class PerfumeSetup
             if (low && !tuft && Mathf.PerlinNoise(at.x * 0.55f + 71f, at.y * 0.55f + 13f) < 0.55f - 0.2f * (distance - k_FlatRadius))
                 return;
             var room = low || species.StartsWith("plain_") || species == "dead_branches" ? 0.6f : extra ? 0.8f : 1f;
-            if (distance > cull || avoid.Any(a => (a.at - at).magnitude < a.radius * room))
+            if (distance > cull || species != "rock_foot" && avoid.Any(a => (a.at - at).magnitude < a.radius * room))
                 return;
             var lod = 0;
             while (lod < lodEnds.Length - 1 && distance > lodEnds[lod])
@@ -231,10 +231,13 @@ public static partial class PerfumeSetup
             // Tall things stay out of a narrow corridor straight ahead, so the wash leads the eye to the mountains.
             if (!rock && height > 0.8f && at.y > 0f && distance < 20f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < 10f * Mathf.Deg2Rad)
                 return;
-            if (!rock && height > 1.5f && suns.Any(sun => ShadesSlab(at, height, sun)))
+            // The new trees spread wider than they are tall.
+            var spread = filter.sharedMesh.bounds.extents;
+            var reach = Mathf.Max(spread.x, spread.z) * filter.transform.lossyScale.x * Mathf.Max(shape.x, shape.z);
+            if (!rock && height > 1.5f && suns.Any(sun => ShadesSlab(at, height, reach, sun)))
                 return;
             // The Joshua trees scattered over the plain frame the mountains instead of standing in front of them.
-            if (species == "joshua_plain" && at.y > 0f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < 7f * Mathf.Deg2Rad)
+            if (species == "joshua_plain" && at.y > 0f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < (distance < 70f ? 14.5f : 7f) * Mathf.Deg2Rad)
                 return;
             // Behind the rock face only their crowns would show, as if they grew out of the boulders.
             if (species == "joshua_plain" && at.y < 0f && distance < 70f && Mathf.Abs(Mathf.Atan2(at.x, -at.y)) < 28f * Mathf.Deg2Rad)

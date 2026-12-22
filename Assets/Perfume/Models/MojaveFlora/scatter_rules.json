@@ -1044,14 +1044,22 @@
     "JoshuaTree_B",
     "JoshuaTree_C",
     "JoshuaTree_D",
-    "JoshuaTree_E"
+    "JoshuaTree_E",
+    "JoshuaTree_F",
+    "JoshuaTree_G",
+    "JoshuaTree_H",
+    "JoshuaTree_I"
    ],
    "weights": [
-    0.08,
+    0.05,
+    0.07,
+    0.14,
+    0.14,
     0.12,
-    0.28,
-    0.27,
-    0.25
+    0.12,
+    0.12,
+    0.12,
+    0.12
    ],
    "spacing": 5.5,
    "otherSpacing": 0.8,
@@ -1457,17 +1465,17 @@
     0.22,
     0.16
    ],
-   "spacing": 0.07,
-   "otherSpacing": 0.07,
-   "clusterMin": 4,
-   "clusterMax": 26,
-   "clusterRadius": 0.5,
+   "spacing": 0.055,
+   "otherSpacing": 0.055,
+   "clusterMin": 8,
+   "clusterMax": 44,
+   "clusterRadius": 0.42,
    "densityWash": 1700,
    "densityPlain": 1700,
    "washBand": 6.0,
    "innerRadius": 2.6,
    "outerRadius": 8.6,
-   "scaleMin": 0.4,
+   "scaleMin": 0.32,
    "scaleMax": 1.15,
    "tiltMax": 4,
    "sinkMin": 0,
@@ -1592,10 +1600,10 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_D",
+   "asset": "JoshuaTree_F",
    "x": -7.5,
    "z": 18.5,
-   "scale": 1.5,
+   "scale": 1.05,
    "yaw": 140,
    "lodEnds": [
     17,
@@ -1607,10 +1615,10 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_E",
+   "asset": "JoshuaTree_I",
    "x": -14,
    "z": 7.5,
-   "scale": 1.25,
+   "scale": 1.05,
    "yaw": 200,
    "lodEnds": [
     17,
@@ -1637,10 +1645,10 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_D",
+   "asset": "JoshuaTree_G",
    "x": -13,
    "z": 36,
-   "scale": 1.3,
+   "scale": 1.35,
    "yaw": 15,
    "lodEnds": [
     17,
@@ -1652,10 +1660,10 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_E",
+   "asset": "JoshuaTree_I",
    "x": 12.5,
    "z": 15,
-   "scale": 1.4,
+   "scale": 1.1,
    "yaw": 100,
    "lodEnds": [
     17,
@@ -1682,7 +1690,7 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_C",
+   "asset": "JoshuaTree_G",
    "x": 15.5,
    "z": 9.5,
    "scale": 1.1,
@@ -1697,10 +1705,10 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_E",
+   "asset": "JoshuaTree_F",
    "x": 18,
    "z": 30,
-   "scale": 1.3,
+   "scale": 1.0,
    "yaw": 45,
    "lodEnds": [
     17,
@@ -1727,7 +1735,7 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_D",
+   "asset": "JoshuaTree_H",
    "x": 16,
    "z": 2,
    "scale": 1.2,
@@ -1757,10 +1765,10 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_C",
+   "asset": "JoshuaTree_F",
    "x": 14.5,
    "z": -7,
-   "scale": 1.15,
+   "scale": 0.95,
    "yaw": 120,
    "lodEnds": [
     17,
@@ -1802,7 +1810,7 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_E",
+   "asset": "JoshuaTree_G",
    "x": -21,
    "z": 3,
    "scale": 1.25,
@@ -1832,10 +1840,10 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_B",
+   "asset": "JoshuaTree_H",
    "x": -11,
    "z": 2.5,
-   "scale": 1.2,
+   "scale": 1.1,
    "yaw": 283,
    "lodEnds": [
     17,
@@ -1847,10 +1855,10 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_E",
-   "x": -6,
-   "z": -19,
-   "scale": 1.35,
+   "asset": "JoshuaTree_I",
+   "x": -19,
+   "z": -20,
+   "scale": 1.1,
    "yaw": 40,
    "lodEnds": [
     17,
@@ -1863,7 +1871,7 @@
   {
    "species": "joshua_tall",
    "asset": "JoshuaTree_D",
-   "x": 4,
+   "x": 18.5,
    "z": -21,
    "scale": 1.4,
    "yaw": 200,
@@ -1877,10 +1885,10 @@
   },
   {
    "species": "joshua_tall",
-   "asset": "JoshuaTree_E",
+   "asset": "JoshuaTree_G",
    "x": 10,
    "z": -17,
-   "scale": 1.25,
+   "scale": 1.2,
    "yaw": 150,
    "lodEnds": [
     17,
@@ -1903,6 +1911,66 @@
     600
    ],
    "cull": 600,
+   "rock": false
+  },
+  {
+   "species": "rock_foot",
+   "asset": "Shrub_Gold",
+   "x": 5.6,
+   "z": -7.2,
+   "scale": 1.35,
+   "yaw": 20,
+   "lodEnds": [
+    16,
+    36,
+    200
+   ],
+   "cull": 200,
+   "rock": false
+  },
+  {
+   "species": "rock_foot",
+   "asset": "Shrub_Bursage",
+   "x": 6.3,
+   "z": -6.7,
+   "scale": 1.2,
+   "yaw": 200,
+   "lodEnds": [
+    16,
+    36,
+    200
+   ],
+   "cull": 200,
+   "rock": false
+  },
+  {
+   "species": "rock_foot",
+   "asset": "Shrub_Straw",
+   "x": 1.7,
+   "z": -6.75,
+   "scale": 1.0,
+   "yaw": 75,
+   "lodEnds": [
+    16,
+    36,
+    200
+   ],
+   "cull": 200,
+   "rock": false
+  },
+  {
+   "species": "rock_foot",
+   "asset": "Shrub_Sage",
+   "x": 2.3,
+   "z": -6.6,
+   "scale": 0.9,
+   "yaw": 310,
+   "lodEnds": [
+    16,
+    36,
+    200
+   ],
+   "cull": 200,
    "rock": false
   },
   {

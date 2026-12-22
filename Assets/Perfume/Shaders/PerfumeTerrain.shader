@@ -123,8 +123,8 @@ Shader "Perfume/Terrain"
                 share /= dot(share, half4(1, 1, 1, 1));
 
                 float4 bright = 2.0 * relief * share;
-                // Sand lies between the stones: grey gaps would make the gravel look like a road.
-                float3 stones = lerp(_SandColor.rgb * 0.88, _StonyColor.rgb * 2.0 * relief.y, smoothstep(0.2, 0.5, relief.y));
+                // Sand lies between the stones: grey gaps would make the gravel look like a road, bright stones like terrazzo.
+                float3 stones = lerp(_SandColor.rgb * 0.88, _StonyColor.rgb * (0.6 + 0.8 * relief.y), smoothstep(0.2, 0.5, relief.y));
                 float3 albedo = _SandColor.rgb * bright.x + stones * share.y + _CrustColor.rgb * bright.z + _WashColor.rgb * bright.w;
                 float warmth = macro.g - 0.5 + 0.5 * (small.g - 0.5);
                 albedo *= _BaseColor.rgb * (2.0 * macro.r) * (0.7 + 0.6 * small.r) * (1.0 + warmth * float3(0.3, 0.0, -0.4));

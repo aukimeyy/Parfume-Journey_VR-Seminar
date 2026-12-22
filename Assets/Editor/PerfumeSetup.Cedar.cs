@@ -266,7 +266,8 @@ public static partial class PerfumeSetup
         fade.interactable = false;
         fade.blocksRaycasts = false;
         canvas.GetComponent<Canvas>().enabled = false;
-        Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.62f));
+        // Darker than the other cards: it hangs in front of the sunlit plants (2026-12-23).
+        Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.86f));
         var body = Text(canvas, "Body", "", 14f, FontStyles.Normal, new Vector2(0.06f, 0.12f), new Vector2(0.94f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TextAlignmentOptions.Left);
         body.lineSpacing = 4f;
         body.enableAutoSizing = true;

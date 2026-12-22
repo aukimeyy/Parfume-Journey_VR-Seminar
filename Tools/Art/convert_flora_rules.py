@@ -108,22 +108,26 @@ add('dead_branches', 'cobbles', assets=['Twig_A', 'Twig_B', 'Twig_C'], weights=[
     outerRadius=24, clusterMin=1, clusterMax=3, clusterRadius=0.9, spacing=0.4, otherSpacing=0.2, scaleMin=0.8, scaleMax=1.5, tiltMax=5,
     sinkMin=0.05, sinkMax=0.2, lodEnds=[9, 16, 40])
 # More Joshua trees on the plain, the plant that says Mojave; the builder keeps the middle of the view free of them.
-rules.append(dict(BY_NAME['mojave_yucca'], species='joshua_plain', assets=[f'JoshuaTree_{c}' for c in 'ABCDE'], weights=[0.08, 0.12, 0.28, 0.27, 0.25],
+rules.append(dict(BY_NAME['mojave_yucca'], species='joshua_plain', assets=[f'JoshuaTree_{c}' for c in 'ABCDEFGHI'],
+                  weights=[0.05, 0.07, 0.14, 0.14, 0.12, 0.12, 0.12, 0.12, 0.12],
                   densityWash=0.2, densityPlain=0.3, innerRadius=24, outerRadius=195, clusterMin=1, clusterMax=5, clusterRadius=14, spacing=5.5,
                   scaleMin=0.7, scaleMax=1.5, sinkMetres=0.15, lodEnds=[22, 55, 600], cull=600))
 # Ughurlu, 22 Dec: busier, taller, less bare ground. Tall trees by hand (x right, z ahead), framing the mountains, over the
 # rock face and on both sides; the builder leaves out any whose shadow would reach the slab.
-for tree, x, z, scale, yaw in (('C', -11.5, 12, 1.5, 60), ('D', -7.5, 18.5, 1.5, 140), ('E', -14, 7.5, 1.25, 200), ('E', -20, 27, 1.3, 210), ('D', -13, 36, 1.3, 15),
-                               ('E', 12.5, 15, 1.4, 100), ('C', 9, 21, 1.5, 250), ('C', 15.5, 9.5, 1.1, 330), ('E', 18, 30, 1.3, 45), ('C', 11, 37, 1.3, 190),
-                               ('D', 16, 2, 1.2, 60), ('E', 22, -3, 1.2, 280), ('C', 14.5, -7, 1.15, 120), ('B', 11, 5, 1.2, 66),
-                               ('D', -15.5, -2, 1.2, 170), ('E', -21, 3, 1.25, 300), ('C', -14, -9, 1.2, 95), ('B', -11, 2.5, 1.2, 283),
-                               ('E', -6, -19, 1.35, 40), ('D', 4, -21, 1.4, 200), ('E', 10, -17, 1.25, 150), ('C', -12, -16, 1.35, 320)):
+for tree, x, z, scale, yaw in (('C', -11.5, 12, 1.5, 60), ('F', -7.5, 18.5, 1.05, 140), ('I', -14, 7.5, 1.05, 200), ('E', -20, 27, 1.3, 210), ('G', -13, 36, 1.35, 15),
+                               ('I', 12.5, 15, 1.1, 100), ('C', 9, 21, 1.5, 250), ('G', 15.5, 9.5, 1.1, 330), ('F', 18, 30, 1.0, 45), ('C', 11, 37, 1.3, 190),
+                               ('H', 16, 2, 1.2, 60), ('E', 22, -3, 1.2, 280), ('F', 14.5, -7, 0.95, 120), ('B', 11, 5, 1.2, 66),
+                               ('D', -15.5, -2, 1.2, 170), ('G', -21, 3, 1.25, 300), ('C', -14, -9, 1.2, 95), ('H', -11, 2.5, 1.1, 283),
+                               ('I', -19, -20, 1.1, 40), ('D', 18.5, -21, 1.4, 200), ('G', 10, -17, 1.2, 150), ('C', -12, -16, 1.35, 320)):
     fixed.append({'species': 'joshua_tall', 'asset': f'JoshuaTree_{tree}', 'x': x, 'z': z, 'scale': scale, 'yaw': yaw, 'lodEnds': [17, 45, 600], 'cull': 600, 'rock': False})
 add('tall_creosote', 'creosote', densityWash=2.6, densityPlain=2.2, innerRadius=7.6, outerRadius=60, clusterMin=1, clusterMax=4, clusterRadius=4, spacing=2.2,
     scaleMin=1.15, scaleMax=1.9, lodEnds=[8, 18, 80])
 add('tall_yucca', 'mojave_yucca', densityWash=0.4, densityPlain=0.6, innerRadius=7.4, outerRadius=110, clusterMin=1, clusterMax=3, clusterRadius=3, spacing=3.5,
     scaleMin=1.0, scaleMax=1.75, lodEnds=[8, 30, 150])
 # The tall skirted yucca at the front left, a landmark close by.
+# Shrubs in front of the rock face's two blunt ends.
+for shrub, x, z, scale, yaw in (('Gold', 5.6, -7.2, 1.35, 20), ('Bursage', 6.3, -6.7, 1.2, 200), ('Straw', 1.7, -6.75, 1.0, 75), ('Sage', 2.3, -6.6, 0.9, 310)):
+    fixed.append({'species': 'rock_foot', 'asset': f'Shrub_{shrub}', 'x': x, 'z': z, 'scale': scale, 'yaw': yaw, 'lodEnds': [16, 36, 200], 'cull': 200, 'rock': False})
 fixed.append({'species': 'landmark_yucca', 'asset': 'Yucca_B', 'x': -5.9, 'z': 7.0, 'scale': 1.25, 'yaw': 30, 'lodEnds': [11, 30, 150], 'cull': 150, 'rock': False})
 add('more_grass', 'galleta_grass', densityWash=16, densityPlain=18, innerRadius=6.3, outerRadius=22, clusterMin=3, clusterMax=9, clusterRadius=1.6, spacing=0.4,
     otherSpacing=0.25, scaleMin=0.7, scaleMax=1.6, lodEnds=[9, 40])
@@ -137,7 +141,7 @@ for i, (inner, outer, plain, wash) in enumerate(((6.3, 13, 130, 60), (7.0, 30, 6
                       lodEnds=[16, 36, 200], cull=200, low=True))
 # Ankle-high tufts on the teleport floor itself and between the first shrubs, so the floor has no edge: only to look at, without a collider, none within 2.6 m of the standing spot.
 rules.append(dict(rules[-1], species='floor_tufts', assets=['Tuft_A', 'Tuft_B', 'Tuft_C', 'Tuft_D'], densityWash=1700, densityPlain=1700, innerRadius=2.6, outerRadius=8.6,
-                  clusterMin=4, clusterMax=26, clusterRadius=0.5, weights=[0.36, 0.26, 0.22, 0.16], spacing=0.07, otherSpacing=0.07, scaleMin=0.4, scaleMax=1.15,
+                  clusterMin=8, clusterMax=44, clusterRadius=0.42, weights=[0.36, 0.26, 0.22, 0.16], spacing=0.055, otherSpacing=0.055, scaleMin=0.32, scaleMax=1.15,
                   sinkMetres=0.005, lodEnds=[200], floor=True))
 
 cob = json.load(open(COBBLES))

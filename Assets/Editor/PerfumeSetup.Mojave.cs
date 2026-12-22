@@ -206,10 +206,13 @@ public static partial class PerfumeSetup
 
     const string k_RockModels = Root + "/Models/Mojave";
 
+    // The rock face without the strips below its foot (Tools/Blender/close_rock_edges.py), which close its open edges.
+    static readonly Vector3 s_RockFaceSize = new Vector3(8.27329f, 4.94819f, 4.38353f);
+
     static void AddRock(Pile rocks, Rocks models, Spot s, Collider land)
     {
         var ground = new Vector3(s.At.x, GroundAt(land, s.At.x, s.At.y), s.At.y) + Vector3.down * 0.1f;
-        var model = models.Face.bounds.size;
+        var model = s_RockFaceSize;
         var size = Vector3.Scale(s.Size, new Vector3(1f / model.x, 1f / model.y, 1f / model.z));
         rocks.AddTextured(models.Face, Matrix4x4.TRS(ground, Quaternion.Euler(0f, s.Yaw, 0f), size));
     }
