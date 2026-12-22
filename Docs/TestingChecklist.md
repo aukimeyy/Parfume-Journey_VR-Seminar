@@ -10,6 +10,11 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Motes end with their tone, 2026-12-22 (branch `ughurlu/mojave-steps`)
+
+EditMode 172 of 172 passed; PlayMode 124 passed, 0 failed, 10 skipped on purpose; scan: all checks passed. **DEVICE:** pick up both naseberry halves at dawn, wait until gold motes rise among the plants, then press the next tone:
+they are gone after about 1 s. The same for the magnolia's white mist when midday is left.
+
 ## Tests for the features of 21 Dec, 2026-12-22 (branch `ughurlu/mojave-steps`)
 
 EditMode 170 of 170 passed; PlayMode 124 passed, 0 failed, 10 skipped on purpose; scan: all checks passed. New: `NaseberryTests`, `MagnoliaTests`, `SprayCardTests`, `ReturnResetTests`, one test in `PostSurveyTests` and EditMode

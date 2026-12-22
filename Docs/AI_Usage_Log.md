@@ -436,6 +436,18 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 36 (2026-12-22): motes end with their tone
+
+Ughurlu asked to fix the flaw the tests of Session 35 had found. Nothing pushed; no APK built.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `IngredientResponses`: a response that fades out starts no new motes, so the naseberry's and magnolia's last ones are gone after the 1 s fade (before: up to about 2 s). Shared code, so the same in every world | Two new EditMode cases and two stricter PlayMode tests, which failed before the fix; then all tests and the scan | Ughurlu: look at the change of tone on the Quest |
+
+Result: EditMode 172 of 172 passed; PlayMode 124 passed, 0 failed, 10 skipped on purpose; scan: all checks passed.
+
+Changed by hand (Ughurlu): ____
+
 ### Session 35 (2026-12-22): tests for the features of 21 Dec
 
 Ughurlu asked for tests of what was committed on 21 Dec without any. Only test files changed, no app code; nothing pushed; no APK built.
