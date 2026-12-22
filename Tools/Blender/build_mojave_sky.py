@@ -24,8 +24,8 @@ LUMA = np.array([.2126, .7152, .0722], np.float32)
 # Yaw as in MojaveTones (PerfumeSetup.Profiles.cs). Band: colour (sRGB), share at the horizon towards and away from the
 # sun, height in degrees; away: its colour opposite the sun, from 75 degrees beside it on. Upper: colour multiplier for the sky above.
 TONES = {
-    1: dict(yaw=122, median=0.32, band=(0.99, 0.77, 0.6), share=(0.72, 0.8), height=10.5, flat=0.08, upper=(0.62, 0.8, 1.1), white=99.9),
-    2: dict(yaw=242, median=0.38, band=(0.78, 0.87, 0.94), share=(0.25, 0.4), height=8.0, upper=(0.62, 0.9, 1.16), white=99.9, upper_from=3),
+    1: dict(yaw=122, median=0.32, band=(1.0, 0.81, 0.65), share=(0.75, 0.85), height=12.0, flat=0.16, upper=(0.62, 0.8, 1.1), white=99.9),
+    2: dict(yaw=242, median=0.38, band=(0.79, 0.87, 0.93), share=(0.35, 0.7), height=11.0, flat=0.12, upper=(0.62, 0.9, 1.16), white=99.9, upper_from=3),
     3: dict(yaw=290, median=0.20, band=(0.95, 0.55, 0.25), share=(0.75, 0.6), height=9.0, upper=(1.0, 0.86, 1.02)),
 }
 # Chosen on 22 Dec 2026, one per tone; Kloppenheim for its clouds, graded to amber.
@@ -35,6 +35,9 @@ OWN_LOOK = {
     "kloppenheim_06_puresky": dict(median=0.19, band=(0.97, 0.56, 0.22), away=(0.6, 0.36, 0.38), share=(0.8, 0.74), height=10.0, upper=(1.0, 1.0, 1.0),
                                    clouds=(1.0, 0.64, 0.33), cloud_share=(0.85, 0.45), blue=(0.98, 0.66, 1.0)),
 }
+# The chosen midday photo has no clouds ahead of the visitor: the thin ones of another sky are laid in there. Window: their
+# place in that photo (share of the turn); ahead: the share that comes to stand straight ahead; raise: degrees, over our mountains.
+CLOUDS_FROM = {"kloofendal_43d_clear_puresky": dict(sky="rustig_koppie_puresky", window=(0.12, 0.49), ahead=0.36, raise_by=8.0)}
 # tone, sun height in the photo (None: measured), sun height in the world, land in the photo, sun to be drawn.
 SKIES = {
     "klippad_sunrise_2": (1, None, 10.0, True, True),
@@ -77,6 +80,26 @@ def land_top(light, el):
     top = np.where(solid.any(0), el[rows][len(rows) - 1 - solid[::-1].argmax(0)], 0.0)
     padded = np.concatenate([top[-90:], top, top[:90]])
     return blur_around(np.lib.stride_tricks.sliding_window_view(padded, 181).max(1), 40)
+
+
+def borrowed_clouds(source, sky, window, ahead, raise_by):
+    """How much cloud (0-1) another photo adds per texel of the strip: what is redder than the clear sky round it."""
+    image = bpy.data.images.load(f"{source}/{sky}_4k.hdr")
+    w, h = image.size
+    a = np.empty(w * h * 4, np.float32)
+    image.pixels.foreach_get(a)
+    bpy.data.images.remove(image)
+    red = a.reshape(h, w, 4)[::-1, :, 0][:h // 2]
+    red = np.roll(red, int(round((0.5 - ahead) * w)), axis=1)
+    clear = blur_around(red.T, 110).T
+    cloud = np.clip((red / np.maximum(clear, 1e-4) - 1.02) / 0.95, 0, 1) ** 0.8
+    u = (np.arange(w) + .5) / w - (0.5 - ahead)
+    cloud = cloud * np.clip(np.minimum(u - window[0], window[1] - u) / 0.02, 0, 1)
+    strip = 90 - (np.arange(H) + .5) / H * (90 - LO) - raise_by
+    at = np.clip((90 - strip) / 180 * h - .5, 0, len(cloud) - 1.001)
+    low = at.astype(int)
+    cloud = cloud[low] * (1 - (at - low))[:, None] + cloud[low + 1] * (at - low)[:, None]
+    return cloud * np.clip(np.minimum(strip - 2.5, 30 - strip) / 3, 0, 1)[:, None]
 
 
 def build(source, out, name, world):
@@ -174,6 +197,11 @@ def build(source, out, name, world):
     band = to_linear(look["band"]) * (1 - opposite) + to_linear(look.get("away", look["band"])) * opposite
     own = (c @ LUMA) / (band @ LUMA)
     c = c * (1 - share[..., None]) + band * np.clip(own, 0.05, 4.0)[..., None] ** look.get("flat", 0.25) * share[..., None]
+
+    if name in CLOUDS_FROM:
+        source_sky = CLOUDS_FROM[name]
+        cloud = 0.72 * borrowed_clouds(source, source_sky["sky"], source_sky["window"], source_sky["ahead"], source_sky["raise_by"])[..., None]
+        c = c * (1 - cloud) + to_linear((0.95, 0.96, 0.97)) * cloud
 
     e = np.radians(strip)[:, None]
     s = np.radians(world_sun)

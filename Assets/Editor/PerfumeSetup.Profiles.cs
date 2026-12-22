@@ -107,7 +107,7 @@ public static partial class PerfumeSetup
     /// sounds. Before the first pick-up it pulses a soft amber every 2 s at sunset, unlike the bottle's steady pale hover
     /// glow. The naseberry (2026-12-21, top tone only) brings brightness and vitality once BOTH its halves have been picked
     /// up: while dawn shows, the plants within 7.8 m of the standing spot turn a vivid, slightly warm green (the dry grass
-    /// green-gold), the sun turns a warmer gold, the shadows get more blue light (clearer, not softer), the sky photo
+    /// green-gold), the sun turns a stronger, warmer gold, the shadows get brighter, the sky photo
     /// brightens and warms a touch, the fog stays; soft gold motes rise among those plants and one distinct sound plays.
     /// Leaving dawn ends it in 1 s; back at dawn it returns without the sound. Each half pulses a warm gold every 2 s at
     /// dawn until it is picked up. Vetiver and musk will be further entries.
@@ -134,10 +134,10 @@ public static partial class PerfumeSetup
         new IngredientResponse
         {
             name = "Naseberry",
-            // Clearly noticeable once both halves are picked up (2026-12-21): warmer gold sun, clearer blue shadows.
-            sunTint = C(1f, 0.9f, 0.72f), sunIntensity = 1.15f,
-            // Blue only: the shadows get clearer and a touch brighter without turning the light soft.
-            ambientTint = C(1f, 1f, 1.2f),
+            // Clearly noticeable once both halves are picked up (2026-12-21): a stronger, warmer gold sun and brighter shadows.
+            sunTint = C(1f, 0.93f, 0.76f), sunIntensity = 1.3f,
+            // Brighter without a hue of its own: only more blue turned the ground violet (2026-12-22).
+            ambientTint = C(1.06f, 1.08f, 1.04f),
             skyTint = C(1.06f, 1.03f, 0.97f),
             fogTint = C(1f, 1f, 1f), fogDistance = 1f, blendSeconds = 2f,
             onlyInLayer = 0, fadeOutSeconds = 1f,
@@ -221,8 +221,8 @@ public static partial class PerfumeSetup
             // fog starts beyond the plain (round 2 review), so the ranges keep their light and shade.
             // Round 1 review: dawn and sunset looked alike. Dawn = peach-gold sun, clearly blue shadows.
             // Phase 5.1: the sun at the height of the Klippad photo's; more sky light, so the ground reads, still blue.
-            sunColor = C(1f, 0.86f, 0.5f), sunIntensity = 1.9f, sunPitch = 10f, sunYaw = 122f,
-            ambientColor = C(0.65f, 0.76f, 0.97f), fogColor = Hex("#CDB9B8"), fogStart = 100f, fogEnd = 2600f,
+            sunColor = C(1f, 0.81f, 0.57f), sunIntensity = 2f, sunPitch = 10f, sunYaw = 122f,
+            ambientColor = C(0.67f, 0.77f, 0.97f), fogColor = Hex("#C6BECB"), fogStart = 60f, fogEnd = 2400f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.86f, 0.76f, 0.22f), speed = 0.05f, size = 0.056f, rate = 0f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
             ambientClip = Clip("Mojave_Dawn"), ambientVolume = 0.42f, sparkleClip = Clip("Mojave_Birds"), sparkleVolume = 0.22f,
         },
@@ -234,7 +234,7 @@ public static partial class PerfumeSetup
             // Round 1 review: midday washed out. A stronger sun against a dimmer sky light gives more contrast.
             // Phase 5.1: the sun at the height of the Kloofendal photo's.
             sunColor = C(1f, 0.96f, 0.88f), sunIntensity = 1.9f, sunPitch = 42.9f, sunYaw = 242f,
-            ambientColor = C(0.52f, 0.58f, 0.68f), fogColor = Hex("#AFC6E0"), fogStart = 400f, fogEnd = 5000f,
+            ambientColor = C(0.52f, 0.58f, 0.68f), fogColor = Hex("#B9CBDF"), fogStart = 400f, fogEnd = 5000f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.93f, 0.8f, 0.45f), speed = 0.04f, size = 0.006f, rate = 0f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
             ambientClip = Clip("Mojave_Midday"), ambientVolume = 0.4f, sparkleClip = Clip("Mojave_Bees"), sparkleVolume = 0.16f,
         },

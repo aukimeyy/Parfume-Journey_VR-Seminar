@@ -1,6 +1,6 @@
 // Simple lit surface for the entrance and the worlds: main light, additional lights, flat/SH ambient,
 // one Blinn highlight, emission, fog, and the shared noise dissolve plus transition haze. _NeutralLight takes the
-// hue out of the light and _MinLight (off at 0) keeps a surface from falling below a minimum brightness (the label).
+// hue out of the light; _MinLight and _MaxLight (off at 0) keep it between two brightnesses (the label).
 Shader "Perfume/Dissolve Lit"
 {
     Properties
@@ -19,6 +19,7 @@ Shader "Perfume/Dissolve Lit"
         _BackPlain ("Back faces untextured", Float) = 0
         _NeutralLight ("Light without colour (labels: tones change brightness, never hue)", Float) = 0
         _MinLight ("Lowest brightness of the light (0 off; labels about 0.75)", Range(0,1)) = 0
+        _MaxLight ("Highest brightness of the light (0 off; labels 1, or thin type washes out in strong sun)", Range(0,2)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -53,6 +54,7 @@ Shader "Perfume/Dissolve Lit"
                 float _BackPlain;
                 float _NeutralLight;
                 float _MinLight;
+                float _MaxLight;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURECUBE(_ReflCube); SAMPLER(sampler_ReflCube);
@@ -120,6 +122,8 @@ Shader "Perfume/Dissolve Lit"
                     float lum = Luminance(light);
                     light = (lum > 0.001 ? light / lum : float3(1, 1, 1)) * max(lum, _MinLight);
                 }
+                if (_MaxLight > 0.0)
+                    light *= min(1.0, _MaxLight / max(Luminance(light), 0.001));
                 float3 color = albedo * light + spec + _EmissionColor.rgb + _EdgeColor.rgb * edge;
                 if (_Reflectivity > 0.001)
                 {
@@ -147,7 +151,7 @@ Shader "Perfume/Dissolve Lit"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor; float4 _BaseMap_ST; float _Smoothness; float _Specular; float4 _EmissionColor;
-                float _Group; float _NoiseScale; float4 _EdgeColor; float _Cutoff; float _Reflectivity; float _BackPlain; float _NeutralLight; float _MinLight;
+                float _Group; float _NoiseScale; float4 _EdgeColor; float _Cutoff; float _Reflectivity; float _BackPlain; float _NeutralLight; float _MinLight; float _MaxLight;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };

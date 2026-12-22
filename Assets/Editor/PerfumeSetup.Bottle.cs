@@ -146,6 +146,7 @@ public static partial class PerfumeSetup
     public static void UpdateGlass()
     {
         GlassMaterial();
+        LabelMaterial();
         AssetDatabase.SaveAssets();
         Summary("Bottle glass");
     }
@@ -181,6 +182,20 @@ public static partial class PerfumeSetup
         glass.SetFloat("_HighlightStrength", 1f);
         glass.renderQueue = 3010;
         return SaveAsset(glass, $"{k_Materials}/MG_Glass.mat");
+    }
+
+    static Material LabelMaterial()
+    {
+        var label = DissolveMaterial("MG_Label", Color.white, 0.1f, GroupNever, map: AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Models/MojaveGhost/MG_Label.png"),
+            specular: 0.05f, twoSided: true, backPlain: true);
+        // The label is the same white with black type in every tone: tones may light it, never recolour it.
+        label.SetFloat("_NeutralLight", 1f);
+        // ... and never sinks into shade (round 1: at sunset it was mid-grey, darker than the scene).
+        label.SetFloat("_MinLight", 0.75f);
+        // ... nor is lit past white, which washed out the thin type in the dawn sun (Phase 5.1).
+        label.SetFloat("_MaxLight", 1f);
+        EditorUtility.SetDirty(label);
+        return label;
     }
 
     static GameObject BuildBottle(string prefabPath, bool empty)
@@ -219,13 +234,7 @@ public static partial class PerfumeSetup
         // A true glossy black (round 1 review: the cap read mid-grey, because it reflected 35 % of the bright sky).
         var cap = DissolveMaterial("MG_Cap", Hex("#111111"), 0.85f, GroupNever, specular: 1f, reflectivity: 0.08f);
         var metal = DissolveMaterial("MG_Metal", new Color(0.35f, 0.36f, 0.37f), 0.85f, GroupNever, specular: 0.9f, reflectivity: 0.95f);
-        var labelMat = DissolveMaterial("MG_Label", Color.white, 0.1f, GroupNever, map: AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Models/MojaveGhost/MG_Label.png"),
-            specular: 0.05f, twoSided: true, backPlain: true);
-        // The label is the same white with black type in every tone: tones may light it, never recolour it.
-        labelMat.SetFloat("_NeutralLight", 1f);
-        // ... and never sinks into shade (round 1: at sunset it was mid-grey, darker than the scene).
-        labelMat.SetFloat("_MinLight", 0.75f);
-        EditorUtility.SetDirty(labelMat);
+        var labelMat = LabelMaterial();
 
         // The solid base: 10 mm of glass above the bottom of the glass mesh (blender-product, 100 ml model).
         glass.SetFloat("_BaseBottom", Part("GlassBody").GetComponent<MeshFilter>().sharedMesh.bounds.min.y);

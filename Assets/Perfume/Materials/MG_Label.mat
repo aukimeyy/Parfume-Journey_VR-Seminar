@@ -37,6 +37,7 @@ Material:
     - _Cull: 0
     - _Cutoff: 0
     - _Group: 9
+    - _MaxLight: 1
     - _MinLight: 0.75
     - _NeutralLight: 1
     - _NoiseScale: 7

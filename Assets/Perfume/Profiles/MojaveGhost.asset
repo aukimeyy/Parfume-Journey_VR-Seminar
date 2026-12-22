@@ -110,14 +110,14 @@ MonoBehaviour:
     skyHorizon: {r: 0.8509804, g: 0.7176471, b: 0.7058824, a: 1}
     skyGround: {r: 0.56078434, g: 0.5176471, b: 0.5019608, a: 1}
     stars: 0
-    sunColor: {r: 1, g: 0.86, b: 0.5, a: 1}
-    sunIntensity: 1.9
+    sunColor: {r: 1, g: 0.81, b: 0.57, a: 1}
+    sunIntensity: 2
     sunPitch: 10
     sunYaw: 122
-    ambientColor: {r: 0.65, g: 0.76, b: 0.97, a: 1}
-    fogColor: {r: 0.8039216, g: 0.7254902, b: 0.72156864, a: 1}
-    fogStart: 100
-    fogEnd: 2600
+    ambientColor: {r: 0.67, g: 0.77, b: 0.97, a: 1}
+    fogColor: {r: 0.7764706, g: 0.74509805, b: 0.79607844, a: 1}
+    fogStart: 60
+    fogEnd: 2400
     particles:
       shape: 0
       color: {r: 1, g: 0.86, b: 0.76, a: 0.22}
@@ -144,7 +144,7 @@ MonoBehaviour:
     sunPitch: 42.9
     sunYaw: 242
     ambientColor: {r: 0.52, g: 0.58, b: 0.68, a: 1}
-    fogColor: {r: 0.6862745, g: 0.7764706, b: 0.8784314, a: 1}
+    fogColor: {r: 0.7254902, g: 0.79607844, b: 0.8745098, a: 1}
     fogStart: 400
     fogEnd: 5000
     particles:
@@ -276,9 +276,9 @@ MonoBehaviour:
     glowPeriod: 2
     haloColor: {r: 0, g: 0, b: 0, a: 1}
   - name: Naseberry
-    sunTint: {r: 1, g: 0.9, b: 0.72, a: 1}
-    sunIntensity: 1.15
-    ambientTint: {r: 1, g: 1, b: 1.2, a: 1}
+    sunTint: {r: 1, g: 0.93, b: 0.76, a: 1}
+    sunIntensity: 1.3
+    ambientTint: {r: 1.06, g: 1.08, b: 1.04, a: 1}
     skyTint: {r: 1.06, g: 1.03, b: 0.97, a: 1}
     fogTint: {r: 1, g: 1, b: 1, a: 1}
     fogDistance: 1
