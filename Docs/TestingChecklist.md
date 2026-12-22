@@ -10,6 +10,12 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Phase 5.1, seven skies to choose from, 2026-12-22 (branch `ughurlu/mojave-world-quality`, app unchanged)
+
+**PASS (auto):** EditMode 173 of 173; PlayMode 125 passed, 0 failed, 12 skipped on purpose (one more: `Preview_Skies`, run by name);
+`Preview_Skies`; `Capture_Bookmarks` gives the same colours as the baseline. **VISUAL:** Ughurlu chooses one sky per tone from
+`Docs/review/2026-12-22/phase5_1_skies/`. **DEVICE:** nothing new to test yet.
+
 ## Phase 5.0 baseline, 2026-12-22 (branch `ughurlu/mojave-world-quality`, app code `f34ce27`)
 
 **PASS (auto):** `ClosedHandGripSetupTests` 8 of 8; `HandVisualTests` passes, and fails on the Core scene from before the hand fix

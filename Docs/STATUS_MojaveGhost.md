@@ -10,10 +10,11 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `mojave-Interactions`, pulled on 22 Dec). Nothing is pushed without Ughurlu's OK.
 - **In the app:** Core, boutique, the Mojave world (Phase 4 land, plants, stones, bottle, still life), and Kripa's ID and
   post-survey panels. The other three worlds are empty starter scenes with the same shared parts.
-- **Phase 5, world quality** (branch `ughurlu/mojave-world-quality`, from `ughurlu/mojave-steps`): only 5.0, the baseline, is done; the
-  app is unchanged. Numbers and findings: `Docs/perf/phase5_baseline.md`; brief: `Docs/prompts/phase-5-world-quality.md`. Next: 5.1,
-  light, sky and colour, after Ughurlu's "go". Frame rate on a Quest: `Docs/perf/phase5_quest_measuring.md`, still to be done.
-- **Tests:** EditMode 173 of 173 passed; PlayMode 125 passed, 0 failed, 11 skipped on purpose; scan: all checks
+- **Phase 5, world quality** (branch `ughurlu/mojave-world-quality`, from `ughurlu/mojave-steps`): 5.0, the baseline, is done
+  (`Docs/perf/phase5_baseline.md`; brief: `Docs/prompts/phase-5-world-quality.md`). 5.1 has started: seven skies are ready to choose from,
+  with sun heights and shadow lengths, in `Docs/review/2026-12-22/phase5_1_skies/`. **The app is unchanged.** Next: Ughurlu picks one sky per
+  tone, then sun, baked shadows, ambient light and fog are matched to it. Frame rate on a Quest: `Docs/perf/phase5_quest_measuring.md`, still to be done.
+- **Tests:** EditMode 173 of 173 passed; PlayMode 125 passed, 0 failed, 12 skipped on purpose; scan: all checks
   passed (22 Dec, batch mode in the Editor, not on a Quest).
 - **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.

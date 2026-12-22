@@ -436,6 +436,17 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 40 (2026-12-22): Phase 5.1, seven skies to choose from
+
+Ughurlu asked to see all seven skies behind the scene before the light is matched to any. The world itself is unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| `build_mojave_sky.py` reworked: 4096 x 1024, only real land removed, soft band, one proposed sun height per sky | AI looked at every sky behind the scene; reviewed by the `art-reviewer` agent, whose two sun faults were then fixed | Ughurlu: choose one sky per tone |
+| Test `Preview_Skies`, pictures, shadow lengths and texture memory in `Docs/review/2026-12-22/phase5_1_skies/` | Today's skies, photographed the same way, give the same colours as the baseline; shadow lengths and memory are computed | Ughurlu: agree with the sun heights? |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 39 (2026-12-22): Phase 5.0, baseline of the world
 
 Ughurlu asked for Phase 5.0 only. No app code, scene or asset changed; nothing pushed.
