@@ -52,3 +52,4 @@ Docs/review/**/*.mp4
 /Art/
 # Phase 4 camera bookmarks: the single-view PNGs stay on disk (about 22 MB a run); the JPG contact sheets go into git.
 Docs/review/**/phase4/**/*.png
+Docs/review/**/phase5*/**/*.png
