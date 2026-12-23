@@ -163,6 +163,8 @@ namespace Perfume.Tests
             m_Seen = true;
             yield return Rest(0.4f);
             Assert.AreEqual(0, m_Sprays, "the finger came back lower and more bent: no press");
+            yield return Go(-0.012f, -0.3f, 0.2f);
+            yield return Rest(0.3f);
             yield return Go(0.012f, 0f, 0.2f);
             Assert.AreEqual(1, m_Sprays, "a whole press after it counts");
         }
@@ -199,6 +201,56 @@ namespace Perfume.Tests
             Assert.AreEqual(0, m_Sprays);
         }
 
+        /// <summary>
+        /// The bottle settles with the index knuckle above the glass, so an index that stays bent round it is above the glass too:
+        /// closing the hand harder must not spray.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SqueezingTheBottle_NeverSprays([Values] HandSide side)
+        {
+            yield return HoldWithAFinger(side);
+            m_Finger = m_Palm.InverseTransformPoint(m_Bottle.transform.position + new Vector3(0f, 0.066f, -0.03f));
+            m_Curl = 0.6f;
+            yield return Rest(0.4f);
+            yield return Go(0.002f, 0.25f, 0.2f);
+            yield return Rest(0.2f);
+            Assert.AreEqual(OneHandPress.Wait.IndexOnTop, m_Press.WaitsFor);
+            Assert.AreEqual(0, m_Press.Presses);
+        }
+
+        /// <summary>A finger that waits in the air sprays when it reaches the nozzle, not on the way.</summary>
+        [UnityTest]
+        public IEnumerator FingerAboveTheNozzle_SpraysOnlyWhenItArrives()
+        {
+            yield return HoldWithAFinger(HandSide.Right);
+            m_Finger = m_Palm.InverseTransformPoint(m_Bottle.NozzleTop + Vector3.up * 0.05f);
+            yield return Rest(0.3f);
+            yield return Go(0.015f, 0f, 0.15f);
+            Assert.AreEqual(0, m_Sprays, "still 35 mm above the nozzle");
+            yield return Go(0.032f, 0f, 0.15f);
+            Assert.AreEqual(1, m_Sprays);
+        }
+
+        /// <summary>The whole way from the headset's joints: a seen fingertip sprays, one that is only worked out does not.</summary>
+        [UnityTest]
+        public IEnumerator HeadsetJoints_SprayOnlyWithASeenFingertip([Values] HandSide side, [Values] bool seen)
+        {
+            yield return HoldWithAFinger(side);
+            using (var joints = new HandJoints(m_Hand.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>().CameraFloorOffsetObject.transform))
+            {
+                for (var t = 0f; t < 0.7f; t += Time.deltaTime)
+                {
+                    var down = Mathf.Clamp01((t - 0.35f) / 0.2f) * 0.012f;
+                    m_Press.UseHand(joints.Hand(new Pose(m_Palm.position, m_Palm.rotation), m_Palm.TransformPoint(m_Finger + Vector3.down * down), seen));
+                    yield return null;
+                }
+            }
+
+            Assert.AreEqual(seen ? 1 : 0, m_Sprays);
+            if (!seen)
+                Assert.AreEqual(OneHandPress.Wait.TrackedIndex, m_Press.WaitsFor);
+        }
+
         /// <summary>Ten times taken and put down with the index sweeping over the nozzle: no puff.</summary>
         [UnityTest]
         public IEnumerator TenPickUpsAndPutDowns_NeverSpray([Values] HandSide side)
@@ -211,9 +263,10 @@ namespace Perfume.Tests
                 m_Manager.SelectEnter((UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor)m_HandA, Grab(m_Bottle));
                 // The finger comes down onto the nozzle while the hand closes.
                 yield return Go(0.03f, 0.1f, 0.25f);
-                yield return Rest(0.1f);
+                yield return Rest(0.6f);
             }
 
+            Assert.AreEqual(0, m_Press.Presses, "not even one that the pause after picking up refused");
             Assert.AreEqual(0, m_Sprays);
         }
 

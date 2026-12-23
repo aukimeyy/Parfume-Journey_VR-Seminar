@@ -19,6 +19,9 @@ namespace Perfume
         /// <summary>Part of a press within which the finger still counts as at its start.</summary>
         const float k_AtStart = 0.2f;
 
+        /// <summary>This part of a press within one short frame is no finger: the tracking jumped.</summary>
+        const float k_Jump = 0.8f, k_JumpSeconds = 0.02f;
+
         readonly HandSettings m_Settings;
         /// <summary>Seconds between two kept samples at least, so the window fits whatever the frame rate.</summary>
         const float k_SampleSeconds = 0.005f;
@@ -28,6 +31,7 @@ namespace Perfume
         float m_Since = float.NaN;
         bool m_Spent, m_ByCurl;
         float m_From, m_Deepest;
+        Sample m_Last;
 
         public IndexPressDetector(HandSettings settings) => m_Settings = HandSettings.Or(settings);
 
@@ -57,9 +61,10 @@ namespace Perfume
 
         /// <summary>
         /// One frame at <paramref name="now"/>. <paramref name="inPlace"/>: the bottle is held with its cap off and the
-        /// tracked index tip is in the box. True on the frame a press is complete.
+        /// tracked index tip is in the box. <paramref name="atNozzle"/>: the tip is low enough to touch the nozzle; higher up
+        /// a press is not complete yet. True on the frame a press is complete.
         /// </summary>
-        public bool Update(float now, bool inPlace, float height, float curl)
+        public bool Update(float now, bool inPlace, float height, float curl, bool atNozzle = true)
         {
             if (!inPlace)
             {
@@ -67,6 +72,9 @@ namespace Perfume
                 return false;
             }
 
+            if (!float.IsNaN(m_Since) && Jumped(now, height, curl))
+                Reset();
+            m_Last = new Sample { Time = now, Height = height, Curl = curl };
             if (float.IsNaN(m_Since))
                 m_Since = now;
             Add(now, height, curl);
@@ -90,8 +98,11 @@ namespace Perfume
                 Add(now, height, curl);
             }
 
-            return Pressed(now, height, curl);
+            return Pressed(now, height, curl, atNozzle);
         }
+
+        bool Jumped(float now, float height, float curl) => now - m_Last.Time < k_JumpSeconds &&
+            (Mathf.Abs(height - m_Last.Height) >= m_Settings.pressTravel * k_Jump || Mathf.Abs(curl - m_Last.Curl) >= m_Settings.pressCurl * k_Jump);
 
         void Add(float now, float height, float curl)
         {
@@ -130,7 +141,7 @@ namespace Perfume
             return high - low <= m_Settings.restTravel && bent - straight <= m_Settings.pressCurl * 0.5f;
         }
 
-        bool Pressed(float now, float height, float curl)
+        bool Pressed(float now, float height, float curl, bool atNozzle)
         {
             float high = height, straight = curl;
             for (var i = 0; i < m_Count; i++)
@@ -142,6 +153,9 @@ namespace Perfume
 
             Travel = high - height;
             CurlChange = curl - straight;
+            Progress = 0f;
+            if (!atNozzle)
+                return false;
             Progress = Mathf.Clamp01(Mathf.Max(Travel / m_Settings.pressTravel, CurlChange / m_Settings.pressCurl));
             var down = Travel >= m_Settings.pressTravel;
             if (!down && CurlChange < m_Settings.pressCurl)

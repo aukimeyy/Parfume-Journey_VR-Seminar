@@ -171,6 +171,9 @@ namespace Perfume
         PressToSpray m_PressTarget;
         SprayMist m_Puff;
 
+        /// <summary>Particles of a puff from a bottle whose Mist is a particle system without <see cref="SprayMist"/>.</summary>
+        const int k_PlainMist = 110;
+
         /// <summary>True if <paramref name="hand"/> holds this bottle.</summary>
         public bool IsHeldBy(TrackedHand hand) => hand != null && m_HoldingHands.Contains(hand);
 
@@ -267,6 +270,8 @@ namespace Perfume
             m_Guard.Reset();
             if (m_Puff != null)
                 m_Puff.Clear();
+            else if (m_Mist != null)
+                m_Mist.Clear(true);
             foreach (var press in GetComponentsInChildren<PressToSpray>(true))
                 press.ResetPress();
             SetGlow(false);
@@ -504,6 +509,8 @@ namespace Perfume
             LastSprayMethod = method;
             if (m_Puff != null)
                 m_Puff.Puff();
+            else if (m_Mist != null)
+                m_Mist.Emit(k_PlainMist);
             if (m_Audio != null && m_Hiss != null)
                 m_Audio.PlayOneShot(m_Hiss);
             if (m_Session != null)

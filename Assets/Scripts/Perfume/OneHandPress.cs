@@ -9,7 +9,7 @@ namespace Perfume
     /// Spraying with one hand (Phase 6.1): the bottle is held by the middle, ring and little fingers and the thumb, and the
     /// index finger of the same hand lies on the nozzle and presses. There is no collider for it, only a box in the bottle's
     /// space above the glass (<see cref="HandSettings"/>): once the tracked index tip has rested in it for a moment with the
-    /// cap off, a press is the tip going down along the bottle or the finger bending, both measured against the palm
+    /// cap off, high enough not to be bent round the bottle, a press is the tip going down along the bottle or the finger bending, both measured against the palm
     /// (<see cref="IndexPressDetector"/>), so moving, tilting or shaking the whole hand does nothing. The nozzle follows
     /// the finger down. If the tip is not really tracked, nothing counts and it starts again: never a spray from a guess.
     /// The bottle still decides (pause after picking up and between puffs, cap off).
@@ -17,7 +17,7 @@ namespace Perfume
     public class OneHandPress : MonoBehaviour
     {
         /// <summary>What the press waits for now.</summary>
-        public enum Wait { Bottle, CapOff, TrackedIndex, IndexInBox, IndexAtRest, Press, FingerBack }
+        public enum Wait { Bottle, CapOff, TrackedIndex, IndexInBox, IndexOnTop, IndexAtRest, Press, FingerBack }
 
         /// <summary>Seconds a finger pose stays good when no new one comes (a few frames).</summary>
         const float k_Fresh = 0.1f;
@@ -42,6 +42,9 @@ namespace Perfume
 
         /// <summary>The index tip in the bottle's space (metres from the middle of its base).</summary>
         public Vector3 TipInBottle { get; private set; }
+
+        /// <summary>The headset really sees the index tip now.</summary>
+        public bool IsTipSeen => Time.time - m_SeenAt <= k_Fresh;
 
         public float Travel => m_Press != null ? m_Press.Travel : 0f;
         public float CurlChange => m_Press != null ? m_Press.CurlChange : 0f;
@@ -107,13 +110,16 @@ namespace Perfume
                 LoseFinger();
         }
 
-        void OnJointsUpdated(XRHandJointsUpdatedEventArgs args)
+        void OnJointsUpdated(XRHandJointsUpdatedEventArgs args) => UseHand(args.hand);
+
+        /// <summary>New joints of this hand from the headset, in tracking space.</summary>
+        public void UseHand(XRHand hand)
         {
-            var tipJoint = args.hand.GetJoint(XRHandJointID.IndexTip);
+            var tipJoint = hand.GetJoint(XRHandJointID.IndexTip);
             // HighFidelityPose: the headset sees the joint; without it the pose is inferred.
             var seen = !Values.onlyTrackedTip || (tipJoint.trackingState & XRHandJointTrackingState.HighFidelityPose) != 0;
-            if (!seen || !tipJoint.TryGetPose(out var tip) || !args.hand.GetJoint(XRHandJointID.Palm).TryGetPose(out var palm) ||
-                !args.hand.CalculateFingerShape(XRHandFingerID.Index, XRFingerShapeTypes.FullCurl).TryGetFullCurl(out var curl))
+            if (!seen || !tipJoint.TryGetPose(out var tip) || !hand.GetJoint(XRHandJointID.Palm).TryGetPose(out var palm) ||
+                !hand.CalculateFingerShape(XRHandFingerID.Index, XRFingerShapeTypes.FullCurl).TryGetFullCurl(out var curl))
             {
                 LoseFinger();
                 return;
@@ -142,7 +148,7 @@ namespace Perfume
             }
 
             var settings = Values;
-            var tracked = Time.time - m_SeenAt <= k_Fresh;
+            var tracked = IsTipSeen;
             // In the bottle's space, in metres (the bottle may be scaled).
             TipInBottle = Vector3.Scale(bottle.transform.InverseTransformPoint(m_Tip), bottle.transform.lossyScale);
             var capOff = bottle.Cap == null || !bottle.Cap.IsOn;
@@ -154,9 +160,10 @@ namespace Perfume
                 m_Axis = Quaternion.Inverse(m_Palm.rotation) * bottle.transform.up;
             var height = Vector3.Dot(m_Palm.rotation * m_Axis, m_Tip - m_Palm.position);
 
-            var pressed = m_Press.Update(Time.time, capOff && inBox, height, m_Curl);
+            var onTop = m_Press.IsReady || TipInBottle.y >= settings.restBottom;
+            var pressed = m_Press.Update(Time.time, capOff && inBox && onTop, height, m_Curl, TipInBottle.y <= settings.pressTop);
             WaitsFor = !capOff ? Wait.CapOff : !tracked ? Wait.TrackedIndex : !inBox ? Wait.IndexInBox
-                : !m_Press.IsReady ? Wait.IndexAtRest : m_Press.IsDown ? Wait.FingerBack : Wait.Press;
+                : !onTop ? Wait.IndexOnTop : !m_Press.IsReady ? Wait.IndexAtRest : m_Press.IsDown ? Wait.FingerBack : Wait.Press;
 
             var target = bottle.PressTarget;
             if (target == null)

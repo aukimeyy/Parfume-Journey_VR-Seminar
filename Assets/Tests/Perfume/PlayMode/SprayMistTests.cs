@@ -43,6 +43,20 @@ namespace Perfume.Tests
             Assert.IsTrue(mist.IsStreaming, "a spray is a whole puff, not one burst");
         }
 
+        /// <summary>A teammate's bottle whose Mist is only a particle system must not spray invisibly.</summary>
+        [UnityTest]
+        public IEnumerator BottleWithAPlainMist_StillShowsIt()
+        {
+            var mist = m_Bottle.GetComponentInChildren<SprayMist>();
+            var plain = mist.GetComponent<ParticleSystem>();
+            Object.DestroyImmediate(mist);
+            yield return Hold();
+            ParkCap();
+            Assert.IsTrue(m_Bottle.Spray());
+            yield return null;
+            Assert.Greater(plain.particleCount, 50);
+        }
+
         [UnityTest]
         public IEnumerator Puff_ShowsInTheFirstFrame_StreamsShortly_AndIsGoneWithin2s()
         {

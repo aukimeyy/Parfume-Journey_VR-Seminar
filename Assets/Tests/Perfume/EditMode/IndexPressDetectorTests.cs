@@ -21,7 +21,7 @@ namespace Perfume.Tests
         }
 
         /// <summary>Moves the finger evenly over <paramref name="seconds"/>; the number of presses on the way.</summary>
-        int Go(float height, float curl, float seconds, bool inPlace = true)
+        int Go(float height, float curl, float seconds, bool inPlace = true, bool atNozzle = true)
         {
             var presses = 0;
             var frames = Mathf.Max(1, Mathf.RoundToInt(seconds / m_Frame));
@@ -31,7 +31,7 @@ namespace Perfume.Tests
                 m_Now += m_Frame;
                 m_Height = Mathf.Lerp(h, height, i / (float)frames);
                 m_Curl = Mathf.Lerp(c, curl, i / (float)frames);
-                if (m_Press.Update(m_Now, inPlace, m_Height, m_Curl))
+                if (m_Press.Update(m_Now, inPlace, m_Height, m_Curl, atNozzle))
                     presses++;
             }
 
@@ -84,6 +84,25 @@ namespace Perfume.Tests
         {
             Rest();
             Assert.AreEqual(0, Go(0.01f, 0.6f, m_Frame) + Rest(0.04f) + Go(0.03f, 0.2f, m_Frame) + Rest(), "a tracking glitch shorter than 0.08 s");
+        }
+
+        /// <summary>The headset finds the finger again a little further down, in a single frame, and it stays there.</summary>
+        [Test]
+        public void AJumpThatStays_IsNoPress()
+        {
+            Rest();
+            Assert.AreEqual(0, Go(0.018f, 0.2f, m_Frame) + Rest(), "the tip jumped");
+            Assert.AreEqual(0, Go(0.018f, 0.35f, m_Frame) + Rest(), "the curl jumped");
+            Assert.AreEqual(1, Go(0.006f, 0.35f, 0.2f), "a real press after it");
+        }
+
+        [Test]
+        public void InTheAirAboveTheNozzle_CountsOnlyWhenTheFingerArrives()
+        {
+            Rest();
+            Assert.AreEqual(0, Go(0.015f, 0.2f, 0.15f, atNozzle: false));
+            Assert.AreEqual(0f, m_Press.Progress, "the nozzle does not move under a finger in the air");
+            Assert.AreEqual(1, Go(0.01f, 0.2f, 0.05f));
         }
 
         [Test]

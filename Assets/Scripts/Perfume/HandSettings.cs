@@ -28,6 +28,8 @@ namespace Perfume
         [Tooltip("Width and depth (m) of the box, centred on the bottle.")] public float boxWidth = 0.09f;
         [Tooltip("Height (m) above the base where it begins: the shoulder of the glass, so fingers round the glass stay below.")] public float boxBottom = 0.056f;
         [Tooltip("Height (m) above the base where it ends.")] public float boxTop = 0.136f;
+        [Tooltip("Height (m) above the base the index tip must rest at or above to get ready (the nozzle's top is at 0.0757): an index that stays bent round the bottle lies lower, so squeezing the bottle is no press.")] public float restBottom = 0.07f;
+        [Tooltip("Height (m) above the base the tip must have come down to for a press to count, so nothing sprays while the finger is still in the air.")] public float pressTop = 0.1f;
 
         [Header("One-hand press: the movement")]
         [Tooltip("Only an index tip the headset really sees counts, not one it works out from the rest of the hand.")] public bool onlyTrackedTip = true;

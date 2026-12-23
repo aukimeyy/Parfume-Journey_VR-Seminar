@@ -76,14 +76,12 @@ namespace Perfume
 
         static string Side(OneHandPress hand) => hand.Hand != null && hand.Hand.name.Contains("Left") ? "L" : "R";
 
-        static bool IsTracked(OneHandPress hand) => hand.WaitsFor != OneHandPress.Wait.TrackedIndex;
-
         static string Lines(OneHandPress hand)
         {
             var tip = hand.TipInBottle * 1000f;
             return string.Format(CultureInfo.InvariantCulture,
                 "{0} index {1}  tip {2:0} {3:0} {4:0} mm\ndown {5:0.0} mm  bent {6:0.00}  waits: {7}\n{8} presses, {9} sprays  last: {10}",
-                Side(hand), IsTracked(hand) ? "seen" : "LOST", tip.x, tip.y, tip.z, hand.Travel * 1000f, hand.CurlChange, hand.WaitsFor,
+                Side(hand), hand.IsTipSeen ? "seen" : "LOST", tip.x, tip.y, tip.z, hand.Travel * 1000f, hand.CurlChange, hand.WaitsFor,
                 hand.Presses, hand.Sprays, hand.LastRefusal);
         }
 
@@ -92,7 +90,7 @@ namespace Perfume
         {
             var tip = hand.TipInBottle * 1000f;
             return string.Format(CultureInfo.InvariantCulture, "{0:F3},{1},{2},{3:F1},{4:F1},{5:F1},{6:F1},{7:F3},{8},{9},{10},{11}",
-                time, Side(hand), IsTracked(hand) ? 1 : 0, tip.x, tip.y, tip.z, hand.Travel * 1000f, hand.CurlChange, hand.WaitsFor,
+                time, Side(hand), hand.IsTipSeen ? 1 : 0, tip.x, tip.y, tip.z, hand.Travel * 1000f, hand.CurlChange, hand.WaitsFor,
                 hand.Presses, hand.Sprays, hand.LastRefusal);
         }
 
