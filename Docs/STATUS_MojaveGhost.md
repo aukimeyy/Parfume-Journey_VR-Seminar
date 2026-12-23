@@ -18,11 +18,12 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   stonier ground): `Docs/review/2026-12-22/phase5_4_shrubs/`. **5.3, the distance, is done:**
   a picture ring beyond 130 m for each tone, low granite boulders behind the visitor, new Joshua crowns: `Docs/review/2026-12-23/ring_and_boulders/`.
   Four fixes after it (dawn mountains, granite, pebbles, middle distance): `Docs/review/2026-12-23/four_fixes/`.
-  The rest of 5.4 (more grass, taller trees, clean trunks, clearings): `Docs/review/2026-12-23/phase5_4_finish/`. **5.5, the ghost flower, is done:** `Docs/review/2026-12-23/phase5_5_ghost_flower/`. What was done overnight, step by step:
+  The rest of 5.4 (more grass, taller trees, clean trunks, clearings): `Docs/review/2026-12-23/phase5_4_finish/`. **5.5, the ghost flower, is done:** `Docs/review/2026-12-23/phase5_5_ghost_flower/`. **5.6, sound, is in, but nobody has listened to it:** one minute per tone in
+  `Docs/review/2026-12-23/sound_preview/`. Back to the old sounds: set `s_OldMojaveSounds` in `PerfumeSetup.Profiles.cs` to `true`, then run menu 3c. What was done overnight, step by step:
   `Docs/review/2026-12-23/OVERNIGHT.md`.
   The ring's pictures come from `Tools/Blender/build_mojave_ring.py` (about 12 minutes per tone); if a sun in the profile moves, render them again. Frame rate on a Quest:
   `Docs/perf/phase5_quest_measuring.md`, still to be done.
-- **Tests:** EditMode 186 of 186 passed; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks
+- **Tests:** EditMode 198 of 198 passed; PlayMode 127 passed, 0 failed, 13 skipped on purpose; scan: all checks
   passed (23 Dec, batch mode in the Editor, not on a Quest).
 - **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. **It contains nothing of Phase 5.** A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.

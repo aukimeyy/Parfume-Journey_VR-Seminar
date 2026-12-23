@@ -10,6 +10,12 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Sound (5.6), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
+
+**PASS (auto):** EditMode 198 of 198; PlayMode 127 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. New tests: `StepRulesTests`, `WorldSoundsTests`. Same logged events in a filmed visit.
+**NOT CHECKED:** nobody has listened to any of it. **DEVICE (needs a new APK):** does the wind sound like wind? Do the steps come with your own steps, from below, and
+none when you only lean or turn? Is the raven far away? Is anything too loud next to the spray and the ingredients?
+
 ## The ghost flower (5.5), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
 
 **PASS (auto):** EditMode 186 of 186; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. New test: the flowers stand in sight, clear of slab, panel and paper, without a collider.

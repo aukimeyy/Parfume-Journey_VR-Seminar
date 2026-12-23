@@ -23,6 +23,12 @@ Nothing is pushed. Nothing here was checked on a Quest.
 - **Found and fixed:** a new test failed because the builder heaped sand round the twigs on the teleport floor; the petals were white paper at first; the scan stopped at 501,260 triangles in the world (limit 500k), so the flowers use the lighter model and half the far Joshua trees are gone.
 - **Checked:** EditMode 186 of 186; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed; same logged events in a filmed visit; at most 34 draw calls and 382,608 triangles per eye.
 
+### 4. 5.6, sound: done, but nobody has listened to it
+- **Done:** a wind bed for each tone (faint birds at dawn, crickets at sunset), footsteps on sand and gravel that follow the visitor's own steps, a far raven and a
+  bee at midday. The player for steps and calls is shared code, in all five world scenes; the other worlds stay silent until they get clips.
+- **Decided:** wren, quail, sparrow and dove are left out, because their licence pages could not be opened. The old sounds stay in the project as a way back.
+- **Checked:** EditMode 198 of 198; PlayMode 127 passed, 0 failed, 13 skipped on purpose; scan: all checks passed; same logged events in a filmed visit. Loudness, loops and clipping were measured, not heard.
+
 ## Needs Ughurlu
 - Listen to `sound_preview/`; nobody has heard it yet.
 - Wren, quail, sparrow and dove recordings are left out: their licence pages on iNaturalist could not be opened.

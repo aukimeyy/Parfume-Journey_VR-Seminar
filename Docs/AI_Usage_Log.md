@@ -436,6 +436,17 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 50 (2026-12-23): Phase 5.6, sound
+
+Same request as session 48. Interactions, timings and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Wind beds per tone, footsteps on sand and gravel, far raven, bee (`Tools/build_mojave_sounds.py`; sources in `CREDITS.md`) | Loudness, loops and clipping measured; **not listened to** | Ughurlu: listen to `Docs/review/2026-12-23/sound_preview/` |
+| Shared player for steps and calls (`WorldSounds.cs`, `StepRules.cs`), in all five world scenes | EditMode 198 of 198; PlayMode 127 passed, 0 failed, 13 skipped on purpose; scan: all checks passed; a filmed visit with the same logged events. Not checked on a Quest | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 49 (2026-12-23): Phase 5.5, the ghost flower
 
 Same request as session 48. Interactions, timings and data are unchanged; nothing pushed.
