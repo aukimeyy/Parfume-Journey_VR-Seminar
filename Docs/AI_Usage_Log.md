@@ -436,6 +436,18 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 51 (2026-12-23): Phase 5.7, final check
+
+Same request as session 48. Interactions, timings and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Last fixes to the world (two stones, flower shadows, one grass tuft) | Stills; `art-reviewer` agent on the version before | Ughurlu: `Docs/review/2026-12-23/phase5_7_final/` |
+| Menu "Assemble World From Folder" (`PerfumeSetup.Assemble.cs`, `WorldSources.cs`) and its guide in `AddYourPerfume.md`, with the world quality bar | An example folder, built twice; new tests | Teammates: try it with your own files |
+| New APK, before and after sheets, filmed visit | EditMode 200 of 200; PlayMode 127 passed, 0 failed, 13 skipped on purpose; scan: all checks passed; same logged events in a filmed visit. Not started on a Quest | Friend with the Quest: checklist |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 50 (2026-12-23): Phase 5.6, sound
 
 Same request as session 48. Interactions, timings and data are unchanged; nothing pushed.

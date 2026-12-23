@@ -10,6 +10,17 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Final check of Phase 5 (5.7), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
+
+**PASS (auto):** EditMode 200 of 200; PlayMode 127 passed, 0 failed, 13 skipped on purpose; scan: all checks passed; same logged events in a filmed visit. At most 34 draw calls and 380,962 triangles per eye. Building the world twice: same scene (apart from random ids), same ground picture, same changed files; the contents of the mesh files were not compared.
+**DEVICE, about 10 minutes, `Builds/PerfumeTryout.apk` of 23 Dec:**
+1. Frame rate in each tone: `Docs/perf/phase5_quest_measuring.md`.
+2. Do ground, grass or far trees shimmer or flicker when you move your head?
+3. Can you see where the shrubs end and the picture of the distance begins? Do the mountains look flat, or slide when you walk to the edge of the floor?
+4. Is any tone too bright or too dark? Can you read the label and the cards?
+5. Are wind, steps and the ingredients' sounds balanced? Do the steps match your own?
+6. Do the grass and pebbles on the floor bother you? Any dizziness?
+
 ## Sound (5.6), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
 
 **PASS (auto):** EditMode 198 of 198; PlayMode 127 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. New tests: `StepRulesTests`, `WorldSoundsTests`. Same logged events in a filmed visit.

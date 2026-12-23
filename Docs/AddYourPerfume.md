@@ -144,7 +144,7 @@ project) and put only slimmed results in. Write every source into `Assets/Perfum
 
 | Kind | How the Mojave did it | Script |
 |---|---|---|
-| Sky | Three Poly Haven HDRIs, turned so the sun stands where the world's sun is, cut above the photo's own land, 2048 × 512 with mipmaps | `Tools/Blender/build_mojave_sky.py` |
+| Sky | Three Poly Haven HDRIs, turned so the sun stands where the world's sun is, cut above the photo's own land, 4096 × 1024 with mipmaps (an approved exception to the 2K limit) | `Tools/Blender/build_mojave_sky.py` |
 | Rocks | Poly Haven models welded, slimmed to 320–2,600 triangles, the detail baked into a normal map, two levels of detail, four models on one 2K sheet | `Tools/Blender/slim_polyhaven_rocks.py` |
 | Plants | NPS photos, the background keyed out, on one 2K sheet with alpha; shown on cards that face the standing spot | `Tools/Blender/make_plant_cards.py` |
 | Ground | Gravel, sand and stone photos as greyscale detail over the tinted, baked ground | same as rocks |
@@ -153,6 +153,54 @@ Budgets per view, inside your world (Quest 3): at most **150 draw calls** and **
 20–30 and under 100k). Textures at most 2048, ASTC, with mipmaps; **7 Scan for Silent Bugs** checks this. One material per
 kind of thing (one sheet for all rocks, one for all plant photos) keeps the draw calls low. Run all three scripts with
 `blender -b --python <script> -- <source folder> <output folder>`.
+
+## Let the builder place your things
+
+You don't have to place plants and stones by hand. Put your files into `Assets/Perfume/Teams/<Your perfume>/`:
+
+- `models/`: one FBX per thing, standing on 0, in metres. It may hold lighter versions named `<Name>_LOD0`, `<Name>_LOD1` ...
+- `textures/`: one picture for all solid things (with its normal map), one with cut-out edges (alpha) for all plants
+- `sources.csv`: `file,link,author,licence,use`, one line for each file. Only `CC0`, `Public domain ...` and `own work` are accepted
+- `placement.json`: what stands where:
+
+```json
+{
+  "solidPicture": "Stones.png", "solidNormals": "Stones_Normal.png", "plantPicture": "Plants.png",
+  "rules": [{ "species": "shrubs", "assets": ["Shrub_A", "Shrub_B"], "weights": [0.6, 0.4], "rock": false,
+    "densityPlain": 20, "innerRadius": 6.5, "outerRadius": 26, "spacing": 0.5, "otherSpacing": 0.3,
+    "clusterMin": 2, "clusterMax": 7, "clusterRadius": 2.2, "scaleMin": 0.7, "scaleMax": 1.4, "sinkMetres": 0.03, "lodEnds": [14, 40] }],
+  "fixed": [{ "asset": "Tree_A", "x": -6, "z": 12, "yaw": 40, "scale": 1.2, "rock": false }]
+}
+```
+
+`densityPlain` counts plants per 100 m²; `lodEnds` says up to how many metres each lighter version is used. Then open your world scene and run
+**Tools > Perfume Tryout > Assemble World From Folder (open world scene)…**. It merges everything, bakes the light of your three tones into it and
+writes the result into the folder's `built/`. Run it again after every change; it replaces its own part (`Assembled`) and touches nothing else.
+The things shade each other, but their shadows on the ground are not baked. It has only been tried with a small example made of the Mojave's plants and stones.
+Picture: `Docs/review/2026-12-23/phase5_7_final/assembly_tool_example.jpg`.
+
+## World quality bar
+
+The world is the study's only difference, so all four must reach the same level. A world is finished when every line is true:
+
+| | The bar | How the Mojave does it |
+|---|---|---|
+| Light | The visible sun, the light's direction and the baked shadows agree in each tone. A stranger can name the time of day | Sky photo turned to the sun; light baked into vertices and one ground picture (`PerfumeSetup.Bake.cs`) |
+| Ground | At least three kinds of ground that run into each other, no visible repeat, still flat where the visitor stands | `PerfumeTerrain.shader`, `build_mojave_ground.py` |
+| Near, middle, far | Something real at each distance: details at 2 to 8 m, plants or objects to 50 m, a horizon that is not a straight line | Models with detail levels, then the picture ring beyond 130 m (`build_mojave_ring.py`) |
+| Plants or objects | Groups with gaps between them, mixed sizes and ages, at least four models of whatever stands side by side | `Tools/Art/convert_flora_rules.py`, `ScatterPlanner.cs` |
+| The way to look | Straight ahead stays open: nothing tall within 10 degrees, nothing in front of bottle, paper and panel | `KeepsWashOpen` in `PerfumeSetup.MojaveLand.cs` |
+| The perfume | One thing in the world that belongs to this perfume alone, seen without being told | The ghost flower |
+| Sound | A quiet bed for each tone, 8 to 12 steps for each kind of ground, single calls now and then; the shared loudness below | `build_mojave_sounds.py`, step surfaces and calls in the profile |
+| Cost, one eye | At most 150 draw calls. The team's warning is 150k triangles; the Mojave has leave to go up to 500k until it has been measured on a Quest, so don't copy its count yet | `Measure_World` in `Assets/Tests/Performance/WorldReview.cs` |
+| Rights | Every file in `Assets/Perfume/CREDITS.md`, CC0, public domain or your own | |
+
+**Loudness, the same in every world:** beds at -26 LUFS with **Ambient Volume** 0.4; steps at -30 LUFS with **Volume** 0.35; an ingredient's
+sound clearly louder than both. Put your steps under **Footsteps in the world** in your profile, one entry for each kind of ground, and single
+sounds under **Calls** of a tone. The stride, the gaps and the teleport step are shared code; a world without clips is silent.
+
+**Check it yourself:** take pictures from the standing spot ahead, to both sides and behind, in all three tones, put them next to photos of the
+real place, and let someone who did not build the world name the five weakest points.
 
 ## Rules that keep merging easy
 

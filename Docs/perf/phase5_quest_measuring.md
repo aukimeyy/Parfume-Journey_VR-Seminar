@@ -1,10 +1,11 @@
 # Measuring the frame rate on a Quest 3 (about 5 minutes)
 
-For whoever has the headset. Phase 5 needs one honest number: how much of each frame the Mojave world uses today, before
-anything is added. Nobody has measured it yet.
+For whoever has the headset. Phase 5 needs one honest number: how much of each frame the Mojave world uses now, with
+all of Phase 5 in it. Nobody has measured it yet. If there is time, do the same run with the app from before Phase 5.
 
-**App:** `Builds/PerfumeTryout.apk` of 22 Dec 2026, 18:29 (code `f34ce27`, 95.4 MB). It is a development build, so it runs a
-little slower than a final one: compare it only with other development builds.
+**App:** `Builds/PerfumeTryout.apk` of 23 Dec 2026 (code `53bf682`, 138.7 MB). Before Phase 5: `Builds/PerfumeTryout_2026-12-22.apk` (code `f34ce27`,
+95.4 MB); both have the same app id, so one replaces the other. They are development builds, so they run a
+little slower than a final one: compare them only with other development builds.
 
 ## Before you start
 
