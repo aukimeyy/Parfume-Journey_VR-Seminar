@@ -436,6 +436,23 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 57 (2026-12-23): Phase 6.5, other faults in the Mojave world
+
+Request: step 6.5 of `Docs/prompts/phase-6-dry-run-fixes.md`; Ughurlu: "Go with 6.5". Nothing pushed; no new APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Magnolia: darker petals, a brightest value in the shader (`_PetalShade`, `_Brightest`), a weaker glow, the halo behind the bud | Test seen failing first; brightness measured in pictures | Ughurlu: `Docs/review/2026-12-23/mojave_faults/`; Quest: is the pulse noticed? |
+| Naseberry: a spring green that reaches the shrubs, differs from plant to plant and fades out (`PerfumeVegetation.shader`, profile) | Test seen failing first; pictures | Same pictures; Quest: noticed at once? |
+| Slab: ledges behind and at both ends (`SlabLedges`); the top is unchanged | Tests seen failing first; the old top was measured before the change | Same pictures |
+| Far plants: thinner over the last 30 m, coloured like the distance picture, deeper in the ground | Test seen failing first; pictures | Same pictures |
+| Bark for the Joshua trees' trunks, drawn by a script (`Tools/Blender/build_joshua_bark.py`); no outside asset | Pictures; the first version looked like a giraffe's skin and was replaced | Same pictures |
+| List of all sounds with their seconds, and one new listening file for the small sounds (`Tools/Art/mix_object_preview.py`); no sound changed | Lengths and loudness measured; when each plays was read in the code | **Ughurlu: listen and fill in `SOUND_LIST.md`** |
+| `Capture_Faults`: the same views before and after | Run | - |
+| Everything together | EditMode 294 of 294; PlayMode 286 passed, 0 failed, 21 skipped on purpose; scan: all checks passed; at most 37 draw calls and 387,523 triangles per eye. Not checked on a Quest | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 56 (2026-12-23): Phase 6.4, light on the mountains, and the smell strip's new place
 
 Request: step 6.4 of `Docs/prompts/phase-6-dry-run-fixes.md`. Ughurlu saw drafts of the mountains and pictures of the strip's places; the go

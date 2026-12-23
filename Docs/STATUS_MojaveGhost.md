@@ -34,15 +34,17 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `Docs/review/2026-12-23/every_ingredient/`. **6.3, cards, panels and
   survey, is built, but no real hand has tried it:** see "Strip", "Cards", "Buttons", "Tray shadow" and "Cap" below; pictures:
   `Docs/review/2026-12-23/cards_and_survey/`. **6.4, light on the mountains, is done,** and in the same step
-  the smell strip moved to place A, between bottle and tray: `Docs/review/2026-12-23/mountains_and_strip/`. Neither has been seen on a Quest. 6.5 is not started.
-- **Tests:** EditMode 290 of 290; PlayMode 285 passed, 1 failed, 20 skipped on purpose; scan: all checks passed
-  (23 Dec, batch mode in the Editor, not on a Quest). The failed one (`FingerTouchTests`, a second touch, left hand) missed its first press once and passed in three
-  repeats; cause not found. If a button misses a press on the Quest, look there first.
-- **APK:** `Builds/PerfumeTryout.apk`, **APK 1**, built 23 Dec from `f915ead`, about 139 MB, 0 errors, with 6.0 to 6.3 (not 6.4: old mountains, old place of the strip) and the **readout on, so not for
+  the smell strip moved to place A, between bottle and tray: `Docs/review/2026-12-23/mountains_and_strip/`. Neither has been seen on a Quest.
+  **6.5, other faults in the Mojave world, is done:** magnolia, naseberry green, slab, middle distance, bark, and a list of all sounds:
+  `Docs/review/2026-12-23/mojave_faults/`, `Docs/review/2026-12-23/sound_preview/SOUND_LIST.md`. Not seen on a Quest. 6.6 (boutique) is not started.
+- **Tests:** EditMode 294 of 294; PlayMode 286 passed, 0 failed, 21 skipped on purpose; scan: all checks passed
+  (23 Dec after 6.5, batch mode in the Editor, not on a Quest). In 6.4 one test (`FingerTouchTests`, a second touch, left hand) missed its first press once; it has passed
+  since; cause not found. If a button misses a press on the Quest, look there first.
+- **APK:** `Builds/PerfumeTryout.apk`, **APK 1**, built 23 Dec from `f915ead`, about 139 MB, 0 errors, with 6.0 to 6.3 (not 6.4 and 6.5: old mountains, old place of the strip, old magnolia, green and slab) and the **readout on, so not for
   participants**; not started on a Quest yet (`Docs/QuestChecklist_APK1.md`). The one before 6.0: `Builds/PerfumeTryout_2026-12-23_before_6.3.apk`.
 - **Test film:** `Docs/review/2026-12-23/phase6_3/test_video.mp4` (not in git; 2:04, with sound), a whole visit in the Editor. Hands are invisible in it, and the
   finger is a plain stand-in.
-- **Frame cost** in the Editor, one eye: at most 37 draw calls and 380,932 triangles in the Mojave; every scene: `Docs/perf/frame_cost_2026-12-23.md`.
+- **Frame cost** in the Editor, one eye: at most 37 draw calls and 387,523 triangles in the Mojave (after 6.5); every scene, before 6.5: `Docs/perf/frame_cost_2026-12-23.md`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
 Byredo Mojave Ghost is reproduced as an academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds
@@ -90,9 +92,9 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   surface is nearest (`HandReach`: XRI's own hand sees only 10 boxes at a time). They push nothing.
 - **Cedar (sunset):** amber hint glow until the first pick-up; then one wooden note, and the whole view turns warmer and drier for
   the rest of the visit, in every tone. A card shows while it is held.
-- **Naseberry (dawn):** two halves, each with its own glow and card. After both were picked up: a chime, all plants within
-  7.8 m turn green (softer since 23 Dec, because there are many more), warmer light, gold motes; then once a "Look around" card. Only at dawn; it returns there without the chime.
-- **Magnolia (midday):** a glowing bud with a soft halo. The first pick-up opens it petal by petal in 4 s (PetalSplit; Crossfade
+- **Naseberry (dawn):** two halves, each with its own glow and card. After both were picked up: a chime, the plants
+  turn a spring green, each a little differently, fully up to 8 m and fading out to 20 m (6.5), warmer light, gold motes; then once a "Look around" card. Only at dawn; it returns there without the chime.
+- **Magnolia (midday):** a softly glowing bud with a halo that breathes behind it (6.5: petals never brighter than 91 % of white by the shader, haze and mist on top). The first pick-up opens it petal by petal in 4 s (PetalSplit; Crossfade
   is kept behind the Mode field of `IngredientBloom`), then clearer light, white mist and a soft pad until midday is left.
 - **Time limit:** at 240 s a running smell (the 4 s swell, or the damp strip still at the nose) or an opening flower may finish, 5 s
   at most; otherwise the world ends at once.
@@ -114,7 +116,6 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 ## Open
 
 **Needs a decision or a fix**
-- The columns in the `CLAUDE.md` data section: `time,event,object,value` there, `time,event,object,value,detail` in the app since 6.1.
 - Merge Kripa's survey update? It changes H1's question codes.
 - How a world is chosen once a second one is finished (the ID panel does not ask).
 - Should the rock stand closer to the start spot? It is about 1.7 m away, so a small boundary shows the real room. A change
@@ -122,15 +123,16 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
-- Up to 382k triangles per eye, over the team's 150k warning (Phase 5 allows 500k). Magnolia bud too bright (left alone, it belongs to the interactions).
+- Up to 388k triangles per eye with the bottle in hand (456k in one view from the edge of the floor), over the team's 150k warning (Phase 5 allows 500k).
 - The ghost flower's leaves are shorter and broader than in the photos; single grass tufts have too wide blades, seen when crouching.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
+- The slab's right end shows a few narrow dark slots between its ledges. The magnolia bud is built from flat faces, which show more now that it no longer burns out.
 - At sunset the strip is in the shade and stands out less from the stone than at dawn and midday.
 - Some cards still cover the edge of the tray: the strip's card ("Want to smell it?") by up to 4.4 degrees, the naseberry card by 2.1 at an
   eye height of 1.45 m. At that height, with the bottle 20 cm from the strip, the aim card stands beside the bottle and its outer corner is 34 degrees from the middle of the view.
 - An APK built over an older one can carry empty space (212 MB instead of 139 MB on 23 Dec); it works the same. For a clean file, move
   `Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/intermediates/incremental/packageDebug` away first. The step from 95 to 139 MB in Phase 5 was real content.
-- Nobody has reviewed the generated sounds.
+- Nobody has listened to the sounds. The list to do it with: `Docs/review/2026-12-23/sound_preview/SOUND_LIST.md`.
 - The builder keeps the closed magnolia bud's boxes apart from its neighbours; for the open flower only a test checks it.
 - Not referenced by any scene, left in place: `Assets/Perfume/Models/World/*.fbx` with their material slots in
   `PerfumeSetup.Bottle.cs`, and the shaders

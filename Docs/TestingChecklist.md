@@ -10,6 +10,23 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Other faults in the Mojave world (6.5), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
+
+Editor only. **PASS (auto):** EditMode 294 of 294; PlayMode 286 passed, 0 failed, 21 skipped on purpose; scan: all checks passed.
+`Measure_World`: at most 37 draw calls and 387,523 triangles per eye (before: 380,932). Pictures: `Docs/review/2026-12-23/mojave_faults/`, made by `Capture_Faults`.
+
+| Part | What was checked |
+|---|---|
+| Magnolia at midday | Brightest 0.5 % of the picture's middle, as a share of white: bud at its faintest 0.78 (before 0.97), at its brightest 0.83 (1.00), open flower 0.86 (1.00); in other runs up to 0.93, when a mote of mist drifts past. Nothing over 0.95 (before up to 16 % of the picture's middle). The halo lies behind the bud |
+| Naseberry | Tint and saturation within limits (`Mojave_NaseberryGreen_…`); full up to 8 m, fading to 20 m, each plant its own strength and hue; the gold motes stay among the nearest plants |
+| Slab | Ledges at least 5 cm deep on average behind and at both ends, up to the edge (`TheSlab_IsBrokenIntoLedges_…`); the top keeps its height, 1.60 m width and 0.70 m depth; still no collider |
+| Middle distance | Plants thin out from 102 to 134 m (`ThePlants_ThinOut_…`), take on the colour of the scrub in the distance picture and, where they are only a card or two, stand 6 % deeper in the ground |
+| Joshua trees | New bark on the trunks, same models. By eye only |
+| Sounds | None changed. List with seconds: `Docs/review/2026-12-23/sound_preview/SOUND_LIST.md` |
+
+**DEVICE (needs a new APK):** does the bud's breathing catch the eye from the standing spot? Is the green noticed at once and does it look natural? Does the slab look like rock from
+behind? Do the bark or the far plants shimmer?
+
 ## Mountains and the strip's place (6.4), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
 
 Editor only. **PASS (auto):** EditMode 290 of 290; PlayMode 285 passed, 1 failed, 20 skipped on purpose; scan: all checks passed.
