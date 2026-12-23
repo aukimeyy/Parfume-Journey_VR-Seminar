@@ -10,8 +10,8 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace Perfume.Tests
 {
     /// <summary>
-    /// The three spray cards in the world, in the order a visitor meets them: remove the cap (bottle held, cap on), aim (cap
-    /// off, strip dry), pick up the strip (strip damp, until it is first picked up).
+    /// The three spray cards in the world, in the order a visitor meets them: remove the cap (from 30 s after arriving, cap
+    /// on), aim (cap off, strip dry), pick up the strip (strip damp, until it is first picked up).
     /// </summary>
     public class SprayCardTests : PerfumeRoomFixture
     {
@@ -44,9 +44,80 @@ namespace Perfume.Tests
             }
         }
 
-        [UnityTest]
-        public IEnumerator CapCard_EveryTimeTheBottleIsHeldWithItsCapOn_ThenTheAimCardTakesOver()
+        /// <summary>Goes on to this many seconds after the arrival, four times as fast; no spray card may show on the way.</summary>
+        IEnumerator UntilSecondsInWorld(float seconds)
         {
+            Time.timeScale = 4f;
+            while (m_CapCard.SecondsInWorld < seconds)
+            {
+                yield return null;
+                if (m_CapCard.SecondsInWorld < 30f)
+                    Assert.IsFalse(m_CapCard.Wants, $"{m_CapCard.SecondsInWorld:F1} s after arriving: too early for the cap card");
+            }
+
+            Time.timeScale = 1f;
+        }
+
+        [UnityTest]
+        public IEnumerator CapCard_ComesAfterThirtySeconds_BottleInTheHand([Values] HandSide side)
+        {
+            OnRigHand(side, m_HandA);
+            yield return UntilSecondsInWorld(29f);
+            yield return OnlyShown(null, "29 s, held, cap on");
+            yield return UntilSecondsInWorld(30.5f);
+            yield return OnlyShown(m_CapCard, "after 30 s");
+        }
+
+        [UnityTest]
+        public IEnumerator CapCard_ComesAfterThirtySeconds_BottleOnTheRock_AndInEveryTone()
+        {
+            yield return Let(m_HandA, Grab(m_Bottle));
+            yield return UntilSecondsInWorld(28f);
+            m_Session.ChooseLayer(1);
+            yield return OnlyShown(null, "another tone just before 30 s");
+            yield return UntilSecondsInWorld(30.5f);
+            yield return OnlyShown(m_CapCard, "after 30 s, on the rock");
+            var above = m_CapCard.transform.position - m_Bottle.transform.position;
+            Assert.That(above.y, Is.InRange(0.1f, 0.4f), "above the resting bottle");
+            foreach (var tone in new[] { 2, 0, 1 })
+            {
+                m_Session.ChooseLayer(tone);
+                yield return Wait(0.5f);
+                yield return OnlyShown(m_CapCard, $"tone {tone}");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CapCard_NeverComes_OnceTheStripWasSprayed()
+        {
+            yield return TakeCapOff(m_HandB.transform.position);
+            yield return OnlyShown(m_AimCard, "the cap can come off at any time");
+            m_Paper.Moment.Spray();
+            yield return OnlyShown(m_StripCard, "sprayed");
+            yield return Let(m_HandB, CapGrab);
+            m_Bottle.Cap.PutBack();
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, m_Paper.GetComponent<XRGrabInteractable>());
+            yield return UntilSecondsInWorld(31f);
+            yield return OnlyShown(null, "cap on again, 30 s are over");
+        }
+
+        [UnityTest]
+        public IEnumerator CapCard_WaitsForAnIngredientsCard()
+        {
+            var ambrette = Ingredient("Ambrette");
+            m_HandB.transform.position = ambrette.Centre;
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, ambrette.GetComponent<XRGrabInteractable>());
+            yield return UntilSecondsInWorld(31f);
+            yield return OnlyShown(null, "an ingredient's card shows");
+            Assert.IsTrue(m_CapCard.Wants, "the cap card waits");
+            yield return Let(m_HandB, ambrette.GetComponent<XRGrabInteractable>());
+            yield return OnlyShown(m_CapCard, "ingredient let go");
+        }
+
+        [UnityTest]
+        public IEnumerator CapCard_HidesWhenTheCapComesOff_ThenTheAimCardTakesOver()
+        {
+            yield return UntilSecondsInWorld(30.5f);
             yield return OnlyShown(m_CapCard, "held, cap on");
             Assert.AreEqual("Remove the cap.", m_CapCard.Text);
             var above = m_CapCard.transform.position - m_Bottle.transform.position;
@@ -60,10 +131,8 @@ namespace Perfume.Tests
             yield return OnlyShown(m_CapCard, "cap on again");
 
             yield return Let(m_HandA, Grab(m_Bottle));
-            yield return OnlyShown(null, "bottle let go");
             yield return WaitFor(() => m_Bottle.IsAway, 3f, "on the rock");
-            yield return Hold();
-            yield return OnlyShown(m_CapCard, "picked up again");
+            yield return OnlyShown(m_CapCard, "bottle let go");
 
             m_Menu.LeaveButton.onClick.Invoke();
             yield return OnlyShown(null, "the way back");
@@ -73,6 +142,7 @@ namespace Perfume.Tests
         [UnityTest]
         public IEnumerator CapOn_SprayingAtTheStrip_LeavesItDry_AndTheCapCardStays()
         {
+            yield return UntilSecondsInWorld(30.5f);
             yield return OnlyShown(m_CapCard, "held, cap on");
             var nozzle = m_Bottle.GetComponentInChildren<ParticleSystem>().transform;
             m_HandA.transform.position += m_Paper.transform.position - nozzle.forward * 0.12f - nozzle.position;
@@ -100,7 +170,7 @@ namespace Perfume.Tests
 
             yield return Let(m_HandB, CapGrab);
             m_Bottle.Cap.PutBack();
-            yield return OnlyShown(m_CapCard, "cap on");
+            yield return OnlyShown(null, "cap on, before 30 s");
             yield return TakeCapOff(m_HandB.transform.position);
             yield return OnlyShown(m_AimCard, "cap off again");
             Assert.AreEqual(SprayHintCard.AimWords, m_AimCard.Text, "the cap: the 10 s start again");

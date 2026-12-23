@@ -13,9 +13,10 @@ namespace Perfume
     /// <item><b>Pick up</b> (<see cref="PickUpWords"/>): shows in the world once the strip is damp and not held,
     /// until the first time it is picked up while damp (then never again in this visit), and when the world ends. It
     /// stands above the strip, facing the head.</item>
-    /// <item><b>Remove cap</b> (2026-12-21; words from the profile's capHintText, "Remove the cap."): shows in the world while
-    /// the visit's bottle is held with its cap on, each time it is picked up so, and hides when the cap comes off, when the
-    /// bottle is let go and when the world ends. It takes the aim card's place above the bottle (never shown together).</item>
+    /// <item><b>Remove cap</b> (words from the profile's capHintText, "Remove the cap."): shows in the world from
+    /// <see cref="RemoveCapAfter"/> seconds after arriving, in every tone, while the cap is on, whether the bottle is held or
+    /// stands on the rock (2026-12-23, so the visitor can look around first). It hides when the cap comes off and when the
+    /// world ends, and stays away once the strip was sprayed in this visit. It stands above the bottle.</item>
     /// </list>
     /// An ingredient's card goes before them, and only one card is ever drawn, off the strip and everything else near
     /// (<see cref="WorldCard"/>). No sound, no log, nothing to touch.
@@ -36,14 +37,20 @@ namespace Perfume
         /// <summary>Seconds the aim card shows without a spray before it names the other hand.</summary>
         public const float OtherHandAfter = 10f;
 
+        /// <summary>Seconds after arriving in the world before the card that asks for the cap to be taken off may show.</summary>
+        public const float RemoveCapAfter = 30f;
+
         [SerializeField] Kind m_Kind = Kind.Aim;
         [SerializeField] TMP_Text m_Text;
 
         bool m_PickedUpDamp;
+        bool m_WasSprayed;
         float m_AimSeconds;
 
         public Kind CardKind => m_Kind;
         public string Text => m_Text != null ? m_Text.text : "";
+        /// <summary>Seconds since the visitor arrived in the world, counted as the visit's own time limit counts them.</summary>
+        public float SecondsInWorld { get; private set; }
 
         protected override int Rank => 0;
 
@@ -51,8 +58,9 @@ namespace Perfume
         public static bool ShouldShowAim(bool inWorld, bool capOff, bool bottleHeld, bool stripDamp) =>
             inWorld && capOff && bottleHeld && !stripDamp;
 
-        /// <summary>Card 3 (2026-12-21): in the world, the bottle held with its cap on; each time, until the cap is off.</summary>
-        public static bool ShouldShowRemoveCap(bool inWorld, bool capOn, bool bottleHeld) => inWorld && capOn && bottleHeld;
+        /// <summary>Card 3: in the world for <see cref="RemoveCapAfter"/> seconds, cap on, strip never sprayed in this visit.</summary>
+        public static bool ShouldShowRemoveCap(bool inWorld, float secondsInWorld, bool capOn, bool sprayed) =>
+            inWorld && secondsInWorld >= RemoveCapAfter && capOn && !sprayed;
 
         /// <summary>Card 2: in the world, strip damp and not held, not yet picked up since it became damp.</summary>
         public static bool ShouldShowPickUp(bool inWorld, bool stripDamp, bool stripHeld, bool pickedUpSinceDamp) =>
@@ -77,22 +85,26 @@ namespace Perfume
 
         void OnSprayed(PerfumeBottle bottle, Transform nozzle) => m_AimSeconds = 0f;
 
-        PerfumeBottle Bottle => Session != null ? Session.Active : null;
+        /// <summary>The bottle the card follows: the one in the hand, or for the cap card the visit's bottle wherever it is.</summary>
+        PerfumeBottle Bottle => Session == null ? null : m_Kind == Kind.RemoveCap ? Session.Assigned : Session.Active;
 
         protected override bool WantsToShow()
         {
+            if (InWorld)
+                SecondsInWorld += Time.deltaTime;
             var damp = Paper != null && Paper.IsSprayed;
             var paperHeld = Paper != null && Paper.IsHeld;
+            m_WasSprayed |= damp;
             if (damp && paperHeld)
                 m_PickedUpDamp = true;
             if (m_Kind == Kind.PickUp)
                 return ShouldShowPickUp(InWorld, damp, paperHeld, m_PickedUpDamp);
 
             var bottle = Bottle;
-            var held = bottle != null && bottle.IsHeld;
             if (m_Kind == Kind.RemoveCap)
-                return ShouldShowRemoveCap(InWorld, bottle != null && bottle.Cap != null && bottle.Cap.IsOn, held);
+                return ShouldShowRemoveCap(InWorld, SecondsInWorld, bottle != null && bottle.Cap != null && bottle.Cap.IsOn, m_WasSprayed);
 
+            var held = bottle != null && bottle.IsHeld;
             var aims = ShouldShowAim(InWorld, bottle != null && bottle.Cap != null && !bottle.Cap.IsOn, held, damp);
             if (!aims)
                 m_AimSeconds = 0f;

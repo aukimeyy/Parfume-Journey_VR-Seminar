@@ -200,14 +200,14 @@ namespace Perfume.Tests
         }
 
         [Test]
-        public void Card3_Shows_BottleHeldWithItsCapOn_NeverTogetherWithTheAimCard()
+        public void Card3_Shows_FromThirtySecondsOn_WhileTheCapIsOn_UntilSprayed()
         {
-            Assert.IsTrue(SprayHintCard.ShouldShowRemoveCap(inWorld: true, capOn: true, bottleHeld: true));
-            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(false, true, true), "not in the world");
-            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, false, true), "cap off");
-            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, true, false), "bottle let go");
-            foreach (var capOn in new[] { true, false })
-                Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, capOn, true) && SprayHintCard.ShouldShowAim(true, !capOn, true, false), "both cards stand in the same place");
+            Assert.AreEqual(30f, SprayHintCard.RemoveCapAfter);
+            Assert.IsTrue(SprayHintCard.ShouldShowRemoveCap(inWorld: true, secondsInWorld: 30f, capOn: true, sprayed: false));
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 29.9f, true, false), "too early");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(false, 60f, true, false), "not in the world");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 60f, false, false), "cap off");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 60f, true, true), "the strip was sprayed");
         }
 
         [Test]

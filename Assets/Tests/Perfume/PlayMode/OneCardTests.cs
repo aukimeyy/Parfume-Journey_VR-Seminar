@@ -68,12 +68,14 @@ namespace Perfume.Tests
         {
             OnRigHand(holding, m_HandA);
             OnRigHand(OtherSide(holding), m_HandB);
-            yield return OnlyThis(Hint(SprayHintCard.Kind.RemoveCap), "bottle held");
+            yield return TakeCapOff(m_HandB.transform.position);
+            yield return Let(m_HandB, CapGrab);
+            yield return OnlyThis(Hint(SprayHintCard.Kind.Aim), "bottle held, cap off");
             var ambrette = Ingredient("Ambrette");
             Take(m_HandB, ambrette);
             yield return OnlyThis(CardOf(ambrette), "ambrette in the other hand");
             yield return Let(m_HandB, Of(ambrette));
-            yield return OnlyThis(Hint(SprayHintCard.Kind.RemoveCap), "ambrette let go");
+            yield return OnlyThis(Hint(SprayHintCard.Kind.Aim), "ambrette let go");
         }
     }
 }
