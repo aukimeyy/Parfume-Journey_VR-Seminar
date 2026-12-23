@@ -182,6 +182,8 @@ namespace Performance.Tests
             yield return MeasureViews("Perfume tryout", "entrance", eye);
 
             var hand = new GameObject("Performance Hand");
+            // Into the scene that stays: made in the showroom, it would go with it, and the bottle would leave the hand.
+            SceneManager.MoveGameObjectToScene(hand, manager.gameObject.scene);
             hand.transform.position = new Vector3(0.12f, 1.3f, 0.3f);
             hand.AddComponent<SphereCollider>().isTrigger = true;
             var interactor = hand.AddComponent<XRDirectInteractor>();
@@ -218,7 +220,7 @@ namespace Performance.Tests
                         puffs++;
                 });
                 bottle.Cap.PutBack();
-                Assert.Greater(puffs, 0, "the bottle really sprayed while it was measured");
+                Assert.Greater(puffs, 0, $"the bottle really sprayed while it was measured (held: {bottle.IsHeld}, refused: {bottle.LastRefusal})");
             }
         }
 

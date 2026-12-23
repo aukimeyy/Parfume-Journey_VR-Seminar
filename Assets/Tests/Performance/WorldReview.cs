@@ -52,6 +52,7 @@ namespace Performance.Tests
         Vector3 m_Reach, m_Feet;
         int m_Channels;
         float m_Loudest;
+        int m_Filmed;
 
         static string Setting(string name, string fallback)
         {
@@ -271,9 +272,11 @@ namespace Performance.Tests
         }
 
         /// <summary>
-        /// Films the visitor's own way through the Mojave world, a still at every step: remove the cap, aim and spray the
-        /// strip on its stone, smell it, put the bottle down, pick up both naseberry halves, the magnolia and the cedar in
-        /// their tones, take a short walk past the ghost flowers, then press return with the cap in the hand. Also copies the session file.
+        /// Films a visit as a participant would make it, a still at every step: the boutique; the first 30 s in the world
+        /// without a hint (a walk past the ghost flowers, two things from the tray); then the "Remove the cap." card, cap off,
+        /// one-hand spray at the strip, the smell moment; the second naseberry half, sandalwood, magnolia, vetiver and cedar in
+        /// their tones; the return with the cap in the hand, and the first survey page answered with a fingertip. Under
+        /// 150 s. Also copies the session file.
         /// </summary>
         [UnityTest, Explicit("Writes an MP4 and stills; run by name"), Timeout(1800000)]
         public IEnumerator Record_MojaveInteractions()
@@ -281,28 +284,23 @@ namespace Performance.Tests
             var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
             Directory.CreateDirectory(folder);
             yield return Begin();
+            UseRightHand();
             StartVideo(Path.Combine(folder, "interactions.mp4"));
             var session = Object.FindFirstObjectByType<PerfumeSession>();
             var menu = Object.FindFirstObjectByType<PerfumeMenu>();
             var manager = Object.FindFirstObjectByType<XRInteractionManager>();
-            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
-            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
-            var bottle = session.Assigned;
-            Grab(bottle);
-            yield return Film(1.5f, 0f, 10f);
-            Shoot(folder, "01_enter_prompt");
-            menu.EnterButton.onClick.Invoke();
-            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
+            var wide = m_Camera.fieldOfView;
+            var otherHand = ReviewHand("Review Hand B");
+            var other = otherHand.transform;
+            var number = 0;
 
-            var other = new GameObject("Review Hand B").transform;
-            other.gameObject.AddComponent<SphereCollider>().isTrigger = true;
-            var otherHand = other.gameObject.AddComponent<XRDirectInteractor>();
+            void Shot(string name) => Shoot(folder, $"{++number:00}_{name}");
             Vector3 View(float x, float y, float z) => m_Camera.transform.position + Quaternion.Euler(0f, m_Yaw, 0f) * new Vector3(x, y, z);
 
-            IEnumerator LookAt(Vector3 point, float seconds)
+            IEnumerator LookAt(Vector3 point, float seconds, float angle)
             {
                 var turn = Quaternion.LookRotation(point - m_Camera.transform.position).eulerAngles;
-                yield return Film(seconds, Mathf.DeltaAngle(0f, turn.y), Mathf.DeltaAngle(0f, turn.x));
+                yield return Film(seconds, Mathf.DeltaAngle(0f, turn.y), Mathf.DeltaAngle(0f, turn.x), angle);
             }
 
             IEnumerator Take(XRGrabInteractable what)
@@ -326,17 +324,125 @@ namespace Performance.Tests
 
             void Drop(XRGrabInteractable what) => manager.SelectExit((IXRSelectInteractor)otherHand, what);
 
+            // The boutique: pick up the bottle, press Enter.
+            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
+            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
+            var bottle = session.Assigned;
+
+            IEnumerator TakeBottle()
+            {
+                yield return MoveHand(ReachFor(bottle.transform.TransformPoint(bottle.AttachOffset)), 0.4f);
+                Grab(bottle);
+                Assert.IsTrue(bottle.IsHeld, "the bottle is in the hand");
+                yield return MoveHand(Vector3.zero, 0.6f);
+            }
+
+            IEnumerator PutBottleDown()
+            {
+                yield return MoveHand(ReachFor(session.WorldReturn.attachTransform.position), 0.6f);
+                manager.SelectExit((IXRSelectInteractor)m_Interactor, bottle.GetComponent<XRGrabInteractable>());
+                yield return MoveHand(Vector3.zero, 0.4f);
+            }
+
+            yield return LookAt(bottle.transform.position + Vector3.up * 0.05f, 1.2f, wide);
+            yield return TakeBottle();
+            yield return Film(1.5f, 0f, 10f);
+            Shot("enter_prompt");
+            Click(menu.EnterButton);
+            yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
+
+            // The first 30 s: no hint. Put the bottle down, a few steps past the ghost flowers, two things from the tray.
+            SprayHintCard Hint(SprayHintCard.Kind kind) => Object.FindObjectsByType<SprayHintCard>(FindObjectsSortMode.None).Single(c => c.CardKind == kind);
+            var capCard = Hint(SprayHintCard.Kind.RemoveCap);
+            var aimCard = Hint(SprayHintCard.Kind.Aim);
+            var stripCard = Hint(SprayHintCard.Kind.PickUp);
+            yield return Film(2f, 0f, 6f);
+            Shot("arrival_without_a_card");
+            Assert.IsFalse(capCard.Wants, "no cap card on arrival");
+            var rock = session.WorldReturn.attachTransform.position;
+            yield return LookAt(rock, 0.6f, wide);
+            yield return PutBottleDown();
+            yield return Film(1.2f, -35f, 4f);
+
+            var sounds = Object.FindFirstObjectByType<WorldSounds>();
+            var stepsBefore = sounds.StepCount;
+            var flowers = new Vector3(1.85f, 0.15f, 1.75f);
+            yield return Walk(new Vector3(1.9f, 0f, 0.1f), flowers);
+            yield return Walk(new Vector3(2.9f, 0f, 1.3f), flowers);
+            yield return Film(1.2f);
+            Shot("ghost_flowers");
+            yield return Walk(new Vector3(3f, 0f, 3.4f), new Vector3(1f, 1.2f, 12f));
+            yield return Film(0.8f);
+            Shot("from_the_edge");
+
+            // At the tray: near enough to see its shadows, the held thing to the left of it so it hides none.
+            var tray = new Vector3(0.445f, 1f, 0.945f);
+            var atTheTray = new Vector3(0.14f, 0f, 0.3f);
+            yield return Walk(new Vector3(2.4f, 0f, 0.2f), new Vector3(-6f, 1.2f, -3f));
+            yield return Walk(atTheTray, tray);
+            Assert.Greater(sounds.StepCount, stepsBefore + 5, "footsteps on the walk");
+            Assert.IsTrue(bottle.IsAway, "the bottle stands on the rock");
+
+            IEnumerator PickUp(BaseIngredient ingredient, float seconds)
+            {
+                var name = ingredient.name.ToLowerInvariant().Replace(' ', '_');
+                yield return LookAt(tray, 0.5f, wide);
+                Shot($"{name}_on_the_tray");
+                yield return Take(ingredient.GetComponent<XRGrabInteractable>());
+                yield return Carry(View(-0.2f, -0.38f, 0.5f), 0.5f);
+                if (!ingredient.CardReady)
+                {
+                    yield return Film(1f);
+                    Shot($"{name}_opening");
+                    yield return FilmUntil(() => ingredient.CardReady, "the open flower");
+                }
+
+                // Read the card: the eyes go up to it, and the item stays in the picture.
+                var card = Object.FindObjectsByType<IngredientCard>(FindObjectsSortMode.None).Single(c => c.Ingredient == ingredient && c.Kind == IngredientCard.CardKind.WhileHeld);
+                yield return LookAt(Vector3.Lerp(ingredient.Centre, card.transform.position, 0.7f), 0.5f, wide);
+                yield return Film(seconds - 0.5f);
+                Shot($"{name}_card");
+                Assert.IsTrue(card.Showing, $"the card of {name} shows");
+            }
+
+            IEnumerator LetGo(BaseIngredient ingredient)
+            {
+                Drop(ingredient.GetComponent<XRGrabInteractable>());
+                yield return Film(1.5f);
+            }
+
+            BaseIngredient[] Named(string name) =>
+                Object.FindObjectsByType<BaseIngredient>(FindObjectsSortMode.None).Where(i => !i.InBoutique && i.IngredientName == name).OrderBy(i => i.name).ToArray();
+            var ambrette = Named("Ambrette").Single();
+            var halves = Named("Naseberry");
+            yield return PickUp(ambrette, 2.3f);
+            yield return LetGo(ambrette);
+            yield return PickUp(halves[0], 2f);
+            yield return LetGo(halves[0]);
+
+            // 30 s after arriving: the cap card, above the bottle on the rock, then above the bottle in the hand.
+            yield return Walk(Vector3.zero, rock);
+            yield return LookAt(rock + Vector3.up * 0.1f, 0.8f, 42f);
+            Assert.Less(m_Visit.WorldTime, 30f, "all this within the first 30 s");
+            Assert.IsFalse(capCard.Wants, "no cap card before 30 s");
+            yield return FilmUntil(() => capCard.Alpha >= 1f, "the cap card");
+            Assert.GreaterOrEqual(m_Visit.WorldTime, 30f, "the cap card waits for 30 s");
+            yield return Film(1.2f);
+            Shot("cap_card_on_the_rock");
+            yield return TakeBottle();
+            yield return Film(1.6f, 0f, 12f, wide);
+            Shot("cap_card_in_the_hand");
+
             // Cap, spray, strip.
-            yield return Film(2f, 0f, 12f);
-            Shoot(folder, "02_cap_card");
             var cap = bottle.Cap.GetComponent<XRGrabInteractable>();
             yield return Take(cap);
             yield return Carry(View(-0.2f, -0.25f, 0.42f), 0.6f);
-            yield return Film(0.6f);
-            Shoot(folder, "03_aim_card");
+            yield return Film(2.3f);
+            Shot("aim_card");
+            Assert.IsTrue(aimCard.Showing && !capCard.Wants, "the aim card in place of the cap card");
             var paper = Object.FindFirstObjectByType<TestPaper>();
             var strip = paper.GetComponent<XRGrabInteractable>();
-            yield return LookAt(paper.transform.position, 0.8f);
+            yield return LookAt(paper.transform.position, 0.8f, 34f);
             var nozzle = bottle.GetComponentInChildren<ParticleSystem>().transform;
             for (var i = 0; i < 40; i++)
             {
@@ -344,126 +450,123 @@ namespace Performance.Tests
                 yield return FilmFrame();
             }
 
-            Shoot(folder, "04_nozzle_at_the_strip");
-            Assert.IsTrue(bottle.Spray(), "a puff at the strip");
-            yield return Film(0.15f);
-            Shoot(folder, "05_puff");
+            Shot("nozzle_at_the_strip");
+            yield return PressTheNozzle(bottle, () => Shot("one_hand_puff"));
             Assert.IsTrue(paper.IsSprayed, "the puff reached the strip");
-            for (var i = 0; i < 20; i++)
-            {
-                m_Reach *= 0.8f;
-                yield return FilmFrame();
-            }
-
-            m_Reach = Vector3.zero;
-            yield return Film(1f);
-            Shoot(folder, "06_strip_card");
+            yield return Film(0.4f);
+            yield return MoveHand(Vector3.zero, 0.6f);
+            yield return LookAt(paper.transform.position + Vector3.up * 0.08f, 0.5f, 42f);
+            yield return Film(2.4f);
+            Shot("strip_card");
+            Assert.IsTrue(stripCard.Showing, "the strip's card");
+            Assert.AreEqual(SprayHintCard.PickUpWords, stripCard.Text);
+            yield return Film(0.5f, 0f, 20f, wide);
             yield return Carry(bottle.Cap.Seat.position, 0.6f);
             Drop(cap);
             yield return Film(0.3f);
             if (!bottle.Cap.IsOn)
                 bottle.Cap.PutBack();
-            manager.SelectExit((IXRSelectInteractor)m_Interactor, bottle.GetComponent<XRGrabInteractable>());
+            yield return PutBottleDown();
             yield return FilmUntil(() => bottle.IsAway, "the bottle on the rock");
+            yield return LookAt(paper.transform.position, 0.5f, wide);
             yield return Take(strip);
             yield return Carry(other.position + m_Camera.transform.position + m_Camera.transform.forward * 0.1f - m_Camera.transform.up * 0.03f - paper.transform.position, 1f);
-            yield return Film(0.8f);
-            Shoot(folder, "07_smell_moment");
+            yield return Film(2f);
+            Shot("smell_moment");
             Assert.AreEqual(1, paper.KeyMoments, "the smell moment");
             Drop(strip);
-            yield return Film(2.2f, 0f, 14f);
-            Shoot(folder, "08_dawn_before_the_naseberry");
+            yield return Film(1.8f, 0f, 14f);
 
-            // One ingredient after the other: look, take, read, let go.
-            IEnumerator PickUp(BaseIngredient ingredient, string glowing, string held)
+            // The second naseberry half: the desert answers.
+            var lookAround = Object.FindObjectsByType<IngredientCard>(FindObjectsSortMode.None).Single(c => c.Kind == IngredientCard.CardKind.FollowUp);
+            yield return Walk(atTheTray, tray);
+            yield return PickUp(halves[1], 1.8f);
+            Drop(halves[1].GetComponent<XRGrabInteractable>());
+            yield return Walk(Vector3.zero, lookAround.transform.position);
+            yield return LookAt(lookAround.transform.position, 0.8f, 45f);
+            yield return FilmUntil(() => lookAround.Alpha >= 1f, "the look-around card");
+            yield return Film(2.2f);
+            Shot("look_around_card");
+            yield return Film(1.8f, 38f, 5f, wide);
+            Shot("naseberry_right");
+            yield return Film(1.8f, -38f, 5f);
+            Shot("naseberry_left");
+
+            IEnumerator ChooseTone(int tone)
             {
-                yield return LookAt(ingredient.transform.position, 1.2f);
-                Shoot(folder, glowing);
-                var grab = ingredient.GetComponent<XRGrabInteractable>();
-                yield return Take(grab);
-                yield return Carry(View(-0.05f, -0.22f, 0.45f), 0.6f);
-                yield return Film(1f);
-                Shoot(folder, held);
+                yield return LookAt(menu.TonePanel.position, 0.8f, wide);
+                Click(menu.ToneButton(tone));
+                yield return Film(0.3f);
+                Assert.AreEqual(tone, session.Layer, "the tone of the button");
+                yield return Film(3f, 0f, 6f);
+                Shot(new[] { "dawn", "midday", "sunset" }[tone]);
+                yield return Walk(atTheTray, tray);
             }
 
-            BaseIngredient[] Named(string name) =>
-                Object.FindObjectsByType<BaseIngredient>(FindObjectsSortMode.None).Where(i => i.IngredientName == name).OrderBy(i => i.name).ToArray();
-            void LetGo(BaseIngredient ingredient) => Drop(ingredient.GetComponent<XRGrabInteractable>());
-
-            var halves = Named("Naseberry");
-            yield return PickUp(halves[0], "09_naseberry_glow", "10_naseberry_a_card");
-            LetGo(halves[0]);
-            yield return Film(1.6f);
-            yield return PickUp(halves[1], "11_naseberry_b_glow", "12_naseberry_b_card");
-            LetGo(halves[1]);
-            yield return Film(3f, 0f, 4f);
-            Shoot(folder, "13_look_around_card");
-            yield return Film(2f, 40f, 6f);
-            Shoot(folder, "14_naseberry_right");
-            yield return Film(2f, -40f, 6f);
-            Shoot(folder, "15_naseberry_left");
-            yield return Film(2.5f, 0f, 6f);
-            Shoot(folder, "16_naseberry_after_the_card");
-
-            menu.ToneButton(1).onClick.Invoke();
-            yield return Film(3f, 0f, 10f);
-            Shoot(folder, "17_midday");
+            yield return ChooseTone(1);
+            var sandalwood = Named("Sandalwood").Single();
             var magnolia = Named("Magnolia").Single();
-            yield return PickUp(magnolia, "18_magnolia_bud", "19_magnolia_opening_1s");
-            yield return Film(1.2f);
-            Shoot(folder, "20_magnolia_opening_3s");
-            yield return FilmUntil(() => magnolia.CardReady, "the open flower");
-            yield return Film(0.6f);
-            Shoot(folder, "21_magnolia_card");
-            LetGo(magnolia);
-            yield return Film(1.6f);
-            yield return LookAt(magnolia.HomePosition + Vector3.up * 0.1f, 3f);
-            Shoot(folder, "22_magnolia_mist");
+            yield return PickUp(sandalwood, 2.4f);
+            yield return LetGo(sandalwood);
+            yield return PickUp(magnolia, 2.4f);
+            yield return LetGo(magnolia);
+            yield return Film(1f);
+            Shot("magnolia_mist");
+            yield return Walk(Vector3.zero, tray);
 
-            // A few steps past the ghost flowers and back, for the ground and the footsteps.
-            var sounds = Object.FindFirstObjectByType<WorldSounds>();
-            var stepsBefore = sounds.StepCount;
-            var flowers = new Vector3(1.85f, 0.15f, 1.75f);
-            yield return Walk(new Vector3(1.9f, 0f, 0.1f), flowers);
-            yield return Walk(new Vector3(2.9f, 0f, 1.3f), flowers);
-            yield return Film(1.5f);
-            Shoot(folder, "22b_ghost_flowers");
-            yield return Walk(new Vector3(3f, 0f, 3.4f), new Vector3(1f, 1.2f, 12f));
-            yield return Film(1.5f);
-            Shoot(folder, "22c_from_the_edge");
-            yield return Walk(new Vector3(2.4f, 0f, 0.2f), new Vector3(-6f, 1.2f, -3f));
-            yield return Walk(Vector3.zero, new Vector3(-6f, 1.2f, 1f));
-            m_Yaw = Mathf.DeltaAngle(0f, m_Yaw);
-            m_Pitch = Mathf.DeltaAngle(0f, m_Pitch);
-            Assert.Greater(sounds.StepCount, stepsBefore + 5, "footsteps on the walk");
-
-            menu.ToneButton(2).onClick.Invoke();
-            yield return Film(3f, 0f, 10f);
-            Shoot(folder, "23_sunset");
+            yield return ChooseTone(2);
+            var vetiver = Named("Vetiver").Single();
             var cedar = Named("Cedar").Single();
-            yield return PickUp(cedar, "24_cedar_glow", "25_cedar_card");
-            LetGo(cedar);
-            yield return Film(3f, 0f, 6f);
-            Shoot(folder, "26_cedar_response");
+            yield return PickUp(vetiver, 2.4f);
+            yield return LetGo(vetiver);
+            yield return PickUp(cedar, 2.4f);
+            yield return LetGo(cedar);
+            yield return Walk(Vector3.zero, tray);
+            yield return Film(2f, 0f, 6f);
+            Shot("cedar_response");
 
             // Return with the cap in the hand.
-            Grab(bottle);
-            yield return Film(1f, 0f, 12f);
+            yield return LookAt(rock, 0.5f, wide);
+            yield return TakeBottle();
             yield return Take(cap);
             yield return Carry(View(-0.2f, -0.25f, 0.42f), 0.5f);
-            menu.LeaveButton.onClick.Invoke();
+            Click(menu.LeaveButton);
             Assert.IsTrue(bottle.Cap.IsOn && !bottle.IsHeld, "the hands are empty, the cap is on");
-            yield return Film(session.Worlds.ExitSeconds * 0.5f);
-            Shoot(folder, "27_on_the_way_back");
+            yield return Film(session.Worlds.ExitSeconds * 0.5f, 0f, 10f);
+            Shot("on_the_way_back");
+
+            // The survey: start, answer the first page, see the second.
             var survey = Object.FindFirstObjectByType<PostSurveyPanel>();
             yield return FilmUntil(() => survey.Shown, "the survey in the boutique");
+            UnityEngine.UI.Button ButtonNamed(string name) => survey.GetComponentsInChildren<UnityEngine.UI.Button>(true).Single(b => b.name == name);
+            yield return Film(0.1f);
+            yield return LookAt(survey.GetComponentInChildren<Canvas>().transform.position, 0.8f, 50f);
             yield return Film(1.5f);
-            Shoot(folder, "28_survey");
+            Shot("survey_intro");
+            yield return Touch(ButtonNamed("Start Button"));
+            Assert.AreEqual(PostSurveyPanel.Step.Asking, survey.Current, "the finger pressed Start");
+            yield return Film(1.2f);
+            var answers = new[] { 5, 4, 5 };
+            Assert.AreEqual(answers.Length, PostSurveyItems.Pages[0].Count, "one answer per row of the first page");
+            for (var row = 0; row < answers.Length; row++)
+            {
+                yield return Touch(ButtonNamed($"Row {row + 1} Option {answers[row] + 1}"));
+                Assert.AreEqual(answers[row], survey.ChoiceOf(row), "the finger pressed the answer");
+            }
+
+            yield return Film(0.6f);
+            Shot("survey_page_1_answered");
+            yield return Touch(ButtonNamed("Next Button"));
+            Assert.AreEqual(1, survey.Page, "the finger pressed Next");
+            yield return Film(2.5f);
+            Shot("survey_page_2");
             var log = Object.FindFirstObjectByType<SessionLogger>();
             log.Close("finished");
             File.Copy(log.FilePath, Path.Combine(folder, "T01_W2_interactions.csv"), true);
-            Debug.Log($"[Perfume] ===== filmed; loudest sound {m_Loudest:0.000}");
+            var length = m_Filmed / (float)k_Fps;
+            Debug.Log($"[Perfume] ===== filmed {length:0.0} s; loudest sound {m_Loudest:0.000}");
             Assert.Greater(m_Loudest, 0.01f, "the video has sound");
+            Assert.Less(length, 150f, "seconds of film");
         }
 
         static void PressButton(PostSurveyPanel survey, string name) => survey.GetComponentsInChildren<UnityEngine.UI.Button>(true).Single(b => b.name == name).onClick.Invoke();
@@ -877,19 +980,21 @@ namespace Performance.Tests
                 sampleRate = new MediaRational(AudioSettings.outputSampleRate), channelCount = (ushort)m_Channels, language = "en",
             });
             m_Loudest = 0f;
+            m_Filmed = 0;
             Assert.IsTrue(AudioRenderer.Start(), "the sound is recorded");
         }
 
-        /// <summary>Films for some seconds while the view turns smoothly to the given direction.</summary>
-        IEnumerator Film(float seconds, float? yaw = null, float? pitch = null)
+        /// <summary>Films for some seconds while the view turns smoothly to the given direction, and closes in to the given angle of view.</summary>
+        IEnumerator Film(float seconds, float? yaw = null, float? pitch = null, float? angle = null)
         {
-            float fromYaw = m_Yaw, fromPitch = m_Pitch;
+            float fromYaw = m_Yaw, fromPitch = m_Pitch, fromAngle = m_Camera.fieldOfView;
             var frames = Mathf.Max(1, Mathf.RoundToInt(seconds * k_Fps));
             for (var i = 1; i <= frames; i++)
             {
                 var t = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, i / (frames * 0.7f)));
                 m_Yaw = Mathf.Lerp(fromYaw, yaw ?? fromYaw, t);
                 m_Pitch = Mathf.Lerp(fromPitch, pitch ?? fromPitch, t);
+                m_Camera.fieldOfView = Mathf.Lerp(fromAngle, angle ?? fromAngle, t);
                 yield return FilmFrame();
             }
         }
@@ -907,6 +1012,7 @@ namespace Performance.Tests
             yield return null;
             Capture();
             Assert.IsTrue(m_Encoder.AddFrame(m_Frame), "the video encoder refused a frame");
+            m_Filmed++;
             using var sound = new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame() * m_Channels, Allocator.Temp);
             if (sound.Length == 0)
                 yield break;
@@ -928,7 +1034,25 @@ namespace Performance.Tests
                 m_Pitch += Mathf.DeltaAngle(m_Pitch, turn.x) * 0.08f;
                 yield return FilmFrame();
             }
+
+            m_Yaw = Mathf.DeltaAngle(0f, m_Yaw);
+            m_Pitch = Mathf.DeltaAngle(0f, m_Pitch);
         }
+
+        /// <summary>Films the stand-in hand on its way to <paramref name="reach"/>, its distance from where it is held in front of the view.</summary>
+        IEnumerator MoveHand(Vector3 reach, float seconds)
+        {
+            var from = m_Reach;
+            var frames = Mathf.RoundToInt(seconds * k_Fps);
+            for (var i = 1; i <= frames; i++)
+            {
+                m_Reach = Vector3.Lerp(from, reach, Mathf.SmoothStep(0f, 1f, (float)i / frames));
+                yield return FilmFrame();
+            }
+        }
+
+        /// <summary>The reach that brings the stand-in hand to a point, with the view as it is now.</summary>
+        Vector3 ReachFor(Vector3 point) => point - (m_Hand.position - m_Reach);
 
         void Capture()
         {
