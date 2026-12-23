@@ -213,8 +213,8 @@ public static partial class PerfumeSetup
             return false;
         var angle = Mathf.Atan2(at.x, at.y) * Mathf.Rad2Deg;
         if (at.magnitude < 10f)
-            return Mathf.Abs(angle) < 28f && Mathf.PerlinNoise(at.x * 0.45f + 31f, at.y * 0.45f + 17f) < 0.52f;
-        return at.magnitude < 45f && Mathf.Abs(angle - 5f * Mathf.Sin(at.magnitude * 0.16f)) < 4.5f;
+            return Mathf.Abs(angle) < 28f && Mathf.PerlinNoise(at.x * 0.45f + 31f, at.y * 0.45f + 17f) < 0.62f;
+        return at.magnitude < 45f && Mathf.Abs(angle - 5f * Mathf.Sin(at.magnitude * 0.16f)) < 6f;
     }
 
     /// <summary>Logs whether the wash bed lies ahead of the visitor, as it must if the land's turn is right.</summary>
@@ -296,7 +296,7 @@ public static partial class PerfumeSetup
             var distance = at.magnitude;
             // Small things gather at the foot of the boulders; larger ones keep clear of them.
             var extra = species.StartsWith("tall_") || species.StartsWith("more_");
-            var tuft = species == "floor_tufts";
+            var tuft = species.StartsWith("floor_tufts");
             if ((low || extra) && !tuft && distance >= k_FlatRadius && KeepsWashOpen(at))
                 return;
             // The first shrubs stand in bays and points, not in a ring round the floor.
@@ -332,6 +332,9 @@ public static partial class PerfumeSetup
             // The Joshua trees scattered over the plain frame the mountains instead of standing in front of them.
             if (species == "joshua_plain" && at.y > 0f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < (distance < 70f ? 14.5f : 7f) * Mathf.Deg2Rad)
                 return;
+            // Budget: far off, where a tree is a speck, every other one is enough.
+            if (species == "joshua_plain" && distance > 110f && random.Next(2) == 0)
+                return;
             // The low, wide Joshua tree has hardly any trunk to sink.
             if (asset == "JoshuaTree_G")
                 sinkMetres = 0f;
@@ -345,8 +348,10 @@ public static partial class PerfumeSetup
                 yaw = facing + 45f + 90f * random.Next(4);
             var turn = Quaternion.Euler(R(-tilt, tilt), yaw, R(-tilt, tilt));
             var place = Matrix4x4.TRS(foot, turn, shape) * filter.transform.localToWorldMatrix;
-            // No stone reaches onto the teleport floor but the loose pebbles, which are flat and only to look at.
-            if (rock && species != "floor_pebbles" && distance < 9f && filter.sharedMesh.vertices.Any(v => new Vector2(place.MultiplyPoint3x4(v).x, place.MultiplyPoint3x4(v).z).magnitude < k_FlatRadius + 0.02f))
+            // No stone reaches onto the teleport floor but loose pebbles and broken twigs, which are flat and only to look at.
+            if (species == "floor_litter" && filter.sharedMesh.vertices.Any(v => place.MultiplyPoint3x4(v).y > 0.033f))
+                return;
+            if (rock && !species.StartsWith("floor_") && distance < 9f && filter.sharedMesh.vertices.Any(v => new Vector2(place.MultiplyPoint3x4(v).x, place.MultiplyPoint3x4(v).z).magnitude < k_FlatRadius + 0.02f))
                 return;
             // Plants keep their foot (naseberry, 2026-12-21: those near the standing spot come back to life as a whole).
             // Pebbles and cobbles get one light each: half sunk, their corners would bake almost black.
@@ -361,7 +366,7 @@ public static partial class PerfumeSetup
                 shade[Quarter(at)].AddTextured(cushion, Matrix4x4.TRS(foot, turn, new Vector3(size.x * 0.8f, height * 0.9f, size.x * 0.8f)));
             counts[species] = counts.TryGetValue(species, out var n) ? n + 1 : 1;
             var radius = 0.25f * (Mathf.Abs(size.x) + Mathf.Abs(size.z));
-            if (rock && distance < k_ReliefRadius && radius > 0.07f && radius < 0.5f)
+            if (rock && !species.StartsWith("floor_") && distance < k_ReliefRadius && radius > 0.07f && radius < 0.5f)
                 nearStones.Add(new Vector3(at.x, at.y, radius));
         }
 

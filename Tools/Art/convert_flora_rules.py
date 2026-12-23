@@ -110,7 +110,7 @@ add('dead_branches', 'cobbles', assets=['Twig_A', 'Twig_B', 'Twig_C'], weights=[
 # More Joshua trees on the plain, the plant that says Mojave; the builder keeps the middle of the view free of them.
 rules.append(dict(BY_NAME['mojave_yucca'], species='joshua_plain', assets=[f'JoshuaTree_{c}' for c in 'ABCDEFGHI'],
                   weights=[0.05, 0.07, 0.14, 0.14, 0.12, 0.12, 0.12, 0.12, 0.12],
-                  densityWash=0.2, densityPlain=0.3, innerRadius=24, outerRadius=195, clusterMin=1, clusterMax=5, clusterRadius=14, spacing=5.5,
+                  densityWash=0.28, densityPlain=0.42, innerRadius=24, outerRadius=195, clusterMin=1, clusterMax=5, clusterRadius=14, spacing=5.5,
                   scaleMin=0.7, scaleMax=1.5, sinkMetres=0.15, lodEnds=[22, 55, 600], cull=600))
 # Ughurlu, 22 Dec: busier, taller, less bare ground. Tall trees by hand (x right, z ahead), framing the mountains, over the
 # rock face and on both sides; the builder leaves out any whose shadow would reach the slab.
@@ -140,9 +140,14 @@ for i, (inner, outer, plain, wash) in enumerate(((6.3, 13, 130, 170), (7.0, 30, 
                       clusterRadius=(1.8, 2.6, 5, 5, 5)[i], spacing=(0.4, 0.5, 0.55, 0.55, 0.55)[i], otherSpacing=0.22, scaleMin=(0.45, 0.45, 0.5, 0.45, 0.35)[i], scaleMax=(1.6, 1.6, 1.5, 1.2, 0.85)[i], tiltMax=4, sinkMetres=0.04,
                       lodEnds=[16, 36, 200], cull=200, low=True))
 # Ankle-high tufts on the teleport floor itself and between the first shrubs, so the floor has no edge: only to look at, without a collider, none within 2.6 m of the standing spot.
-rules.append(dict(rules[-1], species='floor_tufts', assets=['Tuft_A', 'Tuft_B', 'Tuft_C', 'Tuft_D'], densityWash=2100, densityPlain=2100, innerRadius=2.6, outerRadius=8.6,
-                  clusterMin=4, clusterMax=44, clusterRadius=0.6, weights=[0.36, 0.26, 0.22, 0.16], spacing=0.055, otherSpacing=0.055, scaleMin=0.25, scaleMax=1.15,
+rules.append(dict(rules[-1], species='floor_tufts', assets=['Tuft_A', 'Tuft_B', 'Tuft_C', 'Tuft_D'], densityWash=1500, densityPlain=1500, innerRadius=2.6, outerRadius=8.6,
+                  clusterMin=14, clusterMax=44, clusterRadius=0.45, weights=[0.36, 0.26, 0.22, 0.16], spacing=0.055, otherSpacing=0.055, scaleMin=0.25, scaleMax=1.15,
                   sinkMetres=0.005, lodEnds=[200], floor=True))
+rules.append(dict(rules[-1], species='floor_tufts_single', densityWash=700, densityPlain=700, clusterMin=1, clusterMax=4, clusterRadius=0.5))
+# Broken twigs lying flat on the floor, at most a hand long; only to look at.
+rules.append(dict(BY_NAME['cobbles'], species='floor_litter', assets=['Twig_A', 'Twig_B', 'Twig_C'], weights=[0.45, 0.3, 0.25], densityWash=130, densityPlain=130,
+                  innerRadius=2.6, outerRadius=7.2, clusterMin=1, clusterMax=5, clusterRadius=0.5, spacing=0.12, otherSpacing=0.02, scaleMin=0.1, scaleMax=0.3,
+                  tiltMax=2, sinkMin=0.15, sinkMax=0.3, lodEnds=[0.5, 1, 25], floor=True))
 # Loose pebbles on the teleport floor, 1.5 to 4.5 cm wide (scale is the width in metres), half sunk, without a collider; none within 1.5 m of the standing spot.
 rules.append(dict(BY_NAME['pebbles'], species='floor_pebbles', weights=[0, 0, 0, 0, 0, 0, 0, 0.06, 0.06, 0.44, 0.44],
                   densityWash=2300, densityPlain=2300, innerRadius=1.5, outerRadius=7.5, clusterMin=3, clusterMax=46,
@@ -161,9 +166,9 @@ for r in rules + fixed:
     elif r['species'].startswith('low_shrubs'):
         r['lodEnds'] = [14, 50, 200]
 
-# Dark basalt is the exception among the stones: on pale sand it reads as holes.
+# No dark basalt among the stones: on pale sand, and black in the shade, it reads as holes.
 for r in rules:
-    r['weights'] = [round(w * (0.2 if 'Basalt' in a else 1), 3) for a, w in zip(r['assets'], r['weights'])]
+    r['weights'] = [round(w * (0 if 'Basalt' in a else 1), 3) for a, w in zip(r['assets'], r['weights'])]
 
 cob = json.load(open(COBBLES))
 items = cob['cobbles'] if isinstance(cob, dict) else cob

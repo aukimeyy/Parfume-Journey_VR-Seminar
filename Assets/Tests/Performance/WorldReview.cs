@@ -643,6 +643,21 @@ namespace Performance.Tests
                 File.WriteAllBytes(Path.Combine(folder, $"{version}_{view}.jpg"), m_Frame.EncodeToJPG(95));
                 m_Camera.transform.position = home;
             }
+
+            // The ghost flowers (Phase 5.5): beside the slab from the standing spot, and a clump close by.
+            foreach (var (view, from, to) in new[] { ("flowers_right", home, new Vector3(1.6f, 0.2f, 1.6f)), ("flowers_close", new Vector3(0.45f, 0.65f, 2.55f), new Vector3(0.62f, 0.15f, 3.3f)) })
+            {
+                var turn = Quaternion.LookRotation(to - from).eulerAngles;
+                (m_Yaw, m_Pitch) = (turn.y, turn.x);
+                yield return Seconds(0.3f);
+                m_Camera.transform.position = from;
+                yield return null;
+                yield return null;
+                m_Camera.transform.position = from;
+                Capture();
+                File.WriteAllBytes(Path.Combine(folder, $"{version}_{view}.jpg"), m_Frame.EncodeToJPG(95));
+                m_Camera.transform.position = home;
+            }
         }
 
         IEnumerator PhotographSky(PerfumeSession session, WorldRig rig, string folder, string name, int tone)

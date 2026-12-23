@@ -63,7 +63,7 @@ Material:
     - _UseWorldTile: 0
     - _WorldTile: 0.4
     m_Colors:
-    - _BaseColor: {r: 1.02, g: 0.97, b: 0.9, a: 1}
+    - _BaseColor: {r: 0.94, g: 0.88, b: 0.8, a: 1}
     - _BloomGlow: {r: 0, g: 0, b: 0, a: 1}
     - _DetailTiling: {r: 1.6, g: 7, b: 0.35, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}

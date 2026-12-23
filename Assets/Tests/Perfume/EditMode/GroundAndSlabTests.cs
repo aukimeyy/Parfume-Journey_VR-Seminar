@@ -109,6 +109,28 @@ namespace Perfume.Tests
             Assert.Greater(tufts, 0);
         }
 
+        // Phase 5.5: the flower that gave the perfume its name, in sight from the standing spot and out of the way of everything the visitor uses.
+        [Test]
+        public void GhostFlowers_StandInSight_ClearOfSlabPanelAndPaper_WithoutCollider()
+        {
+            var flowers = Named("Ghost Flowers").Single();
+            Assert.IsEmpty(flowers.GetComponents<Collider>());
+            Assert.IsEmpty(flowers.GetComponents<MonoBehaviour>(), "only to look at: nothing to pick up or to log");
+            var mesh = flowers.sharedMesh;
+            Assert.Less(mesh.bounds.max.y, 0.6f, "low plants");
+            var slab = Named("Slab").Single().sharedMesh.bounds;
+            var colours = mesh.colors;
+            var verts = mesh.vertices;
+            Assert.IsTrue(verts.All(v => v.x < slab.min.x || v.x > slab.max.x || v.z < slab.min.z || v.z > slab.max.z), "through the slab");
+            Assert.Greater(verts.Min(Reach), 1.2f, "at the visitor's feet");
+            foreach (var shown in new[] { 0.75f, 0.25f })
+            {
+                var petals = verts.Where((v, i) => Mathf.Abs(colours[i].a - shown) < 0.1f).ToArray();
+                Assert.IsNotEmpty(petals, $"petals of state {shown}");
+                Assert.IsTrue(petals.Any(v => v.z > 2.5f && Mathf.Abs(Mathf.Atan2(v.x, v.z)) < 20f * Mathf.Deg2Rad), "none ahead of the visitor");
+            }
+        }
+
         [Test]
         public void TheSlab_KeepsItsTop_AndIsNotSolid()
         {

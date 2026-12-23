@@ -156,7 +156,7 @@ public static partial class PerfumeSetup
         }
 
         collection.Clear();
-        foreach (var name in new[] { "Perfume/Dissolve Lit", "Perfume/Petal", "Perfume/Sky", "Perfume/Blob Shadow", "Perfume/Glass", "Perfume/Desert", "Perfume/Sky Photo" })
+        foreach (var name in new[] { "Perfume/Dissolve Lit", "Perfume/Petal", "Perfume/Sky", "Perfume/Blob Shadow", "Perfume/Glass", "Perfume/Desert", "Perfume/Sky Photo", "Perfume/DistanceRing", "Perfume/GhostFlower" })
         {
             var shader = Shader.Find(name);
             foreach (var fog in new[] { null, "FOG_EXP", "FOG_LINEAR" })

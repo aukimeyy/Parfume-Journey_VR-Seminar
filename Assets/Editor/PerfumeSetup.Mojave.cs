@@ -545,7 +545,8 @@ public static partial class PerfumeSetup
         var shadeQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var stoneQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var nearStones = new List<Vector3>();
-        var flora = ScatterFlora(land, plantQuarters, shadeQuarters, stoneQuarters, s_Granite.Select(g => (g.at, g.reach)).ToList(), nearStones, suns);
+        var flora = ScatterFlora(land, plantQuarters, shadeQuarters, stoneQuarters, s_Granite.Select(g => (g.at, g.reach)).Concat(s_GhostClumps.Select(c => (c.at, c.reach + 0.35f))).ToList(), nearStones, suns);
+        var (ghostFlowers, ghostPlants) = GhostFlowers(land, shadeQuarters);
         // The loose sand joins the outer ring: the same material, so no extra draw call.
         var skirt = ring.vertexCount;
         var sand = new Pile();
@@ -581,6 +582,7 @@ public static partial class PerfumeSetup
         // Plant colours hold their sway, so their light goes into the third UV.
         foreach (var (_, mesh) in plants)
             BakeIntoUV3(mesh, suns, 1.5f);
+        BakeGhostFlowers(ghostFlowers, ghostPlants, suns);
         BakeIntoVertices(slabMesh, Matrix4x4.identity, suns, 1.5f);
         BakeIntoUV3(ring, suns, 6f, s_GroundShadowFade);
         SmoothSkirtLight(ring, skirt);
@@ -602,10 +604,12 @@ public static partial class PerfumeSetup
         var floraMaterial = FloraMaterial();
         foreach (var (name, mesh) in plants)
             Part(name, props, SaveMesh(mesh), floraMaterial, Vector3.zero, isStatic: false);
+        Part("Ghost Flowers", props, SaveMesh(ghostFlowers), GhostFlowerMaterial(), Vector3.zero, isStatic: false);
+        Note("Mojave ghost flowers", "set", $"{ghostPlants.Count} plants in {s_GhostClumps.Length} clumps");
         var stoneMaterial = DesertMaterial("M_Mojave_Stones", GroupWorld, MojaveTexture("T_FloraRocks_Albedo", size: 2048),
             normals: MojaveTexture("T_FloraRocks_Normal", normal: true, size: 2048));
         // Slightly dusted with sand: grey stones look black on the warm, bright ground.
-        stoneMaterial.SetColor("_BaseColor", new Color(1.02f, 0.97f, 0.9f));
+        stoneMaterial.SetColor("_BaseColor", new Color(0.94f, 0.88f, 0.8f));
         foreach (var (name, mesh) in stones)
             Part(name, props, SaveMesh(mesh), stoneMaterial, Vector3.zero, isStatic: false);
         var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse", size: 2048),
@@ -613,7 +617,7 @@ public static partial class PerfumeSetup
         // Weathered granite of its own (Poly Haven, rock_boulder_dry), tinted towards the tan of the Mojave's.
         var graniteMaterial = DesertMaterial("M_Mojave_Granite", GroupWorld, MojaveTexture("T_Mojave_Granite_Diffuse", size: 1024),
             normals: MojaveTexture("T_Mojave_Granite_Normal", normal: true, size: 1024));
-        graniteMaterial.SetColor("_BaseColor", new Color(1.3f, 1.26f, 1.17f));
+        graniteMaterial.SetColor("_BaseColor", new Color(1.1f, 1.05f, 0.95f));
         graniteMaterial.SetFloat("_WorldTile", 1.9f);
         graniteMaterial.SetFloat("_BumpScale", 1f);
         graniteMaterial.SetFloat("_UseWorldTile", 1f);
