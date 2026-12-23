@@ -17,6 +17,7 @@ namespace Perfume
         }
 
         /// <summary>Part of a press within which the finger still counts as at its start.</summary>
+        const int k_RestSamples = 3;
         const float k_AtStart = 0.2f;
 
         /// <summary>This part of a press within one short frame is no finger: the tracking jumped.</summary>
@@ -127,18 +128,21 @@ namespace Perfume
         bool Rested(float now)
         {
             float low = float.PositiveInfinity, high = float.NegativeInfinity, straight = float.PositiveInfinity, bent = float.NegativeInfinity;
+            var seen = 0;
             for (var i = 0; i < m_Count; i++)
             {
                 var s = m_Samples[(m_First + i) % m_Samples.Length];
                 if (now - s.Time > m_Settings.readySeconds)
                     continue;
+                seen++;
                 low = Mathf.Min(low, s.Height);
                 high = Mathf.Max(high, s.Height);
                 straight = Mathf.Min(straight, s.Curl);
                 bent = Mathf.Max(bent, s.Curl);
             }
 
-            return high - low <= m_Settings.restTravel && bent - straight <= m_Settings.pressCurl * 0.5f;
+            // After a stall only the newest sample is left, and one sample always lies still.
+            return seen >= k_RestSamples && high - low <= m_Settings.restTravel && bent - straight <= m_Settings.pressCurl * 0.5f;
         }
 
         bool Pressed(float now, float height, float curl, bool atNozzle)

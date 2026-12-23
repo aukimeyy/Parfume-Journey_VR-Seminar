@@ -38,6 +38,8 @@ namespace Perfume
         AudioSource m_LoopAudio;
         [SerializeField, Tooltip("Plays the ingredient's response sound, once, at its first pick-up (base notes step 3).")]
         AudioSource m_Audio;
+        // Reading an object's name makes a new string every time, and the glow asks every frame.
+        string m_PartName;
 
         static readonly int s_EmissionColor = Shader.PropertyToID("_EmissionColor");
         static readonly int s_HaloColor = Shader.PropertyToID("_Color");
@@ -65,7 +67,7 @@ namespace Perfume
 
         public string IngredientName => m_IngredientName;
         /// <summary>This object's name in the visit's record: the ingredient's own name when it is one object, else the object's (e.g. "Naseberry A").</summary>
-        public string PartName => m_PartCount > 1 ? name : m_IngredientName;
+        public string PartName => m_PartCount > 1 ? m_PartName ??= name : m_IngredientName;
         public int PartCount => m_PartCount;
         /// <summary>The hint glow is on: its tone shows and this object has not been picked up in this visit (base notes step 3).</summary>
         public bool IsGlowing => m_Glowing;
@@ -100,6 +102,9 @@ namespace Perfume
 
         /// <summary>The loop's volume now (0 and stopped when silent), for tests and stills.</summary>
         public float LoopVolume => m_LoopAudio != null && m_LoopAudio.isPlaying ? m_LoopAudio.volume : 0f;
+
+        /// <summary>Where the loop plays; fades out with the world's other sounds. May be null.</summary>
+        public AudioSource LoopAudio => m_LoopAudio;
 
         /// <summary>Plays <paramref name="clip"/> as a loop at <paramref name="volume"/>; stops it at 0.</summary>
         public void SetLoop(AudioClip clip, float volume)

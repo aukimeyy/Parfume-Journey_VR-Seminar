@@ -112,7 +112,11 @@ namespace Perfume
             m_Particles = new ParticleCrossfade(m_ParticlesA, m_ParticlesB, m_DotMaterial, m_PetalMaterial, m_ParticleArea);
             m_Ambient = new AudioCrossfade(m_AmbientA, m_AmbientB);
             m_Sparkle = new AudioCrossfade(m_SparkleA, m_SparkleB);
-            m_Sources = new[] { m_AmbientA, m_AmbientB, m_SparkleA, m_SparkleB, m_Sounds != null ? m_Sounds.Steps : null, m_Sounds != null ? m_Sounds.Calls : null };
+            m_Ingredients = GetComponentsInChildren<BaseIngredient>(true);
+            var sources = new List<AudioSource> { m_AmbientA, m_AmbientB, m_SparkleA, m_SparkleB, m_Sounds != null ? m_Sounds.Steps : null, m_Sounds != null ? m_Sounds.Calls : null };
+            foreach (var ingredient in m_Ingredients)
+                sources.Add(ingredient.LoopAudio);
+            m_Sources = sources.ToArray();
             var camera = Camera.main;
             m_Head = camera != null ? camera.transform : null;
             var ring = m_ReturnRock != null ? m_ReturnRock.Find("Glow Ring") : null;
@@ -120,7 +124,6 @@ namespace Perfume
             m_Paper = GetComponentInChildren<TestPaper>(true);
             m_Session = FindFirstObjectByType<PerfumeSession>();
             m_RingBlock = new MaterialPropertyBlock();
-            m_Ingredients = GetComponentsInChildren<BaseIngredient>(true);
             m_Blooms = GetComponentsInChildren<IngredientBloom>(true);
             ApplyRevive(0f, Color.white, 0f);
         }
@@ -158,7 +161,10 @@ namespace Perfume
                 return false;
             // A response bound to a tone (the naseberry: dawn only) fades out when it is left and back in on return;
             // the magnolia's ends for the visit when midday is left.
-            var changed = m_Responses.Step(Time.deltaTime, m_Session != null ? m_Session.Layer : -1);
+            // Leaving the world is no change of tone: the last one stays until the world is gone.
+            if (m_Session != null && m_Session.Layer >= 0)
+                m_Tone = m_Session.Layer;
+            var changed = m_Responses.Step(Time.deltaTime, m_Tone);
             foreach (var ingredient in m_Session.PickedIngredients)
                 if (m_Responses.Ended(ingredient))
                     m_Session.MarkResponseEnded(ingredient);
@@ -168,6 +174,7 @@ namespace Perfume
         }
 
         bool m_WaitingToBegin;
+        int m_Tone = -1;
 
         /// <summary>False while an object of <paramref name="ingredient"/> is still opening (or not yet open).</summary>
         bool IsReady(string ingredient)
@@ -229,7 +236,7 @@ namespace Perfume
             foreach (var ingredient in m_Ingredients)
             {
                 var response = profile.Response(ingredient.IngredientName);
-                if (response == null || response.onlyInLayer < 0 || IngredientResponses.ShowsIn(response, m_Session.Layer) || !m_Responses.Has(response.name))
+                if (response == null || response.onlyInLayer < 0 || IngredientResponses.ShowsIn(response, m_Tone) || !m_Responses.Has(response.name))
                     continue;
                 if (alive < 0)
                 {
@@ -256,7 +263,7 @@ namespace Perfume
         float m_ReachOf = -1f;
 
         /// <summary>The builder's plants whose foot lies within <paramref name="radius"/> m of the standing spot.</summary>
-        IReadOnlyList<Vector4> PlantsWithin(float radius)
+        List<Vector4> PlantsWithin(float radius)
         {
             if (!Mathf.Approximately(radius, m_ReachOf))
             {

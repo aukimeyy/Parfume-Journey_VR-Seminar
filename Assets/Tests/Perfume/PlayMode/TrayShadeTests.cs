@@ -22,6 +22,7 @@ namespace Perfume.Tests
             m_Session.ChooseLayer(tone);
             yield return Wait(0.5f);
             var tray = m_Worlds.Rig.SpawnGroup(tone).Find("Still Life").GetComponent<MeshFilter>();
+            Assert.IsTrue(tray.sharedMesh.isReadable, "in the headset the app can only read the light of a readable mesh");
             var before = Light(tray);
 
             foreach (var item in Object.FindObjectsByType<BaseIngredient>(FindObjectsSortMode.None).Where(i => i.CanTake && i.Layer == tone))

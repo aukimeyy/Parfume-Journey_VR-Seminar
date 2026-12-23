@@ -83,14 +83,28 @@ namespace Perfume
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
             {
                 Debug.LogError($"[Perfume] The session file could not be created: {error.Message}");
-                m_Writer?.Dispose();
-                m_Writer = null;
+                Discard();
                 return false;
             }
 
             WriteErrors = 0;
             m_Clock.Restart();
             return true;
+        }
+
+        /// <summary>A file that could not even take its header (the storage is full): closing it may fail as well, and that must not hide the message.</summary>
+        void Discard()
+        {
+            var writer = m_Writer;
+            m_Writer = null;
+            try
+            {
+                writer?.Dispose();
+            }
+            catch (IOException error)
+            {
+                Debug.LogError($"[Perfume] The session file could not be closed: {error.Message}");
+            }
         }
 
         /// <summary>Adds a line; does nothing while no visit is running.</summary>

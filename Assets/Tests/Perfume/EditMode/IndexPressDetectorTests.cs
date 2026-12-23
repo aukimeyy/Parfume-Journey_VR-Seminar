@@ -49,6 +49,16 @@ namespace Perfume.Tests
             Assert.IsTrue(m_Press.IsReady);
         }
 
+        /// <summary>One long frame while the finger moves: nobody saw it rest.</summary>
+        [Test]
+        public void AStall_IsNoRest()
+        {
+            Go(0.02f, m_Curl, 0.05f);
+            m_Frame = 0.3f;
+            Go(0.03f, m_Curl, 0.3f);
+            Assert.IsFalse(m_Press.IsReady);
+        }
+
         [Test]
         public void TipGoesDown12mm_IsOnePress([Values(0.1f, 0.2f, 0.45f)] float seconds)
         {

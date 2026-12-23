@@ -62,8 +62,8 @@ namespace Perfume.Tests
             Assert.IsFalse(m_Magnolia.IsGlowing);
             Assert.AreEqual(2, m_Magnolia.SoundsPlayed, "a breath of air and the bloom's tone");
 
-            // The bud fades over 1.7 s.
-            yield return Wait(2f);
+            // The bud stays 0.9 s and then fades over 1.1 s.
+            yield return Wait(2.2f);
             Assert.AreEqual(0f, m_Magnolia.GlowStrength, 1e-4f, "the glow has faded with the bud");
             Assert.IsFalse(halo.enabled, "and the halo");
             Assert.IsFalse(PartShown("Bud"), "the bud is gone");
@@ -96,6 +96,25 @@ namespace Perfume.Tests
             Assert.AreEqual(2, m_Magnolia.SoundsPlayed, "no second bloom, no second sound");
             Assert.AreEqual(1, m_Session.PickedIngredients.Count, "one record for two pick-ups");
             Assert.AreEqual(2, GrabLines("Magnolia"), "a grab line for each");
+        }
+
+        /// <summary>Its quiet pad fades with the rest of the world's sound instead of stopping dead at the end.</summary>
+        [UnityTest]
+        public IEnumerator LeavingTheWorld_FadesItsPadOut()
+        {
+            yield return PickUp(m_Magnolia);
+            yield return WaitFor(() => m_Bloom.IsOpen, k_BloomSeconds + 1f, "open");
+            yield return Wait(m_Data.blendSeconds + 0.5f);
+            Assert.AreEqual(m_Data.loopVolume, m_Magnolia.LoopVolume, 0.005f, "the pad plays");
+            m_Menu.LeaveButton.onClick.Invoke();
+            var last = m_Magnolia.LoopVolume;
+            yield return WaitFor(() =>
+            {
+                if (m_Magnolia != null)
+                    last = m_Magnolia.LoopVolume;
+                return m_Magnolia == null;
+            }, m_Worlds.ExitSeconds + 10f, "the world is gone");
+            Assert.Less(last, 0.1f * m_Data.loopVolume, "nearly silent when the world went");
         }
 
         [UnityTest]

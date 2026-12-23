@@ -110,6 +110,26 @@ namespace Perfume.Tests
             Assert.AreEqual(1, Sounds, "without a second sound");
         }
 
+        /// <summary>The visit ends at midday: while the boutique loads, the dawn effect must not come back.</summary>
+        [UnityTest]
+        public IEnumerator LeavingTheWorld_DoesNotBringTheDawnEffectBack()
+        {
+            yield return PickUpBothAndLetGo();
+            yield return Wait(m_Data.blendSeconds + 0.3f);
+            m_Session.ChooseLayer(1);
+            yield return Wait(m_Data.fadeOutSeconds + 0.4f);
+            var rig = Rig;
+            Assert.AreEqual(0f, rig.Responses.Weight("Naseberry"), 1e-4f, "gone at midday");
+            var most = 0f;
+            m_Menu.LeaveButton.onClick.Invoke();
+            yield return WaitFor(() =>
+            {
+                most = Mathf.Max(most, rig.Responses.Weight("Naseberry"));
+                return m_Worlds.Current == PerfumeWorldManager.State.Entrance;
+            }, m_Worlds.ExitSeconds + 10f, "back in the boutique");
+            Assert.AreEqual(0f, most, 1e-4f);
+        }
+
         [UnityTest]
         public IEnumerator LookAroundCard_WaitsForAnEmptyHand_ShowsOnce_HidesItself()
         {
