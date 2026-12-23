@@ -22,7 +22,8 @@ namespace Perfume.Tests
         {
             using var reader = new StreamReader(new FileStream(m_Log.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
             var lines = reader.ReadToEnd().Split('\n').Where(l => l.Length > 0).ToArray();
-            Assert.AreEqual("time,event,object,value", lines[0]);
+            Assert.AreEqual("time,event,object,value,detail", lines[0]);
+            Assert.IsTrue(lines.All(l => l.Split(',').Length == 5), "five fields in every row");
             return lines.Skip(1).Select(l => l.Split(',')).Select(c => (c[1], c[2], c[3])).ToArray();
         }
 
@@ -153,8 +154,8 @@ namespace Perfume.Tests
             yield return null;
             var lines = File.ReadAllLines(first);
             StringAssert.Contains(",key_moment,test strip,", lines[lines.Length - 3]);
-            StringAssert.Contains(",answer,Q1,5", lines[lines.Length - 2]);
-            StringAssert.EndsWith(",session_end,,finished", lines[lines.Length - 1]);
+            StringAssert.Contains(",answer,Q1,5,", lines[lines.Length - 2]);
+            StringAssert.EndsWith(",session_end,,finished,", lines[lines.Length - 1]);
 
             FindCore();
             Assert.IsTrue(Object.FindFirstObjectByType<ParticipantIdPanel>().Shown, "the start panel for the next visitor");

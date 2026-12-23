@@ -77,15 +77,30 @@ namespace Perfume.Tests
             {
                 // A German headset writes 1,5 for 1.5, which would split the column.
                 Thread.CurrentThread.CurrentCulture = new CultureInfo("de-DE");
-                Assert.AreEqual("1234.500,gaze,Mojave Ghost,1", SessionLogger.Line(1234.5, "gaze", "Mojave Ghost", "1"));
-                Assert.AreEqual("0.000,session_end,,", SessionLogger.Line(0, "session_end", "", null));
-                Assert.AreEqual("2.000,answer,Q1,\"calm, warm \"\"dry\"\"\"", SessionLogger.Line(2, "answer", "Q1", "calm, warm \"dry\""));
+                Assert.AreEqual("1234.500,gaze,Mojave Ghost,1,", SessionLogger.Line(1234.5, "gaze", "Mojave Ghost", "1"));
+                Assert.AreEqual("0.000,session_end,,,", SessionLogger.Line(0, "session_end", "", null));
+                Assert.AreEqual("2.000,answer,Q1,\"calm, warm \"\"dry\"\"\",", SessionLogger.Line(2, "answer", "Q1", "calm, warm \"dry\""));
+                Assert.AreEqual("3.000,spray,Mojave Ghost,12.50,one_hand", SessionLogger.Line(3, "spray", "Mojave Ghost", "12.50", SprayMethod.OneHand.Code()));
             }
             finally
             {
                 Thread.CurrentThread.CurrentCulture = before;
             }
         }
+
+        [Test]
+        public void SessionFile_HeaderAndEveryLine_HaveFiveFields_TheFirstFourAsBefore()
+        {
+            Assert.AreEqual("time,event,object,value,detail", SessionLogger.Header);
+            foreach (var line in new[] { SessionLogger.Line(1, "gaze", "Mojave Ghost", "1"), SessionLogger.Line(1, "survey_end", "", ""), SessionLogger.Line(1, "spray", "Blanche", "3.00", "other_hand"), SessionLogger.Line(1, "leave", null, null, null) })
+                Assert.AreEqual(SessionLogger.Header.Split(',').Length, line.Split(',').Length, line);
+        }
+
+        [TestCase(SprayMethod.OtherHand, "other_hand")]
+        [TestCase(SprayMethod.OneHand, "one_hand")]
+        [TestCase(SprayMethod.Thumb, "thumb")]
+        [TestCase(SprayMethod.Controller, "controller")]
+        public void SprayMethod_CodeInTheFile(SprayMethod method, string code) => Assert.AreEqual(code, method.Code());
 
         [TestCase("P07", true)]
         [TestCase("T01", true)]

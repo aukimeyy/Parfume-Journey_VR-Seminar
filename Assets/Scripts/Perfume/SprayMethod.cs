@@ -13,6 +13,19 @@ namespace Perfume
         Controller,
     }
 
+    /// <summary>The names of the spray methods in the session file (Docs/DataDictionary.md).</summary>
+    public static class SprayMethods
+    {
+        public static string Code(this SprayMethod method) => method switch
+        {
+            SprayMethod.OtherHand => "other_hand",
+            SprayMethod.OneHand => "one_hand",
+            SprayMethod.Thumb => "thumb",
+            SprayMethod.Controller => "controller",
+            _ => string.Empty,
+        };
+    }
+
     /// <summary>Why a press did not spray.</summary>
     public enum SprayRefusal { None, NotShown, CapOn, HoldingHand, JustHandled, Cooldown }
 }

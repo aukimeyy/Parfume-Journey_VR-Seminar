@@ -12,11 +12,14 @@ files off the headset first.**
 `P07_W2_2.csv`; nothing is ever overwritten. IDs starting with `T` (T01) are test runs, not participants.
 World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 
-**Columns:** `time,event,object,value`. Numbers always use a dot, whatever the headset's language.
+**Columns:** `time,event,object,value,detail`. Numbers always use a dot, whatever the headset's language.
 
 - `time`: seconds since `session_start`, 3 decimals. The clock keeps running through scene changes.
 - `object`: what the event is about, often the fragrance name.
 - `value`: depends on the event, see below.
+- `detail`: filled only for `spray` (how it was pressed), empty in every other row. **Files from before Phase 6.1
+  (2026-12-23) have only the first four columns.** Those four did not change, so old and new files can be joined: read the
+  missing `detail` as "not known".
 
 | `event` | When | `object` | `value` |
 |---|---|---|---|
@@ -28,7 +31,7 @@ World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 | `tone_change` | Another tone was chosen on the side panel. Every entry starts on Top, which is not logged | Fragrance | `Top`, `Heart` or `Base` |
 | `rest` | The bottle sits on the rock in the world | Fragrance | Seconds held so far |
 | `return` | The bottle is back on its place in the showroom | Fragrance | Seconds held so far |
-| `spray` | One puff: a fingertip of the other hand pressed the bottle's top (held or resting on the rock), with the cap off. Since Phase 6.0 (2026-12-23) a press on the cap does nothing and writes no row; before that it wrote a `spray` row. At most one per 0.6 s; never in the 0.5 s after a grab or release | Fragrance | Seconds held so far |
+| `spray` | One puff: the bottle's top was pressed with the cap off, by a fingertip of the other hand (bottle held or resting on the rock) or, since Phase 6.1 (2026-12-23), by the index finger of the hand that holds it. `detail` says which: `other_hand` or `one_hand`. During development it can also be `controller` (a trigger) or `thumb` (switched off); neither belongs in a participant's file. Since Phase 6.0 (2026-12-23) a press on the cap does nothing and writes no row; before that it wrote a `spray` row. At most one per 0.6 s; never in the 0.5 s after a grab or release | Fragrance | Seconds held so far |
 | `key_moment` | The visitor holds the sprayed test paper at the nose: the virtual strip is in a hand, a puff reached it earlier, and it is within 15 cm of the head. Written once; again only after the strip was more than 40 cm from the head for 3 s in a row | `test_paper` | empty |
 | `world_end` | The visitor left the world: "Back to the boutique" was pressed, or the time was up and the app took them back (a running smell or an opening flower may finish first, 5 s at most). Since 2026-12-21 every hand lets go at that moment, so if the bottle was in a hand a `release` row follows right after `world_end` (same second) | Fragrance | Seconds spent inside the world |
 | `survey_start` | The post-survey opened in the boutique, about 2 s after `world_end` | empty | empty |

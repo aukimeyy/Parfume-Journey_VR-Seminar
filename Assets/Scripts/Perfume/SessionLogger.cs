@@ -10,14 +10,14 @@ namespace Perfume
     /// <summary>
     /// Writes the session's data: one CSV file per visit, named after the participant and the world code
     /// (P07_W2.csv), in the app's data folder (on the Quest: /sdcard/Android/data/&lt;app id&gt;/files). One line per
-    /// event with the columns time, event, object and value; what each event means is in Docs/DataDictionary.md.
+    /// event with the columns time, event, object, value and detail; what each event means is in Docs/DataDictionary.md.
     /// Lives in Core, so it runs through every scene change. Each line is written straight away, so a crash or a
     /// headset taken off loses nothing. An existing file is never overwritten: a second visit with the same ID
     /// and code becomes P07_W2_2.csv. If the headset's storage fails, the visit goes on and the errors are counted.
     /// </summary>
     public class SessionLogger : MonoBehaviour
     {
-        public const string Header = "time,event,object,value";
+        public const string Header = "time,event,object,value,detail";
 
         [SerializeField] PerfumeSession m_Session;
 
@@ -54,8 +54,9 @@ namespace Perfume
         public static string FileName(string participant, int world, int visit = 1) =>
             string.Format(CultureInfo.InvariantCulture, visit > 1 ? "{0}_W{1}_{2}.csv" : "{0}_W{1}.csv", participant, world, visit);
 
-        public static string Line(double seconds, string evt, string obj, string value) =>
-            string.Join(",", seconds.ToString("F3", CultureInfo.InvariantCulture), Cell(evt), Cell(obj), Cell(value));
+        /// <summary>One row, always with all five fields: a program that reads the file needs the same number in every row.</summary>
+        public static string Line(double seconds, string evt, string obj, string value, string detail = "") =>
+            string.Join(",", seconds.ToString("F3", CultureInfo.InvariantCulture), Cell(evt), Cell(obj), Cell(value), Cell(detail));
 
         static string Cell(string text)
         {
@@ -93,13 +94,13 @@ namespace Perfume
         }
 
         /// <summary>Adds a line; does nothing while no visit is running.</summary>
-        public void Write(string evt, string obj = "", string value = "")
+        public void Write(string evt, string obj = "", string value = "", string detail = "")
         {
             if (m_Writer == null)
                 return;
             try
             {
-                m_Writer.WriteLine(Line(m_Clock.Elapsed.TotalSeconds, evt, obj, value));
+                m_Writer.WriteLine(Line(m_Clock.Elapsed.TotalSeconds, evt, obj, value, detail));
             }
             catch (IOException error)
             {
@@ -150,7 +151,7 @@ namespace Perfume
         void OnSessionLogged(string evt, PerfumeBottle bottle, int layer, float holdSeconds)
         {
             var value = evt == "tone_change" ? PerfumeProfile.LayerName(layer) : holdSeconds.ToString("F2", CultureInfo.InvariantCulture);
-            Write(evt, bottle.Profile.displayName, value);
+            Write(evt, bottle.Profile.displayName, value, evt == "spray" ? bottle.LastSprayMethod.Code() : string.Empty);
         }
     }
 }

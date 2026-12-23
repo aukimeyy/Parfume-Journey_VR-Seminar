@@ -103,6 +103,8 @@ namespace Perfume.Tests
             yield return Go(0.012f, 0f, 0.2f);
             Assert.AreEqual(1, m_Sprays, "one press, one puff");
             Assert.AreEqual(SprayMethod.OneHand, m_Bottle.LastSprayMethod);
+            using (var reader = new StreamReader(new FileStream(m_Log.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)))
+                StringAssert.EndsWith(",one_hand", reader.ReadToEnd().Split('\n').Single(l => l.Contains(",spray,")).TrimEnd());
             Assert.AreEqual(rest - 0.004f, Nozzle().localPosition.y, 5e-4f, "the nozzle is down 4 mm under the finger");
             yield return Rest(0.8f);
             Assert.AreEqual(1, m_Sprays, "a finger that stays down does not spray again");
