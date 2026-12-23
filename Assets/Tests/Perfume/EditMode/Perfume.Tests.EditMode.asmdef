@@ -2,6 +2,8 @@
     "name": "Perfume.Tests.EditMode",
     "rootNamespace": "Perfume.Tests",
     "references": [
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "Perfume.Runtime",
         "Unity.XR.Interaction.Toolkit",
         "Unity.XR.CoreUtils",

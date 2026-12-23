@@ -3,101 +3,136 @@ using UnityEngine;
 
 namespace Perfume.Tests
 {
-    /// <summary>Phase 6.1: the aim card steps aside when it would cover the strip, and never jumps from side to side.</summary>
+    /// <summary>
+    /// Phase 6.1 and 6.3: a card finds a free place beside or above the strip, the bottle and everything else near, as
+    /// close as possible to where it wants to be, and never jumps from side to side.
+    /// </summary>
     public class CardClearanceTests
     {
-        static readonly Vector2 HalfSize = new Vector2(0.08f, 0.028f);
+        static readonly Vector2 HalfSize = new Vector2(0.1f, 0.03f);
         static readonly Vector3 Head = new Vector3(0f, 1.6f, 0f);
-        static readonly Pose Board = IngredientCard.Place(new Vector3(0f, 1.1f, 0.5f), Head, 0.14f, 0.03f);
+        static readonly Pose Board = WorldCard.Place(new Vector3(0f, 1.1f, 0.5f), Head, 0.14f, 0.03f);
 
         /// <summary>The point behind the board that the eyes see at this place on it.</summary>
-        static Vector3 Behind(float x, float y) => Head + (Board.position + Board.right * x + Board.up * y - Head) * 1.3f;
+        static Vector3 Behind(float x, float y, float depth = 1.3f) => Head + (Board.position + Board.right * x + Board.up * y - Head) * depth;
 
-        /// <summary>The move for an upright strip seen <paramref name="x"/> beside and <paramref name="y"/> above the board's middle.</summary>
-        static float Move(float x, float y, ref int side) => CardClearance.Sideways(Board, HalfSize, Head, Behind(x, y - 0.04f), Behind(x, y + 0.04f), ref side);
+        /// <summary>A flat box behind the board that the eyes see round (x, y) of it, this wide and high there.</summary>
+        static void Add(CardClearance clearance, int slot, float x, float y, float width, float height, float price = CardClearance.Never, float depth = 1.3f) =>
+            clearance.Add(slot, Matrix4x4.TRS(Behind(x, y, depth), Board.rotation, Vector3.one * depth), new Bounds(Vector3.zero, new Vector3(width, height, 0f)), price);
 
-        static float Move(float x, float y)
+        /// <summary>The move for an upright strip (1 x 8 cm as seen on the board).</summary>
+        static Vector2 Move(CardClearance clearance, float x, float y)
         {
-            var side = 0;
-            return Move(x, y, ref side);
+            clearance.Begin(Board, HalfSize, Head);
+            Add(clearance, 0, x, y, 0.01f, 0.08f);
+            return clearance.Solve();
         }
 
+        static Vector2 Move(float x, float y) => Move(new CardClearance(3), x, y);
+
         [Test]
-        public void StraightBehind_GoesLeft_UntilTheStripIsFreeByTwoCentimetres()
+        public void GoesUp_OverSomethingThatEndsLowOnTheBoard()
         {
-            Assert.AreEqual(-0.105f, Move(0f, 0f), 0.0005f, "half the board, the margin and half the strip");
-            Assert.AreEqual(-0.1f, Move(0.005f, 0f), 0.0005f);
-            Assert.AreEqual(-0.11f, Move(-0.005f, 0f), 0.0005f, "still straight behind");
+            Assert.AreEqual(0.01f, Move(0f, -0.08f).y, 0.0005f, "it ends 1 cm below the board: 1 cm more room");
+            Assert.AreEqual(0f, Move(0f, -0.08f).x, 0.0005f);
         }
 
         [Test]
         public void GoesToTheSideAwayFromTheStrip_NoFurtherThanNeeded()
         {
-            Assert.AreEqual(-0.055f, Move(0.05f, 0f), 0.0005f, "strip on the right: left");
-            Assert.AreEqual(0.055f, Move(-0.05f, 0f), 0.0005f, "strip on the left: right");
+            Assert.AreEqual(-0.055f, Move(0.07f, 0f).x, 0.0005f, "strip on the right: left");
+            Assert.AreEqual(0.055f, Move(-0.07f, 0f).x, 0.0005f, "strip on the left: right");
         }
 
         [Test]
-        public void NothingToCover_StaysAboveTheBottle()
+        public void NothingToCover_StaysWhereItIs()
         {
-            Assert.AreEqual(0f, Move(0.12f, 0f), "beside it");
-            Assert.AreEqual(0f, Move(-0.12f, 0f), "beside it");
-            Assert.AreEqual(0f, Move(0f, 0.1f), "above it");
-            Assert.AreEqual(0f, Move(0f, -0.1f), "below it");
+            foreach (var (x, y) in new[] { (0.13f, 0f), (-0.13f, 0f), (0f, 0.095f), (0f, -0.095f) })
+                Assert.AreEqual(Vector2.zero, Move(x, y), $"{x} {y}");
         }
 
         [Test]
         public void AShakingHand_NeverMakesItJump()
         {
-            var side = 0;
-            Move(0f, 0f, ref side);
+            var clearance = new CardClearance(1);
+            Move(clearance, 0.02f, 0.02f);
+            var before = Move(clearance, 0.02f, 0.02f);
+            Assert.Less(before.x, -0.09f, "left of it");
             for (var i = 0; i < 40; i++)
-                Assert.Less(Move(i % 2 == 0 ? 0.025f : -0.025f, 0f, ref side), -0.07f, "stays on the left");
-            Assert.Greater(Move(-0.05f, 0f, ref side), 0f, "well past the middle it changes sides");
+                Assert.Less(Move(clearance, i % 2 == 0 ? 0.025f : -0.025f, 0.02f).x, -0.05f, "stays on the left");
+            Assert.Greater(Move(clearance, -0.06f, 0.02f).x, 0f, "well past the middle it changes sides");
             for (var i = 0; i < 40; i++)
-                Assert.Greater(Move(i % 2 == 0 ? 0.025f : -0.025f, 0f, ref side), 0.07f, "and stays there");
+                Assert.Greater(Move(clearance, i % 2 == 0 ? 0.025f : -0.025f, 0.02f).x, 0.05f, "and stays there");
 
             // The strip's lower end just inside the margin above the board, then just outside it.
-            side = 0;
-            Move(0f, 0.086f, ref side);
-            Assert.AreEqual(-1, side);
+            clearance.Forget();
+            Move(clearance, 0f, 0.088f);
             for (var i = 0; i < 40; i++)
-                Assert.Less(Move(0f, i % 2 == 0 ? 0.09f : 0.086f, ref side), -0.1f, "a strip at the edge of the margin");
-            Assert.AreEqual(0f, Move(0f, 0.12f, ref side), "clear of it: back above the bottle");
+                Assert.Less(Move(clearance, 0f, i % 2 == 0 ? 0.092f : 0.088f).x, -0.1f, "a strip at the edge of the margin");
+            Assert.AreEqual(Vector2.zero, Move(clearance, 0f, 0.13f), "clear of it: back in its place");
         }
 
         [Test]
-        public void NoWayOutOfTheView_AndNothingBehindTheHead()
+        public void BetweenTwoThings_ItFindsThePlaceThatIsFreeOfBoth()
         {
-            var side = 0;
-            var near = Head + (Board.position - Head).normalized * 0.12f;
-            var move = CardClearance.Sideways(Board, HalfSize, Head, near - Vector3.right * 0.06f, near + Vector3.right * 0.06f, ref side);
-            Assert.AreEqual(CardClearance.MaxShift, Mathf.Abs(move), 0.0001f, "a strip across the face");
-
-            Assert.AreEqual(0f, CardClearance.Sideways(Board, HalfSize, Head, Head - Vector3.forward, Head - Vector3.forward * 1.1f, ref side));
-            Assert.AreEqual(0, side);
+            var clearance = new CardClearance(2);
+            clearance.Begin(Board, HalfSize, Head);
+            Add(clearance, 0, 0.05f, 0f, 0.01f, 0.4f);
+            Add(clearance, 1, -0.15f, 0f, 0.05f, 0.4f);
+            var move = clearance.Solve();
+            Assert.AreEqual(0.175f, move.x, 0.0005f, "right of the first: left of it the second is in the way");
         }
 
-        /// <summary>The strip on its stone, the bottle in front of it: where the board ends up, for every eye height and distance.</summary>
         [Test]
-        public void AtTheStone_TheBoardLeavesTheStripFree_AndStaysInView([Values(1.45f, 1.6f, 1.8f)] float eyes, [Values(0.1f, 0.14f, 0.2f)] float distance, [Values(-20f, 0f, 20f)] float turn)
+        public void TheTray_IsLeftFreeOnlyWhenThatIsNear()
         {
-            var strip = new Vector3(0.3f, 1f, 0.66f);
-            var a = strip - Vector3.up * 0.06f;
-            var b = strip + Vector3.up * 0.06f;
-            var head = new Vector3(0f, eyes, 0f);
-            var ahead = Quaternion.AngleAxis(turn, Vector3.up) * new Vector3(strip.x, 0f, strip.z).normalized;
-            // The nozzle sits 7.2 cm above the bottle's base and 9 mm in front of its middle.
-            var bottle = strip - ahead * (distance + 0.009f) - Vector3.up * 0.072f;
-            var board = IngredientCard.Place(bottle + Vector3.up * 0.06f, head, 0.14f, 0.03f);
-            var side = 0;
-            board.position += board.right * CardClearance.Sideways(board, HalfSize, head, a, b, ref side);
-
-            var again = 0;
-            Assert.AreEqual(0f, CardClearance.Sideways(board, HalfSize - Vector2.one * 0.001f, head, a, b, ref again), "nothing left to clear");
-            foreach (var x in new[] { -HalfSize.x, HalfSize.x })
-                foreach (var y in new[] { -HalfSize.y, HalfSize.y })
-                    Assert.Less(Vector3.Angle(board.position + board.right * x + board.up * y - head, strip - head), 30f, "a corner of the board in view");
+            var clearance = new CardClearance(1);
+            clearance.Begin(Board, HalfSize, Head);
+            Add(clearance, 0, 0.18f, 0f, 0.1f, 0.4f, price: 0.05f);
+            Assert.AreEqual(0f, clearance.Solve().x, "already free");
+            clearance.Forget();
+            clearance.Begin(Board, HalfSize, Head);
+            Add(clearance, 0, 0.14f, 0f, 0.1f, 0.4f, price: 0.05f);
+            Assert.AreEqual(-0.03f, clearance.Solve().x, 0.0005f, "3 cm away");
+            clearance.Forget();
+            clearance.Begin(Board, HalfSize, Head);
+            Add(clearance, 0, 0f, 0f, 0.3f, 0.4f, price: 0.05f);
+            Assert.AreEqual(Vector2.zero, clearance.Solve(), "too far to go for the tray");
         }
+
+        /// <summary>The strip held upright right in front of the face, as when smelling it.</summary>
+        [Test]
+        public void AtTheFace_TheBoardStillLeavesTheStripFree([Values(0.03f, 0.05f, 0.08f, 0.15f)] float distance, [Values(-0.02f, 0f, 0.02f)] float aside)
+        {
+            var clearance = new CardClearance(1);
+            var strip = Matrix4x4.TRS(Head + new Vector3(aside, -0.06f, distance), Quaternion.identity, Vector3.one);
+            clearance.Begin(Board, HalfSize, Head);
+            clearance.Add(0, strip, new Bounds(Vector3.zero, new Vector3(0.01f, 0.12f, 0.0015f)), CardClearance.Never);
+            var move = clearance.Solve();
+            Assert.LessOrEqual(Mathf.Abs(move.x), CardClearance.MaxSide);
+
+            var moved = Board;
+            moved.position += Board.right * move.x + Board.up * move.y;
+            clearance.Forget();
+            clearance.Begin(moved, HalfSize - Vector2.one * 0.001f, Head);
+            clearance.Add(0, strip, new Bounds(Vector3.zero, new Vector3(0.01f, 0.12f, 0.0015f)), CardClearance.Never);
+            Assert.AreEqual(0f, clearance.Solve().magnitude, 1e-5f, "nothing left to clear");
+        }
+
+        [Test]
+        public void BehindTheHead_NothingIsInTheWay()
+        {
+            var clearance = new CardClearance(1);
+            clearance.Begin(Board, HalfSize, Head);
+            clearance.Add(0, Matrix4x4.Translate(Head - Vector3.forward), new Bounds(Vector3.zero, Vector3.one * 0.1f), CardClearance.Never);
+            Assert.AreEqual(Vector2.zero, clearance.Solve());
+        }
+
+        [TestCase(1, 5f, 0, 9f, true, TestName = "Turn_AnIngredient_GoesBeforeAHint")]
+        [TestCase(0, 9f, 1, 5f, false, TestName = "Turn_AHint_WaitsForAnIngredient")]
+        [TestCase(1, 9f, 1, 5f, true, TestName = "Turn_TheLastPickedUp_GoesFirst")]
+        [TestCase(1, 5f, 1, 9f, false, TestName = "Turn_TheEarlierOne_Waits")]
+        public void WhoGoesFirst(int rank, float since, int otherRank, float otherSince, bool expected) =>
+            Assert.AreEqual(expected, WorldCard.GoesFirst(rank, since, otherRank, otherSince));
     }
 }

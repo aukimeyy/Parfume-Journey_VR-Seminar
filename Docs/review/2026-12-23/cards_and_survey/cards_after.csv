@@ -1,0 +1,131 @@
+case,tone,eye_m,hand,cards,card,covers,degrees,from_its_thing
+Ambrette,tone_1_dawn,1.45,left,1,Ambrette Card,nothing,0,34
+Ambrette,tone_1_dawn,1.6,left,1,Ambrette Card,nothing,0,34
+Ambrette,tone_1_dawn,1.8,left,1,Ambrette Card,nothing,0,34
+Naseberry A,tone_1_dawn,1.45,left,1,Naseberry A Card,nothing,0,37
+Naseberry A,tone_1_dawn,1.6,left,1,Naseberry A Card,nothing,0,27
+Naseberry A,tone_1_dawn,1.8,left,1,Naseberry A Card,nothing,0,36
+Naseberry B,tone_1_dawn,1.45,left,1,Naseberry B Card,nothing,0,39
+Naseberry B,tone_1_dawn,1.6,left,1,Naseberry B Card,nothing,0,29
+Naseberry B,tone_1_dawn,1.8,left,1,Naseberry B Card,nothing,0,37
+bottle cap on,tone_1_dawn,1.45,right,1,Naseberry Look Around Card,nothing,0,48
+bottle cap on,tone_1_dawn,1.6,right,1,Naseberry Look Around Card,nothing,0,42
+bottle cap on,tone_1_dawn,1.8,right,1,Naseberry Look Around Card,nothing,0,36
+bottle aimed at the strip,tone_1_dawn,1.45,right,1,Naseberry Look Around Card,nothing,0,61
+bottle aimed at the strip,tone_1_dawn,1.6,right,1,Naseberry Look Around Card,nothing,0,58
+bottle aimed at the strip,tone_1_dawn,1.8,right,1,Spray Card,nothing,0,12
+aiming and holding Naseberry B,tone_1_dawn,1.45,left,1,Naseberry B Card,nothing,0,29
+aiming and holding Naseberry B,tone_1_dawn,1.6,left,1,Naseberry B Card,nothing,0,28
+aiming and holding Naseberry B,tone_1_dawn,1.8,left,1,Naseberry B Card,nothing,0,37
+dry strip at the face,tone_1_dawn,1.45,left,1,Spray Card,Tray,2.3,14
+dry strip at the face,tone_1_dawn,1.6,left,1,Spray Card,nothing,0,11
+dry strip at the face,tone_1_dawn,1.8,left,1,Spray Card,nothing,0,9
+Ambrette,tone_1_dawn,1.45,right,1,Ambrette Card,nothing,0,31
+Ambrette,tone_1_dawn,1.6,right,1,Ambrette Card,nothing,0,31
+Ambrette,tone_1_dawn,1.8,right,1,Ambrette Card,nothing,0,31
+Naseberry A,tone_1_dawn,1.45,right,1,Naseberry A Card,nothing,0,31
+Naseberry A,tone_1_dawn,1.6,right,1,Naseberry A Card,nothing,0,42
+Naseberry A,tone_1_dawn,1.8,right,1,Naseberry A Card,nothing,0,42
+Naseberry B,tone_1_dawn,1.45,right,1,Naseberry B Card,nothing,0,32
+Naseberry B,tone_1_dawn,1.6,right,1,Naseberry B Card,nothing,0,27
+Naseberry B,tone_1_dawn,1.8,right,1,Naseberry B Card,nothing,0,38
+bottle cap on,tone_1_dawn,1.45,left,1,Cap Card,nothing,0,23
+bottle cap on,tone_1_dawn,1.6,left,1,Cap Card,nothing,0,21
+bottle cap on,tone_1_dawn,1.8,left,1,Cap Card,nothing,0,21
+bottle aimed at the strip,tone_1_dawn,1.45,left,1,Spray Card,Tray,2.4,18
+bottle aimed at the strip,tone_1_dawn,1.6,left,1,Spray Card,nothing,0,15
+bottle aimed at the strip,tone_1_dawn,1.8,left,1,Spray Card,nothing,0,12
+aiming and holding Naseberry B,tone_1_dawn,1.45,right,1,Naseberry B Card,Tray,3.1,27
+aiming and holding Naseberry B,tone_1_dawn,1.6,right,1,Naseberry B Card,nothing,0,27
+aiming and holding Naseberry B,tone_1_dawn,1.8,right,1,Naseberry B Card,nothing,0,38
+dry strip at the face,tone_1_dawn,1.45,right,1,Spray Card,Tray,2.3,14
+dry strip at the face,tone_1_dawn,1.6,right,1,Spray Card,nothing,0,11
+dry strip at the face,tone_1_dawn,1.8,right,1,Spray Card,nothing,0,9
+a naseberry half in each hand,tone_1_dawn,1.6,right,1,Naseberry B Card,nothing,0,27
+Magnolia,tone_2_midday,1.45,left,1,Magnolia Card,Magnolia (its own),1.9,41
+Magnolia,tone_2_midday,1.6,left,1,Magnolia Card,nothing,0,39
+Magnolia,tone_2_midday,1.8,left,1,Magnolia Card,nothing,0,39
+Sandalwood,tone_2_midday,1.45,left,1,Sandalwood Card,nothing,0,37
+Sandalwood,tone_2_midday,1.6,left,1,Sandalwood Card,nothing,0,26
+Sandalwood,tone_2_midday,1.8,left,1,Sandalwood Card,nothing,0,26
+Violet,tone_2_midday,1.45,left,1,Violet Card,nothing,0,38
+Violet,tone_2_midday,1.6,left,1,Violet Card,nothing,0,27
+Violet,tone_2_midday,1.8,left,1,Violet Card,nothing,0,36
+bottle cap on,tone_2_midday,1.45,right,1,Cap Card,nothing,0,19
+bottle cap on,tone_2_midday,1.6,right,1,Cap Card,nothing,0,19
+bottle cap on,tone_2_midday,1.8,right,1,Cap Card,nothing,0,19
+bottle aimed at the strip,tone_2_midday,1.45,right,1,Spray Card,Tray,2.4,18
+bottle aimed at the strip,tone_2_midday,1.6,right,1,Spray Card,nothing,0,15
+bottle aimed at the strip,tone_2_midday,1.8,right,1,Spray Card,nothing,0,12
+aiming and holding Violet,tone_2_midday,1.45,left,1,Violet Card,Tray,0.1,38
+aiming and holding Violet,tone_2_midday,1.6,left,1,Violet Card,nothing,0,27
+aiming and holding Violet,tone_2_midday,1.8,left,1,Violet Card,nothing,0,36
+dry strip at the face,tone_2_midday,1.45,left,1,Spray Card,Tray,2.3,14
+dry strip at the face,tone_2_midday,1.6,left,1,Spray Card,nothing,0,11
+dry strip at the face,tone_2_midday,1.8,left,1,Spray Card,nothing,0,9
+Magnolia,tone_2_midday,1.45,right,1,Magnolia Card,nothing,0,30
+Magnolia,tone_2_midday,1.6,right,1,Magnolia Card,nothing,0,30
+Magnolia,tone_2_midday,1.8,right,1,Magnolia Card,nothing,0,30
+Sandalwood,tone_2_midday,1.45,right,1,Sandalwood Card,nothing,0,30
+Sandalwood,tone_2_midday,1.6,right,1,Sandalwood Card,nothing,0,26
+Sandalwood,tone_2_midday,1.8,right,1,Sandalwood Card,nothing,0,26
+Violet,tone_2_midday,1.45,right,1,Violet Card,nothing,0,31
+Violet,tone_2_midday,1.6,right,1,Violet Card,nothing,0,36
+Violet,tone_2_midday,1.8,right,1,Violet Card,nothing,0,37
+bottle cap on,tone_2_midday,1.45,left,1,Cap Card,nothing,0,23
+bottle cap on,tone_2_midday,1.6,left,1,Cap Card,nothing,0,21
+bottle cap on,tone_2_midday,1.8,left,1,Cap Card,nothing,0,21
+bottle aimed at the strip,tone_2_midday,1.45,left,1,Spray Card,Tray,2.4,18
+bottle aimed at the strip,tone_2_midday,1.6,left,1,Spray Card,nothing,0,15
+bottle aimed at the strip,tone_2_midday,1.8,left,1,Spray Card,nothing,0,12
+aiming and holding Violet,tone_2_midday,1.45,right,1,Violet Card,nothing,0,31
+aiming and holding Violet,tone_2_midday,1.6,right,1,Violet Card,nothing,0,36
+aiming and holding Violet,tone_2_midday,1.8,right,1,Violet Card,nothing,0,37
+dry strip at the face,tone_2_midday,1.45,right,1,Spray Card,Tray,2.3,14
+dry strip at the face,tone_2_midday,1.6,right,1,Spray Card,nothing,0,11
+dry strip at the face,tone_2_midday,1.8,right,1,Spray Card,nothing,0,9
+Cedar,tone_3_sunset,1.45,left,1,Cedar Card,nothing,0,37
+Cedar,tone_3_sunset,1.6,left,1,Cedar Card,Cedar (its own),0.2,38
+Cedar,tone_3_sunset,1.8,left,1,Cedar Card,Cedar (its own),0.2,38
+Musk,tone_3_sunset,1.45,left,1,Musk Card,nothing,0,37
+Musk,tone_3_sunset,1.6,left,1,Musk Card,nothing,0,27
+Musk,tone_3_sunset,1.8,left,1,Musk Card,nothing,0,45
+Vetiver,tone_3_sunset,1.45,left,1,Vetiver Card,nothing,0,36
+Vetiver,tone_3_sunset,1.6,left,1,Vetiver Card,nothing,0,36
+Vetiver,tone_3_sunset,1.8,left,1,Vetiver Card,nothing,0,37
+bottle cap on,tone_3_sunset,1.45,right,1,Cap Card,nothing,0,19
+bottle cap on,tone_3_sunset,1.6,right,1,Cap Card,nothing,0,19
+bottle cap on,tone_3_sunset,1.8,right,1,Cap Card,nothing,0,19
+bottle aimed at the strip,tone_3_sunset,1.45,right,1,Spray Card,Tray,2.4,18
+bottle aimed at the strip,tone_3_sunset,1.6,right,1,Spray Card,nothing,0,15
+bottle aimed at the strip,tone_3_sunset,1.8,right,1,Spray Card,nothing,0,12
+aiming and holding Vetiver,tone_3_sunset,1.45,left,1,Vetiver Card,nothing,0,36
+aiming and holding Vetiver,tone_3_sunset,1.6,left,1,Vetiver Card,nothing,0,36
+aiming and holding Vetiver,tone_3_sunset,1.8,left,1,Vetiver Card,nothing,0,37
+dry strip at the face,tone_3_sunset,1.45,left,1,Spray Card,Tray,2.3,14
+dry strip at the face,tone_3_sunset,1.6,left,1,Spray Card,nothing,0,11
+dry strip at the face,tone_3_sunset,1.8,left,1,Spray Card,nothing,0,9
+Cedar,tone_3_sunset,1.45,right,1,Cedar Card,nothing,0,31
+Cedar,tone_3_sunset,1.6,right,1,Cedar Card,nothing,0,41
+Cedar,tone_3_sunset,1.8,right,1,Cedar Card,nothing,0,39
+Musk,tone_3_sunset,1.45,right,1,Musk Card,nothing,0,31
+Musk,tone_3_sunset,1.6,right,1,Musk Card,nothing,0,37
+Musk,tone_3_sunset,1.8,right,1,Musk Card,nothing,0,40
+Vetiver,tone_3_sunset,1.45,right,1,Vetiver Card,nothing,0,33
+Vetiver,tone_3_sunset,1.6,right,1,Vetiver Card,nothing,0,33
+Vetiver,tone_3_sunset,1.8,right,1,Vetiver Card,nothing,0,33
+bottle cap on,tone_3_sunset,1.45,left,1,Cap Card,nothing,0,21
+bottle cap on,tone_3_sunset,1.6,left,1,Cap Card,nothing,0,21
+bottle cap on,tone_3_sunset,1.8,left,1,Cap Card,nothing,0,21
+bottle aimed at the strip,tone_3_sunset,1.45,left,1,Spray Card,Tray,2.4,18
+bottle aimed at the strip,tone_3_sunset,1.6,left,1,Spray Card,nothing,0,15
+bottle aimed at the strip,tone_3_sunset,1.8,left,1,Spray Card,nothing,0,12
+aiming and holding Vetiver,tone_3_sunset,1.45,right,1,Vetiver Card,nothing,0,33
+aiming and holding Vetiver,tone_3_sunset,1.6,right,1,Vetiver Card,nothing,0,33
+aiming and holding Vetiver,tone_3_sunset,1.8,right,1,Vetiver Card,nothing,0,33
+dry strip at the face,tone_3_sunset,1.45,right,1,Spray Card,Tray,2.3,14
+dry strip at the face,tone_3_sunset,1.6,right,1,Spray Card,nothing,0,11
+dry strip at the face,tone_3_sunset,1.8,right,1,Spray Card,nothing,0,9
+strip damp,tone_3_sunset,1.45,right,1,Pick Up Card,Tray,3.6,10
+strip damp,tone_3_sunset,1.6,right,1,Pick Up Card,Tray,4.5,9
+strip damp,tone_3_sunset,1.8,right,1,Pick Up Card,Tray,2.4,7

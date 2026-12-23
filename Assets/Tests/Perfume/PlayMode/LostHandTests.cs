@@ -38,6 +38,19 @@ namespace Perfume.Tests
             yield return WaitFor(() => what.IsHome, 2.5f, "it floats home after the 2 s");
         }
 
+        /// <summary>Phase 6.3: the world closes with an item in the hand; an error in the log would fail this test.</summary>
+        [UnityTest]
+        public IEnumerator SwitchedOffWhileHeld_LogsNoError([Values("Cedar", "Naseberry", "Magnolia")] string name)
+        {
+            var hand = FistOn(HandSide.Right);
+            var what = Ingredient(name);
+            yield return TakeAndLift(what, name == "Naseberry" ? 0 : name == "Magnolia" ? 1 : 2);
+            LoseTracking(hand);
+            what.gameObject.SetActive(false);
+            yield return null;
+            Assert.IsFalse(what.IsHeld);
+        }
+
         [UnityTest]
         public IEnumerator LetGo_ByATrackedHand_FloatsHomeAsBefore([Values] HandSide side)
         {

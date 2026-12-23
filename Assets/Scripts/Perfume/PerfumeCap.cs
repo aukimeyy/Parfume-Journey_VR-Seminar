@@ -149,7 +149,7 @@ namespace Perfume
                 return;
             if (CapRules.CanSnap(transform.position, transform.rotation, m_Seat.position, m_Seat.rotation, m_SnapDistance, m_SnapAngle))
                 SnapOn();
-            else if (isActiveAndEnabled && TrackedHand.Vanished(TrackedHand.Of(args.interactorObject)))
+            else if (gameObject.activeInHierarchy && TrackedHand.Vanished(TrackedHand.Of(args.interactorObject)))
                 m_Hang = StartCoroutine(HangThenFall());
             else if (!TrySlideOff(m_SlideAbove))
                 Drop();
@@ -190,7 +190,7 @@ namespace Perfume
         /// </summary>
         bool TrySlideOff(float above)
         {
-            if (m_Bottle == null || m_Body == null || !isActiveAndEnabled || !TryGetComponent<Renderer>(out var look) ||
+            if (m_Bottle == null || m_Body == null || !enabled || !gameObject.activeInHierarchy || !TryGetComponent<Renderer>(out var look) ||
                 !m_Bottle.TryGetComponent<XRGrabInteractable>(out var bottle) || bottle.colliders.Count == 0 || !bottle.colliders[0].TryGetComponent<Renderer>(out var glassLook))
                 return false;
             // The renderers' boxes, not the colliders': those lag behind a moving bottle until the next physics step.

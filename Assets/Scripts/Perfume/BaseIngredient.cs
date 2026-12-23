@@ -48,6 +48,7 @@ namespace Perfume
         Renderer m_Renderer;
         Material m_GlowMaterial;
         Color m_OwnEmission;
+        BoxCollider[] m_Boxes = new BoxCollider[0];
         Vector3 m_Centre;
         float m_GlowStart;
         bool m_Glowing;
@@ -123,6 +124,8 @@ namespace Perfume
         public Vector3 HomePosition => m_HomeParent != null ? m_HomeParent.TransformPoint(m_HomePosition) : m_HomePosition;
         /// <summary>The middle of its grab boxes now, in world space.</summary>
         public Vector3 Centre => transform.TransformPoint(m_Centre);
+        /// <summary>Its grab boxes, as big as they are now (the magnolia grows).</summary>
+        public BoxCollider[] Boxes => m_Boxes;
         public int Layer => m_Layer;
         public bool InBoutique => m_InBoutique;
         public bool IsHeld => m_Grab != null && m_Grab.isSelected;
@@ -163,11 +166,11 @@ namespace Perfume
                     m_OwnEmission = m_GlowMaterial.GetColor(s_EmissionColor);
             }
 
-            var boxes = GetComponents<BoxCollider>();
-            if (boxes.Length > 0)
+            m_Boxes = GetComponents<BoxCollider>();
+            if (m_Boxes.Length > 0)
             {
-                var reach = new Bounds(boxes[0].center, boxes[0].size);
-                foreach (var box in boxes)
+                var reach = new Bounds(m_Boxes[0].center, m_Boxes[0].size);
+                foreach (var box in m_Boxes)
                     reach.Encapsulate(new Bounds(box.center, box.size));
                 m_Centre = reach.center;
             }
@@ -300,7 +303,7 @@ namespace Perfume
             if (hand == m_Holder)
                 m_Holder = null;
             // Unloading the world cancels the grab while it is already inactive: nothing to float home then.
-            if (!isActiveAndEnabled || IsHeld)
+            if (!enabled || !gameObject.activeInHierarchy || IsHeld)
                 return;
             m_Return = StartCoroutine(ReturnHome(TrackedHand.WaitAfter(hand, m_ReturnDelay)));
         }

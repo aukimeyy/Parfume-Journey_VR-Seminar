@@ -232,38 +232,36 @@ public static partial class PerfumeSetup
 
     /// <summary>The cedar as its own object in Spawn Base, at its place on the tray, drawn with its own copy of the sunset still-life material.</summary>
     /// <summary>
-    /// The card beside an ingredient while it is held (<see cref="IngredientCard"/>): 16 x 10.5 cm, a dark see-through board
-    /// with three lines of Jost, sized to read at the 0.4 to 0.6 m a held branch is from the eyes (body text 7 mm, title 11 mm,
-    /// about 16 and 22 mm at 1 m: Meta's guidance for comfortable reading). The words come from the profile while the visit
-    /// runs, so they are left empty here. Not interactive: no raycaster. Sits in the ingredient's spawn group, not under the
+    /// The card beside an ingredient while it is held (<see cref="IngredientCard"/>): 19 x 12.5 cm, a dark board with three
+    /// blocks of Jost to read at the 0.4 to 0.6 m a held branch is from the eyes (body 9 mm, title 14 mm; Phase 6.3: 7 mm on
+    /// a thinner board was hard to read against the desert). The words come from the profile while the visit runs, so they
+    /// are left empty here. Not interactive: no raycaster. Sits in the ingredient's spawn group, not under the
     /// ingredient, because it turns to the visitor on its own.
     /// </summary>
     static IngredientCard AddIngredientCard(Transform group, BaseIngredient ingredient)
     {
-        var canvas = WorldCanvas($"{ingredient.name} Card", group, new Vector2(160f, 105f), ingredient.transform.position + Vector3.up * 0.12f, Quaternion.identity, false);
+        var canvas = WorldCanvas($"{ingredient.name} Card", group, new Vector2(190f, 125f), ingredient.transform.position + Vector3.up * 0.12f, Quaternion.identity, false);
         Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
         var group2 = canvas.gameObject.AddComponent<CanvasGroup>();
         group2.alpha = 0f;
         group2.interactable = false;
         group2.blocksRaycasts = false;
         canvas.GetComponent<Canvas>().enabled = false;
-        Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.62f));
+        Panel(canvas, s_CardBoard);
         var ink = new Color(0.97f, 0.93f, 0.86f);
         var sand = new Color(0.9f, 0.76f, 0.56f);
-        var title = Text(canvas, "Title", "", 11f, FontStyles.Normal, new Vector2(0.07f, 0.76f), new Vector2(0.93f, 0.93f), ink, TextAlignmentOptions.Left);
+        var title = Text(canvas, "Title", "", 14f, FontStyles.Normal, new Vector2(0.07f, 0.79f), new Vector2(0.93f, 0.96f), ink, TextAlignmentOptions.Left);
         title.characterSpacing = 8f;
-        var subtitle = Text(canvas, "Subtitle", "", 6.5f, FontStyles.Normal, new Vector2(0.07f, 0.65f), new Vector2(0.93f, 0.76f), sand, TextAlignmentOptions.Left);
+        var subtitle = Text(canvas, "Subtitle", "", 9f, FontStyles.Normal, new Vector2(0.07f, 0.67f), new Vector2(0.93f, 0.79f), sand, TextAlignmentOptions.Left);
         subtitle.characterSpacing = 3f;
-        var body = Text(canvas, "Body", "", 7f, FontStyles.Normal, new Vector2(0.07f, 0.07f), new Vector2(0.93f, 0.62f), ink, TextAlignmentOptions.TopLeft);
+        var body = Text(canvas, "Body", "", 9f, FontStyles.Normal, new Vector2(0.07f, 0.05f), new Vector2(0.93f, 0.65f), ink, TextAlignmentOptions.TopLeft);
         body.lineSpacing = 4f;
-        body.enableAutoSizing = true;
-        body.fontSizeMin = 6f;
-        body.fontSizeMax = 7f;
         var card = canvas.gameObject.AddComponent<IngredientCard>();
         Set(card, "m_Ingredient", ingredient);
         Set(card, "m_Title", title);
         Set(card, "m_Subtitle", subtitle);
         Set(card, "m_Body", body);
+        Set(card, "m_Lift", 0.13f);
         return card;
     }
 
@@ -284,8 +282,7 @@ public static partial class PerfumeSetup
         fade.interactable = false;
         fade.blocksRaycasts = false;
         canvas.GetComponent<Canvas>().enabled = false;
-        // Darker than the other cards: it hangs in front of the sunlit plants (2026-12-23).
-        Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.86f));
+        Panel(canvas, s_CardBoard);
         var body = Text(canvas, "Body", "", 14f, FontStyles.Normal, new Vector2(0.06f, 0.12f), new Vector2(0.94f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TextAlignmentOptions.Left);
         body.lineSpacing = 4f;
         body.enableAutoSizing = true;

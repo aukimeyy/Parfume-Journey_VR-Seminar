@@ -86,6 +86,17 @@ namespace Perfume.Tests
                 {
                     Assert.AreEqual(tone, card.Ingredient.Layer, $"{card.name}: its ingredient belongs to this tone");
                     AssertHiddenAndNotTouchable(card);
+                    CardLook.Check(card, 9f);
+                    var response = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(k_Profile).Response(card.Ingredient.IngredientName);
+                    if (card.Kind == IngredientCard.CardKind.FollowUp)
+                    {
+                        CardLook.Fits(card, "Body", response.followUpBody);
+                        continue;
+                    }
+
+                    CardLook.Fits(card, "Title", response.cardTitle);
+                    CardLook.Fits(card, "Subtitle", response.cardSubtitle);
+                    CardLook.Fits(card, "Body", response.cardBody);
                 }
             }
 

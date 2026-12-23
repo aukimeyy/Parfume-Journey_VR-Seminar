@@ -142,12 +142,18 @@ public static partial class PerfumeSetup
     /// <summary>Card 1's words (Phase 6.1), the same in every world; the card adds the other hand's by itself.</summary>
     public const string SprayHintText = SprayHintCard.AimWords;
 
-    /// <summary>Card 2's words (2026-12-21, spray flow revised): shown above the damp strip until it is picked up.</summary>
-    public const string PickUpHintText = "Pick up the damp test strip.";
+    /// <summary>Card 2's words (Phase 6.3): shown above the damp strip until it is picked up.</summary>
+    public const string PickUpHintText = SprayHintCard.PickUpWords;
+
+    /// <summary>The board of every card in a world: dark, and only a little see-through, so it reads against the desert (Phase 6.3).</summary>
+    static readonly Color s_CardBoard = new Color(0.07f, 0.055f, 0.045f, 0.88f);
+
+    /// <summary>The hints' text size in mm.</summary>
+    const float k_HintText = 10f;
 
     /// <summary>
-    /// Makes a spray hint card on a world rig if it is missing; on an existing card it only brings the words, the kind and
-    /// the board's size up to date, so a second run changes nothing.
+    /// Makes a spray hint card on a world rig if it is missing; on an existing card it only brings the words and their size,
+    /// the kind, and the board's size, colour and height up to date, so a second run changes nothing.
     /// </summary>
     static void EnsureHintCard(Transform rig, string name, string words, SprayHintCard.Kind kind, List<string> added)
     {
@@ -182,13 +188,37 @@ public static partial class PerfumeSetup
             EditorUtility.SetDirty(board);
             added.Add(name + " size");
         }
+
+        if (text != null && !Mathf.Approximately(text.fontSize, k_HintText))
+        {
+            text.fontSize = k_HintText;
+            EditorUtility.SetDirty(text);
+            added.Add(name + " text size");
+        }
+
+        var image = existing.GetComponentInChildren<UnityEngine.UI.Image>(true);
+        if (image != null && image.color != s_CardBoard)
+        {
+            image.color = s_CardBoard;
+            EditorUtility.SetDirty(image);
+            added.Add(name + " board");
+        }
+
+        if (card != null && !Mathf.Approximately(new SerializedObject(card).FindProperty("m_Lift").floatValue, HintCardLift(kind)))
+        {
+            Set(card, "m_Lift", HintCardLift(kind));
+            added.Add(name + " height");
+        }
     }
 
-    /// <summary>The board in mm: 16 x 5 cm; the aim card is 6 mm higher, for its second sentence (Phase 6.1).</summary>
-    static Vector2 HintCardSize(SprayHintCard.Kind kind) => new Vector2(160f, kind == SprayHintCard.Kind.Aim ? 56f : 50f);
+    /// <summary>The board in mm: one line, or for the aim card two sentences in three lines.</summary>
+    static Vector2 HintCardSize(SprayHintCard.Kind kind) => kind == SprayHintCard.Kind.Aim ? new Vector2(200f, 60f) : new Vector2(150f, 34f);
+
+    /// <summary>From the middle of the bottle or strip to the middle of the board (m): the board's lower edge is 11.5 cm up.</summary>
+    static float HintCardLift(SprayHintCard.Kind kind) => 0.115f + HintCardSize(kind).y * 0.0005f;
 
     /// <summary>
-    /// A spray hint (<see cref="SprayHintCard"/>) on a world rig: the ingredient card's dark board and Jost (7 mm),
+    /// A spray hint (<see cref="SprayHintCard"/>) on a world rig: the ingredient card's dark board and Jost (10 mm),
     /// hidden until its rule shows it. Not interactive.
     /// </summary>
     static SprayHintCard AddSprayCard(Transform rig, string name = "Spray Card", string words = SprayHintText, SprayHintCard.Kind kind = SprayHintCard.Kind.Aim)
@@ -200,12 +230,13 @@ public static partial class PerfumeSetup
         fade.interactable = false;
         fade.blocksRaycasts = false;
         canvas.GetComponent<Canvas>().enabled = false;
-        Panel(canvas, new Color(0.07f, 0.055f, 0.045f, 0.62f));
-        var text = Text(canvas, "Text", words, 7f, TMPro.FontStyles.Normal, new Vector2(0.07f, 0.12f), new Vector2(0.93f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TMPro.TextAlignmentOptions.Center);
+        Panel(canvas, s_CardBoard);
+        var text = Text(canvas, "Text", words, k_HintText, TMPro.FontStyles.Normal, new Vector2(0.07f, 0.12f), new Vector2(0.93f, 0.88f), new Color(0.97f, 0.93f, 0.86f), TMPro.TextAlignmentOptions.Center);
         text.lineSpacing = 4f;
         var card = canvas.gameObject.AddComponent<SprayHintCard>();
         Set(card, "m_Text", text);
         Set(card, "m_Kind", (int)kind);
+        Set(card, "m_Lift", HintCardLift(kind));
         return card;
     }
 

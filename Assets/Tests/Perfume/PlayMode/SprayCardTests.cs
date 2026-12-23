@@ -123,7 +123,7 @@ namespace Perfume.Tests
             Time.timeScale = 1f;
             var text = m_AimCard.GetComponentInChildren<TMP_Text>();
             text.ForceMeshUpdate();
-            Assert.AreEqual(7f, text.fontSize, 0.001f, "the font stays at 7 mm");
+            Assert.AreEqual(10f, text.fontSize, 0.001f, "the font stays at 10 mm");
             Assert.IsFalse(text.isTextOverflowing, "and the board holds all of it");
         }
 
@@ -199,7 +199,7 @@ namespace Perfume.Tests
             Assert.IsTrue(m_Bottle.Spray());
             Assert.IsTrue(m_Paper.IsSprayed, "the puff reached the strip on its stone");
             yield return OnlyShown(m_StripCard, "strip damp");
-            Assert.AreEqual("Pick up the damp test strip.", m_StripCard.Text);
+            Assert.AreEqual("Want to smell it? Pick it up.", m_StripCard.Text);
 
             yield return Let(m_HandB, CapGrab);
             m_Bottle.Cap.PutBack();

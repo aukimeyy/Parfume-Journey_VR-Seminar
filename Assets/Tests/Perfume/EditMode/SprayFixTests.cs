@@ -251,7 +251,7 @@ namespace Perfume.Tests
             {
                 { SprayHintCard.Kind.RemoveCap, PerfumeProfile.DefaultCapHint },
                 { SprayHintCard.Kind.Aim, "Aim at the strip and press the top with your index finger." },
-                { SprayHintCard.Kind.PickUp, "Pick up the damp test strip." },
+                { SprayHintCard.Kind.PickUp, "Want to smell it? Pick it up." },
             };
             var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
             var cards = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SprayHintCard>(true)).ToArray();
@@ -266,7 +266,9 @@ namespace Perfume.Tests
                 var text = new SerializedObject(card).FindProperty("m_Text").objectReferenceValue;
                 Assert.IsNotNull(text);
                 Assert.AreEqual(words[card.CardKind], new SerializedObject(text).FindProperty("m_text").stringValue);
-                Assert.AreEqual(new Vector2(160f, card.CardKind == SprayHintCard.Kind.Aim ? 56f : 50f), card.GetComponent<RectTransform>().sizeDelta, $"{card.name}: the board's size");
+                CardLook.Check(card, 10f);
+                foreach (var shown in card.CardKind == SprayHintCard.Kind.Aim ? new[] { SprayHintCard.AimWords, SprayHintCard.AimWordsOtherHand } : new[] { words[card.CardKind] })
+                    CardLook.Fits(card, "Text", shown);
             }
         }
     }

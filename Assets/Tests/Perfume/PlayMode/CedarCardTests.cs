@@ -124,16 +124,26 @@ namespace Perfume.Tests
             yield return Wait(0.6f);
             var head = Camera.main.transform.position;
             var centre = m_Cedar.Centre;
-            Assert.Less(Vector3.Distance(m_Card.transform.position, centre + Vector3.up * 0.12f), 0.06f, "just above the branch");
+            AssertNear(centre, head, "near the branch");
             Assert.Greater(Vector3.Dot(m_Card.transform.forward, (m_Card.transform.position - head).normalized), 0.999f, "facing the head");
 
             m_Hand.transform.position += new Vector3(-0.2f, 0.15f, -0.1f);
             yield return Wait(0.6f);
             centre = m_Cedar.Centre;
-            Assert.Less(Vector3.Distance(m_Card.transform.position, centre + Vector3.up * 0.12f), 0.06f, "it has followed the branch");
+            AssertNear(centre, Camera.main.transform.position, "it has followed the branch");
             Assert.Greater(Vector3.Dot(m_Card.transform.forward, (m_Card.transform.position - Camera.main.transform.position).normalized), 0.999f, "still facing the head");
             Assert.AreEqual(0f, m_Card.transform.right.y, 1e-3f, "upright");
             yield return LetGo();
+        }
+
+        /// <summary>Above the middle of the branch, and all of it in view while one looks at the branch.</summary>
+        void AssertNear(Vector3 centre, Vector3 head, string what)
+        {
+            Assert.Greater(m_Card.transform.position.y, centre.y + 0.1f, what);
+            var corners = new Vector3[4];
+            ((RectTransform)m_Card.transform).GetWorldCorners(corners);
+            foreach (var corner in corners)
+                Assert.Less(Vector3.Angle(corner - head, centre - head), 40f, what);
         }
 
         [UnityTest]
