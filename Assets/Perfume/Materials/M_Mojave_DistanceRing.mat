@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Mojave_DistanceRing
+  m_Shader: {fileID: 4800000, guid: c0289a0d851c945b9984e4ab385efcb6, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _DawnLeft:
+        m_Texture: {fileID: 2800000, guid: 9cd96907971724bfc979c8448fb5754e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DawnRight:
+        m_Texture: {fileID: 2800000, guid: fa06f0e8d46c048398ca73978d20ff16, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MiddayLeft:
+        m_Texture: {fileID: 2800000, guid: 05130d414c0cc4e428cf39defb7582e0, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MiddayRight:
+        m_Texture: {fileID: 2800000, guid: 20bbd7c0004174d34ac3cd4ba11f61c1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SunsetLeft:
+        m_Texture: {fileID: 2800000, guid: 1c2c8e74630bf4726beb23454454b261, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SunsetRight:
+        m_Texture: {fileID: 2800000, guid: 83c106afdd71c4e9fbafc9ad3e1c4d81, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _FogDistance: 600
+    - _FogStrength: 0.3
+    - _Group: 1
+    - _NoiseScale: 0.12
+    - _SkyTintStrength: 0.6
+    - _SunStrength: 0.8
+    m_Colors:
+    - _Exposure: {r: 1, g: 1, b: 1, a: 0}
+    - _FallbackDawn: {r: 1, g: 0.86, b: 0.76, a: 1}
+    - _FallbackSunset: {r: 1, g: 0.74, b: 0.53999996, a: 1}
+    - _HasTone: {r: 1, g: 1, b: 1, a: 0}
+    - _SunRange: {r: 0.35, g: 1.8, b: 0, a: 0}
+    - _SunRefDawn: {r: 1, g: 0.81, b: 0.57, a: 1}
+    - _SunRefIntensity: {r: 2, g: 1.9, b: 3.2, a: 0}
+    - _SunRefMidday: {r: 1, g: 0.96, b: 0.88, a: 1}
+    - _SunRefSunset: {r: 1, g: 0.74, b: 0.36, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -18,7 +18,9 @@ public static partial class PerfumeSetup
     const int k_PointsPerBatch = 20000;
     const float k_SunSoftness = 0.022f;
     // With a low sun, bushes 8 m away and more drew long dark lanes across the floor at the visitor's feet.
-    static readonly Vector2 s_GroundShadowFade = new Vector2(4f, 13f);
+    static readonly Vector2 s_GroundShadowFade = new Vector2(3f, 11f);
+    // On the ground a shadow's edge is wider: with a low sun, the slab's own lay on the floor like a grey board.
+    const float k_GroundSunSoftness = 0.05f;
 
     static Vector3[] SunDirections(WorldLayer[] tones) =>
         tones.Select(t => Quaternion.Euler(t.sunPitch, t.sunYaw + 180f, 0f) * Vector3.back).ToArray();
@@ -30,6 +32,7 @@ public static partial class PerfumeSetup
     static Color[] BakeLight(IReadOnlyList<Vector3> points, IReadOnlyList<Vector3> normals, Vector3[] suns, float skyReach, Vector2? shadowFade = null)
     {
         Physics.SyncTransforms();
+        var softness = shadowFade == null ? k_SunSoftness : k_GroundSunSoftness;
         var light = new Color[points.Count];
         var query = new QueryParameters(~0, false, QueryTriggerInteraction.Ignore, true);
         for (var start = 0; start < points.Count; start += k_PointsPerBatch)
@@ -48,7 +51,7 @@ public static partial class PerfumeSetup
                 for (var tone = 0; tone < 3; tone++)
                 {
                     for (var s = 0; s < k_SunRays; s++)
-                        write[r++] = new RaycastCommand(origin, (suns[tone] + InDisc(suns[tone], s, k_SunRays, turn) * k_SunSoftness).normalized, query, 1200f);
+                        write[r++] = new RaycastCommand(origin, (suns[tone] + InDisc(suns[tone], s, k_SunRays, turn) * softness).normalized, query, 1200f);
                 }
 
                 for (var s = 0; s < k_SkyRays; s++)

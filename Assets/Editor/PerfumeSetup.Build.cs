@@ -513,7 +513,7 @@ public static partial class PerfumeSetup
         var maxSize = android.overridden ? android.maxTextureSize : importer.maxTextureSize;
         var compressed = android.overridden ? android.format != TextureImporterFormat.RGBA32 && android.format != TextureImporterFormat.RGB24 : importer.textureCompression != TextureImporterCompression.Uncompressed;
         var mips = importer.mipmapEnabled || importer.textureType == TextureImporterType.Sprite;
-        var limit = importer.assetPath.StartsWith($"{k_Textures}/Sky/") ? 4096 : 2048;
+        var limit = importer.assetPath.StartsWith($"{k_Textures}/Sky/") || importer.assetPath.StartsWith($"{k_Textures}/Mojave/T_Ring_") ? 4096 : 2048;
         why = $"is at most {limit} on Quest ({maxSize}), compressed ({compressed}) and has mipmaps ({mips})";
         return maxSize <= limit && compressed && mips;
     }

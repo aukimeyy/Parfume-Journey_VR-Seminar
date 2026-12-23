@@ -117,14 +117,16 @@ Shader "Perfume/Terrain"
                 half edge = (small.r - 0.5) * 2.0 + (small.g - 0.5);
                 half wash = saturate(i.layers.b);
                 half crust = saturate(macro.a * 1.8 + edge * 2.5 - 0.6) * (1.0 - wash);
-                half stony = saturate(macro.b * 1.6 + 0.5 * i.layers.g + edge * 2.5 - 0.5) * (1.0 - wash - crust);
+                half stony = saturate(macro.b * 1.6 + 0.5 * i.layers.g + edge * 2.5 - 0.25) * (1.0 - wash - crust);
                 half4 share = half4(max(1.0 - wash - crust - stony, 0.0), stony, crust, wash);
                 share = pow(max(share * lerp(half4(1, 1, 1, 1), 2.0 * relief, half(_HeightBlend)), half(0.0001)), half(_BlendContrast));
                 share /= dot(share, half4(1, 1, 1, 1));
 
                 float4 bright = 2.0 * relief * share;
                 // Sand lies between the stones: grey gaps would make the gravel look like a road, bright stones like terrazzo.
-                float3 stones = lerp(_SandColor.rgb * 0.88, _StonyColor.rgb * (0.6 + 0.8 * relief.y), smoothstep(0.2, 0.5, relief.y));
+                // Grit rather than stones: a flat picture of stones shows as printed flecks, so the ones that stand out are
+                // real (ScatterFlora). The soil between is darker than sand, so stony ground reads as patches from afar.
+                float3 stones = _StonyColor.rgb * lerp(0.68, 1.18, smoothstep(0.12, 0.75, 0.6 * relief.y + 0.4 * relief.x)) * (0.8 + 0.4 * relief.y);
                 float3 albedo = _SandColor.rgb * bright.x + stones * share.y + _CrustColor.rgb * bright.z + _WashColor.rgb * bright.w;
                 float warmth = macro.g - 0.5 + 0.5 * (small.g - 0.5);
                 albedo *= _BaseColor.rgb * (2.0 * macro.r) * (0.7 + 0.6 * small.r) * (1.0 + warmth * float3(0.3, 0.0, -0.4));

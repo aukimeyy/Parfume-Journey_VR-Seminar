@@ -69,22 +69,99 @@ public static partial class PerfumeSetup
         return pile.ToMesh(name);
     }
 
-    /// <summary>The ground near the standing spot (0–60 m), the ring beyond it (to 200 m) and the ranges (200–985 m).</summary>
-    static (Mesh near, Mesh ring, Mesh ranges) MojaveLand()
+    // Beyond this the picture ring covers everything (it fades in between 90 and 130 m).
+    const float k_LandReach = 135f;
+
+    /// <summary>The ground near the standing spot (0–60 m) and the ring beyond it, as far as it is seen.</summary>
+    static (Mesh near, Mesh ring) MojaveLand()
     {
         var ground = $"{k_Land}/MojaveGround.fbx";
         var near = WorldMesh(ground, "Ground_Near", "Mojave_GroundNear", s_LandTurn, true);
-        var ring = WorldMesh(ground, "Ground_Ring", "Mojave_GroundRing", s_LandTurn, true);
-        var ranges = new Pile();
-        foreach (var layer in new[] { "Near", "Mid", "Far" })
+        return (near, Trim(WorldMesh(ground, "Ground_Ring", "Mojave_GroundRing", s_LandTurn, true), k_LandReach));
+    }
+
+    /// <summary>The mesh without the triangles that lie wholly further than <paramref name="reach"/> metres from the standing spot.</summary>
+    static Mesh Trim(Mesh mesh, float reach)
+    {
+        var near = mesh.vertices.Select(v => new Vector2(v.x, v.z).magnitude < reach).ToArray();
+        var all = mesh.triangles;
+        var kept = Enumerable.Range(0, all.Length / 3).Where(t => near[all[3 * t]] || near[all[3 * t + 1]] || near[all[3 * t + 2]])
+            .SelectMany(t => new[] { all[3 * t], all[3 * t + 1], all[3 * t + 2] }).ToArray();
+        var used = kept.Distinct().OrderBy(i => i).ToArray();
+        var place = new Dictionary<int, int>();
+        for (var i = 0; i < used.Length; i++)
+            place[used[i]] = i;
+        T[] Pick<T>(T[] values) => values.Length == mesh.vertexCount ? used.Select(i => values[i]).ToArray() : System.Array.Empty<T>();
+        return new Mesh
         {
-            var filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_Land}/MojaveRange_{layer}.fbx").GetComponentsInChildren<MeshFilter>(true)
-                // The lighter detail level: 600–980 m away and veiled by fog, the silhouette barely changes (budget).
-                .First(f => f.name == $"MojaveRange_{layer}_LOD1");
-            ranges.AddTextured(filter.sharedMesh, s_LandTurn * filter.transform.localToWorldMatrix);
+            name = mesh.name, indexFormat = mesh.indexFormat, vertices = Pick(mesh.vertices), normals = Pick(mesh.normals), tangents = Pick(mesh.tangents),
+            uv = Pick(mesh.uv), colors = Pick(mesh.colors), triangles = kept.Select(i => place[i]).ToArray(),
+        };
+    }
+
+    // ------------------------------------------------------------------ The picture ring
+
+    static readonly string[] s_RingTones = { "Dawn", "Midday", "Sunset" };
+
+    /// <summary>
+    /// The ring everything beyond 130 m is drawn on: 128 columns over 360 degrees, elevation -3 to 18 degrees from the standing
+    /// spot. Below the horizon it lies just above the plain, so it moves like ground when the visitor walks; from the horizon
+    /// up it stands 600 m away. UV0: the whole picture. UV1.x: 0 left half, 1 right half.
+    /// </summary>
+    static Mesh RingMesh()
+    {
+        const int columns = 128;
+        const float eye = 1.6f, far = 600f;
+        var rows = new[] { -3f, -1.6f, -1.2f, -1f, -0.85f, -0.7f, -0.55f, -0.4f, -0.28f, -0.18f, 0f, 2f, 6f, 11f, 18f };
+        var points = new List<Vector3>();
+        var uv = new List<Vector2>();
+        var side = new List<Vector2>();
+        var triangles = new List<int>();
+        for (var half = 0; half < 2; half++)
+            for (var c = 0; c <= columns / 2; c++)
+            {
+                var u = 0.5f * half + (float)c / columns;
+                var yaw = (u - 0.5f) * 2f * Mathf.PI;
+                for (var r = 0; r < rows.Length; r++)
+                {
+                    var up = Mathf.Tan(rows[r] * Mathf.Deg2Rad);
+                    var away = up < 0f ? Mathf.Min(far, 0.93f * eye / -up) : far;
+                    points.Add(new Vector3(Mathf.Sin(yaw) * away, eye + up * away, Mathf.Cos(yaw) * away));
+                    uv.Add(new Vector2(u, (rows[r] + 3f) / 21f));
+                    side.Add(new Vector2(half, 0f));
+                    if (c == 0 || r == 0)
+                        continue;
+                    var i = points.Count - 1;
+                    triangles.AddRange(new[] { i - rows.Length - 1, i - 1, i, i - rows.Length - 1, i, i - rows.Length });
+                }
+            }
+
+        var mesh = new Mesh { name = "Mojave_DistanceRing" };
+        mesh.SetVertices(points);
+        mesh.SetUVs(0, uv);
+        mesh.SetUVs(1, side);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    /// <summary>The ring's pictures (4096 x 1024 a half, an approved exception to the 2K rule), and the sun each was made for, from the profile.</summary>
+    static Material RingMaterial()
+    {
+        var material = new Material(Shader.Find("Perfume/DistanceRing"));
+        var layers = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath).worldLayers;
+        var strength = Vector4.zero;
+        for (var tone = 0; tone < 3; tone++)
+        {
+            foreach (var side in new[] { "Left", "Right" })
+                material.SetTexture($"_{s_RingTones[tone]}{side}", MojaveTexture($"T_Ring_{s_RingTones[tone]}_{side[0]}", size: 4096, clamp: true, aniso: 2));
+            material.SetColor($"_SunRef{s_RingTones[tone]}", layers[tone].sunColor);
+            strength[tone] = layers[tone].sunIntensity;
         }
 
-        return (near, ring, ranges.ToMesh("Mojave_Ranges"));
+        material.SetVector("_HasTone", new Vector4(1f, 1f, 1f, 0f));
+        material.SetVector("_SunRefIntensity", strength);
+        return SaveAsset(material, $"{k_Materials}/M_Mojave_DistanceRing.mat");
     }
 
     // The outer ring's collider while the world is being built: the near ground ends at 60 m.
@@ -164,7 +241,7 @@ public static partial class PerfumeSetup
 
     /// <summary>
     /// Places the plants and stones from the flora rules on <paramref name="land"/>: plants into <paramref name="plants"/>,
-    /// stones into <paramref name="stones"/>, one pile per quarter. Keeps clear of <paramref name="avoid"/> (the rock face).
+    /// stones into <paramref name="stones"/>, one pile per quarter. Keeps clear of <paramref name="avoid"/> (the granite).
     /// What the plants block of the light goes into <paramref name="shade"/>: the plants themselves, or a cushion for a low shrub.
     /// Trees whose shadow would fall on the slab under one of the <paramref name="suns"/> are left out.
     /// Stones near the visitor that are large enough to hold a drift of sand go into <paramref name="nearStones"/> (x, z, radius).
@@ -205,12 +282,19 @@ public static partial class PerfumeSetup
             throw new System.InvalidOperationException($"No LOD of {asset} in {k_Flora}.");
         }
 
+        float Width(string asset)
+        {
+            var filter = Lod(asset, 0);
+            var size = Vector3.Scale(filter.sharedMesh.bounds.size, filter.transform.lossyScale);
+            return Mathf.Max(0.01f, Mathf.Max(Mathf.Abs(size.x), Mathf.Abs(size.z)));
+        }
+
         void Place(string species, string asset, float[] lodEnds, float cull, Vector2 at, float yaw, float scale, float sink, float sinkMetres, float tilt, bool rock, bool low = false)
         {
             // Every plant has its own dice, so one plant more or less never changes the others.
             random = new System.Random(Mathf.RoundToInt(at.x * 100f) * 7919 + Mathf.RoundToInt(at.y * 100f));
             var distance = at.magnitude;
-            // Small things gather at the foot of the rock face; larger ones keep clear of it.
+            // Small things gather at the foot of the boulders; larger ones keep clear of them.
             var extra = species.StartsWith("tall_") || species.StartsWith("more_");
             var tuft = species == "floor_tufts";
             if ((low || extra) && !tuft && distance >= k_FlatRadius && KeepsWashOpen(at))
@@ -219,7 +303,7 @@ public static partial class PerfumeSetup
             if (low && !tuft && Mathf.PerlinNoise(at.x * 0.55f + 71f, at.y * 0.55f + 13f) < 0.55f - 0.2f * (distance - k_FlatRadius))
                 return;
             var room = low || species.StartsWith("plain_") || species == "dead_branches" ? 0.6f : extra ? 0.8f : 1f;
-            if (distance > cull || species != "rock_foot" && avoid.Any(a => (a.at - at).magnitude < a.radius * room))
+            if (distance > Mathf.Min(cull, k_LandReach) || avoid.Any(a => (a.at - at).magnitude < a.radius * room))
                 return;
             var lod = 0;
             while (lod < lodEnds.Length - 1 && distance > lodEnds[lod])
@@ -242,9 +326,9 @@ public static partial class PerfumeSetup
             // The Joshua trees scattered over the plain frame the mountains instead of standing in front of them.
             if (species == "joshua_plain" && at.y > 0f && Mathf.Abs(Mathf.Atan2(at.x, at.y)) < (distance < 70f ? 14.5f : 7f) * Mathf.Deg2Rad)
                 return;
-            // Behind the rocks only their crowns would show, as if they grew out of the boulders.
-            if (Behind is "wall" or "hill" && species == "joshua_plain" && at.y < 0f && distance < 70f && Mathf.Abs(Mathf.Atan2(at.x, -at.y)) < 28f * Mathf.Deg2Rad)
-                return;
+            // The low, wide Joshua tree has hardly any trunk to sink.
+            if (asset == "JoshuaTree_G")
+                sinkMetres = 0f;
             var foot = new Vector3(at.x, GroundAt(land, at.x, at.y) - sink * height - sinkMetres, at.y);
             // The last detail level is one card, which faces the standing spot, or two crossed ones, both seen at 45 degrees:
             // a card seen edge-on is a smear.
@@ -255,8 +339,8 @@ public static partial class PerfumeSetup
                 yaw = facing + 45f + 90f * random.Next(4);
             var turn = Quaternion.Euler(R(-tilt, tilt), yaw, R(-tilt, tilt));
             var place = Matrix4x4.TRS(foot, turn, shape) * filter.transform.localToWorldMatrix;
-            // No stone reaches onto the teleport floor.
-            if (rock && distance < 9f && filter.sharedMesh.vertices.Any(v => new Vector2(place.MultiplyPoint3x4(v).x, place.MultiplyPoint3x4(v).z).magnitude < k_FlatRadius + 0.02f))
+            // No stone reaches onto the teleport floor but the loose pebbles, which are flat and only to look at.
+            if (rock && species != "floor_pebbles" && distance < 9f && filter.sharedMesh.vertices.Any(v => new Vector2(place.MultiplyPoint3x4(v).x, place.MultiplyPoint3x4(v).z).magnitude < k_FlatRadius + 0.02f))
                 return;
             // Plants keep their foot (naseberry, 2026-12-21: those near the standing spot come back to life as a whole).
             (rock ? stones : plants)[Quarter(at)].AddTextured(filter.sharedMesh, place, keepColours: !rock, foot: rock ? (Vector2?)null : at);
@@ -276,6 +360,9 @@ public static partial class PerfumeSetup
             var rule = bySpecies[p.species];
             var pick = Pick(rule.weights, picks);
             var scale = rule.scaleMins.Length == rule.assets.Length ? R(rule.scaleMins[pick], rule.scaleMaxs[pick]) : p.scale;
+            // The pebbles' scale is their width in metres.
+            if (rule.species == "floor_pebbles")
+                scale /= Width(rule.assets[pick]);
             Place(rule.species, rule.assets[pick], rule.lodEnds, rule.cull, p.position, p.yaw, scale, p.sink, rule.sinkMetres, rule.tiltMax, rule.rock, rule.low);
         }
 
@@ -290,9 +377,7 @@ public static partial class PerfumeSetup
         {
             var c = plan.washCobbles[i];
             var asset = cobbles.assets[i % cobbles.assets.Length];
-            var size = Lod(asset, 0).sharedMesh.bounds.size;
-            var width = Mathf.Max(size.x, size.z) * Lod(asset, 0).transform.lossyScale.x;
-            Place("wash cobbles", asset, cobbles.lodEnds, cobbles.cull, new Vector2(c.x, c.z), c.yaw, c.scale / Mathf.Max(0.01f, width), R(0.2f, 0.4f), 0f, cobbles.tiltMax, true);
+            Place("wash cobbles", asset, cobbles.lodEnds, cobbles.cull, new Vector2(c.x, c.z), c.yaw, c.scale / Width(asset), R(0.2f, 0.4f), 0f, cobbles.tiltMax, true);
         }
 
         return string.Join(", ", counts.OrderByDescending(c => c.Value).Select(c => $"{c.Value} {c.Key}"));
@@ -427,7 +512,7 @@ public static partial class PerfumeSetup
         // Mojave tan: the kit's photos are redder. The stony soil is a little darker and warmer than the sand, so it does
         // not turn to asphalt grey under the blue and purple light of dawn and sunset.
         m.SetColor("_SandColor", new Color(0.604f, 0.528f, 0.434f));
-        m.SetColor("_StonyColor", new Color(0.585f, 0.495f, 0.4f));
+        m.SetColor("_StonyColor", new Color(0.57f, 0.492f, 0.41f));
         m.SetColor("_CrustColor", new Color(0.635f, 0.565f, 0.465f));
         m.SetColor("_WashColor", new Color(0.682f, 0.622f, 0.532f));
         m.SetColor("_ScrubColor", new Color(0.7f, 0.73f, 0.66f, 0.8f));
@@ -441,20 +526,6 @@ public static partial class PerfumeSetup
         }
 
         return SaveAsset(m, $"{k_Materials}/{name}.mat");
-    }
-
-    /// <summary>The ranges' baked texture, sharp on slopes seen side-on (anisotropic filtering 8).</summary>
-    static Texture2D RangesTexture()
-    {
-        var texture = MojaveTexture("T_Mojave_Ranges", size: 2048);
-        var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(texture));
-        if (importer.anisoLevel != 8)
-        {
-            importer.anisoLevel = 8;
-            importer.SaveAndReimport();
-        }
-
-        return AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GetAssetPath(texture));
     }
 
     /// <summary>Plants: one cut-out atlas, sway from vertex colour R, baked light from UV3.</summary>

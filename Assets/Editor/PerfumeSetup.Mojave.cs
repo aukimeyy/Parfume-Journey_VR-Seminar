@@ -9,26 +9,11 @@ using Object = UnityEngine.Object;
 
 /// <summary>
 /// The Mojave Ghost world: a low sandstone ledge at the edge of a dry wash that leads to dark volcanic
-/// mountains, a rock face behind the visitor, and plants spaced far apart. The land, plants and stones come from
+/// mountains, granite boulders behind the visitor, and plants spaced far apart. The land, plants and stones come from
 /// PerfumeSetup.MojaveLand.cs; the light is baked (PerfumeSetup.Bake.cs).
 /// </summary>
 public static partial class PerfumeSetup
 {
-    /// <summary>One rock of the rock face: where it stands, its size in metres, its turn.</summary>
-    readonly struct Spot
-    {
-        public readonly Vector2 At;
-        public readonly Vector3 Size;
-        public readonly float Yaw;
-
-        public Spot(float x, float z, Vector3 size, float yaw)
-        {
-            At = new Vector2(x, z);
-            Size = size;
-            Yaw = yaw;
-        }
-    }
-
     const float k_FlatRadius = 6.15f;
     const float k_BakedSize = 44f;
     static readonly Vector2 s_BakedCentre = new Vector2(0f, 4f);
@@ -82,61 +67,20 @@ public static partial class PerfumeSetup
         return Mathf.Sqrt(best);
     }
 
-    // ------------------------------------------------------------------ The rock face
+    // ------------------------------------------------------------------ The boulders behind the visitor
 
-    /// <summary>
-    /// What stands behind the visitor, while Ughurlu chooses (Phase 5.3): "wall" (the stacked rock face, today's), "open"
-    /// (no rocks), "low" (a few low granite boulders) or "hill" (a boulder hill 30 m away). PERFUME_BEHIND sets it for a preview build.
-    /// </summary>
-    static string Behind => System.Environment.GetEnvironmentVariable("PERFUME_BEHIND") is { Length: > 0 } choice ? choice : "wall";
-
-    // Tools/Blender/build_mojave_granite.py gives the same places in its own frame (right of the visitor looking back, away).
-    static readonly (string mesh, Vector2 at, float half)[] s_LowGranite =
+    // Low granite boulders (Phase 5.3, chosen by Ughurlu instead of a stacked rock wall): where each group stands, and how
+    // far it reaches. Tools/Blender/build_mojave_granite.py gives the same places in its own frame.
+    static readonly (string mesh, Vector2 at, float reach)[] s_Granite =
     {
-        ("Granite_Low_Right", new Vector2(-6.4f, -9.2f), 2.6f), ("Granite_Low_Left", new Vector2(6.8f, -10.8f), 2.4f), ("Granite_Low_Back", new Vector2(-0.6f, -16.5f), 1.8f),
+        ("Granite_Low_Right", new Vector2(-6.4f, -9.2f), 2.6f), ("Granite_Low_Back", new Vector2(-0.6f, -16.5f), 1.8f),
     };
-
-    static readonly (string mesh, Vector2 at, float half)[] s_HillGranite = { ("Granite_Hill", new Vector2(1f, -31f), 20f) };
-
-    static (string mesh, Vector2 at, float half)[] Granite() => Behind switch { "low" => s_LowGranite, "hill" => s_HillGranite, _ => System.Array.Empty<(string, Vector2, float)>() };
 
     /// <summary>One group of granite boulders, set on the ground at its centre.</summary>
     static void AddGranite(Pile rocks, string mesh, Vector2 at, Collider land)
     {
-        var file = mesh.StartsWith("Granite_Low") ? "Granite_Low" : mesh;
-        var filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_RockModels}/{file}.fbx").GetComponentsInChildren<MeshFilter>(true).First(f => f.sharedMesh.name == mesh);
+        var filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Models/Mojave/Granite_Low.fbx").GetComponentsInChildren<MeshFilter>(true).First(f => f.sharedMesh.name == mesh);
         rocks.AddTextured(filter.sharedMesh, Matrix4x4.Translate(new Vector3(at.x, GroundAt(land, at.x, at.y) - 0.05f, at.y)) * filter.transform.localToWorldMatrix);
-    }
-
-    /// <summary>Circles no plant may stand in: the rock face, or the granite (a row of circles across the hill).</summary>
-    static List<(Vector2 at, float radius)> KeepClear(List<Spot> faces)
-    {
-        var clear = faces.Select(f => (f.At, f.Size.x * 0.6f + 1f)).ToList();
-        foreach (var (_, at, half) in Granite())
-            if (half < 6f)
-                clear.Add((at, half));
-            else
-                for (var x = -half + 3f; x <= half - 3f; x += 3f)
-                    clear.Add((at + new Vector2(x, -1f), 5.5f));
-        return clear;
-    }
-
-    static List<Spot> MojaveLayout()
-    {
-        if (Behind != "wall")
-            return new List<Spot>();
-        var rng = new System.Random(1216);
-        float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-        var spots = new List<Spot>();
-
-        // The rock face behind the visitor, 7 to 10 m away.
-        foreach (var (x, z, w, h, d) in new[]
-                 {
-                     (-6.2f, -8.6f, 4.2f, 2.4f, 3f), (-2.8f, -9.2f, 4.6f, 3.9f, 3.4f), (1.1f, -9.6f, 4.8f, 4.7f, 3.6f), (4.9f, -9f, 4.2f, 3.3f, 3.2f),
-                     (8f, -7.6f, 3.4f, 2f, 2.8f), (-0.8f, -7.9f, 2.6f, 1.5f, 1.6f), (3.2f, -7.7f, 2.2f, 1.1f, 1.5f), (-4.6f, -7.2f, 1.7f, 0.9f, 1.3f),
-                 })
-            spots.Add(new Spot(x, z, new Vector3(w, h, d), R(-14f, 14f)));
-        return spots;
     }
 
     /// <summary>Many models in one mesh.</summary>
@@ -230,34 +174,6 @@ public static partial class PerfumeSetup
             mesh.RecalculateBounds();
             return mesh;
         }
-    }
-
-    /// <summary>
-    /// The Poly Haven rock face (CC0), slimmed by Tools/Blender/slim_polyhaven_rocks.py.
-    /// </summary>
-    sealed class Rocks
-    {
-        public readonly Mesh Face;
-
-        public Rocks()
-        {
-            Face = AssetDatabase.LoadAllAssetsAtPath($"{k_RockModels}/namaqualand_cliff_01.fbx").OfType<Mesh>().SingleOrDefault(m => m.name.EndsWith("_LOD0"));
-            if (Face == null || Face.tangents.Length != Face.vertexCount)
-                throw new System.InvalidOperationException($"The rock face model in {k_RockModels} is missing or has no tangents.");
-        }
-    }
-
-    const string k_RockModels = Root + "/Models/Mojave";
-
-    // The rock face without the strips below its foot (Tools/Blender/close_rock_edges.py), which close its open edges.
-    static readonly Vector3 s_RockFaceSize = new Vector3(8.27329f, 4.94819f, 4.38353f);
-
-    static void AddRock(Pile rocks, Rocks models, Spot s, Collider land)
-    {
-        var ground = new Vector3(s.At.x, GroundAt(land, s.At.x, s.At.y), s.At.y) + Vector3.down * 0.1f;
-        var model = s_RockFaceSize;
-        var size = Vector3.Scale(s.Size, new Vector3(1f / model.x, 1f / model.y, 1f / model.z));
-        rocks.AddTextured(models.Face, Matrix4x4.TRS(ground, Quaternion.Euler(0f, s.Yaw, 0f), size));
     }
 
     // How wide the slab stands on the ground, as a share of its widest outline.
@@ -398,7 +314,8 @@ public static partial class PerfumeSetup
         }
 
         deep += 0.05f * (Mathf.PerlinNoise(c * 5f + 71f, s * 5f + y * 6f + 71f) - 0.5f) + 0.02f * (Mathf.PerlinNoise(c * 13f + 91f, s * 13f + y * 15f + 91f) - 0.5f);
-        return deep * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.74f, 0.58f, y));
+        // The foot runs on smoothly where it goes into the sand: blocks of its own there stood out like loose flaps.
+        return (deep * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.74f, 0.58f, y))) * Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.2f, y)));
     }
 
     const string k_StillLife = Root + "/Models/MojaveStillLife";
@@ -605,27 +522,22 @@ public static partial class PerfumeSetup
             return blocker;
         }
 
-        // The land (blender-environment): near ground, outer ring, ranges. Things are placed on its collider.
-        var (ground, ring, ranges) = MojaveLand();
+        // The land (blender-environment): near ground and outer ring; beyond 130 m the picture ring takes over. Things are placed on its collider.
+        var (ground, ring) = MojaveLand();
         var land = Blocker(ground);
         var outer = Blocker(ring);
         s_OuterLand = outer;
         Physics.SyncTransforms();
         CheckLandTurn(land);
 
-        // The granite rock face behind the visitor stays from Phase 2; plants and stones come from blender-flora.
-        var rockModels = new Rocks();
-        var faces = MojaveLayout();
-        var faceQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
-        foreach (var face in faces)
-            AddRock(faceQuarters[Quarter(face.At)], rockModels, face, land);
-        foreach (var (mesh, at, _) in Granite())
-            AddGranite(faceQuarters[Quarter(at)], mesh, at, land);
+        var graniteQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
+        foreach (var (mesh, at, _) in s_Granite)
+            AddGranite(graniteQuarters[Quarter(at)], mesh, at, land);
         var plantQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var shadeQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var stoneQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var nearStones = new List<Vector3>();
-        var flora = ScatterFlora(land, plantQuarters, shadeQuarters, stoneQuarters, KeepClear(faces), nearStones, suns);
+        var flora = ScatterFlora(land, plantQuarters, shadeQuarters, stoneQuarters, s_Granite.Select(g => (g.at, g.reach)).ToList(), nearStones, suns);
         // The loose sand joins the outer ring: the same material, so no extra draw call.
         var skirt = ring.vertexCount;
         var sand = new Pile();
@@ -640,7 +552,7 @@ public static partial class PerfumeSetup
         var sides = new[] { "Front", "Right", "Behind", "Left" };
         var plants = Enumerable.Range(0, 4).Where(i => !plantQuarters[i].IsEmpty).Select(i => ($"Plants {sides[i]}", plantQuarters[i].ToMesh($"Mojave_Plants_{i}"))).ToList();
         var stones = Enumerable.Range(0, 4).Where(i => !stoneQuarters[i].IsEmpty).Select(i => ($"Stones {sides[i]}", stoneQuarters[i].ToMesh($"Mojave_Stones_{i}"))).ToList();
-        var rockMeshes = Enumerable.Range(0, 4).Where(i => !faceQuarters[i].IsEmpty).Select(i => ($"Rock Face {sides[i]}", faceQuarters[i].ToMesh($"Mojave_Rocks_{i}"))).ToList();
+        var graniteMeshes = Enumerable.Range(0, 4).Where(i => !graniteQuarters[i].IsEmpty).Select(i => ($"Granite {sides[i]}", graniteQuarters[i].ToMesh($"Mojave_Granite_{i}"))).ToList();
 
         var slabMesh = SlabMesh();
         slabMesh.name = "Mojave_Slab";
@@ -648,17 +560,11 @@ public static partial class PerfumeSetup
 
         s_OuterLand = null;
         outer.enabled = false;
-        foreach (var mesh in stones.Concat(rockMeshes).Select(m => m.Item2).Concat(shadeQuarters.Where(q => !q.IsEmpty).Select((q, i) => q.ToMesh($"Shade_{i}"))))
+        foreach (var mesh in stones.Concat(graniteMeshes).Select(m => m.Item2).Concat(shadeQuarters.Where(q => !q.IsEmpty).Select((q, i) => q.ToMesh($"Shade_{i}"))))
             Blocker(mesh);
         Blocker(slabMesh);
-        var range = Blocker(ranges);
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        BakeIntoVertices(ranges, Matrix4x4.identity, suns, 120f);
-        range.enabled = false;
-        // At dawn the sun has only reached the mountain tops.
-        var heights = ranges.vertices;
-        ranges.colors = ranges.colors.Select((c, i) => new Color(c.r * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(18f, 65f, heights[i].y)), c.g, c.b, c.a)).ToArray();
-        foreach (var (_, mesh) in stones.Concat(rockMeshes))
+        foreach (var (_, mesh) in stones.Concat(graniteMeshes))
             BakeIntoVertices(mesh, Matrix4x4.identity, suns, 1.5f);
         // Plant colours hold their sway, so their light goes into the third UV.
         foreach (var (_, mesh) in plants)
@@ -680,7 +586,7 @@ public static partial class PerfumeSetup
         ground = SaveMesh(ground);
         Part("Ground", root, ground, TerrainMaterial("M_Mojave_Ground", groundLight), Vector3.zero, isStatic: false).AddComponent<MeshCollider>().sharedMesh = ground;
         Part("Ground Ring", root, SaveMesh(ring), TerrainMaterial("M_Mojave_GroundRing", null), Vector3.zero, isStatic: false);
-        Part("Ranges", props, SaveMesh(ranges), DesertMaterial("M_Mojave_Ranges", GroupWorld, RangesTexture()), Vector3.zero, isStatic: false);
+        Part("Distance Ring", props, SaveMesh(RingMesh()), RingMaterial(), Vector3.zero, isStatic: false);
         var floraMaterial = FloraMaterial();
         foreach (var (name, mesh) in plants)
             Part(name, props, SaveMesh(mesh), floraMaterial, Vector3.zero, isStatic: false);
@@ -688,24 +594,18 @@ public static partial class PerfumeSetup
             normals: MojaveTexture("T_FloraRocks_Normal", normal: true, size: 2048));
         foreach (var (name, mesh) in stones)
             Part(name, props, SaveMesh(mesh), stoneMaterial, Vector3.zero, isStatic: false);
-        var rockMaterial = DesertMaterial("M_Mojave_Rocks", GroupWorld, MojaveTexture("T_Mojave_Rocks_Diffuse", size: 2048, clamp: true),
-            normals: MojaveTexture("T_Mojave_Rocks_Normal", normal: true, size: 2048, clamp: true));
         var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse", size: 2048),
             normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true, size: 2048));
-        if (Behind != "wall")
-        {
-            // The slab's own stone photo on a larger tile, so the granite needs no texture of its own.
-            rockMaterial = DesertMaterial("M_Mojave_Granite", GroupWorld, slabMaterial.GetTexture(s_BaseMap), normals: slabMaterial.GetTexture("_BumpMap"));
-            rockMaterial.SetColor("_BaseColor", new Color(1.28f, 1.22f, 1.12f));
-            rockMaterial.SetFloat("_WorldTile", 2.6f);
-            rockMaterial.SetFloat("_BumpScale", 0.9f);
-            rockMaterial.SetFloat("_UseWorldTile", 1f);
-            rockMaterial.EnableKeyword("_WORLDTILE");
-            EditorUtility.SetDirty(rockMaterial);
-        }
-
-        foreach (var (name, mesh) in rockMeshes)
-            Part(name, props, SaveMesh(mesh), rockMaterial, Vector3.zero, isStatic: false);
+        // The slab's own stone photo, so the granite needs no texture of its own.
+        var graniteMaterial = DesertMaterial("M_Mojave_Granite", GroupWorld, slabMaterial.GetTexture(s_BaseMap), normals: slabMaterial.GetTexture("_BumpMap"));
+        graniteMaterial.SetColor("_BaseColor", new Color(1.24f, 1.27f, 1.34f));
+        graniteMaterial.SetFloat("_WorldTile", 1.4f);
+        graniteMaterial.SetFloat("_BumpScale", 1.5f);
+        graniteMaterial.SetFloat("_UseWorldTile", 1f);
+        graniteMaterial.EnableKeyword("_WORLDTILE");
+        EditorUtility.SetDirty(graniteMaterial);
+        foreach (var (name, mesh) in graniteMeshes)
+            Part(name, props, SaveMesh(mesh), graniteMaterial, Vector3.zero, isStatic: false);
         Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false);
         // The stone photo is laid on by world position, 1.3 m a tile: sharp at 35 cm, no stretched sides and no seam.
         slabMaterial.SetFloat("_WorldTile", 1.3f);

@@ -35,11 +35,15 @@ namespace Perfume.Tests
         }
 
         [Test]
-        public void NoStone_StandsOnTheTeleportFloor()
+        public void OnlyFlatPebbles_LieOnTheTeleportFloor_WithoutCollider_AwayFromTheVisitor()
         {
             var stones = Named("Stones");
             Assert.IsNotEmpty(stones);
-            Assert.Greater(stones.SelectMany(s => s.sharedMesh.vertices).Min(Reach), k_Floor);
+            Assert.IsTrue(stones.All(s => s.GetComponent<Collider>() == null));
+            var onFloor = stones.SelectMany(s => s.sharedMesh.vertices).Where(v => Reach(v) < k_Floor).ToArray();
+            Assert.IsNotEmpty(onFloor);
+            Assert.Less(onFloor.Max(v => v.y), 0.035f, "high enough to look like something to trip over");
+            Assert.Greater(onFloor.Min(Reach), 1.4f, "at the visitor's feet");
         }
 
         [Test]
@@ -73,9 +77,6 @@ namespace Perfume.Tests
             {
                 for (var side = 0; side < 4; side++)
                 {
-                    // Behind the visitor the rock face stands in the way.
-                    if (side == 2 && to < 31f)
-                        continue;
                     var here = feet.Count(f => new Vector2(f.x, f.y).magnitude is var r && r >= from && r < to
                         && (Mathf.RoundToInt(Mathf.Atan2(f.x, f.y) / (0.5f * Mathf.PI)) + 4) % 4 == side);
                     Assert.Greater(here, least, $"plants {from} to {to} m away, side {side} (0 ahead, 1 right, 2 behind, 3 left)");

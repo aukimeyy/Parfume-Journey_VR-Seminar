@@ -15,6 +15,7 @@ namespace Perfume
         static readonly int s_Ground = Shader.PropertyToID("_GroundColor");
         static readonly int s_Stars = Shader.PropertyToID("_Stars");
         static readonly int s_SkyTint = Shader.PropertyToID("_Tint");
+        static readonly int s_DistanceTint = Shader.PropertyToID("_PerfumeDistanceTint");
         // Naseberry (2026-12-21): read by Perfume/Vegetation, for the plants near the standing spot.
         static readonly int s_Revive = Shader.PropertyToID("_PerfumeRevive");
         static readonly int s_ReviveTint = Shader.PropertyToID("_PerfumeReviveTint");
@@ -488,6 +489,7 @@ namespace Perfume
             Apply(look);
             if (m_SkyMaterial != null)
                 m_SkyMaterial.SetColor(s_SkyTint, m_Responses.SkyTint());
+            Shader.SetGlobalColor(s_DistanceTint, m_Responses.SkyTint());
             m_Responses.Revive(out var reviveRadius, out var reviveTint, out var reviveAmount, out var reviveSaturation);
             ApplyRevive(reviveRadius, reviveTint, reviveAmount, reviveSaturation);
         }

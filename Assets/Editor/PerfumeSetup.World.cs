@@ -293,7 +293,7 @@ public static partial class PerfumeSetup
 
         var shadowMat = BlobShadowMaterial("M_BlobShadow", GroupWorld, 0.42f);
         var playerBlob = Shadow(root.transform, Vector3.zero, 0.55f, shadowMat, "Player Blob Shadow");
-        Shadow(rock.transform, new Vector3(0f, 0.01f, 0f), 0.9f, shadowMat);
+        Shadow(rock.transform, new Vector3(k_SocketBase.x, 0.01f, k_SocketBase.z), 0.9f, shadowMat);
         AddTestPaper(root.transform, rockMat, shadowMat);
         AddSprayCard(root.transform);
         AddSprayCard(root.transform, "Pick Up Card", PickUpHintText, SprayHintCard.Kind.PickUp);

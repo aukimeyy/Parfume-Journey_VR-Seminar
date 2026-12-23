@@ -28,6 +28,7 @@ Shader "Perfume/DistanceRing"
         _SunRange ("Sun ratio: lowest, highest", Vector) = (0.35,1.8,0,0)
         _FogStrength ("Share of the scene's fog (the picture has haze baked in)", Range(0,1)) = 0.3
         _FogDistance ("Distance the fog is taken at (m; 0 = the ring's own)", Float) = 600
+        _SkyTintStrength ("How far the picture follows a response's sky tint", Range(0,1)) = 0.6
         _Group ("Dissolve Group", Float) = 1
         _NoiseScale ("Dissolve Noise Scale (spawn groups only)", Float) = 0.12
     }
@@ -53,8 +54,10 @@ Shader "Perfume/DistanceRing"
             CBUFFER_START(UnityPerMaterial)
                 float4 _HasTone; float4 _FallbackDawn; float4 _FallbackSunset; float4 _Exposure;
                 float4 _SunRefDawn; float4 _SunRefMidday; float4 _SunRefSunset; float4 _SunRefIntensity; float4 _SunRange;
-                float _SunStrength; float _FogStrength; float _FogDistance; float _Group; float _NoiseScale;
+                float _SunStrength; float _SkyTintStrength; float _FogStrength; float _FogDistance; float _Group; float _NoiseScale;
             CBUFFER_END
+            // Set by WorldRig with the sky's own tint; black (never set) means none.
+            float4 _PerfumeDistanceTint;
             TEXTURE2D(_DawnLeft); TEXTURE2D(_DawnRight);
             TEXTURE2D(_MiddayLeft); TEXTURE2D(_MiddayRight);
             TEXTURE2D(_SunsetLeft); TEXTURE2D(_SunsetRight);
@@ -86,7 +89,8 @@ Shader "Perfume/DistanceRing"
                 float3 reference = w.x * LinearToSRGB(_SunRefDawn.rgb) + w.y * LinearToSRGB(_SunRefMidday.rgb) + w.z * LinearToSRGB(_SunRefSunset.rgb);
                 reference = SRGBToLinear(reference) * dot(w, _SunRefIntensity.xyz);
                 float3 ratio = GetMainLight().color / max(reference, 0.01);
-                return half3(lerp(float3(1.0, 1.0, 1.0), clamp(ratio, _SunRange.x, _SunRange.y), _SunStrength));
+                float3 tint = dot(_PerfumeDistanceTint.rgb, 1.0) > 0.0 ? _PerfumeDistanceTint.rgb : float3(1.0, 1.0, 1.0);
+                return half3(lerp(float3(1.0, 1.0, 1.0), clamp(ratio, _SunRange.x, _SunRange.y), _SunStrength) * lerp(float3(1.0, 1.0, 1.0), tint, _SkyTintStrength));
             }
 
             Varyings vert(Attributes v)

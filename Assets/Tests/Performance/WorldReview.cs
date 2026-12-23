@@ -597,50 +597,29 @@ namespace Performance.Tests
         }
 
         /// <summary>
-        /// Phase 5.3, prototype: the world's own mountains against a pre-rendered picture of everything beyond 120 m on a
-        /// curved ring, at midday. PERFUME_RING_DIR holds T_Ring_Midday_L.png and _R.png. The scene stays as it is.
-        /// Writes stills from the standing spot and from the edge of the teleport floor, and cost.csv.
+        /// The far background (the picture ring beyond 120 m) in each tone: stills all round from the standing spot and from the
+        /// edge of the teleport floor, where a seam or a slide would show, and cost.csv (draw calls and triangles per view).
         /// </summary>
         [UnityTest, Explicit("Writes pictures; run by name"), Timeout(1800000)]
-        public IEnumerator Preview_Distance()
+        public IEnumerator Capture_Distance()
         {
             var folder = Setting("PERFUME_REVIEW_DIR", "Docs/review/latest");
-            var pictures = Setting("PERFUME_RING_DIR", "Art/Incoming/blender-environment/ring");
             Directory.CreateDirectory(folder);
             yield return StandInMojave();
             var session = Object.FindFirstObjectByType<PerfumeSession>();
-            session.ChooseLayer(1);
-            yield return Seconds(4f);
             m_Camera.fieldOfView = 70f;
-            var cost = new List<string> { "version,view,draw calls,triangles" };
-            yield return PhotographDistance(folder, "meshes", cost);
-            File.WriteAllLines(Path.Combine(folder, "cost.csv"), cost);
-            if (!File.Exists(Path.Combine(pictures, "T_Ring_Midday_L.png")))
-                yield break;
-
-            var shader = Shader.Find("Perfume/DistanceRing");
-            Assert.IsNotNull(shader, "the ring's shader");
-            var material = new Material(shader);
-            long bytes = 0;
-            foreach (var (side, slot) in new[] { ("L", "_MiddayLeft"), ("R", "_MiddayRight") })
+            var cost = new List<string> { "tone,view,draw calls,triangles" };
+            for (var tone = 0; tone < 3; tone++)
             {
-                var half = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
-                half.LoadImage(File.ReadAllBytes(Path.Combine(pictures, $"T_Ring_Midday_{side}.png")));
-                UnityEditor.EditorUtility.CompressTexture(half, TextureFormat.ASTC_5x5, UnityEditor.TextureCompressionQuality.Normal);
-                material.SetTexture(slot, half);
-                bytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(half);
+                if (session.Layer != tone)
+                {
+                    session.ChooseLayer(tone);
+                    yield return Seconds(4f);
+                }
+
+                yield return PhotographDistance(folder, new[] { "dawn", "midday", "sunset" }[tone], cost);
             }
 
-            var rig = Object.FindFirstObjectByType<WorldRig>();
-            Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).First(f => f.name == "Ranges").gameObject.SetActive(false);
-            foreach (var filter in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Where(f => f.name.StartsWith("Plants") || f.name == "Ground Ring"))
-                filter.sharedMesh = Without(filter.sharedMesh, 135f);
-            var ring = new GameObject("Distance Ring", typeof(MeshFilter), typeof(MeshRenderer));
-            ring.transform.SetParent(rig.transform, false);
-            ring.GetComponent<MeshFilter>().sharedMesh = RingMesh();
-            ring.GetComponent<MeshRenderer>().sharedMaterial = material;
-            cost.Add($"ring textures (MB),,,{Mb(bytes)}");
-            yield return PhotographDistance(folder, "ring", cost);
             File.WriteAllLines(Path.Combine(folder, "cost.csv"), cost);
         }
 
@@ -664,59 +643,6 @@ namespace Performance.Tests
                 File.WriteAllBytes(Path.Combine(folder, $"{version}_{view}.jpg"), m_Frame.EncodeToJPG(95));
                 m_Camera.transform.position = home;
             }
-        }
-
-        /// <summary>The mesh without the triangles that lie wholly further than <paramref name="reach"/> metres from the standing spot.</summary>
-        static Mesh Without(Mesh mesh, float reach)
-        {
-            var kept = Object.Instantiate(mesh);
-            var near = mesh.vertices.Select(v => new Vector2(v.x, v.z).magnitude < reach).ToArray();
-            var all = mesh.triangles;
-            kept.triangles = Enumerable.Range(0, all.Length / 3).Where(t => near[all[3 * t]] || near[all[3 * t + 1]] || near[all[3 * t + 2]])
-                .SelectMany(t => new[] { all[3 * t], all[3 * t + 1], all[3 * t + 2] }).ToArray();
-            return kept;
-        }
-
-        /// <summary>
-        /// The ring: 128 columns over 360 degrees, elevation -3 to 18 degrees. Below the horizon it lies just above the plain, so
-        /// it moves like ground when the visitor walks; from the horizon up it stands 600 m away. UV1.x: 0 left half, 1 right half.
-        /// </summary>
-        static Mesh RingMesh()
-        {
-            const int columns = 128;
-            var rows = new[] { -3f, -1.6f, -1.2f, -1f, -0.85f, -0.7f, -0.55f, -0.4f, -0.28f, -0.18f, 0f, 2f, 6f, 11f, 18f };
-            var points = new List<Vector3>();
-            var uv = new List<Vector2>();
-            var side = new List<Vector2>();
-            var triangles = new List<int>();
-            for (var half = 0; half < 2; half++)
-            {
-                for (var c = 0; c <= columns / 2; c++)
-                {
-                    var u = 0.5f * half + (float)c / columns;
-                    var yaw = (u - 0.5f) * 2f * Mathf.PI;
-                    for (var r = 0; r < rows.Length; r++)
-                    {
-                        var up = Mathf.Tan(rows[r] * Mathf.Deg2Rad);
-                        var far = up < 0f ? Mathf.Min(600f, 0.93f * k_EyeHeight / -up) : 600f;
-                        points.Add(new Vector3(Mathf.Sin(yaw) * far, k_EyeHeight + up * far, Mathf.Cos(yaw) * far));
-                        uv.Add(new Vector2(u, (rows[r] + 3f) / 21f));
-                        side.Add(new Vector2(half, 0f));
-                        if (c == 0 || r == 0)
-                            continue;
-                        var i = points.Count - 1;
-                        triangles.AddRange(new[] { i - rows.Length - 1, i - 1, i, i - rows.Length - 1, i, i - rows.Length });
-                    }
-                }
-            }
-
-            var mesh = new Mesh { name = "Distance Ring" };
-            mesh.SetVertices(points);
-            mesh.SetUVs(0, uv);
-            mesh.SetUVs(1, side);
-            mesh.SetTriangles(triangles, 0);
-            mesh.RecalculateBounds();
-            return mesh;
         }
 
         IEnumerator PhotographSky(PerfumeSession session, WorldRig rig, string folder, string name, int tone)

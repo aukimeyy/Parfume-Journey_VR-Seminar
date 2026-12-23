@@ -124,10 +124,10 @@ add('tall_creosote', 'creosote', densityWash=2.6, densityPlain=2.2, innerRadius=
     scaleMin=1.15, scaleMax=1.9, lodEnds=[8, 18, 80])
 add('tall_yucca', 'mojave_yucca', densityWash=0.4, densityPlain=0.6, innerRadius=7.4, outerRadius=110, clusterMin=1, clusterMax=3, clusterRadius=3, spacing=3.5,
     scaleMin=1.0, scaleMax=1.75, lodEnds=[8, 30, 150])
-# The tall skirted yucca at the front left, a landmark close by.
-# Shrubs in front of the rock face's two blunt ends.
+# Shrubs at the edge of the floor behind the visitor.
 for shrub, x, z, scale, yaw in (('Gold', 5.6, -7.2, 1.35, 20), ('Bursage', 6.3, -6.7, 1.2, 200), ('Straw', 1.7, -6.75, 1.0, 75), ('Sage', 2.3, -6.6, 0.9, 310)):
-    fixed.append({'species': 'rock_foot', 'asset': f'Shrub_{shrub}', 'x': x, 'z': z, 'scale': scale, 'yaw': yaw, 'lodEnds': [16, 36, 200], 'cull': 200, 'rock': False})
+    fixed.append({'species': 'back_shrub', 'asset': f'Shrub_{shrub}', 'x': x, 'z': z, 'scale': scale, 'yaw': yaw, 'lodEnds': [16, 36, 200], 'cull': 200, 'rock': False})
+# The tall skirted yucca at the front left, a landmark close by.
 fixed.append({'species': 'landmark_yucca', 'asset': 'Yucca_B', 'x': -5.9, 'z': 7.0, 'scale': 1.25, 'yaw': 30, 'lodEnds': [11, 30, 150], 'cull': 150, 'rock': False})
 add('more_grass', 'galleta_grass', densityWash=16, densityPlain=18, innerRadius=6.3, outerRadius=22, clusterMin=3, clusterMax=9, clusterRadius=1.6, spacing=0.4,
     otherSpacing=0.25, scaleMin=0.7, scaleMax=1.6, lodEnds=[9, 40])
@@ -143,6 +143,15 @@ for i, (inner, outer, plain, wash) in enumerate(((6.3, 13, 130, 60), (7.0, 30, 6
 rules.append(dict(rules[-1], species='floor_tufts', assets=['Tuft_A', 'Tuft_B', 'Tuft_C', 'Tuft_D'], densityWash=1700, densityPlain=1700, innerRadius=2.6, outerRadius=8.6,
                   clusterMin=8, clusterMax=44, clusterRadius=0.42, weights=[0.36, 0.26, 0.22, 0.16], spacing=0.055, otherSpacing=0.055, scaleMin=0.32, scaleMax=1.15,
                   sinkMetres=0.005, lodEnds=[200], floor=True))
+# Loose pebbles on the teleport floor, 1.5 to 4.5 cm wide (scale is the width in metres), half sunk, without a collider; none within 1.5 m of the standing spot.
+rules.append(dict(BY_NAME['pebbles'], species='floor_pebbles', weights=[0, 0, 0, 0, 0, 0, 0, 0.16, 0.16, 0.34, 0.34],
+                  densityWash=2300, densityPlain=2300, innerRadius=1.5, outerRadius=7.5, clusterMin=3, clusterMax=46,
+                  clusterRadius=0.6, spacing=0.025, otherSpacing=0.03, scaleMin=0.01, scaleMax=0.048, tiltMax=12, sinkMin=0.25, sinkMax=0.5, lodEnds=[0.5, 2.6, 25], floor=True))
+
+# The Joshua trees are what the visitor looks at: each keeps its fuller model a little longer.
+for r in rules + fixed:
+    if r['species'].startswith('joshua_'):
+        r['lodEnds'] = [30, 75] + r['lodEnds'][2:]
 
 cob = json.load(open(COBBLES))
 items = cob['cobbles'] if isinstance(cob, dict) else cob
