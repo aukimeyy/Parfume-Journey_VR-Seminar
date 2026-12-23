@@ -258,6 +258,104 @@ namespace Perfume.Tests
             yield return LetGoAndWatch(0.02f, 50f);
         }
 
+        /// <summary>Phase 6.3: a hand that vanishes does not drop the cap: it hangs still for 2 s, as the bottle does, and falls only then.</summary>
+        [UnityTest]
+        public IEnumerator HandLosesTracking_TheCapHangsTwoSeconds_ThenFalls([Values] HandSide holding)
+        {
+            OnRigHand(OtherSide(holding), m_HandA);
+            var hand = OnRigHand(holding, m_HandB);
+            var spot = FreeSpotOnTheTable(m_HandA.transform.position);
+            yield return CapOffTo(spot);
+            yield return Wait(0.3f);
+            var where = m_Cap.transform.position;
+            hand.OnTrackingChanged(false);
+            yield return Let(m_HandB, m_CapGrab);
+            yield return Wait(1.7f);
+            Assert.Less(Vector3.Distance(where, m_Cap.transform.position), 0.002f, "it hangs where the hand was lost");
+            Assert.IsFalse(m_Cap.IsOn || m_Cap.IsLoose);
+            yield return WaitFor(() => m_Cap.transform.position.y < where.y - 0.1f, 1.2f, "then it falls");
+        }
+
+        [UnityTest]
+        public IEnumerator HandLosesTracking_AndComesBack_TakesTheHangingCapAgain([Values] HandSide holding)
+        {
+            OnRigHand(OtherSide(holding), m_HandA);
+            var hand = OnRigHand(holding, m_HandB);
+            yield return CapOffTo(FreeSpotOnTheTable(m_HandA.transform.position));
+            hand.OnTrackingChanged(false);
+            yield return Let(m_HandB, m_CapGrab);
+            yield return Wait(0.8f);
+            hand.OnTrackingChanged(true);
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, m_CapGrab);
+            yield return Wait(2f);
+            Assert.IsTrue(m_HandB.IsSelecting(m_CapGrab), "it stays in the hand");
+            Assert.Less(Vector3.Distance(m_Cap.transform.position, m_HandB.transform.position), 0.01f);
+        }
+
+        /// <summary>Phase 6.3: from however high it falls, it never goes through the glass.</summary>
+        [UnityTest]
+        public IEnumerator FallingFromHighAbove_EndsBesideTheBottle([Values] HandSide holding, [Values(0.25f, 0.6f)] float up)
+        {
+            OnRigHand(holding, m_HandA);
+            OnRigHand(OtherSide(holding), m_HandB);
+            yield return CapOffTo(m_Cap.Seat.position + Vector3.up * 0.1f);
+            yield return LetGoAndWatch(up, 15f);
+        }
+
+        [UnityTest]
+        public IEnumerator BottleMovedUnderAFallingCap_ItGoesAsideNotThrough([Values] HandSide holding, [Values(0.4f, 1f)] float speed)
+        {
+            OnRigHand(holding, m_HandA);
+            OnRigHand(OtherSide(holding), m_HandB);
+            // Clear of the bottle when it is let go; the bottle is under it before it has fallen the half metre.
+            yield return CapOffTo(m_Cap.Seat.position + Vector3.up * 0.1f);
+            var over = m_Cap.Seat.position + new Vector3(-0.1f, 0.5f, 0f);
+            m_HandB.transform.position = over;
+            yield return WaitFor(() => Vector3.Distance(m_Cap.transform.position, over) < 0.005f, 1f, "the cap follows hand B");
+            var under = m_HandA.transform.position + Vector3.right * (over.x - m_Cap.Seat.position.x);
+            yield return Watch(() => m_Manager.SelectExit((IXRSelectInteractor)m_HandB, m_CapGrab),
+                t => m_HandA.transform.position = Vector3.MoveTowards(m_HandA.transform.position, under, speed * Time.deltaTime));
+        }
+
+        [UnityTest]
+        public IEnumerator BottleTurnedQuicklyWhileTheCapSlides_NeverCutsIt([Values] HandSide holding, [Values(-1, 1)] int way)
+        {
+            OnRigHand(holding, m_HandA);
+            OnRigHand(OtherSide(holding), m_HandB);
+            yield return StartSliding();
+            // About the level axis across the slide, so the glass swings after the cap or away from it.
+            var lean = m_Cap.transform.up;
+            lean.y = 0f;
+            var axis = Vector3.Cross(Vector3.up, lean.normalized);
+            yield return Watch(() => { }, t =>
+            {
+                if (t < 0.2f)
+                    m_HandA.transform.Rotate(axis, way * 400f * Time.deltaTime, Space.World);
+            });
+        }
+
+        /// <summary>Lets go, moves things frame by frame, and checks at the end of every frame that the cap is not in the glass.</summary>
+        IEnumerator Watch(System.Action start, System.Action<float> move)
+        {
+            var glass = Grab(m_Bottle).colliders[0];
+            var cap = m_Cap.GetComponent<Collider>();
+            float Inside() => Physics.ComputePenetration(cap, m_Cap.transform.position, m_Cap.transform.rotation, glass, glass.transform.position, glass.transform.rotation, out _, out var depth) ? depth : 0f;
+            var atFirst = Inside();
+            var from = Time.time;
+            start();
+            var deepest = 0f;
+            var endOfFrame = new WaitForEndOfFrame();
+            while (Time.time - from < 1.2f)
+            {
+                move(Time.time - from);
+                yield return Application.isBatchMode ? null : endOfFrame;
+                deepest = Mathf.Max(deepest, Inside());
+            }
+
+            Assert.LessOrEqual(deepest, atFirst + 0.003f, "the cap went into the glass");
+            Assert.IsFalse(m_Cap.IsOn, "it does not close the bottle");
+        }
+
         /// <summary>Lets the cap go tipped at the nozzle and waits until it is sliding off.</summary>
         IEnumerator StartSliding()
         {

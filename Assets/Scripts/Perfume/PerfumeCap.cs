@@ -10,9 +10,10 @@ namespace Perfume
     /// off, no thread). Let go within 2 cm of its seat and upright (within 25 degrees) it snaps back on. Let go otherwise at
     /// the nozzle or just above the bottle, it slides off beside it (the two never collide). Let go anywhere else, it becomes a
     /// normal physical object where the hand left it: it falls onto the table, rock or ground and stays there,
-    /// and a pinch picks it up again from there, bottle held or not, however far the bottle is carried. The one exception
-    /// is a lost cap: one that fell off (below the surface the bottle stands on) floats back onto the bottle, so it cannot
-    /// get lost in a world.
+    /// and a pinch picks it up again from there, bottle held or not, however far the bottle is carried. If it meets the
+    /// bottle on its way down, it slides off beside it too. When its hand vanishes (tracking lost) it hangs still for 2 s
+    /// first, like everything else a hand holds. The one exception is a lost cap: one that fell off (below the surface the
+    /// bottle stands on) floats back onto the bottle, so it cannot get lost in a world.
     /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
     public class PerfumeCap : MonoBehaviour
@@ -39,10 +40,17 @@ namespace Perfume
         [SerializeField] AudioSource m_Audio;
         [SerializeField] AudioClip m_Click;
 
+        /// <summary>Faster than this (m/s) downwards the cap falls; one that lies somewhere is left alone.</summary>
+        const float k_Falling = 0.2f;
+        /// <summary>A falling cap turns aside when it would reach the nozzle within this many seconds.</summary>
+        const float k_LookAhead = 0.05f;
+
         XRGrabInteractable m_Grab;
         Rigidbody m_Body;
         Coroutine m_Return;
         Coroutine m_Slide;
+        Coroutine m_Hang;
+        Collider m_Box;
 
         public bool IsOn { get; private set; } = true;
         public Transform Seat => m_Seat;
@@ -51,6 +59,7 @@ namespace Perfume
         {
             m_Grab = GetComponent<XRGrabInteractable>();
             m_Body = GetComponent<Rigidbody>();
+            m_Box = GetComponent<Collider>();
             IgnoreBottleColliders();
         }
 
@@ -80,9 +89,9 @@ namespace Perfume
         {
             m_Grab.selectEntered.RemoveListener(OnGrabbed);
             m_Grab.selectExited.RemoveListener(OnReleased);
-            var sliding = IsSliding;
+            var inTheAir = IsSliding || IsHanging;
             StopMoving();
-            if (sliding)
+            if (inTheAir)
                 MakeLoose();
         }
 
@@ -95,6 +104,8 @@ namespace Perfume
 
             if (m_Return == null && IsLost)
                 m_Return = StartCoroutine(ReturnLater());
+            if (m_Return == null && IsLoose && m_Body.linearVelocity.y < -k_Falling)
+                TrySlideOff(Mathf.Min(m_SlideAbove, k_LookAhead * -m_Body.linearVelocity.y));
         }
 
         float SurfaceHeight => m_Bottle != null ? m_Bottle.PlaceSurfaceHeight : float.NaN;
@@ -108,15 +119,21 @@ namespace Perfume
         /// <summary>Let go at the bottle but not on its seat, the cap is on its way off to the side; then it falls.</summary>
         public bool IsSliding => m_Slide != null;
 
-        /// <summary>Stops a float-back or a slide under way; the cap stays where it is.</summary>
+        /// <summary>Its hand vanished: it hangs still where the hand was, and can be taken again.</summary>
+        public bool IsHanging => m_Hang != null;
+
+        /// <summary>Stops a float-back, a slide or the hanging; the cap stays where it is.</summary>
         void StopMoving()
         {
             if (m_Return != null)
                 StopCoroutine(m_Return);
             if (m_Slide != null)
                 StopCoroutine(m_Slide);
+            if (m_Hang != null)
+                StopCoroutine(m_Hang);
             m_Return = null;
             m_Slide = null;
+            m_Hang = null;
         }
 
         void OnGrabbed(SelectEnterEventArgs args)
@@ -132,15 +149,46 @@ namespace Perfume
                 return;
             if (CapRules.CanSnap(transform.position, transform.rotation, m_Seat.position, m_Seat.rotation, m_SnapDistance, m_SnapAngle))
                 SnapOn();
-            else if (!TrySlideOff())
+            else if (isActiveAndEnabled && TrackedHand.Vanished(TrackedHand.Of(args.interactorObject)))
+                m_Hang = StartCoroutine(HangThenFall());
+            else if (!TrySlideOff(m_SlideAbove))
                 Drop();
         }
 
+        IEnumerator HangThenFall()
+        {
+            Freeze();
+            yield return new WaitForSeconds(TrackedHand.LostHoldSeconds);
+            m_Hang = null;
+            if (!TrySlideOff(m_SlideAbove))
+                Drop();
+        }
+
+        /// <summary>Off and out of physics' hands: the cap stays exactly where it is shown now.</summary>
+        void Freeze()
+        {
+            IsOn = false;
+            transform.SetParent(null, true);
+            var shown = new Pose(transform.position, transform.rotation);
+            if (!m_Body.isKinematic)
+            {
+                m_Body.linearVelocity = Vector3.zero;
+                m_Body.angularVelocity = Vector3.zero;
+            }
+
+            m_Body.isKinematic = true;
+            m_Body.useGravity = false;
+            m_Body.interpolation = RigidbodyInterpolation.None;
+            // Without interpolation the body would jump ahead to its last physics step.
+            transform.SetPositionAndRotation(shown.position, shown.rotation);
+        }
+
         /// <summary>
-        /// The cap was let go where it would fall through the bottle: it goes up clear of the nozzle, then level to the
-        /// side it is on or leans to, turning upright, and falls there. False when it is not in the way.
+        /// The cap is where it would fall through the bottle (up to <paramref name="above"/> over the nozzle): it goes up
+        /// clear of the nozzle, then level to the side it is on or leans to, turning upright, and falls there. False when it
+        /// is not in the way.
         /// </summary>
-        bool TrySlideOff()
+        bool TrySlideOff(float above)
         {
             if (m_Bottle == null || m_Body == null || !isActiveAndEnabled || !TryGetComponent<Renderer>(out var look) ||
                 !m_Bottle.TryGetComponent<XRGrabInteractable>(out var bottle) || bottle.colliders.Count == 0 || !bottle.colliders[0].TryGetComponent<Renderer>(out var glassLook))
@@ -151,34 +199,28 @@ namespace Perfume
             var cap = transform.TransformPoint(middle);
             var radius = look.localBounds.extents.magnitude * transform.lossyScale.y;
             var nozzle = m_Seat.position + m_Seat.up * m_NozzleHeight;
-            if (!CapRules.InTheWay(cap, radius, nozzle, glass, m_SlideNear, m_SlideAbove))
+            if (!CapRules.InTheWay(cap, radius, nozzle, glass, m_SlideNear, above))
                 return false;
 
             var direction = CapRules.SlideDirection(cap - glass.center, transform.up, -m_Bottle.transform.right);
             CapRules.SlidePath(cap, radius, nozzle, glass, direction, out var lift, out var across);
             if (lift + across <= 0f)
                 return false;
-            IsOn = false;
-            transform.SetParent(null, true);
-            if (!m_Body.isKinematic)
-            {
-                m_Body.linearVelocity = Vector3.zero;
-                m_Body.angularVelocity = Vector3.zero;
-            }
-
-            m_Body.isKinematic = true;
-            m_Body.useGravity = false;
-            m_Body.interpolation = RigidbodyInterpolation.None;
+            Freeze();
             StopMoving();
-            m_Slide = StartCoroutine(SlideOff(cap - m_Bottle.transform.position, middle, direction, lift, across));
+            m_Slide = StartCoroutine(SlideOff(bottle.colliders[0], cap - m_Bottle.transform.position, middle, direction, lift, across));
             return true;
         }
 
-        /// <summary>The slide, relative to the bottle, so it stays beside a bottle that moves in the hand.</summary>
-        IEnumerator SlideOff(Vector3 from, Vector3 middle, Vector3 direction, float lift, float across)
+        /// <summary>
+        /// The slide, relative to the bottle, so it stays beside a bottle that moves in the hand. If the bottle turns after
+        /// it, the glass pushes it ahead: it never gets deeper into the glass than it was let go.
+        /// </summary>
+        IEnumerator SlideOff(Collider glass, Vector3 from, Vector3 middle, Vector3 direction, float lift, float across)
         {
             var turn = transform.rotation;
             var upright = Quaternion.FromToRotation(turn * Vector3.up, Vector3.up) * turn;
+            var allowed = InGlass(glass, out _);
             for (var t = 0f; t < 1f;)
             {
                 yield return null;
@@ -187,11 +229,18 @@ namespace Perfume
                 var rotation = Quaternion.Slerp(turn, upright, e);
                 var at = m_Bottle.transform.position + CapRules.SlideAt(from, direction, lift, across, e);
                 transform.SetPositionAndRotation(at - rotation * Vector3.Scale(middle, transform.lossyScale), rotation);
+                var tooDeep = InGlass(glass, out var way) - allowed * (1f - e);
+                if (tooDeep > 0f)
+                    transform.position += way * tooDeep;
             }
 
             m_Slide = null;
             Drop();
         }
+
+        /// <summary>How deep (m) the cap is in the glass as both are shown now, and the shortest way out.</summary>
+        float InGlass(Collider glass, out Vector3 way) =>
+            Physics.ComputePenetration(m_Box, transform.position, transform.rotation, glass, glass.transform.position, glass.transform.rotation, out way, out var depth) ? depth : 0f;
 
         /// <summary>
         /// The cap is off and nobody holds it: a dynamic body with gravity, at the pose the hand left it (no parent,
