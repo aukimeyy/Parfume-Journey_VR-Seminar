@@ -231,6 +231,14 @@ public static partial class PerfumeSetup
                 continue;
             }
 
+            if (grab.TryGetComponent<BaseIngredient>(out var onTable))
+            {
+                Report(onTable.InBoutique && body.isKinematic && !body.useGravity && !grab.throwOnDetach && grab.GetComponent<ClosedHandGrip>() != null,
+                    $"'{grab.name}' (table ingredient) is kinematic, taken by a closed hand, not thrown");
+                Report(colliders.All(c => c.excludeLayers == ~0), $"'{grab.name}' (table ingredient) pushes nothing");
+                continue;
+            }
+
             Report(body != null && body.useGravity && !grab.throwOnDetach, $"'{grab.name}' uses gravity and does not throw");
             Report(All<XRSocketInteractor>().Any(s => s.startingSelectedInteractable == grab && (s.interactionLayers.value & grab.interactionLayers.value) != 0), $"'{grab.name}' starts in a socket that accepts it");
             Report(!grab.colliders.Any(c => c != null && c.GetComponent<PerfumeCap>() != null), $"'{grab.name}' grabs by the body only (cap collider excluded)");
@@ -439,7 +447,7 @@ public static partial class PerfumeSetup
                 report(ingredient.GetComponent<ClosedHandGrip>() != null, $"{tag} is picked up by a closed hand (ClosedHandGrip), not a pinch");
                 report(grab != null && grab.interactionLayers.value == 1 << k_DefaultLayer && worldSockets.All(s => (s.interactionLayers.value & grab.interactionLayers.value) == 0),
                     $"{tag} is on the Default interaction layer only, which the hands reach and no socket takes (sockets take the bottle layer)");
-                report(grab != null && grab.colliders.Count > 0 && grab.colliders.All(c => c != null && !c.isTrigger), $"{tag} has a solid collider to grab");
+                report(grab != null && grab.colliders.Count > 0 && grab.colliders.All(c => c != null && !c.isTrigger && c.excludeLayers == ~0), $"{tag} has solid boxes to grab, which push nothing");
                 report(body != null && body.isKinematic && grab != null && grab.movementType != XRBaseInteractable.MovementType.VelocityTracking && !grab.throwOnDetach,
                     $"{tag} is kinematic, follows the hand directly and is not thrown (it floats back)");
                 report(rig != null && ingredient.transform.parent == rig.SpawnGroup(ingredient.Layer), $"{tag} sits in the spawn group of its tone ({ingredient.Layer})");

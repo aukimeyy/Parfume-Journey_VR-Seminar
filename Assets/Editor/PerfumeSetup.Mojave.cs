@@ -350,11 +350,13 @@ public static partial class PerfumeSetup
         public StillLifeTones tones;
     }
 
+    static readonly Color s_MuskGlow = new Color(1.25f, 0.68f, 0.3f);
+
     /// <summary>
     /// What lies on the slab during one tone, at real size, on a basalt tray right of the bottle (the same tray and
     /// places in every tone; layout by blender-product in stilllife_layout.json). Dawn: ambrette pods, two halved
     /// naseberries. Midday: an open magnolia, split sandalwood, violets. Sunset: vetiver roots, a cedar branch, the musk
-    /// dish. The cedar's run of vertices is noted, so it can become its own object after the bake.
+    /// dish. Each item's run of vertices is noted, so it can become its own object after the bake.
     /// </summary>
     static Mesh StillLifeMesh(int tone)
     {
@@ -365,7 +367,7 @@ public static partial class PerfumeSetup
         {
             var place = Matrix4x4.TRS(new Vector3(item.position[0], item.position[1], item.position[2]),
                 new Quaternion(item.quaternion[0], item.quaternion[1], item.quaternion[2], item.quaternion[3]), Vector3.one * item.scale);
-            StillLifePart Add(string model)
+            void Add(string model)
             {
                 var root = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{model}");
                 var firstVertex = pile.VertexCount;
@@ -373,8 +375,8 @@ public static partial class PerfumeSetup
                 // As the model stands when dropped into a scene: with the import's own turn and scale.
                 foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
                     pile.AddTextured(filter.sharedMesh, place * filter.transform.localToWorldMatrix);
-                // The cedar is cut out again after baking (base notes step 2): remember where it lies in the mesh.
-                return new StillLifePart
+                // The ingredients are cut out again after baking: remember where each lies in the mesh.
+                s_StillLifeParts[model] = new StillLifePart
                 {
                     FirstVertex = firstVertex, VertexCount = pile.VertexCount - firstVertex,
                     FirstIndex = firstIndex, IndexCount = pile.IndexCount - firstIndex,
@@ -387,19 +389,12 @@ public static partial class PerfumeSetup
             // open flower, which together are the old model: the bake sees the same shapes, and both are cut out after it.
             if (tone == 1 && item.model == k_MagnoliaModel)
             {
-                s_MagnoliaStem = Add(k_MagnoliaStemModel);
-                s_MagnoliaOpen = Add(k_MagnoliaOpenModel);
+                Add(k_MagnoliaStemModel);
+                Add(k_MagnoliaOpenModel);
                 continue;
             }
 
-            var part = Add(item.model);
-            if (tone == 2 && item.model == k_CedarModel)
-                s_Cedar = part;
-            // The naseberry halves too (2026-12-21): cut out after the bake, at dawn.
-            if (tone == 0 && item.model == k_NaseberryModelA)
-                s_NaseberryA = part;
-            if (tone == 0 && item.model == k_NaseberryModelB)
-                s_NaseberryB = part;
+            Add(item.model);
         }
 
         return pile.ToMesh($"Mojave_StillLife_{tone}");
@@ -661,7 +656,7 @@ public static partial class PerfumeSetup
         for (var tone = 0; tone < 3; tone++)
         {
             var material = DesertMaterial($"M_Mojave_StillLife_{tone}", GroupOnlyTop + tone, stillAlbedo, normals: stillNormal,
-                emission: tone == 2 ? new Color(1.25f, 0.68f, 0.3f) : (Color?)null);
+                emission: tone == 2 ? s_MuskGlow : (Color?)null);
             material.SetFloat("_Cull", 0f);
             if (tone == 2)
             {
@@ -671,44 +666,42 @@ public static partial class PerfumeSetup
             }
 
             EditorUtility.SetDirty(material);
-            // Sunset: the cedar becomes its own object (base notes step 2), cut out after the bake so it looks the same.
-            Mesh cedar = null, naseberryA = null, naseberryB = null;
-            if (tone == 2)
-                cedar = SplitOff(still[tone], s_Cedar, "Mojave_Cedar", out still[tone]);
-            if (tone == 0)
-            {
-                // B lies after A in the mesh: take it out first, so A's vertex and index runs stay where they were noted.
-                Debug.Assert(s_NaseberryB.FirstVertex > s_NaseberryA.FirstVertex, "naseberry half B follows half A in the dawn mesh");
-                naseberryB = SplitOff(still[tone], s_NaseberryB, "Mojave_Naseberry_B", out still[tone]);
-                naseberryA = SplitOff(still[tone], s_NaseberryA, "Mojave_Naseberry_A", out still[tone]);
-            }
-
-            // Midday: the magnolia becomes its own object (2026-12-21), cut out before the rest is saved.
+            // Every ingredient becomes its own object, cut out after the bake so it looks the same; the tray stays.
+            var items = s_StillLifeItems[tone].Select(i => (i.model, i.name)).ToList();
             if (tone == 1)
-                AddMagnolia(groups[tone], ref still[tone], stillAlbedo, stillNormal);
+                items.AddRange(new[] { (k_MagnoliaStemModel, "Magnolia Stem"), (k_MagnoliaOpenModel, "Magnolia Open") });
+            var pieces = CutOut(ref still[tone], items);
+            if (tone == 1)
+                AddMagnolia(groups[tone], pieces[k_MagnoliaStemModel], pieces[k_MagnoliaOpenModel], stillAlbedo, stillNormal);
 
             Part("Still Life", groups[tone], SaveMesh(still[tone]), material, Vector3.zero, isStatic: false);
-            if (cedar != null)
+            var halves = new List<BaseIngredient>();
+            foreach (var (model, name, ingredient, parts) in s_StillLifeItems[tone])
             {
-                // Its own material: the sunset one lets emission through only where the musk's mask is, and the cedar's
-                // hint glow (base notes step 3) needs its own. Same shader, textures and tone group, no emission of its own.
-                var cedarMaterial = DesertMaterial("M_Mojave_Cedar", GroupOnlyTop + tone, stillAlbedo, normals: stillNormal);
-                cedarMaterial.SetFloat("_Cull", 0f);
-                EditorUtility.SetDirty(cedarMaterial);
-                AddCedar(groups[tone], cedar, cedarMaterial);
+                // Its own material for its hint glow (each object copies it at run time): the still life's shader, textures
+                // and tone group, and no emission of its own, except the musk's warm glow through its mask.
+                var own = DesertMaterial($"M_Mojave_{ingredient}", GroupOnlyTop + tone, stillAlbedo, normals: stillNormal,
+                    emission: model == k_MuskModel ? s_MuskGlow : (Color?)null);
+                own.SetFloat("_Cull", 0f);
+                if (model == k_MuskModel)
+                {
+                    own.SetTexture("_EmissionMask", stillMask);
+                    own.SetFloat("_UseEmissionMask", 1f);
+                    own.EnableKeyword("_EMISSIONMASK");
+                }
+
+                EditorUtility.SetDirty(own);
+                var item = AddIngredient(name, ingredient, tone, s_StillLifeParts[model], groups[tone], pieces[model], own, parts);
+                if (parts > 1)
+                    halves.Add(item.GetComponent<BaseIngredient>());
             }
 
-            if (naseberryA != null)
-            {
-                // Its own material for the warm gold hint glow, as the cedar's; one for both halves (each copies it at run time).
-                var naseberryMaterial = DesertMaterial("M_Mojave_Naseberry", GroupOnlyTop + tone, stillAlbedo, normals: stillNormal);
-                naseberryMaterial.SetFloat("_Cull", 0f);
-                EditorUtility.SetDirty(naseberryMaterial);
-                var halfA = AddIngredient("Naseberry A", "Naseberry", 0, s_NaseberryA, groups[tone], naseberryA, naseberryMaterial, 2).GetComponent<BaseIngredient>();
-                var halfB = AddIngredient("Naseberry B", "Naseberry", 0, s_NaseberryB, groups[tone], naseberryB, naseberryMaterial, 2).GetComponent<BaseIngredient>();
-                // Once both halves are picked up: a card asks the visitor to look around (once per visit).
-                AddFollowUpCard("Naseberry Look Around Card", groups[tone], new[] { halfA, halfB });
-            }
+            // Side by side on the tray: no grab box reaches into a neighbour's.
+            FitGroupBoxes(groups[tone]);
+
+            // Once both naseberry halves are picked up: a card asks the visitor to look around (once per visit).
+            if (halves.Count > 0)
+                AddFollowUpCard("Naseberry Look Around Card", groups[tone], halves.ToArray());
         }
 
     }

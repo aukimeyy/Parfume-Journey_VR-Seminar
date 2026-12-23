@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Mojave_Sandalwood
+  m_Shader: {fileID: 4800000, guid: b70ccc02ccc7b4f069b3e1d96c4c8842, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _NORMALMAP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: c69291fc6dc5446778ac4dbbfdb1f3a6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 64376e39e91e04a3bb8203d000762709, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LightMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaTest: 0
+    - _AlphaToMask: 0
+    - _BumpScale: 1
+    - _Cull: 0
+    - _Fade: 0
+    - _FadeIn: 0
+    - _FadeScale: 60
+    - _Ground: 0
+    - _Group: 6
+    - _NoiseScale: 7
+    - _UseBloom: 0
+    - _UseEmissionMask: 0
+    - _UseNormalMap: 1
+    - _UseWind: 0
+    - _UseWorldTile: 0
+    - _WorldTile: 0.4
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BloomGlow: {r: 0, g: 0, b: 0, a: 1}
+    - _DetailTiling: {r: 1.6, g: 7, b: 0.35, a: 0}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _GlowCentre: {r: 0, g: 0, b: 0, a: 0}
+    - _LightArea: {r: 0, g: 0, b: 48, a: 0}
+    - _Wind: {r: 0.035, g: 0.008, b: 1, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

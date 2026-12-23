@@ -166,7 +166,7 @@ public static partial class PerfumeSetup
     /// green-gold), the sun turns a stronger, warmer gold, the shadows get brighter, the sky photo
     /// brightens and warms a touch, the fog stays; soft gold motes rise among those plants and one distinct sound plays.
     /// Leaving dawn ends it in 1 s; back at dawn it returns without the sound. Each half pulses a warm gold every 2 s at
-    /// dawn until it is picked up. Vetiver and musk will be further entries.
+    /// dawn until it is picked up. Ambrette, sandalwood, violet, vetiver and musk (Phase 6.2) only have a hint glow and a card.
     /// </summary>
     static IngredientResponse[] MojaveResponses() => new[]
     {
@@ -238,7 +238,23 @@ public static partial class PerfumeSetup
             cardSubtitle = "Heart Note · Floral",
             cardBody = "Magnolia brings a delicate, luminous floral character to Mojave Ghost, evoking the quiet beauty of flowers blooming against the harsh desert landscape.",
         },
+        // Soft: on these dark or finely coloured things a glow as strong as the cedar's hides their own colour.
+        CardOnly("Ambrette", C(0.16f, 0.11f, 0.05f), "Top Note · Musky",
+            "Ambrette opens Mojave Ghost with a soft, musky warmth, giving the fragrance a gentle, quiet beginning."),
+        CardOnly("Sandalwood", C(0.18f, 0.13f, 0.07f), "Heart Note · Woody",
+            "Sandalwood adds a smooth, creamy woodiness to Mojave Ghost, giving its floral heart a calm, warm body."),
+        CardOnly("Violet", C(0.12f, 0.08f, 0.17f), "Heart Note · Floral",
+            "Violet brings a soft, powdery floral touch to Mojave Ghost, with a hint of fresh green."),
+        CardOnly("Vetiver", C(0.17f, 0.11f, 0.05f), "Base Note · Woody",
+            "Vetiver gives Mojave Ghost a dry, earthy depth, grounding the fragrance like roots in desert soil."),
+        // On top of the musk's own warm glow, which breathes with it.
+        CardOnly("Musk", C(0.9f, 0.49f, 0.22f), "Base Note · Musky",
+            "Musk gives Mojave Ghost a soft, warm base that lingers quietly after the other notes."),
     };
+
+    /// <summary>An ingredient that glows until it is picked up and shows its card while it is held; the world stays as it is.</summary>
+    static IngredientResponse CardOnly(string name, Color glow, string subtitle, string body) =>
+        new IngredientResponse { name = name, glowColor = glow, cardTitle = name.ToUpperInvariant(), cardSubtitle = subtitle, cardBody = body };
 
     /// <summary>Puts the default notes, ingredient names and spec card back on the Mojave Ghost profile, keeping its models and tones.</summary>
     [MenuItem(k_Menu + "3d Update Mojave Ghost Notes", priority = 33)]
@@ -342,7 +358,7 @@ public static partial class PerfumeSetup
             new IngredientDisplay { name = "Naseberry", layer = "TOP", description = "ripe, honeyed, caramel fruit" },
             new IngredientDisplay { name = "Violet", layer = "HEART", description = "powdery, soft, green" },
             new IngredientDisplay { name = "Magnolia", layer = "HEART", description = "creamy, airy, lemony" },
-            new IngredientDisplay { name = "Cedarwood", layer = "BASE", description = "dry, warm, pencil wood" },
+            new IngredientDisplay { name = "Cedarwood", layer = "BASE", description = "dry, warm, pencil wood", logName = "Cedar" },
         };
 
         p.specCard = new SpecCardData

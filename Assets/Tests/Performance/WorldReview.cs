@@ -824,12 +824,14 @@ namespace Performance.Tests
             var toBottle = Quaternion.LookRotation(session.Assigned.transform.position + Vector3.up * 0.05f - m_Camera.transform.position).eulerAngles;
             (m_Yaw, m_Pitch) = (toBottle.y, toBottle.x);
             yield return Seconds(2f);
+            yield return PickUpOnce("Magnolia");
             Grab(session.Assigned);
             yield return Seconds(1f);
             (m_Yaw, m_Pitch) = (0f, 8f);
             menu.EnterButton.onClick.Invoke();
             yield return WaitFor(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
             yield return Seconds(1f);
+            yield return PickUpOnce("Ambrette");
             menu.ToneButton(1).onClick.Invoke();
             yield return SmellThePaper(session, Seconds, null);
             yield return Seconds(1f);
@@ -840,6 +842,21 @@ namespace Performance.Tests
             yield return WaitFor(() => session.Active == null, "the bottle's place on the table");
             log.Close("finished");
             File.Copy(log.FilePath, Path.Combine(folder, Path.GetFileName(log.FilePath)), true);
+        }
+
+        /// <summary>A second stand-in hand takes an ingredient for a second and lets it go.</summary>
+        IEnumerator PickUpOnce(string ingredient)
+        {
+            var grab = Object.FindObjectsByType<BaseIngredient>(FindObjectsSortMode.None).First(i => i.CanTake && i.IngredientName == ingredient).GetComponent<XRGrabInteractable>();
+            var hand = new GameObject("Review Hand B") { transform = { position = grab.transform.position } };
+            hand.AddComponent<SphereCollider>().isTrigger = true;
+            var interactor = hand.AddComponent<XRDirectInteractor>();
+            var manager = Object.FindFirstObjectByType<XRInteractionManager>();
+            manager.SelectEnter((IXRSelectInteractor)interactor, grab);
+            yield return Seconds(1f);
+            manager.SelectExit((IXRSelectInteractor)interactor, grab);
+            yield return Seconds(1f);
+            Object.Destroy(hand);
         }
 
         void StartVideo(string path)

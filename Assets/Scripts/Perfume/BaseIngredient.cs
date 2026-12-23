@@ -6,9 +6,10 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 namespace Perfume
 {
     /// <summary>
-    /// An ingredient of a tone that the visitor can pick up from the still life (base notes step 2: the cedar). It can
-    /// be taken only while its tone shows, because it is only visible then (the spawn group hides it by shader, the
-    /// object stays). Held, it follows the hand; let go, it waits a moment (2 s if the hand lost tracking) and floats
+    /// An ingredient that the visitor can pick up: from a tone's still life in a world (base notes step 2: the cedar) or from
+    /// its coaster on the boutique table (Phase 6.2). In a world it can be taken only while its tone shows, because it is only
+    /// visible then (the spawn group hides it by shader, the object stays); in the boutique only before the visit, with no
+    /// glow, card or response, and it does not count as picked up in the world. Held, it follows the hand; let go, it waits a moment (2 s if the hand lost tracking) and floats
     /// back to its place, like the bottle.
     /// The pick-up goes to the visit's record in <see cref="PerfumeSession"/>.
     /// </summary>
@@ -19,6 +20,8 @@ namespace Perfume
         string m_IngredientName = "Cedar";
         [SerializeField, Tooltip("The tone in which it shows and can be taken: 0 top (dawn), 1 heart (midday), 2 base (sunset).")]
         int m_Layer = 2;
+        [SerializeField, Tooltip("It stands on the boutique table, not in a world.")]
+        bool m_InBoutique;
         [SerializeField, Tooltip("Seconds it stays where the hand let go before floating back.")]
         float m_ReturnDelay = 0.6f;
         [SerializeField, Tooltip("Seconds of the float back to its place.")]
@@ -44,6 +47,8 @@ namespace Perfume
         IngredientBloom m_Bloom;
         Renderer m_Renderer;
         Material m_GlowMaterial;
+        Color m_OwnEmission;
+        Vector3 m_Centre;
         float m_GlowStart;
         bool m_Glowing;
         float m_GlowFadeStart = -1f;
@@ -67,7 +72,7 @@ namespace Perfume
         /// <summary>The hint's strength now, 0..1 (the share of its glow colour; the halo follows it).</summary>
         public float GlowStrength => m_GlowNow;
 
-        /// <summary>The emission colour the hint glow gives the ingredient right now (black when off).</summary>
+        /// <summary>The ingredient's emission colour right now: its own (black, but for the musk) and the hint glow on top.</summary>
         public Color GlowNow => m_GlowMaterial != null ? m_GlowMaterial.GetColor(s_EmissionColor) : Color.black;
 
         /// <summary>
@@ -116,7 +121,10 @@ namespace Perfume
 
         /// <summary>Its place on the still life, in world space.</summary>
         public Vector3 HomePosition => m_HomeParent != null ? m_HomeParent.TransformPoint(m_HomePosition) : m_HomePosition;
+        /// <summary>The middle of its grab boxes now, in world space.</summary>
+        public Vector3 Centre => transform.TransformPoint(m_Centre);
         public int Layer => m_Layer;
+        public bool InBoutique => m_InBoutique;
         public bool IsHeld => m_Grab != null && m_Grab.isSelected;
 
         /// <summary>Its card may show: always, unless it opens first (the magnolia's card waits for the open flower).</summary>
@@ -128,10 +136,18 @@ namespace Perfume
             transform.parent == m_HomeParent && !IsHeld && m_Return == null &&
             (transform.localPosition - m_HomePosition).sqrMagnitude < 1e-8f && Quaternion.Angle(transform.localRotation, m_HomeRotation) < 0.01f;
 
-        /// <summary>Its tone shows in the world, so it is visible and may be taken.</summary>
-        public bool CanTake =>
-            m_Session != null && m_Session.Entered && m_Session.Layer == m_Layer &&
-            m_Session.Worlds != null && m_Session.Worlds.Current == PerfumeWorldManager.State.InWorld;
+        /// <summary>It is visible and may be taken: in a world while its tone shows, in the boutique before the visitor enters.</summary>
+        public bool CanTake
+        {
+            get
+            {
+                if (m_Session == null || m_Session.Worlds == null)
+                    return false;
+                if (m_InBoutique)
+                    return !m_Session.Entered && !m_Session.Ended && m_Session.Worlds.Current == PerfumeWorldManager.State.Entrance;
+                return m_Session.Entered && m_Session.Layer == m_Layer && m_Session.Worlds.Current == PerfumeWorldManager.State.InWorld;
+            }
+        }
 
         void Awake()
         {
@@ -139,10 +155,21 @@ namespace Perfume
             m_Bloom = GetComponent<IngredientBloom>();
             m_Renderer = m_GlowRenderer != null ? m_GlowRenderer : GetComponent<Renderer>();
             // Its own copy of its material, made once, so nothing else that shares it ever glows.
-            if (m_Renderer != null && m_Renderer.sharedMaterial != null)
+            if (!m_InBoutique && m_Renderer != null && m_Renderer.sharedMaterial != null)
             {
                 m_GlowMaterial = new Material(m_Renderer.sharedMaterial) { name = m_Renderer.sharedMaterial.name + " (glow)" };
                 m_Renderer.sharedMaterial = m_GlowMaterial;
+                if (m_GlowMaterial.HasProperty(s_EmissionColor))
+                    m_OwnEmission = m_GlowMaterial.GetColor(s_EmissionColor);
+            }
+
+            var boxes = GetComponents<BoxCollider>();
+            if (boxes.Length > 0)
+            {
+                var reach = new Bounds(boxes[0].center, boxes[0].size);
+                foreach (var box in boxes)
+                    reach.Encapsulate(new Bounds(box.center, box.size));
+                m_Centre = reach.center;
             }
 
             m_HomeParent = transform.parent;
@@ -177,7 +204,7 @@ namespace Perfume
         void UpdateGlow()
         {
             var profile = m_Session != null && m_Session.Worlds != null ? m_Session.Worlds.ActiveProfile : null;
-            var response = profile != null ? profile.Response(m_IngredientName) : null;
+            var response = profile != null && !m_InBoutique ? profile.Response(m_IngredientName) : null;
             var inWorld = m_Session != null && m_Session.Entered && m_Session.Worlds.Current == PerfumeWorldManager.State.InWorld;
             var on = response != null && m_GlowMaterial != null &&
                      IngredientResponses.GlowOn(inWorld, m_Session.Layer, m_Layer, m_Session.HasPickedPart(m_IngredientName, PartName));
@@ -208,7 +235,7 @@ namespace Perfume
         void ShowGlow(IngredientResponse response, float strength)
         {
             m_GlowNow = strength;
-            m_GlowMaterial.SetColor(s_EmissionColor, response != null && strength > 0f ? response.glowColor * strength : Color.black);
+            m_GlowMaterial.SetColor(s_EmissionColor, response != null && strength > 0f ? m_OwnEmission + response.glowColor * strength : m_OwnEmission);
             if (m_GlowHalo == null)
                 return;
             var halo = response != null ? response.haloColor : Color.black;
@@ -245,8 +272,25 @@ namespace Perfume
             m_Return = null;
             m_Holder = TrackedHand.Of(args.interactorObject);
             m_Holder?.SetHolding(true);
-            if (m_Session != null)
+            if (m_Session == null)
+                return;
+            if (m_InBoutique)
+                m_Session.OnBoutiqueIngredientPicked(m_IngredientName);
+            else
                 m_Session.OnIngredientPicked(m_IngredientName, PartName, m_PartCount);
+        }
+
+        /// <summary>Out of any hand and straight back in its place, without the float: before the boutique fades.</summary>
+        public void PutBack()
+        {
+            if (IsHeld && m_Grab.interactionManager != null)
+                m_Grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)m_Grab);
+            if (m_Return != null)
+                StopCoroutine(m_Return);
+            m_Return = null;
+            if (transform.parent != m_HomeParent)
+                transform.SetParent(m_HomeParent, true);
+            transform.SetLocalPositionAndRotation(m_HomePosition, m_HomeRotation);
         }
 
         void OnReleased(SelectExitEventArgs args)

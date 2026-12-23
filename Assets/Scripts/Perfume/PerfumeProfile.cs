@@ -189,6 +189,9 @@ namespace Perfume
         public string name = "";
         [Tooltip("TOP, HEART or BASE.")] public string layer = "TOP";
         [Tooltip("Three or four words.")] public string description = "";
+        [Tooltip("Its name in the session file when it is picked up, the same as in the world (e.g. Cedar for Cedarwood). Empty: the name above.")] public string logName = "";
+
+        public string LogName => string.IsNullOrEmpty(logName) ? name : logName;
     }
 
     /// <summary>One perfume on the table: its notes, its world (or room mood) per tone, its bottle and its spec card.</summary>

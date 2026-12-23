@@ -3,6 +3,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace Perfume.Tests
 {
@@ -39,24 +40,57 @@ namespace Perfume.Tests
             Same(new Bounds(Vector3.zero, strip.transform.Find("Paper").localScale), strip.GetComponent<BoxCollider>(), "the test strip");
 
             foreach (var item in roots.SelectMany(r => r.GetComponentsInChildren<BaseIngredient>(true)))
-            {
-                var size = MeshOf(item);
-                if (item.TryGetComponent<IngredientBloom>(out var bloom))
-                {
-                    var wired = new SerializedObject(bloom);
-                    var open = size;
-                    size.Encapsulate(MeshOf((Component)wired.FindProperty("m_Bud").objectReferenceValue));
-                    open.Encapsulate(MeshOf((Component)wired.FindProperty("m_Open").objectReferenceValue));
-                    var box = item.GetComponent<BoxCollider>();
-                    Assert.AreSame(box, wired.FindProperty("m_Box").objectReferenceValue);
-                    Same(size, box, item.name + ", closed");
-                    bloom.Scrub(1f);
-                    Same(open, box, item.name + ", open");
-                    bloom.Scrub(-1f);
-                }
+                CheckIngredient(item);
+        }
 
-                Same(size, item.GetComponent<BoxCollider>(), item.name);
+        /// <summary>Phase 6.2: the boutique's four, too.</summary>
+        [Test]
+        public void IngredientsOnTheBoutiqueTable()
+        {
+            var roots = EditorSceneManager.OpenScene(Showroom.ScenePath, OpenSceneMode.Single).GetRootGameObjects();
+            var items = roots.SelectMany(r => r.GetComponentsInChildren<BaseIngredient>(true)).ToArray();
+            Assert.AreEqual(4, items.Length, "the four ingredients on the table can be picked up");
+            foreach (var item in items)
+                CheckIngredient(item);
+        }
+
+        static void CheckIngredient(BaseIngredient item)
+        {
+            if (!item.TryGetComponent<IngredientBloom>(out var bloom))
+            {
+                Hugs(item, item.GetComponentsInChildren<MeshFilter>(true).Where(f => f.name != "Hint Halo").ToArray(), item.name);
+                return;
             }
+
+            var wired = new SerializedObject(bloom);
+            MeshFilter Shown(string field) => ((Component)wired.FindProperty(field).objectReferenceValue).GetComponent<MeshFilter>();
+            var stem = item.GetComponent<MeshFilter>();
+            Hugs(item, new[] { stem, Shown("m_Bud") }, item.name + ", closed");
+            bloom.Scrub(1f);
+            Hugs(item, new[] { stem, Shown("m_Open") }, item.name + ", open");
+            bloom.Scrub(-1f);
+        }
+
+        // They lie a few millimetres apart, so a box or two end up to 8 mm short of the item, next to the neighbour.
+        static readonly string[] s_NearlyTouching = { "Vetiver", "Cedar", "Musk" };
+
+        /// <summary>The boxes together reach exactly as far as the item, and every corner of the item lies in one of them.</summary>
+        static void Hugs(BaseIngredient item, MeshFilter[] meshes, string what)
+        {
+            var points = meshes.SelectMany(f => f.sharedMesh.vertices.Select(v => item.transform.InverseTransformPoint(f.transform.TransformPoint(v)))).ToArray();
+            var size = new Bounds(points[0], Vector3.zero);
+            foreach (var p in points)
+                size.Encapsulate(p);
+            var boxes = item.GetComponents<BoxCollider>().Select(b => new Bounds(b.center, b.size)).ToArray();
+            Assert.IsNotEmpty(boxes, $"{what} has a box");
+            var all = boxes[0];
+            foreach (var b in boxes)
+                all.Encapsulate(b);
+            var spare = s_NearlyTouching.Contains(item.name) ? 0.008f : 1e-4f;
+            Assert.Less(Mathf.Max(Vector3.Distance(size.min, all.min), Vector3.Distance(size.max, all.max)), spare, $"{what}: item {size:F4}, boxes {all:F4}");
+            Assert.IsTrue(points.All(p => boxes.Any(b => b.SqrDistance(p) < spare * spare)), $"{what}: a part of it lies outside its boxes");
+            Assert.LessOrEqual(boxes.Length, 12, $"{what}: few boxes");
+            CollectionAssert.AreEquivalent(item.GetComponents<BoxCollider>(), item.GetComponent<XRGrabInteractable>().colliders, $"{what}: a hand can take it by every box");
         }
     }
 }

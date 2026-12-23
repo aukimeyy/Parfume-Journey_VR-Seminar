@@ -36,8 +36,9 @@ namespace Perfume.Tests
             go.transform.position = new Vector3(0f, 3f, 3f);
             go.AddComponent<SphereCollider>().isTrigger = true;
             go.GetComponent<SphereCollider>().radius = 0.03f;
-            go.AddComponent<Rigidbody>().isKinematic = true;
             m_Hand = go.AddComponent<XRDirectInteractor>();
+            // Finds things as the real hands do, by a query (XRI allows it only without a Rigidbody): the ingredients' boxes touch nothing.
+            m_Hand.improveAccuracyWithSphereCollider = true;
             m_Input = go.AddComponent<HandGripInput>();
             m_Input.Wire(m_Hand, null, null);
             m_Input.Pinch.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
@@ -122,13 +123,13 @@ namespace Perfume.Tests
             yield return PickUp();
             yield return Wait(0.6f);
             var head = Camera.main.transform.position;
-            var centre = m_Cedar.GetComponent<Collider>().bounds.center;
+            var centre = m_Cedar.Centre;
             Assert.Less(Vector3.Distance(m_Card.transform.position, centre + Vector3.up * 0.12f), 0.06f, "just above the branch");
             Assert.Greater(Vector3.Dot(m_Card.transform.forward, (m_Card.transform.position - head).normalized), 0.999f, "facing the head");
 
             m_Hand.transform.position += new Vector3(-0.2f, 0.15f, -0.1f);
             yield return Wait(0.6f);
-            centre = m_Cedar.GetComponent<Collider>().bounds.center;
+            centre = m_Cedar.Centre;
             Assert.Less(Vector3.Distance(m_Card.transform.position, centre + Vector3.up * 0.12f), 0.06f, "it has followed the branch");
             Assert.Greater(Vector3.Dot(m_Card.transform.forward, (m_Card.transform.position - Camera.main.transform.position).normalized), 0.999f, "still facing the head");
             Assert.AreEqual(0f, m_Card.transform.right.y, 1e-3f, "upright");

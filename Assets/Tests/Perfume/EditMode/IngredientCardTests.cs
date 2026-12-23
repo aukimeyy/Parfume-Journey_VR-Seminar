@@ -73,9 +73,9 @@ namespace Perfume.Tests
             var rig = scene.GetRootGameObjects().Select(g => g.GetComponent<WorldRig>()).First(r => r != null);
             var expected = new[]
             {
-                new[] { "Naseberry FollowUp", "Naseberry WhileHeld", "Naseberry WhileHeld" },
-                new[] { "Magnolia WhileHeld" },
-                new[] { "Cedar WhileHeld" },
+                new[] { "Ambrette WhileHeld", "Naseberry FollowUp", "Naseberry WhileHeld", "Naseberry WhileHeld" },
+                new[] { "Magnolia WhileHeld", "Sandalwood WhileHeld", "Violet WhileHeld" },
+                new[] { "Cedar WhileHeld", "Musk WhileHeld", "Vetiver WhileHeld" },
             };
             for (var tone = 0; tone < 3; tone++)
             {

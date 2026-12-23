@@ -145,8 +145,8 @@ namespace Perfume
             }
         }
 
-        /// <summary>An ingredient from the still life: the same grab event as the bottle, with the ingredient's name, no value.</summary>
-        void OnIngredientGrabbed(string ingredient) => Write("grab", ingredient);
+        /// <summary>An ingredient: the same grab event as the bottle, with the ingredient's name, no value, and where it was as detail.</summary>
+        void OnIngredientGrabbed(string ingredient, string place) => Write("grab", ingredient, "", place);
 
         void OnSessionLogged(string evt, PerfumeBottle bottle, int layer, float holdSeconds)
         {

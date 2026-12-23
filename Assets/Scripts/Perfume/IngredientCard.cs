@@ -33,7 +33,6 @@ namespace Perfume
         Canvas m_Canvas;
         CanvasGroup m_Group;
         PerfumeSession m_Session;
-        Collider m_Body3D;
         Vector3 m_Velocity;
         float m_Alpha;
         bool m_Filled;
@@ -66,8 +65,6 @@ namespace Perfume
             m_Group.interactable = false;
             m_Group.blocksRaycasts = false;
             m_Session = FindFirstObjectByType<PerfumeSession>();
-            if (m_Ingredient != null)
-                m_Body3D = m_Ingredient.GetComponent<Collider>();
             SetAlpha(0f);
         }
 
@@ -205,8 +202,7 @@ namespace Perfume
             var head = Camera.main;
             if (head == null)
                 return;
-            var centre = m_Body3D != null ? m_Body3D.bounds.center : m_Ingredient.transform.position;
-            var pose = Place(centre, head.transform.position, m_Lift, m_TowardsHead);
+            var pose = Place(m_Ingredient.Centre, head.transform.position, m_Lift, m_TowardsHead);
             if (snap)
             {
                 m_Velocity = Vector3.zero;

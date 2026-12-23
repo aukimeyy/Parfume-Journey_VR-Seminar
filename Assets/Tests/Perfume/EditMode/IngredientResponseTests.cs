@@ -235,6 +235,32 @@ namespace Perfume.Tests
             Assert.That(r.glowColor.maxColorComponent, Is.InRange(0.2f, 0.4f), "the hint reads from the standing spot");
         }
 
+        /// <summary>Phase 6.2: the five that only glow and show their card; nothing else in the world changes.</summary>
+        [TestCase("Ambrette", "AMBRETTE", "Top Note · Musky", "Ambrette opens Mojave Ghost with a soft, musky warmth, giving the fragrance a gentle, quiet beginning.")]
+        [TestCase("Sandalwood", "SANDALWOOD", "Heart Note · Woody", "Sandalwood adds a smooth, creamy woodiness to Mojave Ghost, giving its floral heart a calm, warm body.")]
+        [TestCase("Violet", "VIOLET", "Heart Note · Floral", "Violet brings a soft, powdery floral touch to Mojave Ghost, with a hint of fresh green.")]
+        [TestCase("Vetiver", "VETIVER", "Base Note · Woody", "Vetiver gives Mojave Ghost a dry, earthy depth, grounding the fragrance like roots in desert soil.")]
+        [TestCase("Musk", "MUSK", "Base Note · Musky", "Musk gives Mojave Ghost a soft, warm base that lingers quietly after the other notes.")]
+        public void Mojave_IngredientWithOnlyACard(string ingredient, string title, string subtitle, string body)
+        {
+            var r = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(k_Profile).Response(ingredient);
+            Assert.IsNotNull(r, ingredient);
+            Assert.AreEqual(title, r.cardTitle);
+            Assert.AreEqual(subtitle, r.cardSubtitle);
+            Assert.AreEqual(body, r.cardBody);
+            Assert.IsEmpty(r.followUpBody);
+            foreach (var tint in new[] { r.sunTint, r.ambientTint, r.skyTint, r.fogTint })
+                Assert.AreEqual(Color.white, tint, "no change of light");
+            Assert.AreEqual(1f, r.sunIntensity);
+            Assert.AreEqual(1f, r.fogDistance);
+            Assert.AreEqual(0f, r.reviveAmount);
+            Assert.AreEqual(0f, r.particles.rate, "no motes");
+            Assert.IsNull(r.sound, "no sound");
+            Assert.IsNull(r.loopSound);
+            // The musk's reaches only its powder (mask) and lies on top of its own glow; the others must keep their own colour.
+            Assert.That(r.glowColor.maxColorComponent, ingredient == "Musk" ? Is.GreaterThan(0.2f) : Is.InRange(0.15f, 0.2f), "a soft hint, brighter than the 0.10 that was too faint");
+        }
+
         static readonly string[] s_Worlds =
         {
             "Assets/Scenes/Worlds/PerfumeWorld_Template.unity",

@@ -59,11 +59,11 @@ namespace Perfume
         /// <summary>A puff of spray left a bottle's nozzle (its forward is the spray direction); the test paper listens.</summary>
         public event Action<PerfumeBottle, Transform> Sprayed;
 
-        /// <summary>An ingredient was picked up from the still life (its name, e.g. "Cedar"), every time; the session file logs it as grab.</summary>
-        public event Action<string> IngredientGrabbed;
+        /// <summary>An ingredient was picked up (its name, e.g. "Cedar", and where: "boutique" or "world"), every time; the session file logs it as grab.</summary>
+        public event Action<string, string> IngredientGrabbed;
 
         /// <summary>Base ingredients picked up at least once in this visit; picking one up again adds nothing. Not saved.</summary>
-        public IReadOnlyCollection<string> PickedIngredients => m_PickedIngredients;
+        public HashSet<string> PickedIngredients => m_PickedIngredients;
 
         /// <summary>True once <paramref name="ingredient"/> has been picked up in this visit.</summary>
         public bool HasPicked(string ingredient) => m_PickedIngredients.Contains(ingredient);
@@ -103,9 +103,12 @@ namespace Perfume
             var first = parts.Add(part ?? ingredient);
             if (parts.Count >= Mathf.Max(1, partCount))
                 m_PickedIngredients.Add(ingredient);
-            IngredientGrabbed?.Invoke(ingredient);
+            IngredientGrabbed?.Invoke(ingredient, "world");
             return first;
         }
+
+        /// <summary>An ingredient was picked up from the boutique table: logged, but not in this visit's record, so it still glows and responds in the world.</summary>
+        public void OnBoutiqueIngredientPicked(string ingredient) => IngredientGrabbed?.Invoke(ingredient, "boutique");
 
         void OnEnable() => m_Worlds.ShowroomLoaded += OnShowroomLoaded;
 
@@ -180,6 +183,13 @@ namespace Perfume
             {
                 StopCoroutine(m_BackToTable);
                 m_BackToTable = null;
+            }
+
+            // The boutique's ingredients stand in their places again before the room fades.
+            foreach (var ingredient in FindObjectsByType<BaseIngredient>(FindObjectsSortMode.None))
+            {
+                if (ingredient.InBoutique)
+                    ingredient.PutBack();
             }
 
             m_Entered = true;

@@ -4,7 +4,6 @@ using Perfume;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
 /// Base notes step 2: the cedar branch of the sunset still life becomes its own object, "Cedar", in Spawn Base. It is
@@ -30,7 +29,33 @@ public static partial class PerfumeSetup
         public Matrix4x4 Place => Matrix4x4.TRS(Position, Rotation, Vector3.one * Scale);
     }
 
-    static StillLifePart s_Cedar, s_NaseberryA, s_NaseberryB, s_MagnoliaStem, s_MagnoliaOpen;
+    // Where each model lies in its tone's still life (model file name), noted while the mesh is put together.
+    static readonly Dictionary<string, StillLifePart> s_StillLifeParts = new Dictionary<string, StillLifePart>();
+
+    // What becomes its own object in each tone, besides the magnolia: model, object, ingredient (the name in the profile's
+    // responses and the session file), and how many objects the ingredient has. All others stay part of the still life.
+    static readonly (string model, string name, string ingredient, int parts)[][] s_StillLifeItems =
+    {
+        new[]
+        {
+            ("StillLife_AmbrettePods.fbx", "Ambrette", "Ambrette", 1),
+            (k_NaseberryModelA, "Naseberry A", "Naseberry", 2),
+            (k_NaseberryModelB, "Naseberry B", "Naseberry", 2),
+        },
+        new[]
+        {
+            ("StillLife_Sandalwood.fbx", "Sandalwood", "Sandalwood", 1),
+            ("StillLife_Violets.fbx", "Violet", "Violet", 1),
+        },
+        new[]
+        {
+            ("StillLife_Vetiver.fbx", "Vetiver", "Vetiver", 1),
+            (k_CedarModel, "Cedar", "Cedar", 1),
+            (k_MuskModel, "Musk", "Musk", 1),
+        },
+    };
+
+    const string k_MuskModel = "StillLife_MuskDish.fbx";
 
     const string k_MagnoliaModel = "StillLife_Magnolia.fbx";
     const string k_MagnoliaStemModel = "StillLife_Magnolia_Stem.fbx";
@@ -43,12 +68,8 @@ public static partial class PerfumeSetup
     /// vertex order), so it keeps the open flower's baked light. The stem is the object; the bud and the open flower are
     /// its children, the bud shown, the open flower hidden until it blooms.
     /// </summary>
-    static GameObject AddMagnolia(Transform group, ref Mesh still, Texture albedo, Texture normals)
+    static GameObject AddMagnolia(Transform group, Mesh stem, Mesh open, Texture albedo, Texture normals)
     {
-        // The open flower lies after the stem in the mesh: take it out first, so the stem's runs stay where they were noted.
-        Debug.Assert(s_MagnoliaOpen.FirstVertex > s_MagnoliaStem.FirstVertex, "the magnolia's flower follows its stem in the midday mesh");
-        var open = SplitOff(still, s_MagnoliaOpen, "Mojave_Magnolia_Open", out still);
-        var stem = SplitOff(still, s_MagnoliaStem, "Mojave_Magnolia_Stem", out still);
         var bud = Object.Instantiate(open);
         bud.name = "Mojave_Magnolia_Bud";
         var budRoot = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{k_MagnoliaBudModel}");
@@ -73,17 +94,15 @@ public static partial class PerfumeSetup
         material.SetFloat("_Cull", 0f);
         EditorUtility.SetDirty(material);
         var magnolia = Part("Magnolia", group, SaveMesh(stem), material, Vector3.zero, isStatic: false);
-        magnolia.transform.localPosition = s_MagnoliaStem.Position;
-        magnolia.transform.localRotation = s_MagnoliaStem.Rotation;
-        magnolia.transform.localScale = Vector3.one * s_MagnoliaStem.Scale;
+        magnolia.transform.localPosition = s_StillLifeParts[k_MagnoliaStemModel].Position;
+        magnolia.transform.localRotation = s_StillLifeParts[k_MagnoliaStemModel].Rotation;
+        magnolia.transform.localScale = Vector3.one * s_StillLifeParts[k_MagnoliaStemModel].Scale;
         var budPart = Part("Bud", magnolia.transform, SaveMesh(bud), material, Vector3.zero, isStatic: false);
         var openPart = Part("Open Flower", magnolia.transform, SaveMesh(open), material, Vector3.zero, isStatic: false);
         openPart.SetActive(false);
 
-        // A closed hand takes it by the whole branch and bud, once open by the branch and the open flower (IngredientBloom).
-        var reach = ItemBounds(magnolia, budPart);
         // The bud's hint: its glow and, so it reads from the standing spot, a soft halo 20 cm wide breathing with it.
-        var ingredient = MakeIngredient(magnolia, group, reach, "Magnolia", 1, glow: budPart.GetComponent<Renderer>(), haloSize: 0.2f);
+        var ingredient = MakeIngredient(magnolia, group, "Magnolia", 1, glow: budPart.GetComponent<Renderer>(), haloSize: 0.2f);
 
         // The bloom: the bud dissolves away and the open flower in (Perfume/Desert _BLOOM, on this material only), growing
         // from its centre, where a faint gold light rises. The centre: the middle of the open flower's vertices (its petals
@@ -103,7 +122,8 @@ public static partial class PerfumeSetup
         Set(bloom, "m_Ingredient", ingredient);
         Set(bloom, "m_Bud", budPart.GetComponent<Renderer>());
         Set(bloom, "m_Open", openPart.GetComponent<Renderer>());
-        FitItemBox(magnolia);
+        // A closed hand takes it by the branch and the bud, once open by the branch and the open flower.
+        FitItemBoxes(new[] { magnolia });
         Set(bloom, "m_Seconds", 4f);
         // From about the bud's size, so the open flower seems to unfold out of it rather than cover it at once.
         Set(bloom, "m_FromScale", 0.45f);
@@ -280,135 +300,32 @@ public static partial class PerfumeSetup
         return card;
     }
 
-    static GameObject AddCedar(Transform baseGroup, Mesh mesh, Material material) =>
-        AddIngredient("Cedar", "Cedar", 2, s_Cedar, baseGroup, mesh, material);
+    /// <summary>
+    /// Cuts <paramref name="items"/> (model file, object name) out of a tone's still life, each as a mesh of its own. The last
+    /// one in the mesh goes first, so the runs of the others stay where they were noted.
+    /// </summary>
+    static Dictionary<string, Mesh> CutOut(ref Mesh still, IEnumerable<(string model, string name)> items)
+    {
+        var pieces = new Dictionary<string, Mesh>();
+        foreach (var (model, name) in items.OrderByDescending(i => s_StillLifeParts[i.model].FirstVertex))
+            pieces[model] = SplitOff(still, s_StillLifeParts[model], $"Mojave_{name.Replace(' ', '_')}", out still);
+        return pieces;
+    }
 
     /// <summary>
-    /// One picked-up ingredient cut out of its tone's still life (the cedar; the naseberry halves, 2026-12-21): its own object
+    /// One picked-up ingredient cut out of its tone's still life (the cedar, the naseberry halves; all since Phase 6.2): its own object
     /// at its place on the tray, a closed-hand grab on the Default layer, a sound source for its response, its card.
     /// </summary>
     static GameObject AddIngredient(string objectName, string ingredientName, int layer, StillLifePart part, Transform group, Mesh mesh, Material material, int partCount = 1)
     {
         // SaveMesh writes into the existing asset on a rerun and destroys the mesh passed in: use what it returns.
         mesh = SaveMesh(mesh);
-        var cedar = Part(objectName, group, mesh, material, Vector3.zero, isStatic: false);
-        cedar.transform.localPosition = part.Position;
-        cedar.transform.localRotation = part.Rotation;
-        cedar.transform.localScale = Vector3.one * part.Scale;
-        MakeIngredient(cedar, group, mesh.bounds, ingredientName, layer, partCount);
-        return cedar;
-    }
-
-    /// <summary>
-    /// Makes <paramref name="cedar"/> a picked-up ingredient: a solid box round <paramref name="bounds"/> (its own space),
-    /// a kinematic closed-hand grab on the Default layer, a sound source, <see cref="BaseIngredient"/> and its card.
-    /// </summary>
-    static BaseIngredient MakeIngredient(GameObject cedar, Transform group, Bounds bounds, string ingredientName, int layer, int partCount = 1, Renderer glow = null,
-                                         float haloSize = 0f)
-    {
-        // Exactly as big as the item (Phase 6.1), so the fingers rest on it; the hands' 10 cm reach finds even a flat branch.
-        var box = cedar.AddComponent<BoxCollider>();
-        box.center = bounds.center;
-        box.size = bounds.size;
-        var body = cedar.AddComponent<Rigidbody>();
-        body.isKinematic = true;
-        body.useGravity = false;
-
-        var grab = cedar.AddComponent<XRGrabInteractable>();
-        // Default only, which both hands reach; not the bottle's layer, which the sockets (table, rock) accept.
-        grab.interactionLayers = 1 << k_DefaultLayer;
-        grab.colliders.Clear();
-        grab.colliders.Add(box);
-        // As the test paper: kinematic and instantaneous, held where the fingers closed on it.
-        grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
-        grab.throwOnDetach = false;
-        grab.useDynamicAttach = true;
-        grab.matchAttachPosition = true;
-        grab.matchAttachRotation = true;
-        grab.snapToColliderVolume = true;
-        cedar.AddComponent<ClosedHandGrip>();
-        // The response's one tone sounds from the branch, like the bottle's sounds from the bottle.
-        var audio = cedar.AddComponent<AudioSource>();
-        audio.playOnAwake = false;
-        audio.loop = false;
-        audio.spatialBlend = 1f;
-        audio.minDistance = 0.3f;
-        audio.maxDistance = 6f;
-        var ingredient = cedar.AddComponent<BaseIngredient>();
-        Set(ingredient, "m_IngredientName", ingredientName);
-        Set(ingredient, "m_Layer", layer);
-        Set(ingredient, "m_PartCount", partCount);
-        Set(ingredient, "m_Audio", audio);
-        if (glow != null)
-            Set(ingredient, "m_GlowRenderer", glow);
-        if (haloSize > 0f)
-            Set(ingredient, "m_GlowHalo", AddHintHalo(cedar.transform, glow != null ? glow : cedar.GetComponent<Renderer>(), haloSize));
-        AddIngredientCard(group, ingredient);
-        return ingredient;
-    }
-
-    [MenuItem(k_Menu + "5e Fit Item Boxes (all worlds)", priority = 57)]
-    public static void FitItemBoxes()
-    {
-        var registry = LoadRegistry();
-        foreach (var path in registry.worlds.Select(w => w.scenePath).Append(TemplateWorldPath).Distinct().Where(System.IO.File.Exists))
-        {
-            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
-            var changed = All<BaseIngredient>().Where(i => FitItemBox(i.gameObject)).Select(i => i.name).ToList();
-            foreach (var strip in All<TestPaper>())
-            {
-                var box = strip.GetComponent<BoxCollider>();
-                var paper = strip.transform.Find("Paper").localScale;
-                if (box.size == paper)
-                    continue;
-                box.size = paper;
-                EditorUtility.SetDirty(box);
-                changed.Add(strip.name);
-            }
-
-            if (changed.Count > 0)
-                SaveScene(scene);
-            Note($"Item boxes {scene.name}", changed.Count > 0 ? "set" : "already set", changed.Count > 0 ? string.Join(", ", changed) : "every box is as big as its item");
-        }
-
-        Summary("Item boxes");
-    }
-
-    /// <summary>The size of an item in its own space: its mesh, with <paramref name="part"/> (a child in its place) if it has one.</summary>
-    static Bounds ItemBounds(GameObject item, GameObject part = null)
-    {
-        var bounds = item.GetComponent<MeshFilter>().sharedMesh.bounds;
-        if (part != null)
-            bounds.Encapsulate(part.GetComponent<MeshFilter>().sharedMesh.bounds);
-        return bounds;
-    }
-
-    /// <summary>
-    /// Makes an ingredient's box exactly as big as the item (Phase 6.1), and for one that opens as big as the closed and the
-    /// open one. True if that changed anything.
-    /// </summary>
-    static bool FitItemBox(GameObject item)
-    {
-        var box = item.GetComponent<BoxCollider>();
-        var closed = ItemBounds(item);
-        var changed = false;
-        if (item.TryGetComponent<IngredientBloom>(out var bloom))
-        {
-            var wired = new SerializedObject(bloom);
-            GameObject Shown(string field) => ((Renderer)wired.FindProperty(field).objectReferenceValue).gameObject;
-            closed = ItemBounds(item, Shown("m_Bud"));
-            wired.FindProperty("m_Box").objectReferenceValue = box;
-            wired.FindProperty("m_ClosedBox").boundsValue = closed;
-            wired.FindProperty("m_OpenBox").boundsValue = ItemBounds(item, Shown("m_Open"));
-            changed = wired.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        if (box.center == closed.center && box.size == closed.size)
-            return changed;
-        box.center = closed.center;
-        box.size = closed.size;
-        EditorUtility.SetDirty(box);
-        return true;
+        var item = Part(objectName, group, mesh, material, Vector3.zero, isStatic: false);
+        item.transform.localPosition = part.Position;
+        item.transform.localRotation = part.Rotation;
+        item.transform.localScale = Vector3.one * part.Scale;
+        MakeIngredient(item, group, ingredientName, layer, partCount);
+        return item;
     }
 
     /// <summary>

@@ -247,6 +247,7 @@ public static partial class PerfumeSetup
                 model.transform.localPosition = new Vector3(0f, 0.012f, 0f);
                 model.transform.localRotation = Quaternion.Euler(0f, 180f + Mathf.Rad2Deg * a * 0.5f, 0f);
                 model.transform.localScale = Vector3.one * FitScale(model, 0.085f);
+                MakeTableIngredient(model, item);
             }
 
             // Engraved label plate on the table's front edge, below its coaster.

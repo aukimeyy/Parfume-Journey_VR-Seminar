@@ -36,8 +36,9 @@ namespace Perfume.Tests
             go.transform.position = new Vector3(0f, 3f, 3f);
             go.AddComponent<SphereCollider>().isTrigger = true;
             go.GetComponent<SphereCollider>().radius = 0.03f;
-            go.AddComponent<Rigidbody>().isKinematic = true;
             m_Hand = go.AddComponent<XRDirectInteractor>();
+            // Finds things as the real hands do, by a query (XRI allows it only without a Rigidbody): the ingredients' boxes touch nothing.
+            m_Hand.improveAccuracyWithSphereCollider = true;
             m_Input = go.AddComponent<HandGripInput>();
             m_Input.Wire(m_Hand, null, null);
             m_Input.Pinch.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
