@@ -32,9 +32,9 @@ that look clearly different. The other three worlds have the same rules and the 
   the hand without lagging. Your hand turns more see-through while it holds something.
 - **Letting go:** the bottle floats to the stone by itself after about a second. If the headset loses sight of your hand, the bottle
   waits in the air for 2 seconds first.
-- **Spray:** press the top down about 6 mm with a finger of your **other** hand. It does not spray when you brush it from the side, when
-  the holding hand touches it, in the first half second after grabbing or letting go, or twice within 0.6 seconds. It works with the
-  cap on or off.
+- **Spray:** take the cap off, lay the index finger of the hand that holds the bottle on the top and press. A finger of the other hand works
+  too. It does not spray when you only move the hand, when you brush the top from the side, in the first half second after grabbing or letting go, twice
+  within 0.6 seconds, or with the cap on.
 - **Moving perfume (new):** the liquid's surface stays level when you tilt the bottle. When you move it, the surface leans, swings a
   little and settles. The computer only measures how the bottle moves and tilts the surface like a spring, so it costs almost
   nothing.
@@ -76,8 +76,8 @@ that look clearly different. The other three worlds have the same rules and the 
 - The old blotchy transition is gone. The view fades through a warm white glow, and no signs show through it.
 
 ## 8. The data file
-- One line per event: `time,event,object,value`. The complete list is in `Docs/DataDictionary.md`.
-- New: `spray` now comes from a real press, and `key_moment,test_paper` marks the smell moment. The format did not change.
+- One line per event: `time,event,object,value,detail`. The complete list is in `Docs/DataDictionary.md`.
+- New: `spray` now comes from a real press, and `key_moment,test_paper` marks the smell moment. Since step 6.1 a fifth column, `detail`, says for a `spray` whether it was made with `one_hand` or the `other_hand`.
 - No names, voice or pictures are stored.
 
 ## 9. What is the same in all four worlds

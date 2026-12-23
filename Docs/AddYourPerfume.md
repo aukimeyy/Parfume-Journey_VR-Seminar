@@ -26,7 +26,7 @@ so it checks your perfume instead of an empty slot.
 3. A panel at your left lists **TOP**, **HEART** and **BASE**, with each tone's notes. Press one to see that tone.
    Choosing heart also keeps the top objects, and choosing base shows all three groups.
 4. To spray, hold the bottle and pinch the cap off with your **other** hand: with the cap on, a press does nothing. Then
-   press the nozzle straight down with a fingertip of that hand. It works while you hold the bottle and while it stands on the rock. To the right of the rock
+   lay the index finger of the hand that **holds** the bottle on the nozzle and press. A fingertip of the other hand works too, both while you hold the bottle and while it stands on the rock. To the right of the rock
    a white **test paper** stands on a small stone. Spray it, pick it up with a pinch and bring it to your nose: that
    is the smell moment, and the session file gets a `key_moment` line. Let go of the paper and it floats back to its
    stone.
@@ -91,6 +91,9 @@ Don't edit Mojave Ghost's files, the template world (`PerfumeWorld_Template.unit
   `Empty_Bottle.prefab` itself, because the other empty slots use it too.
 - **Ingredients on the table:** in your profile under **Ingredients**, add up to four entries (prefab, name,
   TOP/HEART/BASE, a few words).
+
+A copy of `Empty_Bottle` made after 23 Dec 2026 already has the new mist. An older bottle sprays a simple burst of dots: put its prefab in
+`Assets/Perfume/Prefabs`, name its particle object `Mist` and run **Tools > Perfume Tryout > 4d Update Spray Mist (all bottles)**.
 
 If you changed the bottle or the ingredients, rebuild the table with **Tools > Perfume Tryout > 6 Build Entrance**.
 Name, notes, card text and world changes don't need this step.

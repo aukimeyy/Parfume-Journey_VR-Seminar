@@ -26,10 +26,13 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `Docs/perf/phase5_quest_measuring.md`, still to be done.
 - **Phase 6, fixes after the dry run** (branch `ughurlu/dry-run-fixes`, from `ughurlu/mojave-world-quality`; brief:
   `Docs/prompts/phase-6-dry-run-fixes.md`): **6.0, the five bugs found in the code, is done** (spray with the cap on, lost hand with an
-  ingredient, tipped cap, cap flying to the hand, sudden end at 240 s). 6.1 and later are not started; each needs a plan and Ughurlu's "go".
-- **Tests:** EditMode 209 of 209 passed; PlayMode 159 passed, 0 failed, 13 skipped on purpose; scan: all checks
+  ingredient, tipped cap, cap flying to the hand, sudden end at 240 s). **6.1, spraying with
+  one hand, is built, but no real hand has tried it:** see "Spray" and "Test readout" below. In the same step, on Ughurlu's wish: a more
+  realistic mist (`Docs/review/2026-12-23/spray_new_*.jpg`) and collision boxes exactly as big as the items. 6.2 and later are not
+  started; each needs a plan and Ughurlu's "go".
+- **Tests:** EditMode 282 of 282 passed; PlayMode 198 passed, 0 failed, 14 skipped on purpose; scan: all checks
   passed (23 Dec, batch mode in the Editor, not on a Quest).
-- **APK:** `Builds/PerfumeTryout.apk`, built 23 Dec from `53bf682`, 138.7 MB, 0 errors, with all of Phase 5 but **without the 6.0 fixes**; not started on a Quest yet. The one before: `Builds/PerfumeTryout_2026-12-22.apk`. A full visit
+- **APK:** `Builds/PerfumeTryout.apk`, built 23 Dec from `53bf682`, 138.7 MB, 0 errors, with all of Phase 5 but **without the 6.0 fixes and without 6.1**; not started on a Quest yet. The one before: `Builds/PerfumeTryout_2026-12-22.apk`. A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
@@ -44,10 +47,19 @@ All cues, cards and rules below are shared code; only texts, colours and values 
 - **Grip:** a closed hand (fist) takes the bottle and the ingredients, a pinch does not. Cap, paper strip and everything else take a
   pinch. Held things follow the palm (`GripAnchor`), so thumb and fingers do not move them. If the holding hand loses tracking, the
   bottle, the strip and the ingredients hang still for 2 s, then float to their place (one rule, `TrackedHand.WaitAfter`).
-- **Spray:** only with the cap off; a press on the cap does nothing. The index finger of the free hand presses the nozzle. The bottle hand cannot spray. The thumb press is off; its code and
-  menus 6e/6f stay. Mist goes away from the visitor, 10° up.
+- **Holding the bottle:** picked up with a fist as before; then only middle, ring and little finger count, so the index is free. The
+  bottle moves up to 40 mm within 0.12 s, so that the nozzle lies under the index finger, and keeps its rotation.
+- **Spray:** only with the cap off; a press on the cap does nothing. The index finger of the **holding** hand rests above the nozzle for
+  0.15 s, then presses: 10 mm down or 0.12 more bend, within 0.08 to 0.5 s, both measured against the palm. A fingertip the headset only
+  guesses never sprays, nor does one that jumps. To get ready the tip must lie at least 70 mm above the base (an index bent round the bottle lies
+  lower, so squeezing does nothing), and a press counts only once the tip is down to 100 mm; the brief had only the box. The free hand's index still works. All values: `Assets/Perfume/HandSettings.asset` (menu 6h). The thumb press is
+  off; its code and menus 6e/6f stay.
+- **Mist:** a fine stream for 0.25 s, a soft cloud that slows down and fades, a few droplets (menu 4d). Away from the visitor, 10° up.
+- **Test readout:** menu 6i switches it on or off; **off for participants**. While a bottle is held it shows whether the index is tracked,
+  where it is, travel, bend, ready, pressed and why a press was refused, and writes 20 rows a second to `press_test_<date>.csv`.
 - **Strip:** stays on its stone. A puff hits it within 0.2 m of the nozzle and 25° of the mist. Cards in order: "Remove the cap."
-  (cap on), aim card (cap off, strip dry), "Pick up the damp test strip."
+  (cap on), aim card (cap off, strip dry), "Pick up the damp test strip." The aim card moves up or sideways off the strip, and after
+  10 s without a spray it adds: "You can also press with your other hand."
 - **Cap:** physical once taken off; snaps on only within 2 cm and 25° of upright. Let go otherwise within 5 cm of the nozzle, or up to
   15 cm above the bottle, it slides off to the side in 0.25 s and falls there. It waits where it lies, however far the bottle goes;
   only a cap that fell (0.4 m below its surface) floats back, after 1.5 s. It counts as the bottle for gaze only while it is on.
@@ -61,7 +73,8 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   at most; otherwise the world ends at once.
 - **Return:** Back or the time limit logs `world_end`, empties both hands (a held bottle then writes `release`), puts the cap on,
   and brings bottle and strip home. The survey hides the bottle.
-- **Data:** each ingredient pick-up writes one `grab` row (`Cedar`, `Naseberry`, `Magnolia`). See `Docs/DataDictionary.md`.
+- **Boxes:** the collision box of the bottle, cap, strip and every ingredient is exactly as big as the item (menu 5e), without extra room.
+- **Data:** the file has a fifth column, `detail`: `one_hand` or `other_hand` for a `spray`, empty in all other rows. Each ingredient pick-up writes one `grab` row (`Cedar`, `Naseberry`, `Magnolia`). See `Docs/DataDictionary.md`.
 - **Air:** no floating motes in any tone; only a spray, the smell moment and the responses above make them.
 
 ### Kripa's panels
@@ -147,8 +160,11 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
    like a fist: it should come up; open the hand and it should drop. Try a loose, natural wrap around the glass too and note whether
    it picks up. Do your fingers stay on the glass (not sunk into it)? Does the bottle follow without lagging? Does your hand fade
    while holding and come back when you let go? Press ENTER.
-3. **Press to spray, 10 times.** Take the cap off, hold the bottle in one hand and press the nozzle straight down with the index finger of the other
-   hand. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff
+3. **Press to spray with one hand: 3 people, each hand, 10 presses** (needs an APK with step 6.1 and the readout on). Take the cap off, hold the
+   bottle, lay the index finger of the **same** hand on the nozzle, wait a moment and press. Does the bottle stay in the hand when the index
+   straightens? At least 9 of 10 must spray, and none during 10 pick-ups and put-downs. Below 8 of 10 after one round of tuning, the other
+   hand becomes the main instruction again. Send the file `press_test_<date>.csv`. Then 3 presses with the other hand's index:
+   it must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff
    you did **not** mean (while picking up, letting go or passing the bottle between hands). Put the bottle on the rock and press its top 3 times. First of all, with the cap on, press the cap 3 times: nothing
    should happen (needs an APK newer than 23 Dec).
    - **3b. Cap.** Hold the bottle, pinch the cap off, let go above the table: does it fall and stay (not jump back, not sink in)?
@@ -170,9 +186,9 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
      hand? Pick up the strip and the cap with a pinch: as before?
    - **3l. Spray flow.** Lift the bottle, pinch the cap off, put it down: the aim card appears. Bring the nozzle to 10 to 20 cm in
      front of the strip, label towards you, and press. Does the strip turn damp? How many tries? Does the next card ("Pick up the
-     damp test strip.") appear above the strip and go when you pick it up? Press with the bottle hand's index: no puff. Cap back on:
+     damp test strip.") appear above the strip and go when you pick it up? Cap back on:
      aim card gone. Could you get close without stretching, did the mist seem to reach the strip, could you read both cards, did the
-     first hide the strip?
+     first hide the strip? Wait 10 s without spraying: does the card add the line about the other hand?
    - **3n. Naseberry, two halves.** At dawn, right of the bottle: do both halves glow warm gold? A pinch should not take one, a
      closed hand should: card, its glow stops, nothing else. Let it go: do you find the other, still glowing half? Take it: a rising
      chime; over 2 s the nearest bushes, grass and yucca on the left and behind-left turn green, plants farther away stay; warmer

@@ -87,7 +87,7 @@ In the headset open **Library**, switch the filter to **Unknown Sources**, and s
 |---|---|---|
 | Pick up a bottle | Grip | Pinch or make a fist |
 | Press ENTER, a tone or Back | Point with the other hand, trigger | Touch it with a finger |
-| Spray | Trigger while holding | Not possible with hands |
+| Spray | Trigger while holding | Cap off, then press the nozzle with the index finger of the holding hand (or of the other hand) |
 | Take the cap off | Grip with your other hand | Pinch with your other hand |
 | Move and turn | Thumbstick: teleport, 45° turn | Point and pinch to teleport |
 

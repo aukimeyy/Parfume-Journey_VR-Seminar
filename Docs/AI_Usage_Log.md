@@ -436,6 +436,23 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 53 (2026-12-23): Phase 6.1, spraying with one hand
+
+Request: step 6.1 of `Docs/prompts/phase-6-dry-run-fixes.md`; Ughurlu saw the plan and said "go" (with a fifth data column), then asked for a more
+realistic spray and for boxes exactly as big as the items. Agents drafted the card and the data column, another agent reviewed everything. Nothing pushed; no new APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Hold without the index, settle, one-hand press, test readout (`OneHandPress`, `IndexPressDetector`, `HandSettings`, menus 6h and 6i) | Tests with stand-in hands; the same tests against code broken on purpose | Friend with the Quest: checklist 3, the values are first guesses |
+| After the review: squeezing the bottle, a finger in the air and a tracking jump no longer spray; a teammate's plain mist still shows | New tests that failed before the fixes | Quest: readout file |
+| Aim card: new words, extra line after 10 s, moves off the strip (`SprayHintCard`, `CardClearance`) | Tests at three eye heights | Checklist 3l |
+| Fifth column `detail` in the session file | Tests that read the written file | Team: update any script that reads the files |
+| New mist (`SprayMist`, menu 4d) | Pictures in three tones, before and after; tests | Ughurlu: `Docs/review/2026-12-23/spray_new_close.jpg`; frame rate on the Quest |
+| Boxes as big as the items (menu 5e) | Tests that failed before | Quest: are strip and thin ingredients still easy to take? |
+| Everything together | EditMode 282 of 282; PlayMode 198 passed, 0 failed, 14 skipped on purpose; scan: all checks passed. Not checked on a Quest | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 52 (2026-12-23): Phase 6.0, five bugs
 
 Request: `Docs/prompts/phase-6-dry-run-fixes.md`, step 6.0; Ughurlu saw the plan and said "go", then asked for several agents. Three agents drafted the

@@ -10,6 +10,23 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Spraying with one hand (6.1), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
+
+Editor only, with stand-in hands, left and right. **PASS (auto):** EditMode 282 of 282; PlayMode 198 passed, 0 failed, 14 skipped on purpose; scan: all checks passed. One practice visit wrote a correct session file.
+
+| Part | What the tests check |
+|---|---|
+| Hold | A straight index keeps the bottle; opening the other fingers drops it; picking up and the ingredients as before (`FistDetectorTests`, `OneHandPressTests`) |
+| Settle | The nozzle comes under the index, 40 mm at most, the bottle does not turn (`GripAnchorTests`, `GripAnchorPlayTests`) |
+| Press | Sprays once per press at any frame rate; moving, tilting or shaking the hand, squeezing the bottle, a finger in the air above it, a lost or jumping index and a cap do not; the other hand still sprays and never takes the bottle (`IndexPressDetectorTests`, `OneHandPressTests`, `PressToSprayTests`). 13 of 41 failed with code broken on purpose |
+| Card | Words, the extra line after 10 s, never over the strip at eye heights 1.45, 1.6 and 1.8 m (`SprayFixTests`, `CardClearanceTests`, `SprayCardTests`) |
+| Data | Every row has five columns; `one_hand` or `other_hand` only for a spray (`StudyLogicTests`, `SprayLogTests`, `SessionFlowTests`) |
+| Mist | Parts, limits, fades to nothing (`SprayMistSetupTests`, `SprayMistTests`); pictures before and after in `Docs/review/2026-12-23/spray_*.jpg` |
+| Boxes | As big as the item, open flower included; 5 of 7 failed before (`ItemBoxTests`) |
+
+**DEVICE (needs a new APK):** checklist 3 and 3l in `Docs/STATUS_MojaveGhost.md`. Also: does the mist look right in both eyes, is it smooth while spraying,
+and are the thin items (strip, violet) still easy to take?
+
 ## Bugs found in the code (6.0), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
 
 Editor only, with stand-in hands on the rig's left and right hand. **PASS (auto):** EditMode 209 of 209; PlayMode 159 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Every bug had a test that failed before its fix.
