@@ -21,7 +21,7 @@ so it checks your perfume instead of an empty slot.
    picked up; the other three stand on the table for display.
 1. Pick up the bottle (grip, or pinch with your hand). A card with the perfume's name and an **ENTER** button appears
    in front of you.
-2. Point at **ENTER** with your other hand and pull the trigger, or touch it with a finger. The boutique dissolves
+2. Point at **ENTER** with your other hand and pull the trigger, or touch it with your index finger. The boutique dissolves
    into the perfume's world.
 3. A panel at your left lists **TOP**, **HEART** and **BASE**, with each tone's notes. Press one to see that tone.
    Choosing heart also keeps the top objects, and choosing base shows all three groups.
@@ -96,6 +96,9 @@ Don't edit Mojave Ghost's files, the template world (`PerfumeWorld_Template.unit
   Responses** in your profile (the card's texts; the rest may stay empty), and give the object exactly that name. Something in two
   halves is called `Name A` and `Name B`. Then open your world scene and run **Tools > Perfume Tryout > 5f Make Ingredients Movable**. They then
   behave like Mojave's: a closed hand takes them, a card shows, they float back. Leave a few millimetres between neighbours.
+- **A tray under them:** name the tray's object `Still Life`, so a card keeps clear of it. If you bake the ingredients' shadows into the
+  tray, they stay behind when an ingredient is lifted. In the Mojave a script (`TrayShade`) takes them along, but only the Mojave's own
+  builder sets it up; in your world leave the ingredients out of the tray's bake.
 
 A copy of `Empty_Bottle` made after 23 Dec 2026 already has the new mist. An older bottle sprays a simple burst of dots: put its prefab in
 `Assets/Perfume/Prefabs`, name its particle object `Mist` and run **Tools > Perfume Tryout > 4d Update Spray Mist (all bottles)**.

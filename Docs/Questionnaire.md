@@ -167,7 +167,7 @@ Your responses have been recorded. Please inform a team member when you're ready
 
 You have finished exploring the fragrance world. Please answer a few questions before you take-off your headset.
 
-Touch your answer with a finger, or point at it and pinch.
+Touch your answer with your index finger.
 
 ### Panels 2–4: The perfume you just experienced
 

@@ -30,11 +30,16 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   one hand, is built, but no real hand has tried it:** see "Spray" and "Test readout" below. In the same step, on Ughurlu's wish: a more
   realistic mist (`Docs/review/2026-12-23/spray_new_*.jpg`) and collision boxes exactly as big as the items. **6.2, every
   ingredient can be picked up, is built, but no real hand has tried it:** see "Ingredients" below; video, pictures and box list:
-  `Docs/review/2026-12-23/every_ingredient/`. 6.3 and later are not started; each needs a plan and Ughurlu's "go".
-- **Tests:** EditMode 294 of 294 passed; PlayMode 219 passed, 0 failed, 15 skipped on purpose; scan: all checks
-  passed (23 Dec, batch mode in the Editor, not on a Quest).
-- **APK:** `Builds/PerfumeTryout.apk`, built 23 Dec from `53bf682`, 138.7 MB, 0 errors, with all of Phase 5 but **without 6.0, 6.1 and 6.2**; not started on a Quest yet. The one before: `Builds/PerfumeTryout_2026-12-22.apk`. A full visit
-  with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
+  `Docs/review/2026-12-23/every_ingredient/`. **6.3, cards, panels and
+  survey, is built, but no real hand has tried it:** see "Strip", "Cards", "Buttons", "Tray shadow" and "Cap" below; pictures:
+  `Docs/review/2026-12-23/cards_and_survey/`. Where the strip stands is still open. 6.4 and later are not started; each needs a plan and Ughurlu's "go".
+- **Tests:** EditMode 290 of 290; PlayMode 286 passed, 0 failed, 18 skipped on purpose; scan: all checks passed
+  (23 Dec, batch mode in the Editor, not on a Quest).
+- **APK:** `Builds/PerfumeTryout.apk`, **APK 1**, built 23 Dec from `f915ead`, about 139 MB, 0 errors, with 6.0 to 6.3 and the **readout on, so not for
+  participants**; not started on a Quest yet (`Docs/QuestChecklist_APK1.md`). The one before 6.0: `Builds/PerfumeTryout_2026-12-23_before_6.3.apk`.
+- **Test film:** `Docs/review/2026-12-23/phase6_3/test_video.mp4` (not in git; 2:04, with sound), a whole visit in the Editor. Hands are invisible in it, and the
+  finger is a plain stand-in.
+- **Frame cost** in the Editor, one eye: at most 37 draw calls and 380,932 triangles in the Mojave; every scene: `Docs/perf/frame_cost_2026-12-23.md`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
 Byredo Mojave Ghost is reproduced as an academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds
@@ -58,12 +63,23 @@ All cues, cards and rules below are shared code; only texts, colours and values 
 - **Mist:** a fine stream for 0.25 s, a soft cloud that slows down and fades, a few droplets (menu 4d). Away from the visitor, 10° up.
 - **Test readout:** menu 6i switches it on or off; **off for participants**. While a bottle is held it shows whether the index is tracked,
   where it is, travel, bend, ready, pressed and why a press was refused, and writes 20 rows a second to `press_test_<date>.csv`.
-- **Strip:** stays on its stone. A puff hits it within 0.2 m of the nozzle and 25° of the mist. Cards in order: "Remove the cap."
-  (cap on), aim card (cap off, strip dry), "Pick up the damp test strip." The aim card moves up or sideways off the strip, and after
-  10 s without a spray it adds: "You can also press with your other hand."
+  On each hand it also shows two dots, the point that presses buttons (sand) and the tracked index tip (blue), and how far apart they are (6.3).
+- **Strip:** stays on its stone. A puff hits it within 0.2 m of the nozzle and 25° of the mist. Cards: "Remove the cap." shows only
+  from 30 s after arriving in the world, then in every tone while the cap is on, bottle held or on the rock, and never again once the strip was
+  sprayed. Taking the cap off and spraying work at any time. Bottle held, cap off, strip dry: the aim card. Strip damp: "Want to smell it? Pick it up." After 10 s without
+  a spray the aim card adds: "You can also press with your other hand." Any hand whose fingers are within 5 x 5 x 16 cm round the strip and
+  touch nothing else takes the strip (`TestPaper.InGrabZone`); the zone is not a collider and pushes nothing.
+- **Cards** (6.3, `WorldCard`): only one shows at a time. The item picked up last goes first, an ingredient before a spray hint; the other
+  comes back when that item is let go. A card finds a free place beside or above the strip, the bottle, the tone panel and every held item
+  (`CardClearance`); only the tray's edge (4.5 degrees at most) and a sliver of the held cedar (0.2 degrees) were still covered in the pictures. Hint text 10 mm, ingredient text 9 mm, board 88 % opaque.
+- **Buttons** (6.3, `FingerButton`): only an index fingertip presses, once per touch, with a hover and a pressed look and a click; no button
+  takes a second press for 0.25 s. A hand's pinch and far ray do nothing on buttons (controllers, development only, keep their ray). Survey answers are 14 mm apart, rows at least 12 mm.
+  The start, ENTER and survey panels stand 50 cm from the eyes; the tone panel stays where it was.
+- **Tray shadow** (6.3, `TrayShade`): each ingredient's baked shadow leaves the tray as the item is lifted and comes back with it.
 - **Cap:** physical once taken off; snaps on only within 2 cm and 25° of upright. Let go otherwise within 5 cm of the nozzle, or up to
   15 cm above the bottle, it slides off to the side in 0.25 s and falls there. It waits where it lies, however far the bottle goes;
-  only a cap that fell (0.4 m below its surface) floats back, after 1.5 s. It counts as the bottle for gaze only while it is on.
+  only a cap that fell (0.4 m below its surface) floats back, after 1.5 s. If its hand loses tracking it hangs still for 2 s, then falls. It never goes
+  through the glass, also when it falls from high up or the bottle moves or turns under it. It counts as the bottle for gaze only while it is on.
 - **Ingredients:** all nine in the world and all four on the boutique table can be picked up with a closed hand; let go, they wait 0.6 s and
   float back. In the world only while their tone shows, with a hint glow until the first pick-up and a card while held. Ambrette, sandalwood,
   violet, vetiver and musk do nothing else (the musk keeps its own warm glow). On the table: no card, no glow, and it never counts as
@@ -95,6 +111,8 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 ## Open
 
 **Needs a decision or a fix**
+- Where the smell strip stands: now it looks like a leg of the tray. Place A (between bottle and tray) or B (left of the bottle), pictures:
+  `Docs/review/2026-12-23/strip_places/choice_now_A_B.jpg`. It moves in all four worlds; until the choice it stays where it was.
 - Merge Kripa's survey update? It changes H1's question codes.
 - How a world is chosen once a second one is finished (the ID panel does not ask).
 - Should the rock stand closer to the start spot? It is about 1.7 m away, so a small boundary shows the real room. A change
@@ -106,14 +124,11 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The ghost flower's leaves are shorter and broader than in the photos; single grass tufts have too wide blades, seen when crouching.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
 - At sunset the vetiver roots overlap the strip as seen from the standing spot.
-- With the nozzle 14 cm from the strip the aim card stands in front of the strip: it hangs above the bottle, and the visitor looks
-  down (`Docs/review/2026-12-22/04_nozzle_at_the_strip.jpg`). The strip's card overlaps the ingredient tray.
-- An APK built over an older one can carry empty space (139 MB instead of 95 MB on 22 Dec); it works the same.
-- Cap and bottle never collide. A cap let go more than 15 cm above the nozzle, or a bottle moved under a falling cap, still passes
-  through the glass; so may a bottle turned quickly during the cap's 0.25 s slide.
-- If the hand that holds the **cap** loses tracking, the cap drops at once (it does not wait 2 s like the other things).
+- Some cards still cover the edge of the tray: the strip's card ("Want to smell it?") by up to 4.5 degrees; at an eye height of 1.45 m also the aim
+  card (2.4) and the naseberry card (3.1). While the bottle is aimed from close by, the aim card can stand over most of the tray (film, 0:46).
+- An APK built over an older one can carry empty space (212 MB instead of 139 MB on 23 Dec); it works the same. For a clean file, move
+  `Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/intermediates/incremental/packageDebug` away first. The step from 95 to 139 MB in Phase 5 was real content.
 - Nobody has reviewed the generated sounds.
-- The shadows on the tray are baked: a dark spot stays where an ingredient stood while it is in the hand (seen best under the musk dish).
 - The builder keeps the closed magnolia bud's boxes apart from its neighbours; for the open flower only a test checks it.
 - Not referenced by any scene, left in place: `Assets/Perfume/Models/World/*.fbx` with their material slots in
   `PerfumeSetup.Bottle.cs`, and the shaders
@@ -144,8 +159,8 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
    - Top, dawn (ambrette, naseberry): cold light; on the slab ambrette pods and two halved naseberries.
    - Heart, midday (magnolia, sandalwood, violet): high sun; the magnolia bud, sandalwood and violets.
    - Base, sunset (cedarwood, musk, vetiver): gold light, long shadows; cedar, vetiver roots, a dish with a warm glow for musk.
-5. To spray, take the cap off and press the top about 6 mm down with a fingertip of the **other** hand, with the nozzle 10 to 20 cm
-   from the white test paper on its stone right of the rock. The paper turns damp. Pick it up with a pinch and bring it to your
+5. To spray, take the cap off (after 30 s a card says so), lay the index finger of the hand that **holds** the bottle on the nozzle and press; a
+   fingertip of the other hand works too. Hold the nozzle 10 to 20 cm from the white test paper on its stone right of the rock. The paper turns damp. Pick it up with a pinch and bring it to your
    nose: that is the smell moment (`key_moment`); the tone swells warmer for about 4 s and the strip glows. Let go, and it floats
    back to its stone.
 6. Putting the bottle on the rock, or letting go (it floats there after 1 s), only rests it: the world stays.
@@ -194,10 +209,10 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
      stay upright and follow without shaking, and fade when you let go?
    - **3h. Bottle still under the thumb.** Turn and move the hand, bend the thumb over the top: does the bottle stay still in the
      hand? Pick up the strip and the cap with a pinch: as before?
-   - **3l. Spray flow.** Lift the bottle, pinch the cap off, put it down: the aim card appears. Bring the nozzle to 10 to 20 cm in
-     front of the strip, label towards you, and press. Does the strip turn damp? How many tries? Does the next card ("Pick up the
-     damp test strip.") appear above the strip and go when you pick it up? Cap back on:
-     aim card gone. Could you get close without stretching, did the mist seem to reach the strip, could you read both cards, did the
+   - **3l. Spray flow.** Lift the bottle and pinch the cap off: the aim card appears while you hold the bottle. Bring the nozzle to 10 to 20 cm in
+     front of the strip, label towards you, and press. Does the strip turn damp? How many tries? Does the next card ("Want to
+     smell it? Pick it up.") appear above the strip and go when you pick it up? Cap back on:
+     no card "Remove the cap." any more. Could you get close without stretching, did the mist seem to reach the strip, could you read both cards, did the
      first hide the strip? Wait 10 s without spraying: does the card add the line about the other hand?
    - **3n. Naseberry, two halves.** At dawn, right of the bottle: do both halves glow warm gold? A pinch should not take one, a
      closed hand should: card, its glow stops, nothing else. Let it go: do you find the other, still glowing half? Take it: a rising
@@ -215,25 +230,27 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
      three, then the inner three with stamens and gold centre, done after 4 s? Does it look like petals opening? Petals passing
      through each other, a flicker at the start, a jump at the end? Then a second APK with Mode = Crossfade on the magnolia's
      `IngredientBloom`: which reads better?
-   - **3r. Return, cues, cap card.** Do the naseberry halves, the cedar and the bud (milky halo) glow clearly, never fully dark? Pick
-     up the bottle: "Remove the cap." above it, readable? Cap off: the aim card instead? Cap on again: the cap card again? Then hold
+   - **3r. Return, cues, cap card.** Do the naseberry halves, the cedar and the bud (milky halo) glow clearly, never fully dark? Leave
+     the cap on for the first 30 s in the world: no card about the cap? After that: "Remove the cap." above the bottle, in your hand and on the rock, readable?
+     Pick up an ingredient: its card instead? Hold the bottle, cap off: the aim card instead? Cap on again before you have sprayed the strip: the cap card again? Then hold
      the bottle (cap off) and the strip and press "Back to the boutique": both hands empty at once? After the survey (or ask the
      researcher to look): bottle on its spot, cap on? Note anything left behind.
    - **3s. Every ingredient** (needs an APK with step 6.2). On the boutique table, before ENTER: take each of the four things with a closed
      hand, each hand once. Do they come up easily (they are small and flat) and float back? Hold one and press ENTER with the other
      hand: is it gone from your hand before the room fades? In the world, in each tone: take all three things on the tray. Does the
      hand take the one you mean, above all at sunset, where cedar, vetiver and musk lie close together? Card readable? Do the soft
-     glows show that they can be taken, without hiding their colours? Does the dark spot left on the tray disturb you?
+     glows show that they can be taken, without hiding their colours? Does the
+     item's shadow leave the tray with it?
 4. **Test paper.** Pick up the damp strip with a pinch and bring it to your nose. Does the world turn a little warmer and the strip
    glow? Let go: does it float back to its stone? Once more after holding it away from your face for a few seconds.
 5. **Lost hand.** While holding the strip or the bottle, hide that hand behind your back for a moment. The object should
-   hang still for about 2 s and then float home, not fly off.
+   hang still for about 2 s and then float home, not fly off. The same with the cap: it should hang still for about 2 s and then fall.
 6. **Tones.** Press TOP, HEART, BASE on the left panel. In each tone, turn slowly all the way round and note the frame rate
    from the overlay (it should stay at 72) and any stutter. Do the plants or the ground shimmer? Is the panel readable without
    bending down? Are dawn and sunset clearly different? **Perfume:** tilt the bottle: does the liquid swing and settle naturally? Is
    the glass clear? **Transition:** is the warm white fade comfortable?
 7. **Back to the boutique.** The survey should open there by itself. In a second visit, don't press Back: after 4 minutes the app
-   should go back on its own. Answer the survey once by touching the buttons and once by pointing and pinching. Can you read
+   should go back on its own. Answer the survey by touching the buttons with your index finger. Then point at a button from afar and pinch: nothing should happen. Can you read
    everything? Do you hit the answer you mean? Correct one answer with BACK. Then press FINISH.
 8. **Take the headset off** for 20 seconds during a visit and put it on again. Does it go on?
 9. **Copy the files** off the headset: `/sdcard/Android/data/com.tum.mgthn0183.perfumetryout/files/`. `T01_W2.csv` should
@@ -253,11 +270,11 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
 | R6 | Neutral state | As R1, light 0.7, exponential fog 0.004, room tone at 0.18 |
 | R7 | Start point | Centre of the room facing the table; walk or teleport |
 | I1 | Pick up the bottle (Enter card appears) | Fist. Controller (development only, all rows): grip |
-| I2 | Spray | Press the top with a fingertip of the other hand, held or on the rock. Controller: trigger |
+| I2 | Spray | Cap off, then press the top with the index finger of the holding hand, or of the other hand (held or on the rock). Controller: trigger |
 | I3 | Cap off, down, up, on | Pinch with the other hand while the bottle is held; see the cap rules above |
 | I4 | Move, turn | Point and pinch. Controller: thumbstick teleport, 45° snap turn |
 | I5 | Put the bottle down | On the rock, or let go (floats there after 1 s) |
-| I6 | Enter, tone, back | Touch with a finger, or point and pinch. Controller: point, trigger |
+| I6 | Enter, tone, back, survey | Touch with the tip of the index finger. Controller: point, trigger |
 | I7 | Test paper | Pinch the strip, bring it within 15 cm of the face |
 | I8 | Hand while holding | Fades to 35 %; back to 85 % after letting go |
 | M1 | Blend between tones | 2.5 s |
@@ -276,7 +293,7 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
 | W9 | Heart / midday | Photo sky Kloofendal 43d Clear with thin clouds from Rustig Koppie; sun 42.9°, yaw 242°; fog 400–5,000 m |
 | W10 | Base / sunset | Photo sky Kloppenheim 06, graded to amber; sun 8.5°, yaw −70°; fog 200–2,800 m |
 | W12 | Shadows | None in real time: the sun of all three tones is baked into vertices and one ground texture (menu 5a) |
-| B4 | Cap | Snap 2 cm and 25°; slides off within 5 cm of the nozzle or 15 cm above it; floats back only from 0.4 m below its surface, after 1.5 s |
+| B4 | Cap | Snap 2 cm and 25°; slides off within 5 cm of the nozzle or 15 cm above it, or when it falls onto the bottle from higher up; hangs 2 s when its hand is lost; floats back only from 0.4 m below its surface, after 1.5 s |
 | B5 | `sprayRequiresCapOff` | true for every bottle (menu 4c): a press on the cap does nothing |
 | B6 | Label | Jost Regular on a 2048 × 1225 texture, `#F2F1EE` paper, `#1A1A1A` ink |
 | B7 | `showBox` | false (the white box is optional) |
@@ -319,3 +336,6 @@ world registry (next free code), and rebuilds the table. Fill the new world's To
 | 22 Dec | Phase 5.1 (skies and light) and 5.2 (ground and slab) |
 | 23 Dec | Part of 5.4 brought forward: low shrubs, tall trees, grass tufts, branches, stonier ground |
 | 23 Dec | Phase 6.0: the five bugs found in the code before 6.1 |
+| 23 Dec | Phase 6.1: spraying with one hand, new mist, boxes as big as the items |
+| 23 Dec | Phase 6.2: every ingredient can be picked up |
+| 23 Dec | Phase 6.3: one readable card at a time, cap card after 30 s, fingertip buttons, wider survey gaps, cap and tray shadow fixes |

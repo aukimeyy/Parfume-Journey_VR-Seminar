@@ -3,8 +3,9 @@
 For whoever has the headset. Phase 5 needs one honest number: how much of each frame the Mojave world uses now, with
 all of Phase 5 in it. Nobody has measured it yet. If there is time, do the same run with the app from before Phase 5.
 
-**App:** `Builds/PerfumeTryout.apk` of 23 Dec 2026 (code `53bf682`, 138.7 MB). Before Phase 5: `Builds/PerfumeTryout_2026-12-22.apk` (code `f34ce27`,
-95.4 MB); both have the same app id, so one replaces the other. They are development builds, so they run a
+**App:** APK 1, `Builds/PerfumeTryout.apk` of 23 Dec 2026, evening (code `f915ead`, about 139 MB). Its test panel is on while the bottle is held and costs a
+little; for the cleanest numbers put the bottle on the rock before you read them. Without Phase 6: `Builds/PerfumeTryout_2026-12-23_before_6.3.apk`. Before Phase 5: `Builds/PerfumeTryout_2026-12-22.apk` (code `f34ce27`,
+95.4 MB); all have the same app id, so one replaces the other. They are development builds, so they run a
 little slower than a final one: compare them only with other development builds.
 
 ## Before you start

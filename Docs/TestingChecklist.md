@@ -10,6 +10,29 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Cards, panels and survey (6.3), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
+
+Editor only, with stand-in hands, left and right. **PASS (auto):** EditMode 290 of 290; PlayMode 286 passed, 0 failed, 18 skipped on purpose; scan: all checks passed.
+`Measure_World`: at most 37 draw calls and 380,932 triangles per eye.
+
+| Part | What the tests check |
+|---|---|
+| One card | Never two at once: the item picked up last goes first, an ingredient goes before a spray hint, the other card comes back when that item is let go (`OneCardTests`, `CardClearanceTests`) |
+| Card place | Finds a place free of the strip and other things, does not jump when the hand trembles, also with the strip at the face (`CardClearanceTests`, `SprayCardTests`). `Capture_Cards`, 139 cases (three tones, eye heights 1.45, 1.6 and 1.8 m, each hand): strip, bottle and tone panel never covered; the tray in 16 cases, by 4.5 degrees at most; the held cedar in 2 cases, by 0.2 degrees. Before: two cards in 24 cases. Tables: `Docs/review/2026-12-23/cards_and_survey/` |
+| Readable | Hints at least 10 mm, ingredient cards at least 9 mm, board 88 % opaque, all words fit (`IngredientCardTests`, `SprayFixTests`) |
+| Words | "Want to smell it? Pick it up." above the damp strip, until it is picked up (`SprayCardTests`, `SprayFixTests`) |
+| Cap card | "Remove the cap." only from 30 s after arriving in the world; then in every tone while the cap is on, bottle held or on the rock; never again once the strip was sprayed; an ingredient's card goes before it; cap and spray work before the 30 s too (`SprayCardTests`) |
+| Buttons | Only the index fingertip, once per touch; a second touch within 0.25 s does not count; a near finger and the press can be seen; a click plays; no far ray or pinch (`FingerTouchTests`) |
+| Survey | On all 6 tables: buttons at least 22 x 22 mm, 14 mm between columns, 12 mm between rows, no heading breaks inside a word (`FingerTouchTests`) |
+| Cap | Hangs still for 2 s when its hand is lost, then falls; can be taken again while it hangs; does not go through the glass when it falls from 25 or 60 cm, or when the bottle moves or turns (`CapPhysicsTests`) |
+| Strip | A grab zone of 5 x 5 x 16 cm round it: the hand takes the strip even when the bottle is a little nearer; a hand that touches the bottle takes the bottle; the tray's items keep their grabs; the zone pushes nothing (`TestPaperTests`) |
+| Tray shadow | Each ingredient of the Mojave's trays takes its shadow with it, and the tray looks as before when it is back (`TrayShadeTests`, `TrayShadeRuleTests`) |
+
+**Still open:** where the strip stands. Pictures of three other places: `Docs/review/2026-12-23/strip_places/`. It has not been moved.
+
+**DEVICE (needs a new APK):** `Docs/QuestChecklist_APK1.md`, and 3b, 3l, 3r, 3s, 5 and 7 in `Docs/STATUS_MojaveGhost.md`. Above all: is the point that presses the buttons
+really at the fingertip (menu 6i shows both points)? Can the cards be read? Do people hit the answer they mean? Does the click sound right?
+
 ## Every ingredient can be picked up (6.2), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
 
 Editor only, with stand-in hands, left and right. **PASS (auto):** EditMode 294 of 294; PlayMode 219 passed, 0 failed, 15 skipped on purpose; scan: all checks passed. One practice visit wrote a correct session file.
@@ -611,7 +634,7 @@ Nothing in this section has been signed off. Mojave Ghost items are Ughurlu's; e
 ## Audio (27 synthesised clips, none listened to)
 
 - [ ] ESSENCE: 15 clips from `Tools/generate_audio.py` in `Assets/_Project/ESSENCE/Audio`. Assigned to: **All four (Isilay, Ya-chun, Kripa, Ughurlu)**. Listened to: ____ Date: ____
-- [ ] Perfume: 10 clips (plus Cedar_Tone, Naseberry_Bloom, Magnolia_Breath, Magnolia_Bloom, Magnolia_Pad added later) from `Tools/generate_perfume_audio.py` in `Assets/Audio/Perfume`. Assigned to: **Ughurlu**. Listened to: ____ Date: ____
+- [ ] Perfume: 10 clips (plus Cedar_Tone, Naseberry_Bloom, Magnolia_Breath, Magnolia_Bloom, Magnolia_Pad, Button_Click added later) from `Tools/generate_perfume_audio.py` in `Assets/Audio/Perfume`. Assigned to: **Ughurlu**. Listened to: ____ Date: ____
 - [ ] Showroom: `Assets/Audio/Placeholder_Click.wav`, `Placeholder_Pickup.wav`. Assigned to: **All four (Isilay, Ya-chun, Kripa, Ughurlu)**. Listened to: ____ Date: ____
 
 ## Visuals and comfort on a Quest 3
@@ -624,7 +647,7 @@ Nothing in this section has been signed off. Mojave Ghost items are Ughurlu's; e
 
 ## Controls and performance on a Quest 3
 
-- [ ] Perfume tryout: grab with controllers and hands, ENTER and tone buttons by ray and by poke, Back, putting the bottle
+- [ ] Perfume tryout: grab with controllers and hands, ENTER and tone buttons by touch (hands: index fingertip only) and by ray (controllers only), Back, putting the bottle
   down in a world, cap off and on, spray, teleport and turn. Assigned to: **All four (Isilay, Ya-chun, Kripa, Ughurlu)**. Checked: ____ Date: ____
 - [ ] One world at a time (2026-12-17), step by step in `Docs/STATUS_MojaveGhost.md` (headset checklist): start panel by
   hand, display bottles stay put, no stutter after ENTER, fog on the mountains, Back, the end after 4 minutes, next

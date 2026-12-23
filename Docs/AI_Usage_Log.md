@@ -436,6 +436,34 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 55 (2026-12-23): Phase 6.3, cards, panels, survey, and open fixes
+
+Request: step 6.3 of `Docs/prompts/phase-6-dry-run-fixes.md`, the open cap and tray shadow faults from the STATUS file, and Ughurlu's wish of 23 Dec that the cap card
+waits 30 s. His go ("fix all problems so far, and go", "add more agents", "30 seconds", "record new test video when it is done") came through the
+session that coordinates this work. Several agents drafted parts, another agent reviewed the changes. Nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Pictures of the smell strip at three other places; the strip itself has not moved | Free angle to the tray, bottle and panel measured for three eye heights | Ughurlu: choose, `Docs/review/2026-12-23/strip_places/choice_now_A_B.jpg` |
+| Buttons for the index fingertip only: once per touch, 0.25 s block, visible press, click (`FingerButton`, `ButtonClick`); the start, ENTER and survey panels at 50 cm | Tests with the rig's own finger point, left and right | Friend with the Quest: `Docs/QuestChecklist_APK1.md`, part 5. Nobody has listened to the click |
+| Survey: 14 mm between answers (before: 5.6 mm), 12 mm between rows; questions, order and codes unchanged | Every table measured in a test; pictures before and after | Kripa: `Docs/review/2026-12-23/cards_and_survey/survey_after_*.jpg` |
+| Two dots that show the pressing point and the tracked fingertip (`FingerReadout`, menu 6i, off for participants) | Test | Quest: how far apart are they? |
+| The cap waits 2 s when its hand is lost and no longer goes through the glass (`PerfumeCap`) | Tests: high fall, moving bottle, turning bottle | Checklist 3b |
+| A grab zone round the thin strip (`TestPaper`, `HandReach`) | Tests: strip, bottle and tray items each keep their own grabs | Quest: easy to take? |
+| One card at a time, in a free place, bigger text on a darker board (`WorldCard`, `CardClearance`); new strip words "Want to smell it? Pick it up." | Tests; 139 cases measured before and after: two cards at once in 24 cases before, in none after | Ughurlu: `Docs/review/2026-12-23/cards_and_survey/`; Quest: readable? |
+| The shadow on the tray leaves with a lifted ingredient (`TrayShade`; only the Mojave has such trays) | Tests on every ingredient, each tone, each hand | Checklist 3s |
+| "Remove the cap." shows only from 30 s after arriving, and never again once the strip was sprayed (`SprayHintCard`); same in all four worlds | Tests | Team: is 30 s right? Checklist 3r |
+| Fixes from the agent review: a bottle moved into a hanging cap pushes it ahead; a resting finger that trembles presses once; no log errors when a hand reaches near the rock | Each with a test that failed before | Checklist 2b, 5b |
+| A new test film (`Docs/review/2026-12-23/phase6_3/`, MP4s not in git): 2:04, with the app's sound. The hands are invisible and the finger is a plain stand-in | Pictures at several moments, length, sound level | Ughurlu: watch it |
+| The frame-cost script works again (`Docs/perf/frame_cost_2026-12-23.md`): its test hand had vanished with the showroom | Run | - |
+| APK 1 with 6.0 to 6.3 and the readout on | Built without errors; not started on a Quest | Friend: `Docs/QuestChecklist_APK1.md` |
+| Everything together | EditMode 290 of 290; PlayMode 286 passed, 0 failed, 18 skipped on purpose; scan: all checks passed. `Measure_World`: at most 37 draw calls and 380,932 triangles per eye. Not checked on a Quest | - |
+
+Known limits: a card can still cover the edge of the tray (4.5 degrees at most) and a sliver of the held cedar (0.2 degrees). While the
+bottle is aimed from close by, the aim card can stand over most of the tray (film, 0:46).
+
+Changed by hand (Ughurlu): ____
+
 ### Session 54 (2026-12-23): Phase 6.2, every ingredient can be picked up
 
 Request: step 6.2 of `Docs/prompts/phase-6-dry-run-fixes.md`; Ughurlu saw the plan and the five card texts and said "go, exact boxes" (instead of the
