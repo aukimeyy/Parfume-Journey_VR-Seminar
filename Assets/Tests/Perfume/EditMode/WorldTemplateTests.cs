@@ -41,6 +41,10 @@ namespace Perfume.Tests
                     var papers = rig.GetComponentsInChildren<TestPaper>(true);
                     Assert.AreEqual(1, papers.Length, $"{path}: one test paper");
                     Assert.Less(Vector3.Distance(papers[0].transform.position, s_Paper), 0.005f, $"{path}: test paper at the template spot");
+                    var sounds = rig.GetComponentsInChildren<WorldSounds>(true);
+                    Assert.AreEqual(1, sounds.Length, $"{path}: footsteps and calls");
+                    Assert.IsTrue(sounds[0].Steps != null && sounds[0].Calls != null, $"{path}: their sources");
+                    Assert.AreSame(sounds[0], new SerializedObject(rig).FindProperty("m_Sounds").objectReferenceValue, $"{path}: the rig drives them");
                     var rest = rig.transform.Find("Test Paper Rest");
                     Assert.IsNotNull(rest, $"{path}: the paper's stone rest");
                     Assert.Less(Vector2.Distance(Flat(rest.position), Flat(s_Paper)), 0.005f, $"{path}: rest under the paper");

@@ -71,6 +71,61 @@ public static partial class PerfumeSetup
         Summary("Profiles");
     }
 
+    // Phase 5.6, the same in every world: wind quiet, steps just audible over it, an ingredient's sound clearly on top.
+    // The files are matched in loudness (beds -26 LUFS, steps -30 LUFS short-term), so these volumes are all there is to set.
+    const float k_WindVolume = 0.4f, k_StepVolume = 0.35f;
+
+    /// <summary>Numbered recordings of the Mojave: 1 or 01 up to <paramref name="count"/>.</summary>
+    static AudioClip[] Clips(string name, int count, string digits = "0") =>
+        Enumerable.Range(1, count).Select(i => Clip($"Mojave/{name}_{i.ToString(digits)}")).Where(c => c != null).ToArray();
+
+    /// <summary>Kinds of ground in the Mojave, in the order of its ground map (GroundKinds).</summary>
+    static StepSurface[] MojaveSteps() => new[]
+    {
+        new StepSurface { name = "Sand", clips = Clips("Step_Sand", 10, "00"), volume = k_StepVolume },
+        new StepSurface { name = "Gravel", clips = Clips("Step_Gravel", 12, "00"), volume = k_StepVolume },
+    };
+
+    // True: the computer-made sounds from before Phase 5.6 and silent steps. Then run menu 3c.
+    static readonly bool s_OldMojaveSounds = false;
+
+    static void SetMojaveSounds(PerfumeProfile profile)
+    {
+        var tones = MojaveTones();
+        profile.stepSurfaces = s_OldMojaveSounds ? new StepSurface[0] : MojaveSteps();
+        if (s_OldMojaveSounds)
+        {
+            var old = new[] { ("Mojave_Dawn", 0.42f, "Mojave_Birds", 0.22f), ("Mojave_Midday", 0.4f, "Mojave_Bees", 0.16f), ("Mojave_Dusk", 0.48f, "Mojave_Crickets", 0.2f) };
+            for (var i = 0; i < tones.Length; i++)
+            {
+                (tones[i].ambientClip, tones[i].ambientVolume, tones[i].sparkleClip, tones[i].sparkleVolume) = (Clip(old[i].Item1), old[i].Item2, Clip(old[i].Item3), old[i].Item4);
+                tones[i].calls = new DistantCalls[0];
+            }
+        }
+
+        profile.worldLayers = tones;
+    }
+
+    /// <summary>Long beds stay compressed in memory; short sounds are ready to play at once.</summary>
+    static void ImportMojaveSounds()
+    {
+        foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { $"{k_Audio}/Mojave" }))
+        {
+            var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
+            var bed = importer.assetPath.Contains("_Bed_");
+            var settings = importer.defaultSampleSettings;
+            settings.loadType = bed ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+            settings.compressionFormat = bed ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM;
+            settings.quality = 0.6f;
+            settings.preloadAudioData = true;
+            if (settings.Equals(importer.defaultSampleSettings) && importer.loadInBackground == bed)
+                continue;
+            importer.defaultSampleSettings = settings;
+            importer.loadInBackground = bed;
+            importer.SaveAndReimport();
+        }
+    }
+
     static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{k_Audio}/{name}.wav");
 
     static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
@@ -81,7 +136,8 @@ public static partial class PerfumeSetup
     public static void ResetMojaveTones()
     {
         var profile = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(MojaveProfilePath);
-        profile.worldLayers = MojaveTones();
+        ImportMojaveSounds();
+        SetMojaveSounds(profile);
         EditorUtility.SetDirty(profile);
         AssetDatabase.SaveAssets();
         Note("Mojave Ghost tones", "set", "dawn, midday, sunset");
@@ -225,7 +281,7 @@ public static partial class PerfumeSetup
             sunColor = C(1f, 0.81f, 0.57f), sunIntensity = 2f, sunPitch = 10f, sunYaw = 122f,
             ambientColor = C(0.67f, 0.77f, 0.97f), fogColor = Hex("#C6BECB"), fogStart = 60f, fogEnd = 2400f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.86f, 0.76f, 0.22f), speed = 0.05f, size = 0.056f, rate = 0f, lifetime = 16f, direction = new Vector3(1f, 0.05f, 0.3f), spread = 0.03f, emitHeight = 0.35f },
-            ambientClip = Clip("Mojave_Dawn"), ambientVolume = 0.42f, sparkleClip = Clip("Mojave_Birds"), sparkleVolume = 0.22f,
+            ambientClip = Clip("Mojave/Mojave_Bed_Dawn"), ambientVolume = k_WindVolume,
         },
         new WorldLayer
         {
@@ -237,7 +293,12 @@ public static partial class PerfumeSetup
             sunColor = C(1f, 0.96f, 0.88f), sunIntensity = 1.9f, sunPitch = 42.9f, sunYaw = 242f,
             ambientColor = C(0.52f, 0.58f, 0.68f), fogColor = Hex("#B9CBDF"), fogStart = 400f, fogEnd = 5000f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.93f, 0.8f, 0.45f), speed = 0.04f, size = 0.006f, rate = 0f, lifetime = 9f, direction = new Vector3(0.3f, 1f, 0.2f), spread = 0.03f, emitHeight = 1.3f },
-            ambientClip = Clip("Mojave_Midday"), ambientVolume = 0.4f, sparkleClip = Clip("Mojave_Bees"), sparkleVolume = 0.16f,
+            ambientClip = Clip("Mojave/Mojave_Bed_Midday"), ambientVolume = k_WindVolume,
+            calls = new[]
+            {
+                new DistantCalls { clips = Clips("Mojave_Raven", 3), volume = 0.4f, gap = new Vector2(20f, 40f), distance = new Vector2(16f, 30f), height = new Vector2(5f, 12f) },
+                new DistantCalls { clips = Clips("Mojave_Bee", 1), volume = 0.12f, gap = new Vector2(18f, 40f), distance = new Vector2(2f, 3.5f), height = new Vector2(0.4f, 1f) },
+            },
         },
         new WorldLayer
         {
@@ -249,7 +310,7 @@ public static partial class PerfumeSetup
             sunColor = C(1f, 0.74f, 0.36f), sunIntensity = 3.2f, sunPitch = 8.5f, sunYaw = -70f,
             ambientColor = C(0.72f, 0.6f, 0.58f), fogColor = Hex("#A8604F"), fogStart = 200f, fogEnd = 2800f,
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.66f, 0.34f, 0.6f), speed = 0.1f, size = 0.0065f, rate = 0f, lifetime = 11f, direction = new Vector3(0.1f, 1f, -0.1f), spread = 0.04f, emitHeight = 0.3f },
-            ambientClip = Clip("Mojave_Dusk"), ambientVolume = 0.48f, sparkleClip = Clip("Mojave_Crickets"), sparkleVolume = 0.2f,
+            ambientClip = Clip("Mojave/Mojave_Bed_Sunset"), ambientVolume = k_WindVolume,
         },
     };
 
@@ -272,7 +333,8 @@ public static partial class PerfumeSetup
         p.heart = neutral;
         p.@base = neutral;
 
-        p.worldLayers = MojaveTones();
+        ImportMojaveSounds();
+        SetMojaveSounds(p);
         p.ingredientResponses = MojaveResponses();
 
         p.ingredients = new[]

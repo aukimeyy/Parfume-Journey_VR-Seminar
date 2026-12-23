@@ -237,6 +237,38 @@ public static partial class PerfumeSetup
         return along > 0f && along * sun.y / towards.magnitude < height && aside < 1.2f + Mathf.Max(0.3f * height, reach);
     }
 
+    /// <summary>
+    /// Writes down where the visitor walks on sand (0) and where on gravel (1), in half-metre cells over the teleport floor:
+    /// the same reading of the macro map as in Perfume/Terrain, without its fine grain.
+    /// </summary>
+    static void MapGroundKinds(WorldSounds sounds)
+    {
+        const int side = 28;
+        const float cell = 0.5f;
+        var macro = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+        macro.LoadImage(File.ReadAllBytes($"{k_Textures}/Mojave/T_Mojave_GroundMacro.png"));
+        macro.wrapMode = TextureWrapMode.Repeat;
+        var serialized = new SerializedObject(sounds);
+        var kinds = serialized.FindProperty("m_Ground");
+        kinds.arraySize = side * side;
+        var gravel = 0;
+        for (var i = 0; i < side * side; i++)
+        {
+            float x = (i % side + 0.5f - side / 2) * cell, z = (i / side + 0.5f - side / 2) * cell;
+            var here = macro.GetPixelBilinear(x / 256f + 0.5f, z / 256f + 0.5f);
+            var fine = macro.GetPixelBilinear(z / 19.7f, x / 19.7f);
+            var edge = ((fine.r - 0.5f) * 2f + fine.g - 0.5f) * 2.5f;
+            var stony = here.b * 1.6f + edge - 0.25f - Mathf.Clamp01(here.a * 1.8f + edge - 0.6f);
+            kinds.GetArrayElementAtIndex(i).intValue = stony > 0.5f && WashDistance(x, z) > 2f ? 1 : 0;
+            gravel += kinds.GetArrayElementAtIndex(i).intValue;
+        }
+
+        serialized.FindProperty("m_Cell").floatValue = cell;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        Object.DestroyImmediate(macro);
+        Note("Mojave footsteps", "set", $"{100 * gravel / (side * side)} % gravel, the rest sand");
+    }
+
     static int Quarter(Vector2 at) => (Mathf.RoundToInt(Mathf.Atan2(at.x, at.y) / (0.5f * Mathf.PI)) + 4) % 4;
 
     /// <summary>

@@ -40,6 +40,7 @@ namespace Perfume
         [SerializeField] AudioSource m_AmbientB;
         [SerializeField] AudioSource m_SparkleA;
         [SerializeField] AudioSource m_SparkleB;
+        [SerializeField, Tooltip("Footsteps and single calls (Phase 5.6).")] WorldSounds m_Sounds;
         [SerializeField, Tooltip("Seconds the smell moment's swell lasts (rises and falls back).")] float m_SwellSeconds = 4f;
         [SerializeField, Tooltip("Metres around the line from the eyes to the bottle kept free of motes.")] float m_ClearRadius = 0.3f;
         [SerializeField, Tooltip("The engraved ring glows while the bottle or the test paper is held this close to it (m).")] float m_RingReach = 0.6f;
@@ -110,7 +111,7 @@ namespace Perfume
             m_Particles = new ParticleCrossfade(m_ParticlesA, m_ParticlesB, m_DotMaterial, m_PetalMaterial, m_ParticleArea);
             m_Ambient = new AudioCrossfade(m_AmbientA, m_AmbientB);
             m_Sparkle = new AudioCrossfade(m_SparkleA, m_SparkleB);
-            m_Sources = new[] { m_AmbientA, m_AmbientB, m_SparkleA, m_SparkleB };
+            m_Sources = new[] { m_AmbientA, m_AmbientB, m_SparkleA, m_SparkleB, m_Sounds != null ? m_Sounds.Steps : null, m_Sounds != null ? m_Sounds.Calls : null };
             var camera = Camera.main;
             m_Head = camera != null ? camera.transform : null;
             var ring = m_ReturnRock != null ? m_ReturnRock.Find("Glow Ring") : null;
@@ -394,6 +395,8 @@ namespace Perfume
             m_Particles.Retarget(layer.particles);
             m_Ambient.Retarget(layer.ambientClip, layer.ambientVolume);
             m_Sparkle.Retarget(layer.sparkleClip, layer.sparkleVolume);
+            if (m_Sounds != null)
+                m_Sounds.SetCalls(layer.calls);
         }
 
         float[] m_FadeFrom;
@@ -409,6 +412,8 @@ namespace Perfume
                 for (var i = 0; i < sources.Length; i++)
                     m_FadeFrom[i] = sources[i] != null ? sources[i].volume : 0f;
                 m_Particles.Stop();
+                if (m_Sounds != null)
+                    m_Sounds.SetCalls(null);
                 // The showroom takes over fog and ambient light.
                 m_Blend = 1f;
                 m_SwellAt = float.NegativeInfinity;

@@ -108,9 +108,16 @@ public static partial class PerfumeSetup
                 added.Add("ingredient motes");
             }
 
+            // Phase 5.6: footsteps and single calls; silent until the world's profile has clips.
+            if (rig.transform.Find("World Sounds") == null)
+            {
+                Set(rig, "m_Sounds", AddWorldSounds(rig.transform));
+                added.Add("footsteps and calls");
+            }
+
             if (added.Count == 0)
             {
-                Note($"Shared parts {name}", "already set", "test paper, ingredient motes, spray card, pick-up card, cap card");
+                Note($"Shared parts {name}", "already set", "test paper, ingredient motes, footsteps and calls, spray card, pick-up card, cap card");
                 continue;
             }
 
@@ -314,6 +321,7 @@ public static partial class PerfumeSetup
         Set(rig, "m_AmbientB", Loop("Ambient B"));
         Set(rig, "m_SparkleA", Loop("Sparkle A"));
         Set(rig, "m_SparkleB", Loop("Sparkle B"));
+        Set(rig, "m_Sounds", AddWorldSounds(root.transform));
 
         populate?.Invoke(rig, groups);
         SetWorldLighting(AssetDatabase.LoadAssetAtPath<PerfumeProfile>(profilePath).World(0), rig);
@@ -321,6 +329,30 @@ public static partial class PerfumeSetup
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Note($"World {Path.GetFileNameWithoutExtension(path)}", "set", path);
+    }
+
+    /// <summary>Footsteps and single calls (Phase 5.6), the same in every world; their clips come from the world's profile.</summary>
+    static WorldSounds AddWorldSounds(Transform root)
+    {
+        var sounds = new GameObject("World Sounds");
+        sounds.transform.SetParent(root, false);
+        AudioSource Source(string name, float near, float far)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(sounds.transform, false);
+            var source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 1f;
+            source.dopplerLevel = 0f;
+            source.minDistance = near;
+            source.maxDistance = far;
+            return source;
+        }
+
+        var player = sounds.AddComponent<WorldSounds>();
+        Set(player, "m_Steps", Source("Steps", 2f, 20f));
+        Set(player, "m_Calls", Source("Calls", 6f, 80f));
+        return player;
     }
 
     /// <summary>

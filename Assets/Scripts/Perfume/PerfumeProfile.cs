@@ -90,6 +90,7 @@ namespace Perfume
         [Range(0f, 1f)] public float ambientVolume = 0.4f;
         public AudioClip sparkleClip;
         [Range(0f, 1f)] public float sparkleVolume = 0.2f;
+        [Tooltip("Single sounds from around the visitor now and then (a raven, a bee), each kind with its own gaps.")] public DistantCalls[] calls = Array.Empty<DistantCalls>();
 
         [Tooltip("Spawn group in the world scene revealed when this layer starts (Top, Heart or Base).")]
         public string spawnGroup = "Top";
@@ -212,6 +213,10 @@ namespace Perfume
         [Tooltip("Scene path of this perfume's world, loaded additively when the visitor presses Enter.")]
         public string worldScenePath = "";
         public WorldLayer[] worldLayers = { new WorldLayer { label = "Top" }, new WorldLayer { label = "Heart", spawnGroup = "Heart" }, new WorldLayer { label = "Base", spawnGroup = "Base" } };
+
+        [Header("Footsteps in the world")]
+        [Tooltip("One entry per kind of ground, in the order of the world's ground map; the first is used where there is no map. Empty: silent steps.")]
+        public StepSurface[] stepSurfaces = Array.Empty<StepSurface>();
 
         [Header("Display")]
         public GameObject bottlePrefab;

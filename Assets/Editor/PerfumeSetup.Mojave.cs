@@ -538,6 +538,7 @@ public static partial class PerfumeSetup
         Physics.SyncTransforms();
         CheckLandTurn(land);
 
+        MapGroundKinds(rig.GetComponentInChildren<WorldSounds>());
         var graniteQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         foreach (var (mesh, at, _) in s_Granite)
             AddGranite(graniteQuarters[Quarter(at)], mesh, at, land);

@@ -129,10 +129,11 @@ MonoBehaviour:
       spread: 0.03
       emitHeight: 0.35
       spin: 0
-    ambientClip: {fileID: 8300000, guid: dd654f233cc1146a29fd75f2711febd5, type: 3}
-    ambientVolume: 0.42
-    sparkleClip: {fileID: 8300000, guid: 0171ddebe39484c648ac078b5c4ce6da, type: 3}
-    sparkleVolume: 0.22
+    ambientClip: {fileID: 8300000, guid: 31e6edb27013e44d9b733d030d0af91f, type: 3}
+    ambientVolume: 0.4
+    sparkleClip: {fileID: 0}
+    sparkleVolume: 0.2
+    calls: []
     spawnGroup: Top
   - label: Heart
     skyTop: {r: 0.18431373, g: 0.38431373, b: 0.7058824, a: 1}
@@ -158,10 +159,25 @@ MonoBehaviour:
       spread: 0.03
       emitHeight: 1.3
       spin: 0
-    ambientClip: {fileID: 8300000, guid: 478d531a5f20b4258add1ec6594bf88a, type: 3}
+    ambientClip: {fileID: 8300000, guid: 2b9f7b958f08e470e9f316e2f4938e8b, type: 3}
     ambientVolume: 0.4
-    sparkleClip: {fileID: 8300000, guid: d42c026451cdd4ed2a10da201816f798, type: 3}
-    sparkleVolume: 0.16
+    sparkleClip: {fileID: 0}
+    sparkleVolume: 0.2
+    calls:
+    - clips:
+      - {fileID: 8300000, guid: 27972b9d6921c460e933c6fc5f1fedf1, type: 3}
+      - {fileID: 8300000, guid: f95fbac334408497a85aa9cdcc7c8efa, type: 3}
+      - {fileID: 8300000, guid: 8bf349f037b6747118ed1b6323afd2b0, type: 3}
+      volume: 0.4
+      gap: {x: 20, y: 40}
+      distance: {x: 16, y: 30}
+      height: {x: 5, y: 12}
+    - clips:
+      - {fileID: 8300000, guid: 6719288374ca94294bf806396fe028f7, type: 3}
+      volume: 0.12
+      gap: {x: 18, y: 40}
+      distance: {x: 2, y: 3.5}
+      height: {x: 0.4, y: 1}
     spawnGroup: Heart
   - label: Base
     skyTop: {r: 0.3019608, g: 0.3764706, b: 0.5882353, a: 1}
@@ -187,11 +203,41 @@ MonoBehaviour:
       spread: 0.04
       emitHeight: 0.3
       spin: 0
-    ambientClip: {fileID: 8300000, guid: 6508a0519437c4c1190ccc9a9ea1cf36, type: 3}
-    ambientVolume: 0.48
-    sparkleClip: {fileID: 8300000, guid: 9ca0737420c0e4dd1be9420b1ac17851, type: 3}
+    ambientClip: {fileID: 8300000, guid: 7b8b7c9bbbb694e8892b09f0b8081c39, type: 3}
+    ambientVolume: 0.4
+    sparkleClip: {fileID: 0}
     sparkleVolume: 0.2
+    calls: []
     spawnGroup: Base
+  stepSurfaces:
+  - name: Sand
+    clips:
+    - {fileID: 8300000, guid: e724c550fc5174227a42ee19032a4a9d, type: 3}
+    - {fileID: 8300000, guid: 500bd5f3413e44fd2bf8932484bce94a, type: 3}
+    - {fileID: 8300000, guid: c1b2777f5ee37436cb8d0b5d1f8f0361, type: 3}
+    - {fileID: 8300000, guid: 1005086eb7d384f73a71ad01499d2ad4, type: 3}
+    - {fileID: 8300000, guid: 1c9099d147d1d4629987a8fc4d4ff6ea, type: 3}
+    - {fileID: 8300000, guid: eac5aad41f0a248ea84d0b446bfff6bc, type: 3}
+    - {fileID: 8300000, guid: 59312078b901f4aa69fb8237db654e04, type: 3}
+    - {fileID: 8300000, guid: f004b72440ab84101b21a307f0e5c73f, type: 3}
+    - {fileID: 8300000, guid: bb2a76acab9a2483b952f65fcfab7b0f, type: 3}
+    - {fileID: 8300000, guid: ceb504a50de9d4e1b9fac3ac07b86a9e, type: 3}
+    volume: 0.35
+  - name: Gravel
+    clips:
+    - {fileID: 8300000, guid: 9c5de39c9878243d69045dc311c30656, type: 3}
+    - {fileID: 8300000, guid: 048db3adea389440a8726d90efff7e53, type: 3}
+    - {fileID: 8300000, guid: 0d97a3c4a1afb47368ab81761dde4783, type: 3}
+    - {fileID: 8300000, guid: 20b735a85d904488085d202c0601f5b9, type: 3}
+    - {fileID: 8300000, guid: 1fc754c5d43284dafb306df024a0a54e, type: 3}
+    - {fileID: 8300000, guid: 9b8d631628a6348d2acdc64c0f2d6e56, type: 3}
+    - {fileID: 8300000, guid: 5abd31b5931e64e38965a76b17e9e852, type: 3}
+    - {fileID: 8300000, guid: 0c000036e0b294f53afb65be87abb63e, type: 3}
+    - {fileID: 8300000, guid: a35b0e720deb143749afb3db7edeb190, type: 3}
+    - {fileID: 8300000, guid: 8c9e598a84be1485ea24c92d17ec0861, type: 3}
+    - {fileID: 8300000, guid: 0f3934894993140f781b6b29b47d47b5, type: 3}
+    - {fileID: 8300000, guid: df502feb6b919463b8c1b9f0091f7f68, type: 3}
+    volume: 0.35
   bottlePrefab: {fileID: 8546027600378292251, guid: 2621cb79d217f489199473cf7869e8d5, type: 3}
   ingredients:
   - prefab: {fileID: 121030364812869818, guid: 0cd6798c89648492284acd88064dfedc, type: 3}
