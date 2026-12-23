@@ -13,7 +13,7 @@ namespace Perfume.Tests
     /// </summary>
     public class GroundAndSlabTests
     {
-        const float k_Floor = 6.15f, k_SlabTop = 0.935f;
+        const float k_Floor = 6.15f, k_SlabTop = 0.935f, k_SlabTopWide = 1.6025f, k_SlabTopDeep = 0.7f;
         Scene m_World;
 
         [OneTimeSetUp]
@@ -138,6 +138,48 @@ namespace Perfume.Tests
             Assert.AreEqual(k_SlabTop, slab.sharedMesh.bounds.max.y, 0.0005f);
             // A solid slab knocks the held bottle over while the visitor sprays the strip.
             Assert.IsNull(slab.GetComponent<Collider>());
+            var top = slab.sharedMesh.vertices.Where(v => v.y > k_SlabTop - 0.0005f).ToArray();
+            Assert.AreEqual(k_SlabTopWide, top.Max(v => v.x) - top.Min(v => v.x), 0.002f, "the top's width");
+            Assert.AreEqual(k_SlabTopDeep, top.Max(v => v.z) - top.Min(v => v.z), 0.002f, "the top's depth");
+        }
+
+        // Phase 6.5: the visitor can walk round it, and from behind it was a grey block with a straight cut.
+        [Test]
+        public void TheSlab_IsBrokenIntoLedges_BehindAndAtTheSides_UpToItsEdge()
+        {
+            var verts = Named("Slab").Single().sharedMesh.vertices;
+            var middle = new Vector2(0f, 0.5f * (verts.Min(v => v.z) + verts.Max(v => v.z)));
+            foreach (var (name, yaw) in new[] { ("behind", 0f), ("left", -90f), ("right", 90f) })
+            {
+                foreach (var (low, high) in new[] { (0.2f, 0.6f), (0.6f, 0.9f) })
+                {
+                    var deep = verts.Where(v => v.y > low && v.y < high)
+                        .GroupBy(v => Mathf.RoundToInt(Mathf.Atan2(v.x - middle.x, v.z - middle.y) * Mathf.Rad2Deg / 3f) * 3f)
+                        .Where(g => Mathf.Abs(Mathf.DeltaAngle(g.Key, yaw)) < 25f)
+                        .Select(g => g.Max(v => (new Vector2(v.x, v.z) - middle).magnitude) - g.Min(v => (new Vector2(v.x, v.z) - middle).magnitude)).ToArray();
+                    Assert.Greater(deep.Average(), 0.05f, $"{name}, {low} to {high} m high: too smooth");
+                }
+            }
+        }
+
+        // Phase 6.5: the plants ended at full density where the distance picture begins, which drew a line.
+        [Test]
+        public void ThePlants_ThinOut_OverTheLastThirtyMetres()
+        {
+            var feet = new List<Vector4>();
+            foreach (var plants in Named("Plants"))
+            {
+                var all = new List<Vector4>();
+                plants.sharedMesh.GetUVs(3, all);
+                feet.AddRange(all.Where(f => f.z > 0.5f).Distinct());
+            }
+
+            float Density(float from, float to) => feet.Count(f => new Vector2(f.x, f.y).magnitude is var r && r >= from && r < to) / (to * to - from * from);
+            var full = Density(90f, 105f);
+            Assert.Greater(full, 0f);
+            Assert.Less(Density(105f, 120f), 0.8f * full, "105 to 120 m");
+            Assert.Less(Density(120f, 128f), 0.45f * full, "120 to 128 m");
+            Assert.Less(Density(128f, 136f), 0.2f * full, "the last metres");
         }
     }
 }

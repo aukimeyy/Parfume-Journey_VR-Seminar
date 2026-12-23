@@ -48,6 +48,7 @@ Material:
     m_Floats:
     - _AlphaTest: 0
     - _AlphaToMask: 0
+    - _Brightest: 1
     - _BumpScale: 1
     - _Cull: 0
     - _Fade: 0
@@ -56,6 +57,7 @@ Material:
     - _Ground: 0
     - _Group: 7
     - _NoiseScale: 7
+    - _PetalShade: 1
     - _UseBloom: 0
     - _UseEmissionMask: 0
     - _UseNormalMap: 1

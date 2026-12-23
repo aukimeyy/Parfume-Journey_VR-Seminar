@@ -373,6 +373,19 @@ public static partial class PerfumeSetup
             // Budget: far off, where a tree is a speck, every other one is enough.
             if (species == "joshua_plain" && distance > 110f && random.Next(2) == 0)
                 return;
+            // Over the last 30 m fewer and smaller plants, so none of them ends in a line where the distance picture takes over.
+            if (!rock)
+            {
+                var left = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(102f, 134f, distance));
+                if (new System.Random(Mathf.RoundToInt(at.x * 100f) * 104729 + Mathf.RoundToInt(at.y * 100f) * 31).NextDouble() > left)
+                    return;
+                shape *= Mathf.Lerp(0.7f, 1f, left);
+                height *= Mathf.Lerp(0.7f, 1f, left);
+                // A plant that is only a card or two goes deeper into the ground, which hides the picture's straight lower edge.
+                if (filter.sharedMesh.vertexCount <= 8 || low && lod == lodEnds.Length - 1)
+                    sink += 0.06f;
+            }
+
             // The low, wide Joshua tree has hardly any trunk to sink.
             if (asset == "JoshuaTree_G")
                 sinkMetres = 0f;
@@ -591,6 +604,9 @@ public static partial class PerfumeSetup
         m.EnableKeyword("_BAKED_UV3");
         m.SetFloat("_AlphaToMask", 1f);
         m.SetFloat("_Cull", 0f);
+        // The scrub's colour in the distance picture.
+        m.SetColor("_FarTint", new Color(0.5f, 0.44f, 0.31f));
+        m.SetVector("_FarBlend", new Vector4(70f, 130f, 0.45f, 0f));
         return SaveAsset(m, $"{k_Materials}/M_Mojave_Flora.mat");
     }
 }

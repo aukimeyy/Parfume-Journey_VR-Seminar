@@ -186,7 +186,7 @@ public static partial class PerfumeSetup
 
     // How wide the slab stands on the ground, as a share of its widest outline.
     const float k_SlabFoot = 1.05f;
-    const int k_SlabAround = 144;
+    const int k_SlabAround = 192;
 
     /// <summary>The slab's outline at angle <paramref name="a"/> and height <paramref name="y"/>: a rounded rectangle 1.7 m by 0.75 m with a broken edge.</summary>
     static Vector2 SlabEdge(float a, float reach, float y)
@@ -199,15 +199,16 @@ public static partial class PerfumeSetup
 
     /// <summary>
     /// The stone slab around the glowing rock, 2.5 cm lower, so the bottle's spot stays as it is. It stands broad on the
-    /// ground, and its sides are broken into beds and blocks (Phase 5.2). Only to look at: it has no collider, because a
+    /// ground, and its sides are broken into beds and blocks (Phase 5.2; ledges at the ends and behind, Phase 6.5). Only to look at: it has no collider, because a
     /// solid slab knocks the held bottle over while the visitor sprays the strip.
     /// </summary>
     static Mesh SlabMesh()
     {
         const float top = 0.935f;
         const int around = k_SlabAround;
-        var edge = new[] { (1f, 0.74f), (1f, 0.88f), (0.97f, top - 0.012f), (0.93f, top) };
-        var side = Enumerable.Range(0, 26).Select(i => i / 26f * 0.79f - 0.05f).Select(y => (Mathf.Lerp(k_SlabFoot, 1f, Mathf.Clamp01(y / 0.7f)), y)).ToArray();
+        var edge = Enumerable.Range(0, 12).Select(i => (1f, 0.74f + 0.014f * i)).Append((0.97f, top - 0.012f)).Append((0.93f, top));
+        // Close enough together for the ledges to have edges.
+        var side = Enumerable.Range(0, 52).Select(i => i / 52f * 0.79f - 0.05f).Select(y => (Mathf.Lerp(k_SlabFoot, 1f, Mathf.Clamp01(y / 0.7f)), y)).ToArray();
         var rings = side.Concat(edge).ToArray();
         var verts = new List<Vector3>();
         var tris = new List<int>();
@@ -323,7 +324,42 @@ public static partial class PerfumeSetup
 
         deep += 0.05f * (Mathf.PerlinNoise(c * 5f + 71f, s * 5f + y * 6f + 71f) - 0.5f) + 0.02f * (Mathf.PerlinNoise(c * 13f + 91f, s * 13f + y * 15f + 91f) - 0.5f);
         // The foot runs on smoothly where it goes into the sand: blocks of its own there stood out like loose flaps.
-        return (deep * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.74f, 0.58f, y))) * Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.2f, y)));
+        deep *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.74f, 0.58f, y));
+        // The side towards the visitor keeps its soft shape; round the ends and behind it breaks into ledges.
+        deep = Mathf.Lerp(deep, SlabLedges(a, y), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.6f, -0.2f, s)));
+        return deep * Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.2f, y)));
+    }
+
+    /// <summary>
+    /// Broken sandstone (Phase 6.5), as a share of the outline: beds of uneven height, each split into blocks that have
+    /// broken off to their own depth, up to 15 cm, with a groove along each bed. The top 1 cm stays whole.
+    /// </summary>
+    static float SlabLedges(float a, float y)
+    {
+        float c = Mathf.Cos(a), s = Mathf.Sin(a), around = Mathf.Repeat(a / (2f * Mathf.PI), 1f);
+        float Dice(float n) => Mathf.Repeat(Mathf.Sin(n * 12.9898f + 4.1f) * 43758.5453f, 1f);
+        var beds = new[] { 0.1f, 0.21f, 0.35f, 0.46f, 0.6f, 0.7f, 0.81f };
+        var bed = 0;
+        var groove = 0f;
+        for (var i = 0; i < beds.Length; i++)
+        {
+            var plane = beds[i] + 0.05f * (Mathf.PerlinNoise(c * 1.6f + 13f + 7f * i, s * 1.6f + 13f) - 0.5f) + 0.015f * (Mathf.PerlinNoise(c * 9f + 5f * i, s * 9f + 40f) - 0.5f);
+            bed += y > plane ? 1 : 0;
+            groove = Mathf.Max(groove, Mathf.Exp(-Mathf.Pow((y - plane) / 0.012f, 2f)));
+        }
+
+        // Blocks 25 to 50 cm wide, their joints out of line from bed to bed.
+        var blocks = 10 + Mathf.FloorToInt(8f * Dice(bed + 60f));
+        var at = around * blocks + Dice(bed + 20f) + 0.35f * (Mathf.PerlinNoise(c * 3f + 60f, s * 3f + bed) - 0.5f);
+        float Depth(int block) => Mathf.Pow(Dice(bed * 31f + (block % blocks + blocks) % blocks), 1.4f);
+        var block = Mathf.FloorToInt(at);
+        var metres = 0.145f * Mathf.Lerp(Depth(block), Depth(block + 1), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.84f, 1f, at - block)));
+        metres += 0.007f * groove + 0.022f * (Mathf.PerlinNoise(c * 7f + 71f, s * 7f + y * 7f + 71f) - 0.3f) + 0.012f * (Mathf.PerlinNoise(c * 19f + 91f, s * 19f + y * 19f + 91f) - 0.5f);
+        // Under the rim the ledges are shallower, so the top never hangs far over.
+        metres *= Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(0.7f, 0.86f, y)) * Mathf.InverseLerp(0.925f, 0.9f, y);
+        // The lowest bed runs into the sand without gaps.
+        metres *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.03f, 0.17f, y));
+        return metres / new Vector2(c * 0.85f, s * 0.375f).magnitude;
     }
 
     const string k_StillLife = Root + "/Models/MojaveStillLife";
@@ -553,8 +589,8 @@ public static partial class PerfumeSetup
         sand.AddTextured(ring, Matrix4x4.identity, true);
         AddSand(sand, land, nearStones);
         ring = sand.ToMesh(ring.name);
-        // The naseberry's motes rise among the plants within its reach; the rig picks them by the profile's radius.
-        Set(rig, "m_RevivePlants", plantQuarters.SelectMany(p => p.PlantsWithin(12f)).Where(p => new Vector2(p.x, p.z).magnitude >= k_FlatRadius)
+        // The naseberry's motes rise among the nearest plants, where they can be seen.
+        Set(rig, "m_RevivePlants", plantQuarters.SelectMany(p => p.PlantsWithin(7.8f)).Where(p => new Vector2(p.x, p.z).magnitude >= k_FlatRadius)
             .Select(p => new Vector4((float)System.Math.Round(p.x, 3), (float)System.Math.Round(p.y, 3), (float)System.Math.Round(p.z, 3), (float)System.Math.Round(p.w, 3)))
             .OrderBy(p => p.x * p.x + p.z * p.z).ToArray());
 
