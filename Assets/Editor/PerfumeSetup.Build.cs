@@ -274,13 +274,15 @@ public static partial class PerfumeSetup
         foreach (var system in systems)
             Report(system.main.maxParticles <= 300, $"particles '{system.name}': max {system.main.maxParticles} (limit 300)");
         // Only the bottle in hand sprays, so the worst case is both mood systems plus one mist burst.
-        var mists = All<PerfumeBottle>().Select(b => b.GetComponentInChildren<ParticleSystem>(true)).Where(m => m != null).ToList();
-        var worst = systems.Except(mists).Sum(s => s.main.maxParticles) + (mists.Count > 0 ? mists.Max(m => m.main.maxParticles) : 0);
+        var mists = All<PerfumeBottle>().Select(b => b.GetComponentsInChildren<ParticleSystem>(true)).ToList();
+        var worst = systems.Except(mists.SelectMany(m => m)).Sum(s => s.main.maxParticles) + (mists.Count > 0 ? mists.Max(m => m.Sum(s => s.main.maxParticles)) : 0);
         Report(worst <= 800, $"particles on screen, worst case: {worst} (limit 800; mood systems + one mist)");
         foreach (var bottle in All<PerfumeBottle>())
         {
-            var mist = bottle.GetComponentInChildren<ParticleSystem>(true);
-            Report(mist != null && mist.main.maxParticles <= 150 && mist.main.startLifetime.constantMax <= 1.5f, $"'{bottle.name}' mist: max {mist?.main.maxParticles} particles, {mist?.main.startLifetime.constantMax:0.0} s");
+            var mist = bottle.GetComponentsInChildren<ParticleSystem>(true);
+            var most = mist.Sum(m => m.main.maxParticles);
+            Report(mist.Length > 0 && mist[0].GetComponent<SprayMist>() != null && most <= 300 && mist.All(m => m.main.maxParticles <= 150 && m.main.startLifetime.constantMax <= 1.5f),
+                $"'{bottle.name}' mist: {mist.Length} systems, max {most} particles (limit 300, 150 each)");
         }
 
         foreach (var profile in LoadProfiles())

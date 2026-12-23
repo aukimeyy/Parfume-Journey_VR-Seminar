@@ -35,7 +35,6 @@ namespace Perfume
         [SerializeField] ParticleSystem m_Mist;
         [SerializeField, Tooltip("Where a puff counts as reaching the test strip: about 12 cm out from the nozzle, a little below it, apart from where the visible mist goes (up and away from the face).")]
         Transform m_StripAim;
-        [SerializeField, Range(1, 150)] int m_MistParticles = 110;
 
         [Header("Return when dropped")]
         [SerializeField] float m_ReturnDelay = 1f;
@@ -98,6 +97,7 @@ namespace Perfume
             m_Block = new MaterialPropertyBlock();
             m_Renderers = GetComponentsInChildren<Renderer>(true);
             m_Colliders = GetComponentsInChildren<Collider>(true);
+            m_Puff = m_Mist != null ? m_Mist.GetComponent<SprayMist>() : null;
 
             // Each riser takes only its own bottle, so a bottle set down on another slot's riser floats to its
             // own place. Inside a world the riser takes nothing, so a drop always goes to the rock.
@@ -169,6 +169,7 @@ namespace Perfume
         public PressToSpray PressTarget => m_PressTarget != null ? m_PressTarget : m_PressTarget = GetComponentInChildren<PressToSpray>(true);
 
         PressToSpray m_PressTarget;
+        SprayMist m_Puff;
 
         /// <summary>True if <paramref name="hand"/> holds this bottle.</summary>
         public bool IsHeldBy(TrackedHand hand) => hand != null && m_HoldingHands.Contains(hand);
@@ -264,8 +265,8 @@ namespace Perfume
             if (!m_Grab.isSelected)
                 Freeze();
             m_Guard.Reset();
-            if (m_Mist != null)
-                m_Mist.Clear(true);
+            if (m_Puff != null)
+                m_Puff.Clear();
             foreach (var press in GetComponentsInChildren<PressToSpray>(true))
                 press.ResetPress();
             SetGlow(false);
@@ -501,8 +502,8 @@ namespace Perfume
                 return false;
 
             LastSprayMethod = method;
-            if (m_Mist != null)
-                m_Mist.Emit(m_MistParticles);
+            if (m_Puff != null)
+                m_Puff.Puff();
             if (m_Audio != null && m_Hiss != null)
                 m_Audio.PlayOneShot(m_Hiss);
             if (m_Session != null)

@@ -469,42 +469,4 @@ public static partial class PerfumeSetup
 
     /// <summary>The strip's aim point from the nozzle: 12 cm out, away from the label side, and 3 cm down.</summary>
     public static Vector3 StripAimOffset(Vector3 front) => -new Vector3(front.x, 0f, front.z).normalized * 0.12f + Vector3.down * 0.02f;
-
-    /// <summary>A burst-only mist: at most 150 particles, at most 1.2 s each.</summary>
-    static ParticleSystem BuildMist(Transform parent, Vector3 worldPosition, Vector3 direction)
-    {
-        var go = new GameObject("Mist");
-        go.transform.SetParent(parent, false);
-        go.transform.position = worldPosition;
-        go.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
-        var system = go.AddComponent<ParticleSystem>();
-        system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main = system.main;
-        main.playOnAwake = false;
-        main.loop = false;
-        main.duration = 1f;
-        main.maxParticles = 150;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1.2f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.1f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.008f, 0.022f);
-        main.startColor = new Color(1f, 1f, 0.97f, 0.55f);
-        main.gravityModifier = -0.02f;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        var emission = system.emission;
-        emission.rateOverTime = 0f;
-        var shape = system.shape;
-        shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = 14f;
-        shape.radius = 0.001f;
-        var drag = system.limitVelocityOverLifetime;
-        drag.enabled = true;
-        drag.drag = 2.5f;
-        var fade = system.colorOverLifetime;
-        fade.enabled = true;
-        fade.color = FadeInOut(0.05f, 0.5f);
-        var renderer = go.GetComponent<ParticleSystemRenderer>();
-        renderer.sharedMaterial = ParticleMaterial("M_Particle_Dot", SoftDot());
-        renderer.maxParticleSize = 0.05f;
-        return system;
-    }
 }

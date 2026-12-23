@@ -141,14 +141,14 @@ public static partial class PerfumeSetup
         return SaveAsset(material, $"{k_Materials}/{name}.mat");
     }
 
-    /// <summary>Unlit, additive, no soft particles (they would need the depth texture).</summary>
-    static Material ParticleMaterial(string name, Texture texture)
+    /// <summary>Unlit, no soft particles (they would need the depth texture): added light (motes), or a soft cover that also shows before a pale sky (mist).</summary>
+    static Material ParticleMaterial(string name, Texture texture, bool additive = true)
     {
         var material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
         material.SetColor(s_BaseColor, Color.white);
         material.SetTexture(s_BaseMap, texture);
         material.SetFloat("_Surface", 1f);
-        material.SetFloat("_Blend", 2f);
+        material.SetFloat("_Blend", (float)(additive ? BaseShaderGUI.BlendMode.Additive : BaseShaderGUI.BlendMode.Alpha));
         material.SetFloat("_SoftParticlesEnabled", 0f);
         BaseShaderGUI.SetupMaterialBlendMode(material);
         material.DisableKeyword("_SOFTPARTICLES_ON");

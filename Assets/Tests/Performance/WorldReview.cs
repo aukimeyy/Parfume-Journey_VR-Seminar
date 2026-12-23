@@ -31,7 +31,7 @@ namespace Performance.Tests
     /// PERFUME_REVIEW_DIR (a folder).
     /// </summary>
     [Category("Performance")]
-    public class WorldReview
+    public partial class WorldReview
     {
         const string k_Apk = "Builds/PerfumeTryout.apk";
         const int k_WarnDrawCalls = 150;
