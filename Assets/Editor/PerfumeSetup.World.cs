@@ -383,7 +383,7 @@ public static partial class PerfumeSetup
         renderer.sharedMaterial = DissolveMaterial("M_World_TestPaper", Hex("#F7F5EE"), 0.05f, GroupWorld);
         renderer.shadowCastingMode = ShadowCastingMode.Off;
         var box = strip.AddComponent<BoxCollider>();
-        box.size = new Vector3(0.014f, length, 0.006f);
+        box.size = paper.transform.localScale;
         var body = strip.AddComponent<Rigidbody>();
         body.isKinematic = true;
         body.useGravity = false;

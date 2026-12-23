@@ -1263,7 +1263,6 @@ MonoBehaviour:
   m_Renderer: {fileID: 1105076015}
   m_HalfLength: 0.06
   m_ReturnDelay: 1
-  m_LostHandSeconds: 2
   m_ReturnSeconds: 0.8
   m_Dry: {r: 0.97, g: 0.96, b: 0.93, a: 1}
   m_Damp: {r: 0.9, g: 0.86, b: 0.78, a: 1}
@@ -1445,7 +1444,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.014, y: 0.12, z: 0.006}
+  m_Size: {x: 0.01, y: 0.12, z: 0.0015}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &711739460
 GameObject:

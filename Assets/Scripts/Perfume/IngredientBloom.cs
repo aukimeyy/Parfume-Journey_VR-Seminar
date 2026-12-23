@@ -69,6 +69,9 @@ namespace Perfume
         [SerializeField, Tooltip("Played once as the bloom starts: a gentle tone as long as the bloom.")] AudioClip m_BloomSound;
         [SerializeField, Range(0f, 1f)] float m_BloomVolume = 0.25f;
 
+        [SerializeField, Tooltip("The box a hand takes it by: as big as the closed one, then as the open one.")] BoxCollider m_Box;
+        [SerializeField] Bounds m_ClosedBox, m_OpenBox;
+
         PerfumeSession m_Session;
         Material m_BudMaterial;
         Material m_OpenMaterial;
@@ -179,6 +182,13 @@ namespace Perfume
         void Apply(float progress)
         {
             m_Progress = progress;
+            if (m_Box != null)
+            {
+                var box = IsOpen ? m_OpenBox : m_ClosedBox;
+                m_Box.center = box.center;
+                m_Box.size = box.size;
+            }
+
             if (Split)
                 ApplySplit(progress);
             else

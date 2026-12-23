@@ -5743,6 +5743,13 @@ MonoBehaviour:
   m_PickUpVolume: 0.2
   m_BloomSound: {fileID: 8300000, guid: 954109d837b754915b07cb4958ac2a2b, type: 3}
   m_BloomVolume: 0.25
+  m_Box: {fileID: 132033669}
+  m_ClosedBox:
+    m_Center: {x: -0.01551573, y: 0.08446947, z: 0.007739708}
+    m_Extent: {x: 0.10421885, y: 0.08446947, z: 0.07293624}
+  m_OpenBox:
+    m_Center: {x: -0.01551573, y: 0.08122474, z: 0.0030990615}
+    m_Extent: {x: 0.10421885, y: 0.08122474, z: 0.077576876}
 --- !u!114 &132033666
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5931,8 +5938,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.2084377, y: 0.16893893, z: 0.15515375}
-  m_Center: {x: -0.01551573, y: 0.08446947, z: 0.0030990615}
+  m_Size: {x: 0.2084377, y: 0.16893893, z: 0.14587247}
+  m_Center: {x: -0.01551573, y: 0.08446947, z: 0.007739708}
 --- !u!23 &132033670
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -26023,7 +26030,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.26483512, y: 0.03, z: 0.13553064}
+  m_Size: {x: 0.26483512, y: 0.02241391, z: 0.13553064}
   m_Center: {x: -0.000000014901161, y: 0.011206955, z: -0.000000007450581}
 --- !u!23 &1854789153
 MeshRenderer:
@@ -27246,7 +27253,6 @@ MonoBehaviour:
   m_Renderer: {fileID: 1953469009}
   m_HalfLength: 0.06
   m_ReturnDelay: 1
-  m_LostHandSeconds: 2
   m_ReturnSeconds: 0.8
   m_Dry: {r: 0.97, g: 0.96, b: 0.93, a: 1}
   m_Damp: {r: 0.9, g: 0.86, b: 0.78, a: 1}
@@ -27428,7 +27434,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.014, y: 0.12, z: 0.006}
+  m_Size: {x: 0.01, y: 0.12, z: 0.0015}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2078322589
 GameObject:

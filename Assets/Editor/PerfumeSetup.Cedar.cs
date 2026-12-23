@@ -80,11 +80,8 @@ public static partial class PerfumeSetup
         var openPart = Part("Open Flower", magnolia.transform, SaveMesh(open), material, Vector3.zero, isStatic: false);
         openPart.SetActive(false);
 
-        // A closed hand takes it by the whole branch and flower (the open flower is the larger head); the bud glows.
-        var stemMesh = magnolia.GetComponent<MeshFilter>().sharedMesh;
-        var reach = stemMesh.bounds;
-        reach.Encapsulate(openPart.GetComponent<MeshFilter>().sharedMesh.bounds);
-        reach.Encapsulate(budPart.GetComponent<MeshFilter>().sharedMesh.bounds);
+        // A closed hand takes it by the whole branch and bud, once open by the branch and the open flower (IngredientBloom).
+        var reach = ItemBounds(magnolia, budPart);
         // The bud's hint: its glow and, so it reads from the standing spot, a soft halo 20 cm wide breathing with it.
         var ingredient = MakeIngredient(magnolia, group, reach, "Magnolia", 1, glow: budPart.GetComponent<Renderer>(), haloSize: 0.2f);
 
@@ -106,6 +103,7 @@ public static partial class PerfumeSetup
         Set(bloom, "m_Ingredient", ingredient);
         Set(bloom, "m_Bud", budPart.GetComponent<Renderer>());
         Set(bloom, "m_Open", openPart.GetComponent<Renderer>());
+        FitItemBox(magnolia);
         Set(bloom, "m_Seconds", 4f);
         // From about the bud's size, so the open flower seems to unfold out of it rather than cover it at once.
         Set(bloom, "m_FromScale", 0.45f);
@@ -308,10 +306,10 @@ public static partial class PerfumeSetup
     static BaseIngredient MakeIngredient(GameObject cedar, Transform group, Bounds bounds, string ingredientName, int layer, int partCount = 1, Renderer glow = null,
                                          float haloSize = 0f)
     {
-        // A box around the branch, at least 3 cm in every direction: the branch is flat, and a fist needs something to close on.
+        // Exactly as big as the item (Phase 6.1), so the fingers rest on it; the hands' 10 cm reach finds even a flat branch.
         var box = cedar.AddComponent<BoxCollider>();
         box.center = bounds.center;
-        box.size = Vector3.Max(bounds.size, Vector3.one * 0.03f);
+        box.size = bounds.size;
         var body = cedar.AddComponent<Rigidbody>();
         body.isKinematic = true;
         body.useGravity = false;
@@ -347,6 +345,70 @@ public static partial class PerfumeSetup
             Set(ingredient, "m_GlowHalo", AddHintHalo(cedar.transform, glow != null ? glow : cedar.GetComponent<Renderer>(), haloSize));
         AddIngredientCard(group, ingredient);
         return ingredient;
+    }
+
+    [MenuItem(k_Menu + "5e Fit Item Boxes (all worlds)", priority = 57)]
+    public static void FitItemBoxes()
+    {
+        var registry = LoadRegistry();
+        foreach (var path in registry.worlds.Select(w => w.scenePath).Append(TemplateWorldPath).Distinct().Where(System.IO.File.Exists))
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var changed = All<BaseIngredient>().Where(i => FitItemBox(i.gameObject)).Select(i => i.name).ToList();
+            foreach (var strip in All<TestPaper>())
+            {
+                var box = strip.GetComponent<BoxCollider>();
+                var paper = strip.transform.Find("Paper").localScale;
+                if (box.size == paper)
+                    continue;
+                box.size = paper;
+                EditorUtility.SetDirty(box);
+                changed.Add(strip.name);
+            }
+
+            if (changed.Count > 0)
+                SaveScene(scene);
+            Note($"Item boxes {scene.name}", changed.Count > 0 ? "set" : "already set", changed.Count > 0 ? string.Join(", ", changed) : "every box is as big as its item");
+        }
+
+        Summary("Item boxes");
+    }
+
+    /// <summary>The size of an item in its own space: its mesh, with <paramref name="part"/> (a child in its place) if it has one.</summary>
+    static Bounds ItemBounds(GameObject item, GameObject part = null)
+    {
+        var bounds = item.GetComponent<MeshFilter>().sharedMesh.bounds;
+        if (part != null)
+            bounds.Encapsulate(part.GetComponent<MeshFilter>().sharedMesh.bounds);
+        return bounds;
+    }
+
+    /// <summary>
+    /// Makes an ingredient's box exactly as big as the item (Phase 6.1), and for one that opens as big as the closed and the
+    /// open one. True if that changed anything.
+    /// </summary>
+    static bool FitItemBox(GameObject item)
+    {
+        var box = item.GetComponent<BoxCollider>();
+        var closed = ItemBounds(item);
+        var changed = false;
+        if (item.TryGetComponent<IngredientBloom>(out var bloom))
+        {
+            var wired = new SerializedObject(bloom);
+            GameObject Shown(string field) => ((Renderer)wired.FindProperty(field).objectReferenceValue).gameObject;
+            closed = ItemBounds(item, Shown("m_Bud"));
+            wired.FindProperty("m_Box").objectReferenceValue = box;
+            wired.FindProperty("m_ClosedBox").boundsValue = closed;
+            wired.FindProperty("m_OpenBox").boundsValue = ItemBounds(item, Shown("m_Open"));
+            changed = wired.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        if (box.center == closed.center && box.size == closed.size)
+            return changed;
+        box.center = closed.center;
+        box.size = closed.size;
+        EditorUtility.SetDirty(box);
+        return true;
     }
 
     /// <summary>
