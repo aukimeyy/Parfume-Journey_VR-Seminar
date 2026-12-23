@@ -403,8 +403,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Aim the bottle at the strip and press the top with your free hand's index
-    finger.
+  m_text: Aim at the strip and press the top with your index finger.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d956afd26cff747f7914514774ae504e, type: 2}
   m_sharedMaterial: {fileID: -7195814630212653483, guid: d956afd26cff747f7914514774ae504e, type: 2}
@@ -7218,7 +7217,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 1.2}
-  m_SizeDelta: {x: 160, y: 50}
+  m_SizeDelta: {x: 160, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &459074789
 MonoBehaviour:

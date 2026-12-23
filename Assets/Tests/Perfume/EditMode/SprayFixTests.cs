@@ -181,6 +181,15 @@ namespace Perfume.Tests
         }
 
         [Test]
+        public void Card1_NamesTheOtherHand_AfterTenSeconds()
+        {
+            Assert.IsFalse(SprayHintCard.ShouldNameOtherHand(0f));
+            Assert.IsFalse(SprayHintCard.ShouldNameOtherHand(9.9f));
+            Assert.IsTrue(SprayHintCard.ShouldNameOtherHand(10f));
+            Assert.AreEqual("Aim at the strip and press the top with your index finger.\nYou can also press with your other hand.", SprayHintCard.AimWordsOtherHand);
+        }
+
+        [Test]
         public void Card2_Shows_StripDampAndNotHeld_UntilItsFirstPickUp()
         {
             Assert.IsTrue(SprayHintCard.ShouldShowPickUp(inWorld: true, stripDamp: true, stripHeld: false, pickedUpSinceDamp: false));
@@ -241,7 +250,7 @@ namespace Perfume.Tests
             var words = new Dictionary<SprayHintCard.Kind, string>
             {
                 { SprayHintCard.Kind.RemoveCap, PerfumeProfile.DefaultCapHint },
-                { SprayHintCard.Kind.Aim, "Aim the bottle at the strip and press the top with your free hand's index finger." },
+                { SprayHintCard.Kind.Aim, "Aim at the strip and press the top with your index finger." },
                 { SprayHintCard.Kind.PickUp, "Pick up the damp test strip." },
             };
             var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
@@ -257,6 +266,7 @@ namespace Perfume.Tests
                 var text = new SerializedObject(card).FindProperty("m_Text").objectReferenceValue;
                 Assert.IsNotNull(text);
                 Assert.AreEqual(words[card.CardKind], new SerializedObject(text).FindProperty("m_text").stringValue);
+                Assert.AreEqual(new Vector2(160f, card.CardKind == SprayHintCard.Kind.Aim ? 56f : 50f), card.GetComponent<RectTransform>().sizeDelta, $"{card.name}: the board's size");
             }
         }
     }

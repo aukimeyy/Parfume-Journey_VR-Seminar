@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -80,6 +81,108 @@ namespace Perfume.Tests
             yield return null;
             Assert.IsFalse(m_Paper.IsSprayed, "the strip stays dry");
             yield return OnlyShown(m_CapCard, "after the try");
+        }
+
+        /// <summary>Phase 6.1: 10 s without a spray add the other hand; a spray, the cap and letting go start them again.</summary>
+        [UnityTest]
+        public IEnumerator AimCard_NamesTheOtherHand_AfterTenSecondsWithoutASpray()
+        {
+            yield return TakeCapOff(m_HandB.transform.position);
+            yield return OnlyShown(m_AimCard, "cap off");
+            Assert.AreEqual(SprayHintCard.AimWords, m_AimCard.Text);
+            yield return NamesTheOtherHandInTime("first");
+
+            Assert.IsTrue(m_Bottle.Spray(), "a puff into the air");
+            yield return null;
+            Assert.IsFalse(m_Paper.IsSprayed, "past the strip");
+            Assert.AreEqual(SprayHintCard.AimWords, m_AimCard.Text, "a spray: the 10 s start again");
+            yield return NamesTheOtherHandInTime("after a spray");
+
+            yield return Let(m_HandB, CapGrab);
+            m_Bottle.Cap.PutBack();
+            yield return OnlyShown(m_CapCard, "cap on");
+            yield return TakeCapOff(m_HandB.transform.position);
+            yield return OnlyShown(m_AimCard, "cap off again");
+            Assert.AreEqual(SprayHintCard.AimWords, m_AimCard.Text, "the cap: the 10 s start again");
+            yield return NamesTheOtherHandInTime("after the cap");
+
+            yield return Let(m_HandA, Grab(m_Bottle));
+            yield return OnlyShown(null, "bottle let go");
+            yield return WaitFor(() => m_Bottle.IsAway, 3f, "on the rock");
+            yield return Hold();
+            yield return OnlyShown(m_AimCard, "picked up again");
+            Assert.AreEqual(SprayHintCard.AimWords, m_AimCard.Text, "letting go: the 10 s start again");
+        }
+
+        IEnumerator NamesTheOtherHandInTime(string when)
+        {
+            Time.timeScale = 4f;
+            yield return Wait(8f);
+            Assert.AreEqual(SprayHintCard.AimWords, m_AimCard.Text, $"{when}: not before 10 s");
+            yield return WaitFor(() => m_AimCard.Text == SprayHintCard.AimWordsOtherHand, 3f, $"{when}: the other hand after 10 s");
+            Time.timeScale = 1f;
+            var text = m_AimCard.GetComponentInChildren<TMP_Text>();
+            text.ForceMeshUpdate();
+            Assert.AreEqual(7f, text.fontSize, 0.001f, "the font stays at 7 mm");
+            Assert.IsFalse(text.isTextOverflowing, "and the board holds all of it");
+        }
+
+        /// <summary>
+        /// Phase 6.1: seen from the eyes, the aim card never covers the strip, for three eye heights and three distances from
+        /// the nozzle to the strip, with the bottle coming from the right or from the left; and it stays in view.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AimCard_NeverCoversTheStrip([Values] HandSide from)
+        {
+            var head = Camera.main.transform;
+            // The camera's pose driver would put the head back every frame; Core is loaded anew for every test.
+            foreach (var driver in head.GetComponents<Behaviour>().Where(b => b.GetType().Name == "TrackedPoseDriver"))
+                driver.enabled = false;
+            yield return TakeCapOff(m_HandB.transform.position);
+            yield return OnlyShown(m_AimCard, "cap off");
+
+            var strip = m_Paper.transform.position;
+            var feet = m_Worlds.Rig.transform.position;
+            var nozzle = m_Bottle.GetComponentInChildren<ParticleSystem>().transform;
+            var ahead = Quaternion.AngleAxis(from == HandSide.Right ? -20f : 20f, Vector3.up) * Flat(strip - feet);
+            m_HandA.transform.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(Flat(nozzle.forward), ahead, Vector3.up), Vector3.up) * m_HandA.transform.rotation;
+            yield return WaitFor(() => Vector3.Angle(Flat(nozzle.forward), ahead) < 2f, 1f, "the bottle turned to the strip");
+
+            var corners = new Vector3[4];
+            var moved = 0;
+            foreach (var eyes in new[] { 1.45f, 1.6f, 1.8f })
+            {
+                head.position = feet + Vector3.up * eyes;
+                head.LookAt(strip);
+                foreach (var distance in new[] { 0.10f, 0.14f, 0.20f })
+                {
+                    var when = $"eyes at {eyes} m, nozzle {distance * 100f:F0} cm from the strip";
+                    m_HandA.transform.position += strip - nozzle.forward * distance - nozzle.position;
+                    yield return WaitFor(() => Vector3.Distance(nozzle.position + nozzle.forward * distance, strip) < 0.01f, 1f, when);
+                    yield return Wait(0.6f);
+
+                    ((RectTransform)m_AimCard.transform).GetWorldCorners(corners);
+                    var board = Seen(head, corners);
+                    var edge = m_Paper.transform.right * 0.005f;
+                    var paper = Seen(head, m_Paper.EndA - edge, m_Paper.EndA + edge, m_Paper.EndB - edge, m_Paper.EndB + edge);
+                    Assert.IsFalse(board.Overlaps(paper), $"{when}: the card is off the strip (card {board}, strip {paper})");
+                    Assert.Greater(corners.Min(c => c.y), nozzle.position.y, $"{when}: above the bottle");
+                    Assert.Less(corners.Max(c => Vector3.Angle(c - head.position, head.forward)), 30f, $"{when}: in view");
+                    if (Mathf.Abs(Vector3.Dot(m_AimCard.transform.position - m_Bottle.transform.position, head.right)) > 0.02f)
+                        moved++;
+                }
+            }
+
+            Assert.Greater(moved, 0, "straight above the bottle it would have covered the strip");
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z).normalized;
+
+        /// <summary>The rectangle around some points as the eyes see them.</summary>
+        static Rect Seen(Transform head, params Vector3[] points)
+        {
+            var seen = points.Select(head.InverseTransformPoint).Select(p => new Vector2(p.x / p.z, p.y / p.z)).ToArray();
+            return Rect.MinMaxRect(seen.Min(p => p.x), seen.Min(p => p.y), seen.Max(p => p.x), seen.Max(p => p.y));
         }
 
         [UnityTest]

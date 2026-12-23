@@ -53,9 +53,9 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>
-    /// Gives every other world in the registry the parts all worlds share (the test paper on its rest, the motes for
-    /// an ingredient's response), where they
-    /// are still missing. Adds only, never replaces, so a world a teammate has built keeps everything else.
+    /// Gives every world in the registry and the template the parts all worlds share (the test paper on its rest, the motes
+    /// for an ingredient's response), where they are still missing, and brings the hint cards up to date. Never replaces
+    /// anything else, so a world a teammate has built keeps everything else.
     /// </summary>
     static void AddSharedParts()
     {
@@ -66,7 +66,7 @@ public static partial class PerfumeSetup
             return;
         }
 
-        foreach (var path in registry.worlds.Select(w => w.scenePath).Where(p => p != MojaveWorldPath && p != TemplateWorldPath).Distinct())
+        foreach (var path in registry.worlds.Select(w => w.scenePath).Append(TemplateWorldPath).Distinct())
         {
             var name = Path.GetFileNameWithoutExtension(path);
             if (!File.Exists(path))
@@ -95,7 +95,7 @@ public static partial class PerfumeSetup
                 added.Add("test paper stone");
             }
 
-            // 2026-12-21: the spray hint, the same in every world (made once, then its words and kind kept up to date).
+            // 2026-12-21: the spray hint, the same in every world (made once, then its words, kind and size kept up to date).
             EnsureHintCard(rig.transform, "Spray Card", SprayHintText, SprayHintCard.Kind.Aim, added);
             EnsureHintCard(rig.transform, "Pick Up Card", PickUpHintText, SprayHintCard.Kind.PickUp, added);
             EnsureHintCard(rig.transform, "Cap Card", PerfumeProfile.DefaultCapHint, SprayHintCard.Kind.RemoveCap, added);
@@ -139,15 +139,15 @@ public static partial class PerfumeSetup
         return motes;
     }
 
-    /// <summary>Card 1's words (2026-12-21, spray flow revised), the same in every world.</summary>
-    public const string SprayHintText = "Aim the bottle at the strip and press the top with your free hand's index finger.";
+    /// <summary>Card 1's words (Phase 6.1), the same in every world; the card adds the other hand's by itself.</summary>
+    public const string SprayHintText = SprayHintCard.AimWords;
 
     /// <summary>Card 2's words (2026-12-21, spray flow revised): shown above the damp strip until it is picked up.</summary>
     public const string PickUpHintText = "Pick up the damp test strip.";
 
     /// <summary>
-    /// Makes a spray hint card on a world rig if it is missing; on an existing card it only brings the words and the kind
-    /// up to date, so a second run changes nothing.
+    /// Makes a spray hint card on a world rig if it is missing; on an existing card it only brings the words, the kind and
+    /// the board's size up to date, so a second run changes nothing.
     /// </summary>
     static void EnsureHintCard(Transform rig, string name, string words, SprayHintCard.Kind kind, List<string> added)
     {
@@ -174,15 +174,26 @@ public static partial class PerfumeSetup
             Set(card, "m_Kind", (int)kind);
             added.Add(name + " kind");
         }
+
+        var board = existing.GetComponent<RectTransform>();
+        if (board.sizeDelta != HintCardSize(kind))
+        {
+            board.sizeDelta = HintCardSize(kind);
+            EditorUtility.SetDirty(board);
+            added.Add(name + " size");
+        }
     }
 
+    /// <summary>The board in mm: 16 x 5 cm; the aim card is 6 mm higher, for its second sentence (Phase 6.1).</summary>
+    static Vector2 HintCardSize(SprayHintCard.Kind kind) => new Vector2(160f, kind == SprayHintCard.Kind.Aim ? 56f : 50f);
+
     /// <summary>
-    /// A spray hint (<see cref="SprayHintCard"/>) on a world rig: 16 x 5 cm, the ingredient card's dark board and Jost
-    /// (7 mm), hidden until its rule shows it. Not interactive.
+    /// A spray hint (<see cref="SprayHintCard"/>) on a world rig: the ingredient card's dark board and Jost (7 mm),
+    /// hidden until its rule shows it. Not interactive.
     /// </summary>
     static SprayHintCard AddSprayCard(Transform rig, string name = "Spray Card", string words = SprayHintText, SprayHintCard.Kind kind = SprayHintCard.Kind.Aim)
     {
-        var canvas = WorldCanvas(name, rig, new Vector2(160f, 50f), rig.position + new Vector3(0f, 1.2f, 0.5f), Quaternion.identity, false);
+        var canvas = WorldCanvas(name, rig, HintCardSize(kind), rig.position + new Vector3(0f, 1.2f, 0.5f), Quaternion.identity, false);
         Object.DestroyImmediate(canvas.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>());
         var fade = canvas.gameObject.AddComponent<CanvasGroup>();
         fade.alpha = 0f;

@@ -4,12 +4,14 @@ using UnityEngine;
 namespace Perfume
 {
     /// <summary>
-    /// The two spray hints (2026-12-21, spray flow revised), the same in every world. The strip stays on its stone.
+    /// The three spray hints (2026-12-21, spray flow revised), the same in every world. The strip stays on its stone.
     /// <list type="bullet">
-    /// <item><b>Aim</b> ("Aim the bottle at the strip and press the top with your free hand's index finger."): shows in
-    /// the world while the visit's bottle is held with its cap off and the strip is not yet damp. It hides when the strip
-    /// is damp, when the cap goes back on, when the bottle is let go, and when the world ends. It follows the bottle like
-    /// the ingredient card (above it, upright, facing the head, smoothed).</item>
+    /// <item><b>Aim</b> (<see cref="AimWords"/>, Phase 6.1): shows in the world while the visit's bottle is held with its
+    /// cap off and the strip is not yet damp. It hides when the strip is damp, when the cap goes back on, when the bottle is
+    /// let go, and when the world ends. After 10 s of this without a spray it also names the other hand
+    /// (<see cref="AimWordsOtherHand"/>); a spray, letting go or the cap start the 10 s again. It follows the bottle like the
+    /// ingredient card (above it, upright, facing the head, smoothed) and moves sideways when it would cover the strip
+    /// (<see cref="CardClearance"/>).</item>
     /// <item><b>Pick up</b> ("Pick up the damp test strip."): shows in the world once the strip is damp and not held,
     /// until the first time it is picked up while damp (then never again in this visit), and when the world ends. It
     /// stands above the strip, facing the head.</item>
@@ -17,12 +19,21 @@ namespace Perfume
     /// the visit's bottle is held with its cap on, each time it is picked up so, and hides when the cap comes off, when the
     /// bottle is let go and when the world ends. It takes the aim card's place above the bottle (never shown together).</item>
     /// </list>
-    /// Both fade in and out in 0.25 s and are off (not drawn) while hidden. No sound, no log, nothing to touch.
+    /// All fade in and out in 0.25 s and are off (not drawn) while hidden. No sound, no log, nothing to touch.
     /// </summary>
     [RequireComponent(typeof(Canvas), typeof(CanvasGroup))]
     public class SprayHintCard : MonoBehaviour
     {
         public enum Kind { Aim, PickUp, RemoveCap }
+
+        /// <summary>The aim card's words, the same in every world.</summary>
+        public const string AimWords = "Aim at the strip and press the top with your index finger.";
+
+        /// <summary>The aim card's words once nothing was sprayed for <see cref="OtherHandAfter"/> seconds.</summary>
+        public const string AimWordsOtherHand = AimWords + "\nYou can also press with your other hand.";
+
+        /// <summary>Seconds the aim card shows without a spray before it names the other hand.</summary>
+        public const float OtherHandAfter = 10f;
 
         [SerializeField] Kind m_Kind = Kind.Aim;
         [SerializeField] TMP_Text m_Text;
@@ -38,6 +49,8 @@ namespace Perfume
         Vector3 m_Velocity;
         float m_Alpha;
         bool m_PickedUpDamp;
+        float m_AimSeconds;
+        int m_Side;
 
         public Kind CardKind => m_Kind;
         public bool Showing { get; private set; }
@@ -55,6 +68,9 @@ namespace Perfume
         public static bool ShouldShowPickUp(bool inWorld, bool stripDamp, bool stripHeld, bool pickedUpSinceDamp) =>
             inWorld && stripDamp && !stripHeld && !pickedUpSinceDamp;
 
+        /// <summary>Phase 6.1: the aim card names the other hand once it has shown this long without a spray.</summary>
+        public static bool ShouldNameOtherHand(float secondsWithoutSpray) => secondsWithoutSpray >= OtherHandAfter;
+
         void Awake()
         {
             m_Canvas = GetComponent<Canvas>();
@@ -66,6 +82,20 @@ namespace Perfume
             m_Paper = rig != null ? rig.GetComponentInChildren<TestPaper>(true) : null;
             SetAlpha(0f);
         }
+
+        void OnEnable()
+        {
+            if (m_Session != null)
+                m_Session.Sprayed += OnSprayed;
+        }
+
+        void OnDisable()
+        {
+            if (m_Session != null)
+                m_Session.Sprayed -= OnSprayed;
+        }
+
+        void OnSprayed(PerfumeBottle bottle, Transform nozzle) => m_AimSeconds = 0f;
 
         PerfumeBottle Bottle => m_Session != null ? m_Session.Active : null;
 
@@ -85,6 +115,10 @@ namespace Perfume
                 var capOff = bottle != null && bottle.Cap != null && !bottle.Cap.IsOn;
                 show = ShouldShowAim(inWorld, capOff, bottle != null && bottle.IsHeld, damp);
                 anchor = bottle != null ? bottle.transform : null;
+                m_AimSeconds = show ? m_AimSeconds + Time.deltaTime : 0f;
+                // Only while it shows, so the words never change during the fade out.
+                if (show)
+                    UseWords(ShouldNameOtherHand(m_AimSeconds) ? AimWordsOtherHand : AimWords);
             }
             else if (m_Kind == Kind.RemoveCap)
             {
@@ -115,8 +149,14 @@ namespace Perfume
         void UseProfileWords()
         {
             var profile = m_Session != null && m_Session.Worlds != null ? m_Session.Worlds.ActiveProfile : null;
-            if (m_Text != null && profile != null && !string.IsNullOrWhiteSpace(profile.capHintText) && m_Text.text != profile.capHintText)
-                m_Text.text = profile.capHintText;
+            if (profile != null && !string.IsNullOrWhiteSpace(profile.capHintText))
+                UseWords(profile.capHintText);
+        }
+
+        void UseWords(string words)
+        {
+            if (m_Text != null && m_Text.text != words)
+                m_Text.text = words;
         }
 
         void SetAlpha(float alpha)
@@ -126,6 +166,9 @@ namespace Perfume
             m_Canvas.enabled = alpha > 0f;
         }
 
+        /// <summary>Half the board's width and height in metres.</summary>
+        Vector2 HalfSize => ((RectTransform)transform).sizeDelta * (transform.localScale.x * 0.5f);
+
         void Follow(Transform anchor, bool snap)
         {
             var head = Camera.main;
@@ -134,6 +177,13 @@ namespace Perfume
             // The bottle's pivot is at its base: lift to its middle. The strip's pivot is already its middle.
             var middle = m_Kind != Kind.PickUp ? anchor.position + Vector3.up * 0.06f : anchor.position;
             var pose = IngredientCard.Place(middle, head.transform.position, m_Lift, m_TowardsHead);
+            if (m_Kind == Kind.Aim && m_Paper != null)
+            {
+                if (snap)
+                    m_Side = 0;
+                pose.position += pose.right * CardClearance.Sideways(pose, HalfSize, head.transform.position, m_Paper.EndA, m_Paper.EndB, ref m_Side);
+            }
+
             if (snap)
             {
                 m_Velocity = Vector3.zero;
