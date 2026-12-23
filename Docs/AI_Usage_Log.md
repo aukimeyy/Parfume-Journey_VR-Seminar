@@ -20,21 +20,6 @@ Quest 3 with `adb`. It cannot see or feel the app in the headset.
 
 ## Sessions
 
-### Session 2 (2026-12-23): Phase 6.0, five bugs
-
-Request: `Docs/prompts/phase-6-dry-run-fixes.md`, step 6.0; Ughurlu saw the plan and said "go", then asked for several agents. Three agents drafted the
-fixes, a fourth reviewed them. Nothing pushed; no new APK.
-
-| What the AI produced | How the AI checked it | Team review |
-|---|---|---|
-| A press on the cap no longer sprays (menu 4c, scan check) | New tests that failed before each fix, with the stand-in hand on the rig's left and right hand | Friend with the Quest: checklist 3, 3b |
-| One "hand lost" rule for bottle, strip and ingredients (`TrackedHand`) | Same | Quest: hide a hand that holds an ingredient |
-| A cap let go at the nozzle slides off; a cap that lies safely stays there (`PerfumeCap`, `CapRules`) | Same; three extra tests checked against code broken on purpose | Checklist 3b |
-| A running smell or an opening flower may finish at 240 s, 5 s at most (`SessionManager`, `WorldRig`) | Same; `world_end` read from the file | Team: `world_end` can now be up to about 245 |
-| Everything together | EditMode 209 of 209; PlayMode 159 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Not checked on a Quest | - |
-
-Changed by hand (Ughurlu): ____
-
 ### Session 1 (2026-11-16): Quest configuration and Stage 3 interactions
 
 | What the AI produced | How the AI checked it | Team review |
@@ -448,6 +433,21 @@ Corrected on the way: the old STATUS still gave the Phase 2 sun and fog values a
 from the headset checklist: 3g, 3i, 3j (thumb press, now off), 3k and 3m (replaced). Left in place because it was not asked:
 the unused `Models/World/*.fbx`, three rock models and two shaders (listed under Open in the STATUS file). Not checked: anything
 on a Quest.
+
+Changed by hand (Ughurlu): ____
+
+### Session 52 (2026-12-23): Phase 6.0, five bugs
+
+Request: `Docs/prompts/phase-6-dry-run-fixes.md`, step 6.0; Ughurlu saw the plan and said "go", then asked for several agents. Three agents drafted the
+fixes, a fourth reviewed them. Nothing pushed; no new APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| A press on the cap no longer sprays (menu 4c, scan check) | New tests that failed before each fix, with the stand-in hand on the rig's left and right hand | Friend with the Quest: checklist 3, 3b |
+| One "hand lost" rule for bottle, strip and ingredients (`TrackedHand`) | Same | Quest: hide a hand that holds an ingredient |
+| A cap let go at the nozzle slides off; a cap that lies safely stays there (`PerfumeCap`, `CapRules`) | Same; three extra tests checked against code broken on purpose | Checklist 3b |
+| A running smell or an opening flower may finish at 240 s, 5 s at most (`SessionManager`, `WorldRig`) | Same; `world_end` read from the file | Team: `world_end` can now be up to about 245 |
+| Everything together | EditMode 209 of 209; PlayMode 159 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Not checked on a Quest | - |
 
 Changed by hand (Ughurlu): ____
 
