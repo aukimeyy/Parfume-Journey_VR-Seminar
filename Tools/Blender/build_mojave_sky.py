@@ -32,6 +32,8 @@ TONES = {
 CHOSEN = {"klippad_sunrise_2": "Dawn", "kloofendal_43d_clear_puresky": "Midday", "kloppenheim_06_puresky": "Sunset"}
 # Changes to a tone's look for one sky. Clouds: their colour (sRGB) and its share low and high up; blue: multiplier for the clear sky.
 OWN_LOOK = {
+    # 23 Dec 2026: a pale horizon, cream near the sun and lilac opposite it, so that dawn is not taken for dusk.
+    "klippad_sunrise_2": dict(band=(0.96, 0.87, 0.78), away=(0.80, 0.79, 0.87)),
     "kloppenheim_06_puresky": dict(median=0.19, band=(0.97, 0.56, 0.22), away=(0.6, 0.36, 0.38), share=(0.8, 0.74), height=10.0, upper=(1.0, 1.0, 1.0),
                                    clouds=(1.0, 0.64, 0.33), cloud_share=(0.85, 0.45), blue=(0.98, 0.66, 1.0)),
 }

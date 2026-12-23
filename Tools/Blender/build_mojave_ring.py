@@ -2,8 +2,9 @@
 
   blender -b --python-exit-code 1 --python Tools/Blender/build_mojave_ring.py -- --tone midday [--width 8192] [--stage all]
   Writes T_Ring_<Tone>_{L,R}.png to Art/Incoming/blender-environment/ring; copy them to Assets/Perfume/Textures/Mojave.
-  About 12 minutes per tone. Change a sun here when it changes in the profile.
-  stages: terrain (cached height field), render (slices, resumable), compose (PNGs and preview), selftest (mapping)
+  20 to 40 minutes per tone (sunset longest). Change a sun here when it changes in the profile; compose again when a sky picture changes.
+  stages: terrain (cached height field), render (slices, resumable), compose (PNGs and preview, a minute), selftest (mapping)
+  Render keeps white sunlight, white sky light and the distance apart; compose gives them their colours and adds the haze.
 
 Blender x = Unity x, Blender y = Unity z, Blender z = Unity y. Nothing is exported as a mesh, so this is not the FBX mapping.
 Picture: x linear in yaw (-180..180, clockwise from above), y linear in elevation (-3..+18 degrees).
@@ -12,6 +13,7 @@ import argparse, math, os, struct, sys, time, zlib
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Art")
+SKIES = ROOT + "/../Assets/Perfume/Textures/Sky/T_Sky_Mojave_%s.png"
 WORK = ROOT + "/Work/blender-environment/ring"
 OUT = ROOT + "/Incoming/blender-environment/ring"
 EL0, EL1, EYE, HALF = -3.0, 18.0, 1.6, 6800.0
@@ -19,17 +21,26 @@ NSLICE, PAD = 32, 16
 SUN_SCALE = math.pi   # a Blender sun of strength pi lights a white surface to 1, like Unity
 
 TONES = {
-    # Sun yaw/pitch in degrees; colours linear unless written as hex; haze_km = distance for 63 % haze.
-    # warm = colour and share of warm rock on slopes facing a low sun, foot = strength of the haze lying at the feet of the ranges, plant = factor on plant colour (low sun hits plants square on),
-    # away = tint of the ranges facing the sun from the other side: at sunset their glow had the colour of the sky above them and the ridge line got lost, at dawn they were brighter than the sky,
-    # gain = brightness and tint applied in compose, roll = (start, range) of the soft limit for highlights, back = sky behind the preview (top, horizon)
-    "midday": dict(yaw=242.0, pitch=42.9, sun=(1.0, 0.96, 0.88), sun_i=1.58, sky=(0.52, 0.58, 0.68), sky_i=0.42,
-                   haze="#A3B7D2", haze_km=7.2, warm=None, foot=0.0, plant=(1, 1, 1), gain=(1, 1, 1), roll=None, back=("#6F9CD0", "#B9CDE0")),
-    "dawn": dict(yaw=122.0, pitch=10.0, sun=(1.0, 0.81, 0.57), sun_i=2.0, sky=(0.67, 0.77, 0.97), sky_i=0.87,
-                 haze="#BFB8CC", haze_km=6.0, warm=("#9A7767", 0.75), foot=0.45, plant=(0.70, 0.66, 0.70), gain=(1.04, 1.04, 1.05), roll=(0.34, 0.25), away=(0.56, 0.64, 0.82), back=("#6E82A6", "#DBB69A")),
-    "sunset": dict(yaw=-70.0, pitch=8.5, sun=(1.0, 0.74, 0.36), sun_i=3.4, sky=(0.72, 0.60, 0.58), sky_i=0.55,
-                   haze="#A8604F", haze_km=7.5, warm=("#8E5F50", 0.85), foot=0.18, plant=(0.58, 0.46, 0.42), gain=(1.05, 1.05, 1.08), roll=(0.24, 0.24), away=(0.62, 0.52, 0.70), back=("#5C5C90", "#BA7043")),
+    # For the render: yaw/pitch of the sun, warm = colour and share of warm rock on slopes facing a low sun, plant = factor on
+    # plant colour (low sun hits plants square on), fill = yaw/pitch of a second light (see fill_i).
+    # For compose, colours linear unless written as hex: sun and shade = colour of the light on sunny and on shaded slopes, _i its strength.
+    # rock = factor on the sunny slopes of the far ranges (at midday only where the rock is blue-grey, not on the red hills).
+    # front = factor on slopes opposite the sun, where the sky has their colour and the ridge line would get lost.
+    # fill_i = colour and strength of some more warm light on the left-facing slopes ahead at sunset, which the real sun does not
+    # reach (agreed on 23 Dec 2026); in one colour, so the blue-grey rock does not turn green. far = brightness of the ranges.
+    # Haze: from start (m) on, 63 % of most after km more; its colour is the sky's own just above the ridges in the same direction,
+    # times air. low = a thin layer over the plain. plain = factor on the plain in front, so it joins the near ground. roll = (start, range) of the soft limit.
+    "midday": dict(yaw=242.0, pitch=42.9, warm=None, plant=(1, 1, 1),
+                   sun=(1.0, 0.96, 0.88), sun_i=1.6, shade=(0.50, 0.62, 0.84), shade_i=0.62, rock=(1.7, 1.32, 0.86), front=1, far=1,
+                   start=1200, km=9.0, most=0.5, air=0.55, low=0.10, plain=(0.93, 0.90, 0.89), roll=None),
+    "dawn": dict(yaw=122.0, pitch=10.0, warm=("#9A7767", 0.75), plant=(0.70, 0.66, 0.70),
+                 sun=(1.0, 0.81, 0.57), sun_i=0.62, shade=(0.58, 0.73, 1.30), shade_i=0.86, rock=(1.20, 1.02, 0.35), front=1, far=0.87,
+                 start=1200, km=8.0, most=0.5, air=0.55, low=0.12, plain=(2.12, 1.88, 1.48), roll=(0.45, 0.3)),
+    "sunset": dict(yaw=-70.0, pitch=8.5, warm=("#8E5F50", 0.85), plant=(0.58, 0.46, 0.42), fill=(-125, 16), fill_i=("#E8742A", 1.6),
+                   sun=(1.0, 0.74, 0.36), sun_i=4.4, shade=(0.96, 0.52, 0.58), shade_i=0.9, rock=(1.08, 1.02, 0.30), front=0.20, far=1,
+                   start=1500, km=10.0, most=0.32, air=0.45, low=0.08, plain=(0.71, 0.77, 0.78), roll=(0.24, 0.24)),
 }
+LUM = np.array([0.2126, 0.7152, 0.0722], np.float32)
 
 # Ranges as ridge lines: (yaw, distance, elevation of the crest in degrees), half width, apron height, apron length, rock kind
 RANGES = [
@@ -278,6 +289,7 @@ def land_colour(L, tone, x, y, z, s, flow, r):
     c = mix(c, lin("#C4B296"), 0.5 * ss(3.9, 5.2, flow + 0.25 * n2) * away)
     wd = wash_dist(x, y)
     c = mix(c, lin("#C2AC8E"), 0.4 * ss(1, 0, wd / (3 + r * 0.006) + 0.35 * n2) * ss(1500, 700, r))
+    c = mix(c, lin("#8E7B67"), 0.6 * ss(1200, 2300, r))                          # no pale sand at the foot of the ranges
     k0 = np.clip(1 - k1 - k2, 0, 1)
     rock = mix(np.broadcast_to(lin("#595D69"), c.shape), lin("#745D4C"), k1)
     rock = mix(rock, lin("#67473A"), k2)
@@ -293,7 +305,7 @@ def land_colour(L, tone, x, y, z, s, flow, r):
     if tone["warm"]:
         rock = mix(rock, lin(tone["warm"][0]), tone["warm"][1] * k0 * ss(-0.35, 0.55, side))
     rock = rock * (1 + 0.42 * side - 0.34 * hollow)[..., None]
-    c = mix(c, rock, np.maximum(ss(0.22, 0.38 - 0.05 * k2, s + 0.04 * n2) * ss(0.0, 0.3, mo), 0.85 * mo))
+    c = mix(c, rock, np.maximum(ss(0.12, 0.28 - 0.05 * k2, s + 0.04 * n2) * ss(0.0, 0.3, mo), 0.85 * mo))
     top = ss(0.55, 0.95, z / (CONE[1] * math.tan(math.radians(CONE[2]))) + 0.12 * n2)
     c = mix(c, mix(np.broadcast_to(lin("#54413A"), c.shape), lin("#6E493C"), top), co * 0.85)
     far = ss(1800, 4200, r) * ss(0.75, 0.2, s)
@@ -424,8 +436,8 @@ def tri_object(bpy, name, v, nrm, mats, matidx=None):
     return bpy.data.objects.new(name, me)
 
 
-def hazed(mat, tone, colour, bump=False, translucent=0.0):
-    """Diffuse with aerial haze mixed in along camera rays, so plant and ridge edges stay clean."""
+def lit(mat, colour, bump=False, translucent=0.0):
+    """Diffuse; the haze comes in compose, from the distance."""
     nt = mat.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new
     d = N("ShaderNodeBsdfDiffuse"); out = N("ShaderNodeOutputMaterial"); K(colour(nt), d.inputs[0])
     surf = d.outputs[0]
@@ -440,32 +452,7 @@ def hazed(mat, tone, colour, bump=False, translucent=0.0):
     if translucent:
         t = N("ShaderNodeBsdfTranslucent"); K(d.inputs[0].links[0].from_socket, t.inputs[0])
         m = N("ShaderNodeMixShader"); m.inputs[0].default_value = translucent; K(surf, m.inputs[1]); K(t.outputs[0], m.inputs[2]); surf = m.outputs[0]
-    cam, lp, em, mx = N("ShaderNodeCameraData"), N("ShaderNodeLightPath"), N("ShaderNodeEmission"), N("ShaderNodeMixShader")
-    ops = []
-    for op, val in (("MULTIPLY", -1 / (tone["haze_km"] * 1000)), ("EXPONENT", None), ("SUBTRACT", None), ("MULTIPLY", None)):
-        m = N("ShaderNodeMath"); m.operation = op; ops.append(m)
-        if val is not None:
-            m.inputs[1].default_value = val
-    K(cam.outputs["View Distance"], ops[0].inputs[0]); K(ops[0].outputs[0], ops[1].inputs[0])
-    ops[2].inputs[0].default_value = 1.0; K(ops[1].outputs[0], ops[2].inputs[1])
-    K(lp.outputs["Is Camera Ray"], ops[3].inputs[1])
-    fac = ops[2].outputs[0]
-    if tone["foot"]:        # a second, thinner layer that lies low: 1 - (1 - a)(1 - foot (1 - e^(-d/2 km)) e^(-z/45 m))
-        def mth(op, a, b=None):
-            m = N("ShaderNodeMath"); m.operation = op
-            for k, q in enumerate((a, b)):
-                if isinstance(q, (int, float)):
-                    m.inputs[k].default_value = q
-                elif q is not None:
-                    K(q, m.inputs[k])
-            return m.outputs[0]
-        ge, sx = N("ShaderNodeNewGeometry"), N("ShaderNodeSeparateXYZ"); K(ge.outputs["Position"], sx.inputs[0])
-        low = mth("EXPONENT", mth("DIVIDE", mth("MAXIMUM", sx.outputs[2], 0.0), -45.0))
-        reach = mth("SUBTRACT", 1.0, mth("EXPONENT", mth("DIVIDE", cam.outputs["View Distance"], -2000.0)))
-        thin = mth("SUBTRACT", 1.0, mth("MULTIPLY", mth("MULTIPLY", low, reach), tone["foot"]))
-        fac = mth("SUBTRACT", 1.0, mth("MULTIPLY", mth("SUBTRACT", 1.0, fac), thin))
-    em.inputs[0].default_value = (*lin(tone["haze"]), 1)
-    K(fac, ops[3].inputs[0]); K(ops[3].outputs[0], mx.inputs[0]); K(surf, mx.inputs[1]); K(em.outputs[0], mx.inputs[2]); K(mx.outputs[0], out.inputs[0])
+    K(surf, out.inputs[0])
     return mat
 
 
@@ -492,6 +479,12 @@ def new_mat(bpy, name):
     return m
 
 
+def point(light, yaw, pitch):
+    from mathutils import Vector
+    a, p = math.radians(yaw), math.radians(pitch)
+    light.rotation_euler = Vector((math.sin(a) * math.cos(p), math.cos(a) * math.cos(p), math.sin(p))).to_track_quat("Z", "Y").to_euler()
+
+
 def setup(bpy, tone, width, spp):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; cy = sc.cycles
@@ -508,12 +501,10 @@ def setup(bpy, tone, width, spp):
     if w.node_tree is None:
         w.use_nodes = True
     w.node_tree.nodes.clear(); bg = w.node_tree.nodes.new("ShaderNodeBackground"); wo = w.node_tree.nodes.new("ShaderNodeOutputWorld")
-    bg.inputs[0].default_value = (*tone["sky"], 1); bg.inputs[1].default_value = tone["sky_i"]; w.node_tree.links.new(bg.outputs[0], wo.inputs[0])
-    ld = bpy.data.lights.new("Sun", "SUN"); ld.energy = tone["sun_i"] * SUN_SCALE; ld.color = tone["sun"]; ld.angle = math.radians(0.6)
+    bg.name = "Sky"; bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1; w.node_tree.links.new(bg.outputs[0], wo.inputs[0])
+    ld = bpy.data.lights.new("Sun", "SUN"); ld.energy = SUN_SCALE; ld.color = (1, 1, 1); ld.angle = math.radians(0.6)
     lo = bpy.data.objects.new("Sun", ld); sc.collection.objects.link(lo)
-    from mathutils import Vector
-    a, p = math.radians(tone["yaw"]), math.radians(tone["pitch"])
-    lo.rotation_euler = Vector((math.sin(a) * math.cos(p), math.cos(a) * math.cos(p), math.sin(p))).to_track_quat("Z", "Y").to_euler()
+    point(lo, tone["yaw"], tone["pitch"])
     cd = bpy.data.cameras.new("Cam"); cd.type = "PANO"; cd.clip_end = 20000; cd.clip_start = 0.1
     co = bpy.data.objects.new("Cam", cd); sc.collection.objects.link(co); sc.camera = co; co.location = (0, 0, EYE)
     return sc, co
@@ -555,13 +546,16 @@ def selftest(bpy, args):
 
 def render(bpy, args):
     tone = TONES[args.tone]; W = args.width; L = Land()
-    d = "%s/slices/%s_%d" % (WORK, args.tone, W); os.makedirs(d, exist_ok=True)
-    todo = [i for i in (args.slices or range(NSLICE)) if args.force or not os.path.exists("%s/%02d.exr" % (d, i))]
+    d = "%s/%s_%d" % (WORK + "/layers", args.tone, W); os.makedirs(d, exist_ok=True); layers = ("sun", "sky", "dist") + (("fill",) if "fill" in tone else ())
+    todo = [i for i in (args.slices or range(NSLICE)) if args.force or not os.path.exists("%s/%s_%02d.exr" % (d, layers[-1], i))]
     sc, co = setup(bpy, tone, W, args.spp); PLANT_GAIN[0] = np.array(tone["plant"])
-    ground = hazed(new_mat(bpy, "Ground"), tone, attr_colour, bump=True)
+    far = new_mat(bpy, "Distance"); far.node_tree.nodes.clear(); N, K = far.node_tree.nodes.new, far.node_tree.links.new
+    c, m, e, o = N("ShaderNodeCameraData"), N("ShaderNodeMath"), N("ShaderNodeEmission"), N("ShaderNodeOutputMaterial")
+    m.operation = "DIVIDE"; m.inputs[1].default_value = 10000.0; K(c.outputs["View Distance"], m.inputs[0]); K(m.outputs[0], e.inputs[0]); K(e.outputs[0], o.inputs[0])
+    ground = lit(new_mat(bpy, "Ground"), attr_colour, bump=True)
     protos = bpy.data.collections.new("Protos"); sc.collection.children.link(protos); rng = np.random.default_rng(5)
-    mats = [hazed(new_mat(bpy, "Plant%d" % i), tone, plant_colour(a, b), translucent=0.35) for i, (_, a, b) in enumerate(PLANTS)]
-    bark = hazed(new_mat(bpy, "Bark"), tone, plant_colour("#6E5642", "#806650")); jl = hazed(new_mat(bpy, "JLeaf"), tone, plant_colour("#CDD3A0", "#DADBAE"), translucent=0.35)
+    mats = [lit(new_mat(bpy, "Plant%d" % i), plant_colour(a, b), translucent=0.35) for i, (_, a, b) in enumerate(PLANTS)]
+    bark = lit(new_mat(bpy, "Bark"), plant_colour("#6E5642", "#806650")); jl = lit(new_mat(bpy, "JLeaf"), plant_colour("#CDD3A0", "#DADBAE"), translucent=0.35)
     for lod, nt in ((0, 900), (8, 70)):
         for i, (k, _, _) in enumerate(PLANTS):
             v, n = shrub_mesh(rng, k, nt); protos.objects.link(tri_object(bpy, "p%02d" % (i + lod), v, n, [mats[i]]))
@@ -616,7 +610,15 @@ def render(bpy, args):
         pm.attributes.new("rot", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.stack([0 * p[:, 4], 0 * p[:, 4], p[:, 4]], 1).astype(np.float32).ravel())
         pm.attributes.new("scl", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.stack([p[:, 3], p[:, 3], p[:, 3] * p[:, 5]], 1).astype(np.float32).ravel())
         pts = bpy.data.objects.new("Pts", pm); sc.collection.objects.link(pts); md = pts.modifiers.new("S", "NODES"); md.node_group = ng
-        sc.render.filepath = "%s/%02d.exr" % (d, i); bpy.ops.render.render(write_still=True)
+        sun, sky = bpy.data.objects["Sun"], sc.world.node_tree.nodes["Sky"].inputs[1]
+        for layer in layers:
+            if not args.force and os.path.exists("%s/%s_%02d.exr" % (d, layer, i)):
+                continue
+            point(sun, *(tone["fill"] if layer == "fill" else (tone["yaw"], tone["pitch"])))
+            sun.hide_render = layer not in ("sun", "fill"); sky.default_value = 1.0 if layer == "sky" else 0.0
+            sc.view_layers[0].material_override = far if layer == "dist" else None
+            sc.cycles.use_denoising = layer != "dist"; sc.cycles.samples = args.spp if layer != "dist" else 16
+            sc.render.filepath = "%s/%s_%02d.exr" % (d, layer, i); bpy.ops.render.render(write_still=True)
         import resource
         log("slice", i, "yaw", mid, "quads", nq, "plants", n, "%.0fs" % (time.time() - t), "peak MB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 2 ** 20)
         for o in (land, pts, around):
@@ -644,19 +646,46 @@ def srgb(c):
     c = np.clip(c, 0, 1); return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
 
 
+def picture(bpy, path):
+    im = bpy.data.images.load(path); w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im)
+    a = a.reshape(h, w, 4)[..., :3]; return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+
+
+def horizon(sky, width):
+    """The sky's colour from 3 to 9 degrees up, column by column, averaged over some 20 degrees sideways."""
+    h, w = sky.shape[:2]; el = -8 + (np.arange(h) + 0.5) / h * 98
+    b = sky[(el > 3) & (el < 9)].mean(0); n = w // 36
+    c = np.cumsum(np.concatenate([np.zeros((1, 3)), b[-n:], b, b[:n]]), 0); b = (c[2 * n + 1:] - c[:-2 * n - 1]) / (2 * n + 1)
+    return b[(np.arange(width) + 0.5).astype(int) * w // width]
+
+
 def compose(bpy, args):
-    W, H = args.width, args.width // 8; d = "%s/slices/%s_%d" % (WORK, args.tone, W)
-    a = np.concatenate([load_exr(bpy, "%s/%02d.exr" % (d, i))[:, PAD:-PAD] for i in range(NSLICE)], 1)
-    al = np.clip(a[..., 3], 0, 1); rgb = a[..., :3] / np.maximum(al, 1e-4)[..., None]; del a
-    tone = TONES[args.tone]; rgb = rgb * np.array(tone["gain"], np.float32)
+    W, H = args.width, args.width // 8; tone = TONES[args.tone]; nm = args.tone.capitalize()
+    load = lambda name: np.concatenate([load_exr(bpy, "%s/%s_%d/%s_%02d.exr" % (WORK + "/layers", args.tone, W, name, i))[:, PAD:-PAD] for i in range(NSLICE)], 1)
+    c3 = lambda k: np.array(tone[k], np.float32)
+    white = load("sun"); al = np.clip(white[..., 3], 0, 1); un = np.maximum(al, 1e-4)[..., None]; white = white[..., :3] / un
+    dist = load("dist"); dist = dist[..., 0] / np.maximum(dist[..., 3], 1e-4) * 10000
+    el = EL0 + (np.arange(H) + 0.5) / H * (EL1 - EL0); far = ss(1000, 1700, dist)
+    turn = np.abs(((np.arange(W) + 0.5) / W * 360 - 180 - tone["yaw"] + 180) % 360 - 180)      # degrees beside the sun
+    log("highest opaque row at", round(el[np.where(al.max(1) > 0.5)[0].max()], 2), "deg")
+
+    grey = ss(1.7, 1.25, white[..., 0] / np.maximum(white[..., 2], 1e-4)) if args.tone == "midday" else 1
+    sun = white * c3("sun") * tone["sun_i"] * (1 + (far * ss(0.2, 0.9, el)[:, None] * grey)[..., None] * (c3("rock") - 1))
+    sun = sun * (1 + (ss(85, 120, turn)[None] * far)[..., None] * (tone["front"] - 1)); del white, grey
+    if "fill" in tone:
+        warm = lin(tone["fill_i"][0]); ahead = ss(35, 55, turn) * ss(125, 95, turn)
+        sun = sun + (load("fill")[..., :3] / un @ LUM * ahead * far * tone["fill_i"][1])[..., None] * warm / warm.max()
+    shade = load("sky")[..., :3] / un * c3("shade") * tone["shade_i"]
+
+    sky = picture(bpy, SKIES % nm); air = horizon(sky, W)
+    haze = tone["most"] * (1 - np.exp(-np.maximum(dist - tone["start"], 0) / (tone["km"] * 1000)))
+    haze = (1 - (1 - haze) * (1 - tone["low"] * (1 - np.exp(-dist / 2000)) * ss(1.6, 0.2, el)[:, None]))[..., None]
+    rgb = (sun + shade) * (1 - haze) + air[None] * tone["air"] * haze
+    rgb = (rgb * (1 + far[..., None] * (tone["far"] - 1)) * (1 + ss(1700, 500, dist)[..., None] * (c3("plain") - 1))).astype(np.float32)
     if tone["roll"]:
         rgb = soft(rgb, *tone["roll"])
-    el = EL0 + (np.arange(H) + 0.5) / H * (EL1 - EL0)
-    top = np.where(al.max(1) > 0.5)[0].max(); log("highest opaque row at", round(el[top], 2), "deg")
-    if tone.get("away"):
-        yaw = (np.arange(W) + 0.5) / W * 360 - 180
-        w = ss(60, 100, np.abs((yaw - tone["yaw"] + 180) % 360 - 180))[None, :] * ss(0.4, 1.4, el)[:, None]
-        rgb = rgb * (1 + w[..., None] * (np.array(tone["away"], np.float32) - 1)).astype(np.float32)
+    ranges(tone, rgb, sun, shade, al, dist, el); del sun, shade, haze
+
     solid = al > 0.35
     # bleed: every clear pixel takes the nearest solid colour of its column (below the skyline first, then above for the bottom)
     idx = np.where(solid, np.arange(H)[:, None], -1); idx = np.maximum.accumulate(idx, 0)
@@ -665,24 +694,29 @@ def compose(bpy, args):
     e = lambda m: -math.degrees(math.atan(EYE / m))
     al = al * ss(e(90), e(130), el)[:, None]; al[el <= e(90)] = 0; al[al < 0.004] = 0
     out = np.concatenate([srgb(rgb), al[..., None]], -1)[::-1]; o8 = (out * 255 + 0.5).astype(np.uint8)
-    nm = args.tone.capitalize()
-    if W == 8192:
-        names = ["%s/T_Ring_%s_%s.png" % (OUT, nm, e) for e in "LR"]
-        write_png(names[0] + ".part", o8[:, :W // 2]); write_png(names[1] + ".part", o8[:, W // 2:])
-        for f in names:
-            os.replace(f + ".part", f)
+    folder = OUT if W == 8192 else WORK + "/draft"; os.makedirs(folder, exist_ok=True)
+    names = ["%s/T_Ring_%s_%s.png" % (folder, nm, e) for e in "LR"]
+    write_png(names[0] + ".part", o8[:, :W // 2]); write_png(names[1] + ".part", o8[:, W // 2:])
+    for f in names:
+        os.replace(f + ".part", f)
     seam = np.abs(o8[:, 0].astype(int) - o8[:, -1]).mean(); inner = np.abs(o8[:, W // 4].astype(int) - o8[:, W // 4 - 1]).mean()
     log("seam difference", seam, "ordinary neighbour columns", inner)
-    t = np.linspace(0, 1, H)[:, None, None]; g0, g1 = (np.array([int(q[k:k + 2], 16) / 255 for k in (1, 3, 5)]) for q in tone["back"]); sky = g0 * (1 - t) + g1 * t
-    pv = out[..., :3] * out[..., 3:] + np.where(out[..., 3:] >= 0, sky, 0) * (1 - out[..., 3:])
-    pv = (np.clip(pv, 0, 1) * 255 + 0.5).astype(np.uint8)
-    write_png((OUT + "/preview_%s.png" % args.tone) if W == 8192 else (WORK + "/draft_%s.png" % args.tone), pv)
-    # crops stacked for review: front, right, back, left (90 degrees each)
-    q = W // 4; rows = [np.roll(pv, -int((c - 45 + 180) / 360 * W), 1)[int(H * 0.3):, :q] for c in (0, 90, 180, -90)]
-    write_png(WORK + "/review_%s_%d.png" % (args.tone, W), np.concatenate(rows, 0))
+    # on its sky, 180 degrees each: ahead above behind
+    h, w = sky.shape[:2]; back = sky[np.clip(((el[::-1] + 8) / 98 * h).astype(int), 0, h - 1)][:, (np.arange(W) + 0.5).astype(int) * w // W]
+    pv = (np.clip(out[..., :3] * out[..., 3:] + srgb(back) * (1 - out[..., 3:]), 0, 1) * 255 + 0.5).astype(np.uint8)
+    write_png("%s/preview_%s.png" % (folder, args.tone), np.concatenate([np.roll(pv, -W // 4 * k, 1)[:, :W // 2] for k in (1, -1)], 0))
     import resource
     log("peak MB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 2 ** 20)
-    log("sample colours", [("#%02X%02X%02X" % tuple(pv[int((EL1 - ee) / 21 * H), int((yy + 180) / 360 * W)])) for yy, ee in ((0, 8), (0, 5), (45, 4), (-64, 3), (100, 3), (0, 0.3))])
+
+
+def ranges(tone, rgb, sun, shade, al, dist, el):
+    """Prints the colours of sunny and shaded slopes and how much brighter the sunny ones are."""
+    yaw = (np.arange(rgb.shape[1]) + 0.5) / rgb.shape[1] * 360 - 180; share = (sun @ LUM) / np.maximum((sun + shade) @ LUM, 1e-5)
+    name = lambda v: "#%02X%02X%02X" % tuple((srgb(v) * 255 + 0.5).astype(int))
+    for where, a, b in (("ahead", -22, 22), ("left", -85, -45), ("right", 30, 80), ("behind", 140, 180)):
+        m = (al > 0.99) & (dist > 1500) & (el[:, None] > 0.9) & ((yaw > a) & (yaw < b))[None]; low, high = np.percentile(share[m], (25, 75))
+        lit_up, dark = np.median(rgb[m & (share >= high)], 0), np.median(rgb[m & (share <= low)], 0)
+        log("ranges", where, "sunny", name(lit_up), "shaded", name(dark), "ratio %.2f" % (lit_up @ LUM / (dark @ LUM)))
 
 
 T0 = time.time()
