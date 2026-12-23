@@ -10,6 +10,24 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Before the Quest test, 2026-12-24 (branch `ughurlu/dry-run-fixes`)
+
+Editor only. **PASS (auto):** EditMode 301 of 301; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan: all checks passed.
+`Measure_World`: at most 37 draw calls and 388,575 triangles per eye. Pictures and film: `Docs/review/2026-12-24/before_the_quest_test/`.
+
+| Part | What was checked |
+|---|---|
+| Start panel | Every key, OK and YES touched with a fingertip, both hands, 72 and 30 frames a second, IDs T10, T11, T12 (`StartPanelTouchTests`). Before the fix OK failed every time: a toolkit fault, there since before this phase; tests had only called the button |
+| Missed press | Touches right after the hand jumped and exactly in the button's plane count (`FingerTouchTests`, now all at 72 frames a second; up to 15 of 20 failed before) |
+| Hand that holds something | Presses nothing, also not when it lets go (`AHandThatHoldsSomething_…`; it did before); something near an empty hand does not stop the finger |
+| Leaving the world | The naseberry's dawn effect does not come back (`LeavingTheWorld_…`), the magnolia's pad fades out |
+| Spray | One long frame is no resting finger (`AStall_IsNoRest`) |
+| ENTER | Copy of the perfume card beside it, on the side of the free hand (`PromptCardTests`) |
+| Start room | There at the start panel, gone before the boutique shows (`StartRoomTests`) |
+| Magnolia, strip, cards | By eye and by `cards.csv`; the strip's light in the shade: `TheStrip_StaysLightInTheShade` |
+
+**DEVICE:** `Docs/QuestChecklist.md`.
+
 ## Boutique (6.6), and the magnolia bud and slab end, 2026-12-24 (branch `ughurlu/dry-run-fixes`)
 
 Editor only. **PASS (auto):** EditMode 299 of 299; PlayMode 290 passed, 0 failed, 22 skipped on purpose; scan: all checks passed.
@@ -85,7 +103,7 @@ Editor only, with stand-in hands, left and right. **PASS (auto):** EditMode 290 
 
 The strip has moved since (6.4, above); the numbers here are for its old place.
 
-**DEVICE (needs a new APK):** `Docs/QuestChecklist_APK1.md`, and 3b, 3l, 3r, 3s, 5 and 7 in `Docs/STATUS_MojaveGhost.md`. Above all: is the point that presses the buttons
+**DEVICE (needs a new APK):** `Docs/QuestChecklist.md`, and 3b, 3l, 3r, 3s, 5 and 7 in `Docs/STATUS_MojaveGhost.md`. Above all: is the point that presses the buttons
 really at the fingertip (menu 6i shows both points)? Can the cards be read? Do people hit the answer they mean? Does the click sound right?
 
 ## Every ingredient can be picked up (6.2), 2026-12-23 (branch `ughurlu/dry-run-fixes`)

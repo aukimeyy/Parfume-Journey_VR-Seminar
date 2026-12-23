@@ -38,15 +38,16 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   **6.5, other faults in the Mojave world, is done:** magnolia, naseberry green, slab, middle distance, bark, and a list of all sounds:
   `Docs/review/2026-12-23/mojave_faults/`, `Docs/review/2026-12-23/sound_preview/SOUND_LIST.md`. Not seen on a Quest.
   **6.6, the boutique, is done,** and before it two faults left from 6.5, the magnolia bud and the slab's right end: `Docs/review/2026-12-23/boutique/`,
-  `bud_*.jpg` and `slab_end_*.jpg` in `Docs/review/2026-12-23/mojave_faults/`. Not seen on a Quest. 6.7 (Quest results, final check, APK 2) is not started.
-- **Tests:** EditMode 299 of 299; PlayMode 290 passed, 0 failed, 22 skipped on purpose; scan: all checks passed
-  (24 Dec after 6.6, batch mode in the Editor, not on a Quest). In 6.4 one test (`FingerTouchTests`, a second touch, left hand) missed its first press once; it has passed
-  since; cause not found. Tried in 6.6: a single slow frame of up to 0.4 s still gave one click, one of 0.9 s gave none; whether such a stall happened then is not known. If a button misses a press on the Quest, look there first.
-- **APK:** `Builds/PerfumeTryout.apk`, **APK 1**, built 23 Dec from `f915ead`, about 139 MB, 0 errors, with 6.0 to 6.3 (not 6.4 to 6.6: old mountains, old place of the strip, old magnolia, green and slab, old boutique) and the **readout on, so not for
-  participants**; not started on a Quest yet (`Docs/QuestChecklist_APK1.md`). The one before 6.0: `Builds/PerfumeTryout_2026-12-23_before_6.3.apk`.
-- **Test film:** `Docs/review/2026-12-23/phase6_3/test_video.mp4` (not in git; 2:04, with sound), a whole visit in the Editor. Hands are invisible in it, and the
-  finger is a plain stand-in.
-- **Frame cost** in the Editor, one eye: at most 37 draw calls and 388,575 triangles in the Mojave (after 6.6); every scene, before 6.5: `Docs/perf/frame_cost_2026-12-23.md`.
+  `bud_*.jpg` and `slab_end_*.jpg` in `Docs/review/2026-12-23/mojave_faults/`. Not seen on a Quest.
+  **Before the Quest test (24 Dec), done:** the six small faults left from 6.0 to 6.6, a review of all code of the branch, and what it found; see
+  "Buttons", "Cards" and "Start room" below, pictures in `Docs/review/2026-12-24/before_the_quest_test/`. 6.7 waits for the Quest results.
+- **Tests:** EditMode 301 of 301; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan: all checks passed
+  (24 Dec, batch mode in the Editor, not on a Quest).
+- **APK for the Quest test:** `Builds/PerfumeTryout.apk`, built 24 Dec from `1d8a9cf`, 138 MB, 0 errors, with everything up to here and the **readout on, so not for
+  participants**; not started on a Quest yet. Checklist for the friend: `Docs/QuestChecklist.md`. The one before it (APK 1, 23 Dec, 6.0 to 6.3): `Builds/PerfumeTryout_2026-12-23_APK1.apk`.
+- **Test film:** `Docs/review/2026-12-24/before_the_quest_test/film/interactions.mp4` (not in git; 2:12, with sound), a whole visit in the Editor from the start panel to the
+  survey. Hands are invisible in it, and the finger is a plain stand-in.
+- **Frame cost** in the Editor, one eye: at most 37 draw calls and 388,575 triangles in the Mojave (24 Dec); every scene, before 6.5: `Docs/perf/frame_cost_2026-12-23.md`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
 Byredo Mojave Ghost is reproduced as an academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds
@@ -78,11 +79,16 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   touch nothing else takes the strip (`TestPaper.InGrabZone`); the zone is not a collider and pushes nothing.
 - **Cards** (6.3, `WorldCard`): only one shows at a time. The item picked up last goes first, an ingredient before a spray hint; the other
   comes back when that item is let go. A card finds a free place beside or above the strip, the bottle, the tone panel and every held item
-  (`CardClearance`); only the tray's edge (4.5 degrees at most) and a sliver of the held cedar (0.2 degrees) were still covered in the pictures. Hint text 10 mm, ingredient text 9 mm, board 88 % opaque.
+  (`CardClearance`); in the pictures only the strip's card still touched the box round the tray (2.3 degrees) or the bottle (1.1), and a card a sliver of the held cedar (0.2). Hint text 10 mm, ingredient text 9 mm, board 88 % opaque.
 - **Buttons** (6.3, `FingerButton`): only an index fingertip presses, once per touch, with a hover and a pressed look and a click; no button
   takes a second press for 0.25 s. A hand's pinch and far ray do nothing on buttons (controllers, development only, keep their ray). Survey answers are 14 mm apart, rows at least 12 mm.
   The start, ENTER and survey panels stand 50 cm from the eyes; the tone panel stays where it was. ENTER sits 3 cm below eye height, above the
   perfume card (6.6; menu 6k). During the survey the card's stand, the empty label plates and the riser are hidden.
+  A copy of the perfume card stands beside ENTER, on the side of the free hand, because the bottle in the hand hides the one on the table.
+  Three ways the toolkit (3.3.2) lost a touch are closed (`FingerPoke`, and "Finger Memory Reset" in Core): after a hand was lost and found it took no touch for 0.3 s; a tip exactly in the
+  button's plane was forgotten; and while only one panel was on screen it took no button drawn after the last one until the finger was 10 cm away, so OK did not work after a digit (probably hidden while the readout is on, which brings panels of its own; so it would have hit the version for participants).
+  A hand that holds something presses nothing, also not when it lets go.
+- **Start room** (`StartRoom`): a plain floor and wall around the start panel, gone before the boutique shows.
 - **Tray shadow** (6.3, `TrayShade`): each ingredient's baked shadow leaves the tray as the item is lifted and comes back with it.
 - **Cap:** physical once taken off; snaps on only within 2 cm and 25° of upright. Let go otherwise within 5 cm of the nozzle, or up to
   15 cm above the bottle, it slides off to the side in 0.25 s and falls there. It waits where it lies, however far the bottle goes;
@@ -97,7 +103,7 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   the rest of the visit, in every tone. A card shows while it is held.
 - **Naseberry (dawn):** two halves, each with its own glow and card. After both were picked up: a chime, the plants
   turn a spring green, each a little differently, fully up to 8 m and fading out to 20 m (6.5), warmer light, gold motes; then once a "Look around" card. Only at dawn; it returns there without the chime.
-- **Magnolia (midday):** a softly glowing bud with a halo that breathes behind it (6.5: petals never brighter than 91 % of white by the shader, haze and mist on top; 6.6: smooth, wrapped petals from `Tools/Blender/build_magnolia_closed_bud.py`, the bud fades over 1.7 s). The first pick-up opens it petal by petal in 4 s (PetalSplit; Crossfade
+- **Magnolia (midday):** a softly glowing bud with a halo that breathes behind it (6.5: petals never brighter than 91 % of white by the shader, haze and mist on top; 6.6: smooth, wrapped petals from `Tools/Blender/build_magnolia_closed_bud.py`, the bud covers the folded petals for 0.9 s and then fades over 1.1 s). The first pick-up opens it petal by petal in 4 s (PetalSplit; Crossfade
   is kept behind the Mode field of `IngredientBloom`), then clearer light, white mist and a soft pad until midday is left.
 - **Time limit:** at 240 s a running smell (the 4 s swell, or the damp strip still at the nose) or an opening flower may finish, 5 s
   at most; otherwise the world ends at once.
@@ -128,12 +134,14 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 **Known, not fixed**
 - Up to 389k triangles per eye with the bottle in hand (456k in one view from the edge of the floor), over the team's 150k warning (Phase 5 allows 500k).
 - The ghost flower's leaves are shorter and broader than in the photos; single grass tufts have too wide blades, seen when crouching.
-- The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
-- While the magnolia opens, the folded petals inside look grey and angular for about a second (`bud_opening.jpg`); the closed bud and the open flower are smooth.
-- A bottle held in front of the perfume card still hides part of its text. The ENTER panel no longer does.
-- At sunset the strip is in the shade and stands out less from the stone than at dawn and midday.
-- Some cards still cover the edge of the tray: the strip's card ("Want to smell it?") by up to 4.4 degrees, the naseberry card by 2.1 at an
-  eye height of 1.45 m. At that height, with the bottle 20 cm from the strip, the aim card stands beside the bottle and its outer corner is 34 degrees from the middle of the view.
+- The showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
+- At an eye height of 1.45 m, with the bottle 20 cm from the strip, the aim card stands beside the bottle and its outer corner is 34 degrees from the middle of the view.
+- The first ENTER may stutter: the shader warm-up does not cover everything, and Unity advises against this kind on Vulkan. The right one
+  (`GraphicsStateCollection`) has to be recorded on a Quest. First see whether anyone notices a stutter (checklist 7a).
+- One-hand spraying needs the headset to call the index tip "tracked" (`onlyTrackedTip` in `Assets/Perfume/HandSettings.asset`) while it rests on the nozzle. If it
+  does not (checklist 1b2), set it to 0 and repeat "10 pick-ups, no spray".
+- Seen in the review, left alone until a Quest shows them: a fist whose fingers cannot be read stays closed; opening the hand over the cap while still pinching may take the cap.
+- The file has no row for taking the headset off, and nothing warns when an ID was used before (the second file gets `_2`). Both would change the data; the team decides.
 - An APK built over an older one can carry empty space (212 MB instead of 139 MB on 23 Dec); it works the same. For a clean file, move
   `Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/intermediates/incremental/packageDebug` away first. The step from 95 to 139 MB in Phase 5 was real content.
 - Nobody has listened to the sounds. The list to do it with: `Docs/review/2026-12-23/sound_preview/SOUND_LIST.md`.
@@ -154,7 +162,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 
 ## What a visit looks like
 
-0. The app starts on the start panel in an empty grey space. The participant (or the experimenter) types the ID from the
+0. The app starts on the start panel in a plain, warm room. The participant (or the experimenter) types the ID from the
    pre-survey, presses OK, checks it and presses **YES, START**. The visit leads to the one world that is in the build, Mojave
    Ghost (code 2).
 1. The boutique fades in: warm off-white walls and a long white table 0.85 m ahead. Mojave Ghost stands on a clear riser with four

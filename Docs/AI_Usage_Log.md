@@ -436,6 +436,22 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 59 (2026-12-24): everything small before the Quest test
+
+Requests by Ughurlu: "Fix all problems then we will push and wait for my friend to try on quest. And before that make screen recording as well", then "check everything
+all codes possible. Make sure everything works". Done overnight without questions. Nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| The missed button press from 6.4: cause found in the XR toolkit (finger speed averaged over 20 frames; a tip exactly in the button's plane is lost); own fingertip component `FingerPoke` | Tests at 72 frames a second seen failing first (up to 15 of 20) | Quest: 5d |
+| **OK on the start panel did not react to a fingertip after a digit** (a toolkit fault: it keeps the last button in mind while only one panel is on screen); found while filming | Traced frame by frame; also happens without the new component, so it is older; `StartPanelTouchTests` seen failing first | Quest: start of the checklist |
+| Copy of the perfume card beside ENTER; a plain room around the start panel; lighter strip in the shade; smaller strip card; magnolia opens without the grey stage | Tests and pictures before and after | `Docs/review/2026-12-24/before_the_quest_test/` |
+| Review of all code of the branch by three read-only AI agents; each finding was checked in the code before anything was changed | Fixed with a test seen failing first: a hand letting go pressed a button; naseberry effect coming back when leaving; magnolia sound stopping dead; a stall counted as resting. Fixed without a test of its own: two small memory allocations per frame, the error path for a full disk | - |
+| Left open and written down: shader warm-up, two unlikely hand cases, `pause` row, warning for a used ID | - | Team: the last two change the data |
+| Everything together | EditMode 301 of 301; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan passed; at most 37 draw calls and 388,575 triangles per eye. **Nothing checked on a Quest** | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 58 (2026-12-23 and 24): Phase 6.6, the boutique; before it the magnolia bud and the slab's right end
 
 Request: two faults left from 6.5 (the closed bud looked like a grey crystal, dark slots at the slab's right end), then step 6.6 of
