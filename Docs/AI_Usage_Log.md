@@ -436,6 +436,18 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 47 (2026-12-23): four fixes after Phase 5.3
+
+Ughurlu: "Fix all four", then, going to sleep, all remaining phases without questions. Interactions, timings and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Darker, bluer dawn mountains; rougher boulders with a granite picture of their own; paler pebbles with one light each; real plants instead of flat cards up to 34 to 50 m | Stills all round in three tones, colour distance to the look target, `art-reviewer` agent, draw calls and triangles counted | Ughurlu: `Docs/review/2026-12-23/four_fixes/` |
+| The AI's own mistakes on the way: granite first too orange, then too pale, then like clay; pebbles first black, then gold | Stills after each build | - |
+| No new unit tests | EditMode 185 of 185; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed; a filmed visit with the same logged events. Not checked on a Quest | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 46 (2026-12-23): the picture ring and the low boulders go into the world (Phase 5.3 done)
 
 Ughurlu: "Go ahead" (low boulders without the left one, and the picture ring). Interactions, timings and data are unchanged; nothing pushed.
