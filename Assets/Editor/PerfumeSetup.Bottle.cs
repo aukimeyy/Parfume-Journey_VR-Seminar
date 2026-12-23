@@ -151,6 +151,41 @@ public static partial class PerfumeSetup
         Summary("Bottle glass");
     }
 
+    /// <summary>
+    /// Phase 6.0: every bottle prefab sprays only with its cap off, a teammate's own bottle too. Changes that one
+    /// setting and saves only prefabs that had it wrong, so nothing else is rebuilt. Safe to run again.
+    /// </summary>
+    [MenuItem(k_Menu + "4c Spray Only With the Cap Off (all bottles)", priority = 42)]
+    public static void SprayOnlyWithCapOff()
+    {
+        foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { k_Prefabs }))
+        {
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            var bottles = prefab.GetComponentsInChildren<PerfumeBottle>(true);
+            if (bottles.Length == 0)
+                continue;
+
+            var changed = false;
+            foreach (var bottle in bottles)
+            {
+                var values = new SerializedObject(bottle);
+                var capOff = values.FindProperty("m_SprayRequiresCapOff");
+                if (capOff.boolValue)
+                    continue;
+                capOff.boolValue = true;
+                values.ApplyModifiedPropertiesWithoutUndo();
+                changed = true;
+            }
+
+            if (changed)
+                PrefabUtility.SavePrefabAsset(prefab);
+            Note($"Spray '{prefab.name}'", changed ? "set" : "already set", $"{path}: sprays only with the cap off");
+        }
+
+        Summary("Spray only with the cap off");
+    }
+
     /// <summary>The glass of every bottle. <c>BottleVisibilityTests</c> checks that it never disappears.</summary>
     static Material GlassMaterial()
     {
@@ -339,7 +374,7 @@ public static partial class PerfumeSetup
         stripAim.transform.SetParent(root.transform, false);
         stripAim.transform.position = hole.position + StripAimOffset(front);
 
-        // Press to spray: a fingertip pushing the cap's top (or the nozzle with the cap off) 6 mm down.
+        // Press to spray: a fingertip pushing the nozzle 6 mm down, with the cap off (with it on, the bottle refuses the press).
         const float travel = 0.006f;
         var sprayer = Part("Sprayer");
         var nozzle = sprayer.GetComponent<Renderer>().bounds;

@@ -24,7 +24,7 @@ namespace Perfume
         [SerializeField, Tooltip("The socket this bottle lives in on the table.")]
         XRSocketInteractor m_HomeSocket;
         [SerializeField] PerfumeCap m_Cap;
-        [SerializeField, Tooltip("Spray only works with the cap off.")] bool m_SprayRequiresCapOff;
+        [SerializeField, Tooltip("Spray only works with the cap off: a press on the cap does nothing. On for every bottle (menu 4c).")] bool m_SprayRequiresCapOff = true;
 
         [Header("Feedback")]
         [SerializeField] Renderer[] m_GlowRenderers;
@@ -465,13 +465,13 @@ namespace Perfume
                 Spray();
         }
 
-        /// <summary>Controller trigger (development): sprays if held (and, with the flag set, only with the cap off).</summary>
+        /// <summary>Controller trigger (development): sprays if held and the cap is off.</summary>
         public bool Spray() => IsHeld && SprayIfAllowed(null, afterHandling: false);
 
         /// <summary>
         /// A fingertip pressed the bottle's top (<see cref="PressToSpray"/>), held or resting. Never for an index of the
         /// hand holding the bottle; the thumb of that hand may (<paramref name="byThumb"/>, from <see cref="ThumbPress"/>).
-        /// Never just after a grab or release, at most once per 0.6 s.
+        /// Never with the cap on or just after a grab or release, at most once per 0.6 s.
         /// </summary>
         public bool Press(TrackedHand by, bool byThumb = false) => !DisplayOnly && IsShown && SprayIfAllowed(by, afterHandling: true, byThumb);
 

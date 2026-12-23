@@ -6420,7 +6420,7 @@ MonoBehaviour:
   m_Profile: {fileID: 0}
   m_HomeSocket: {fileID: 0}
   m_Cap: {fileID: 3941522368306393835}
-  m_SprayRequiresCapOff: 0
+  m_SprayRequiresCapOff: 1
   m_GlowRenderers:
   - {fileID: 1396303793001083697}
   - {fileID: 7912562794271426417}

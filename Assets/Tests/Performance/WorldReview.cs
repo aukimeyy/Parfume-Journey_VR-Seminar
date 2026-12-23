@@ -956,9 +956,14 @@ namespace Performance.Tests
 
             var nozzle = session.Assigned.GetComponentInChildren<ParticleSystem>().transform;
             yield return Bring(nozzle.position + nozzle.forward * 0.12f, 1f);
+            // It sprays only with its cap off: held still below the picture, and back on after the puff.
+            var cap = session.Assigned.Cap;
+            cap.TakeOff(Vector3.down * 0.6f);
+            cap.GetComponent<Rigidbody>().isKinematic = true;
             Assert.IsTrue(session.Assigned.Spray(), "a puff at the paper");
             yield return pause(1f);
             Assert.IsTrue(paper.IsSprayed, "the puff reached the paper");
+            cap.PutBack();
             var head = m_Camera.transform;
             yield return Bring(head.position + head.forward * 0.1f - head.up * 0.03f, 1.2f);
             yield return pause(1f);

@@ -208,11 +208,17 @@ namespace Performance.Tests
                 var state = "Mojave Ghost " + layerNames[layer];
                 yield return MeasureViews("Perfume tryout", state, eye);
 
+                // The bottle sprays only with its cap off: out of the view for this one measurement, then back on.
+                bottle.Cap.TakeOff(Vector3.down * 0.6f);
+                bottle.Cap.GetComponent<Rigidbody>().isKinematic = true;
+                var puffs = 0;
                 yield return MeasureView("Perfume tryout", state, "yaw 0, spraying", eye, 0f, frame =>
                 {
-                    if (frame % 8 == 0)
-                        bottle.Spray();
+                    if (frame % 8 == 0 && bottle.Spray())
+                        puffs++;
                 });
+                bottle.Cap.PutBack();
+                Assert.Greater(puffs, 0, "the bottle really sprayed while it was measured");
             }
         }
 

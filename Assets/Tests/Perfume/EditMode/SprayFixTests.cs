@@ -62,6 +62,19 @@ namespace Perfume.Tests
             Assert.Less(Vector3.Angle(mist.forward, bottle.StripAim.position - mist.position), 25f, "inside the 10-degree mist's 25-degree cone");
         }
 
+        /// <summary>Phase 6.0: every bottle in the project sprays only with its cap off, teammates' own prefabs too.</summary>
+        [Test]
+        public void EveryBottle_SpraysOnlyWithItsCapOff()
+        {
+            var bottles = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Perfume/Prefabs" })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<GameObject>)
+                .Select(p => p.GetComponent<PerfumeBottle>()).Where(b => b != null).ToArray();
+            Assert.GreaterOrEqual(bottles.Length, 2);
+            foreach (var bottle in bottles)
+                Assert.IsTrue(bottle.SprayRequiresCapOff, $"{bottle.name}: a press on the cap would spray");
+        }
+
         static readonly Vector3 s_Nozzle = new Vector3(0f, 1f, 0f);
         static readonly Vector3 s_Mist = new Vector3(0f, Mathf.Sin(10f * Mathf.Deg2Rad), Mathf.Cos(10f * Mathf.Deg2Rad));
 

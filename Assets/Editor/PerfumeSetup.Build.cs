@@ -241,6 +241,7 @@ public static partial class PerfumeSetup
             Report(bottle.Profile != null && bottle.HomeSocket != null, $"'{bottle.name}' has a profile and a home socket");
             Report(bottle.Profile != null && LoadRegistry().worlds.Count(w => w.scenePath == bottle.Profile.worldScenePath) == 1, $"'{bottle.name}' ({bottle.Profile?.displayName}) has its world in the registry, once");
             Report(bottle.GetComponentsInChildren<MeshFilter>(true).Sum(f => f.sharedMesh != null ? f.sharedMesh.triangles.Length / 3 : 0) <= 8000, $"'{bottle.name}' has at most 8,000 triangles");
+            Report(bottle.SprayRequiresCapOff, $"'{bottle.name}' sprays only with its cap off (menu 4c)");
         }
 
         ScanStudyScenes(Report);

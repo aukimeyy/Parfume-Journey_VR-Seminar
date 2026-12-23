@@ -9,7 +9,7 @@ namespace Perfume.Tests
 {
     /// <summary>
     /// Phase 3b: a fingertip (a real XRI poke interactor, moved through the scene) pressing the bottle's top sprays
-    /// one puff; a sideways brush, a grab, the holding hand and the controller-only trigger on a hand do not.
+    /// one puff, with the cap off; a sideways brush, a grab, the holding hand and the controller-only trigger on a hand do not.
     /// </summary>
     public class PressToSprayTests : PerfumeRoomFixture
     {
@@ -74,6 +74,8 @@ namespace Perfume.Tests
         [UnityTest]
         public IEnumerator PressFromAbove_OnTheRestingBottle_SpraysOnce()
         {
+            ParkCap();
+            yield return null;
             var top = Press().position + Vector3.up * 0.006f;
             var tip = Fingertip("Test Fingertip", top + Vector3.up * 0.05f);
             yield return Move(tip.transform, top + Vector3.up * 0.05f, top - Vector3.up * 0.009f);
@@ -85,9 +87,39 @@ namespace Perfume.Tests
             Assert.AreEqual(1, m_Sprays, "lifting the finger does not spray");
         }
 
+        /// <summary>Phase 6.0: with the cap on, a press on it does nothing, whichever hand presses; with the cap off it sprays.</summary>
+        [UnityTest]
+        public IEnumerator CapOn_APressDoesNothing_CapOff_ItSprays([Values] HandSide holding)
+        {
+            OnRigHand(holding, m_HandA);
+            var presser = OnRigHand(OtherSide(holding), m_HandB);
+            yield return Hold();
+            yield return Wait(0.6f);
+            Assert.IsTrue(m_Bottle.Cap.IsOn);
+
+            var top = Press().position + Vector3.up * 0.006f;
+            var tip = Fingertip("Test Fingertip", top + Vector3.up * 0.05f, presser.transform);
+            yield return Move(tip.transform, top + Vector3.up * 0.05f, top - Vector3.up * 0.009f);
+            yield return Wait(0.1f);
+            Assert.AreEqual(0, m_Sprays, "a press on the cap sprays nothing");
+            Assert.AreEqual(0, m_Bottle.GetComponentInChildren<ParticleSystem>().particleCount, "no mist");
+            Assert.IsTrue(m_Bottle.Cap.IsOn, "the cap stays on");
+            Object.Destroy(tip.gameObject);
+
+            ParkCap();
+            yield return Wait(0.6f);
+            top = Press().position + Vector3.up * 0.006f;
+            tip = Fingertip("Test Fingertip", top + Vector3.up * 0.05f, presser.transform);
+            yield return Move(tip.transform, top + Vector3.up * 0.05f, top - Vector3.up * 0.009f);
+            yield return Wait(0.1f);
+            Assert.AreEqual(1, m_Sprays, "with the cap off the same press sprays");
+        }
+
         [UnityTest]
         public IEnumerator SidewaysBrush_DoesNotSpray()
         {
+            ParkCap();
+            yield return null;
             var middle = Press().position + Vector3.up * 0.002f;
             var tip = Fingertip("Test Fingertip", middle + Vector3.right * 0.06f);
             yield return Move(tip.transform, middle + Vector3.right * 0.06f, middle - Vector3.right * 0.06f);
@@ -98,6 +130,7 @@ namespace Perfume.Tests
         [UnityTest]
         public IEnumerator GrabAndRelease_NeverSpray()
         {
+            ParkCap();
             yield return Hold();
             yield return Wait(0.3f);
             yield return Let(m_HandA, Grab(m_Bottle));
@@ -111,6 +144,7 @@ namespace Perfume.Tests
             var holding = NewHand("Test Holding Hand");
             m_HandA.transform.SetParent(holding.transform, true);
             var other = NewHand("Test Other Hand");
+            ParkCap();
             yield return Hold();
             yield return Wait(0.6f);
 
@@ -133,6 +167,7 @@ namespace Perfume.Tests
         public IEnumerator TriggerFromATrackedHand_DoesNotSpray()
         {
             var hand = NewHand("Test Hand Root");
+            ParkCap();
             m_HandA.transform.SetParent(hand.transform, true);
             yield return Hold();
             yield return Wait(0.7f);

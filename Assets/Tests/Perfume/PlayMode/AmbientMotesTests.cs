@@ -29,6 +29,7 @@ namespace Perfume.Tests
         public IEnumerator EveryTone_TheAirStaysClear_AndASprayStillPuffsTheTonesMotes()
         {
             yield return HoldAndEnter();
+            ParkCap();
             var profile = m_Bottle.Profile;
             for (var layer = 0; layer < 3; layer++)
             {
@@ -59,6 +60,7 @@ namespace Perfume.Tests
         public IEnumerator SmellMoment_StillRaisesMotesAtThePaper()
         {
             yield return HoldAndEnter();
+            ParkCap();
             var paper = Object.FindFirstObjectByType<TestPaper>();
             var paperGrab = paper.GetComponent<XRGrabInteractable>();
             m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, paperGrab);

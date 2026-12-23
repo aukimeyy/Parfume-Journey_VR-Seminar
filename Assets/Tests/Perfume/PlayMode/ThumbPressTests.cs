@@ -9,7 +9,7 @@ namespace Perfume.Tests
 {
     /// <summary>
     /// The thumb press, third version (2026-12-21), on the showroom table: with the bottle held, the holding hand's thumb
-    /// tip pushing down 6 mm within 8 cm of the top (on it, over the shoulder, or standing up beside the bottle) sprays one puff; outside the zone,
+    /// tip pushing down 6 mm (cap off) within 8 cm of the top (on it, over the shoulder, or standing up beside the bottle) sprays one puff; outside the zone,
     /// too slowly, while pinching (the cap), without the bottle or right after the grab it does not; the holding hand's
     /// index still cannot press the pad and the other hand's index still sprays the resting bottle.
     /// </summary>
@@ -40,6 +40,7 @@ namespace Perfume.Tests
             m_Grip = new GameObject("Test Grip").AddComponent<HandGripInput>();
             m_Grip.transform.SetParent(m_Holding.transform, false);
             m_Grip.Pinch.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
+            ParkCap();
             yield return Wait(0.6f);
         }
 

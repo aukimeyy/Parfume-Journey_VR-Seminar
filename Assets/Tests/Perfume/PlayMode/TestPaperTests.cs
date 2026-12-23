@@ -24,6 +24,7 @@ namespace Perfume.Tests
         public IEnumerator EnterTheWorld()
         {
             yield return HoldAndEnter();
+            ParkCap();
             m_Paper = Object.FindFirstObjectByType<TestPaper>();
             Assert.IsNotNull(m_Paper, "the world has a test paper");
         }

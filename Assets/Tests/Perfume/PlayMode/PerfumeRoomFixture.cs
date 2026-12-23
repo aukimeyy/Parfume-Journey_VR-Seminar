@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Inputs;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
@@ -145,6 +146,35 @@ namespace Perfume.Tests
             go.transform.position = position;
             go.AddComponent<SphereCollider>().isTrigger = true;
             return go.AddComponent<XRDirectInteractor>();
+        }
+
+        /// <summary>Which hand of the rig in Core a test uses.</summary>
+        public enum HandSide { Left, Right }
+
+        protected static HandSide OtherSide(HandSide side) => side == HandSide.Left ? HandSide.Right : HandSide.Left;
+
+        /// <summary>
+        /// Puts a stand-in interactor on the rig's own left or right hand, so what it holds finds that hand's
+        /// <see cref="TrackedHand"/>. The hand is switched on and counts as tracked (no headset does it here).
+        /// </summary>
+        protected static TrackedHand OnRigHand(HandSide side, XRDirectInteractor standIn)
+        {
+            var modality = Object.FindFirstObjectByType<XRInputModalityManager>(FindObjectsInactive.Include);
+            Assert.IsNotNull(modality, "the rig has no input modality manager");
+            var root = side == HandSide.Left ? modality.leftHand : modality.rightHand;
+            root.SetActive(true);
+            var hand = root.GetComponent<TrackedHand>();
+            Assert.IsNotNull(hand, $"the rig's {side} hand has no TrackedHand");
+            hand.OnTrackingChanged(true);
+            standIn.transform.SetParent(root.transform, true);
+            return hand;
+        }
+
+        /// <summary>Takes the cap off and parks it 20 cm beside the bottle, where it neither falls nor floats back: for tests of the spray.</summary>
+        protected void ParkCap()
+        {
+            m_Bottle.Cap.TakeOff(new Vector3(-0.2f, 0.05f, 0f));
+            m_Bottle.Cap.GetComponent<Rigidbody>().isKinematic = true;
         }
 
         protected static XRGrabInteractable Grab(PerfumeBottle bottle) => bottle.GetComponent<XRGrabInteractable>();

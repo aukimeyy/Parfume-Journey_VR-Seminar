@@ -68,6 +68,20 @@ namespace Perfume.Tests
             yield return OnlyShown(null, "the way back");
         }
 
+        /// <summary>Phase 6.0: a try with the cap on leaves the strip dry and the cap card up.</summary>
+        [UnityTest]
+        public IEnumerator CapOn_SprayingAtTheStrip_LeavesItDry_AndTheCapCardStays()
+        {
+            yield return OnlyShown(m_CapCard, "held, cap on");
+            var nozzle = m_Bottle.GetComponentInChildren<ParticleSystem>().transform;
+            m_HandA.transform.position += m_Paper.transform.position - nozzle.forward * 0.12f - nozzle.position;
+            yield return WaitFor(() => Vector3.Distance(nozzle.position + nozzle.forward * 0.12f, m_Paper.transform.position) < 0.01f, 1f, "the nozzle is at the strip");
+            Assert.IsFalse(m_Bottle.Spray(), "no puff with the cap on");
+            yield return null;
+            Assert.IsFalse(m_Paper.IsSprayed, "the strip stays dry");
+            yield return OnlyShown(m_CapCard, "after the try");
+        }
+
         [UnityTest]
         public IEnumerator StripCard_OnceTheStripIsDamp_UntilItsFirstPickUp()
         {

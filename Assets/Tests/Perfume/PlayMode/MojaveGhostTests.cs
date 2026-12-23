@@ -257,7 +257,8 @@ namespace Perfume.Tests
             cap.transform.SetPositionAndRotation(cap.Seat.position + Vector3.up * 0.01f, cap.Seat.rotation * Quaternion.Euler(60f, 0f, 0f));
             yield return Let(m_HandB, capGrab);
             Assert.IsFalse(cap.IsOn, "a tipped cap does not snap on");
-            Assert.IsTrue(cap.IsLoose);
+            yield return WaitFor(() => cap.IsLoose, 1f, "it slides off beside the bottle, then falls");
+            Assert.IsFalse(cap.IsOn, "still off");
             cap.SnapOn();
             yield return null;
 
@@ -278,25 +279,23 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
-        public IEnumerator Spray_WorksWithCapOn_WhenFlagIsFalse()
+        public IEnumerator Spray_OnlyWithTheCapOff_OncePer06Seconds()
         {
             var mist = m_Bottle.GetComponentInChildren<ParticleSystem>();
-            Assert.IsFalse(m_Bottle.SprayRequiresCapOff, "default: spray does not need the cap off");
+            Assert.IsTrue(Bottles().All(b => b.SprayRequiresCapOff), "every bottle on the table needs its cap off to spray");
             yield return Hold();
             Assert.IsTrue(m_Bottle.Cap.IsOn);
             Grab(m_Bottle).activated.Invoke(new ActivateEventArgs { interactorObject = m_HandA, interactableObject = Grab(m_Bottle) });
             yield return null;
-            Assert.Greater(mist.particleCount, 0, "mist burst with the cap on");
-            Assert.LessOrEqual(mist.particleCount, 150);
+            Assert.AreEqual(0, mist.particleCount, "no mist with the cap on");
+            Assert.IsFalse(m_Bottle.Spray(), "no spray while the cap is on");
 
-            m_Bottle.SprayRequiresCapOff = true;
-            yield return Wait(0.7f);
-            Assert.IsFalse(m_Bottle.Spray(), "with the flag set, no spray while the cap is on");
-            m_Bottle.Cap.TakeOff(new Vector3(-0.2f, 0f, 0f));
-            Assert.IsTrue(m_Bottle.Spray(), "with the flag set, sprays once the cap is off");
+            ParkCap();
+            Grab(m_Bottle).activated.Invoke(new ActivateEventArgs { interactorObject = m_HandA, interactableObject = Grab(m_Bottle) });
+            yield return null;
+            Assert.Greater(mist.particleCount, 0, "mist burst with the cap off");
+            Assert.LessOrEqual(mist.particleCount, 150);
             Assert.IsFalse(m_Bottle.Spray(), "a second puff within 0.6 s is ignored");
-            m_Bottle.Cap.SnapOn();
-            m_Bottle.SprayRequiresCapOff = false;
             yield return Wait(1.6f);
             Assert.AreEqual(0, mist.particleCount, "mist gone within 1.5 s");
         }
@@ -306,18 +305,22 @@ namespace Perfume.Tests
         {
             var peak = 0;
             yield return HoldAndEnter();
+            ParkCap();
             Time.timeScale = 4f;
             for (var layer = 0; layer < 3; layer++)
             {
+                var puffs = 0;
                 m_Menu.ToneButton(layer).onClick.Invoke();
                 var end = Time.time + 8f;
                 while (Time.time < end)
                 {
-                    if (Time.frameCount % 30 == 0)
-                        m_Bottle.Spray();
+                    if (Time.frameCount % 30 == 0 && m_Bottle.Spray())
+                        puffs++;
                     peak = Mathf.Max(peak, Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Sum(p => p.particleCount));
                     yield return null;
                 }
+
+                Assert.Greater(puffs, 0, $"tone {layer}: the bottle really sprayed");
             }
 
             Assert.AreEqual(2, m_Session.Layer);

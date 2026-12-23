@@ -9,7 +9,7 @@ namespace Perfume
 {
     /// <summary>
     /// The press target on top of a bottle: an index fingertip, or the holding hand's thumb (<see cref="ThumbPress"/>), (XRI poke, with a poke filter that only takes a
-    /// downward press of a few millimetres) pushing the cap's top, or the nozzle with the cap off, sprays one puff.
+    /// downward press of a few millimetres) pushing the nozzle sprays one puff. With the cap on, a press on it does nothing.
     /// Only poke interactors count, so a pinch near the top grabs the bottle or the cap as before. The target
     /// follows the cap: on its top while the cap is on, on the nozzle while it is off. The nozzle (and the cap)
     /// dips 2 mm as feedback.
