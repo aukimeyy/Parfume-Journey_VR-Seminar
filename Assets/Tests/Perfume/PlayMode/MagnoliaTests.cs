@@ -62,7 +62,8 @@ namespace Perfume.Tests
             Assert.IsFalse(m_Magnolia.IsGlowing);
             Assert.AreEqual(2, m_Magnolia.SoundsPlayed, "a breath of air and the bloom's tone");
 
-            yield return Wait(1.3f);
+            // The bud fades over 1.7 s.
+            yield return Wait(2f);
             Assert.AreEqual(0f, m_Magnolia.GlowStrength, 1e-4f, "the glow has faded with the bud");
             Assert.IsFalse(halo.enabled, "and the halo");
             Assert.IsFalse(PartShown("Bud"), "the bud is gone");

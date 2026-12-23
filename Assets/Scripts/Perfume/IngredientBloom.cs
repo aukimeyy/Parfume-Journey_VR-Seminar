@@ -11,7 +11,7 @@ namespace Perfume
     /// <list type="bullet">
     /// <item><b>PetalSplit</b> (default): the flower is in pieces (petals, stamens, centre). Each piece goes from its closed
     /// pose (fitted from the bud by the builder) to its open pose over its own window of the bloom, turning about its
-    /// base; the bud, drawn over the closed pieces, dissolves away in the first second as the first petals move, and its
+    /// base; the bud, drawn over the closed pieces, dissolves away as the first petals move, and its
     /// hint glow fades with it. At the end the pieces give way to the one open flower model (the same vertices).</item>
     /// <item><b>Crossfade</b>: the bud dissolves away while the open flower dissolves in through the same noise (Perfume/Desert's
     /// _BLOOM), growing a little from its centre.</item>
@@ -229,7 +229,7 @@ namespace Perfume
         {
             var opening = progress >= 0f && progress < 1f;
             var open = progress >= 1f;
-            // The bud: whole before, then dissolving away over its first second, a little larger than the closed pieces.
+            // The bud: whole before, then dissolving away as it starts to open, a little larger than the closed pieces.
             var budFade = progress < 0f ? 0f : Eased(progress * m_Seconds / Mathf.Max(0.05f, m_BudFadeSeconds));
             if (m_Bud != null)
             {

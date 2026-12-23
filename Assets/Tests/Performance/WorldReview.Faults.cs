@@ -71,6 +71,15 @@ namespace Performance.Tests
                 }
 
                 yield return Look("magnolia_bud_from_the_spot", home, flower, 60f, () => magnolia.GlowStrength > 0.97f);
+                // How the petals come out of the bud: the bloom held at a share of its time, then shut again.
+                var bloom = magnolia.GetComponent<IngredientBloom>();
+                foreach (var share in new[] { 0.08f, 0.2f, 0.4f, 0.7f })
+                    yield return Look($"magnolia_opening_{share * 100f:0}", home, flower, 14f, () =>
+                    {
+                        bloom.Scrub(share);
+                        return true;
+                    });
+                bloom.Scrub(-1f);
                 yield return PickUp(magnolia, 7f);
                 yield return Look("magnolia_open", home, magnolia.transform.Find("Open Flower").GetComponent<Renderer>().bounds.center, 14f);
                 White("magnolia_open");

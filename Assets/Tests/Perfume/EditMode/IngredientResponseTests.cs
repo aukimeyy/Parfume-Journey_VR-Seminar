@@ -248,11 +248,12 @@ namespace Perfume.Tests
         }
 
         /// <summary>Phase 6.5: petals, glow and halo together burnt the magnolia white at midday.</summary>
-        [Test]
-        public void Magnolia_PetalsHoldBack_AndTheHaloLiesBehindTheBud()
+        [TestCase("M_Mojave_Magnolia")]
+        [TestCase("M_Mojave_MagnoliaBud")]
+        public void Magnolia_PetalsHoldBack_AndTheHaloLiesBehindTheBud(string flower)
         {
             const string materials = "Assets/Perfume/Materials/";
-            var petals = AssetDatabase.LoadAssetAtPath<Material>(materials + "M_Mojave_Magnolia.mat");
+            var petals = AssetDatabase.LoadAssetAtPath<Material>(materials + flower + ".mat");
             Assert.IsTrue(petals.HasProperty("_Brightest"), "the shader keeps the petals below a brightest value");
             Assert.LessOrEqual(Mathf.LinearToGammaSpace(petals.GetFloat("_Brightest")), 0.95f, "of white, on the screen");
             var halo = AssetDatabase.LoadAssetAtPath<Material>(materials + "M_HintHalo_G6.mat");

@@ -60,34 +60,24 @@ public static partial class PerfumeSetup
     const string k_MagnoliaModel = "StillLife_Magnolia.fbx";
     const string k_MagnoliaStemModel = "StillLife_Magnolia_Stem.fbx";
     const string k_MagnoliaOpenModel = "StillLife_Magnolia_Open.fbx";
-    const string k_MagnoliaBudModel = "StillLife_Magnolia_Bud.fbx";
+    const string k_MagnoliaFoldedModel = "StillLife_Magnolia_Bud.fbx";
+    const string k_MagnoliaBudModel = "StillLife_Magnolia_BudPetals.fbx";
 
     /// <summary>
     /// The midday magnolia (2026-12-21): cut out of the baked still life as its stem (branch and leaves) and its open
-    /// flower; the bud is the open flower's mesh with the bud model's shape (Tools/Blender/build_magnolia_bud.py keeps the
-    /// vertex order), so it keeps the open flower's baked light. The stem is the object; the bud and the open flower are
-    /// its children, the bud shown, the open flower hidden until it blooms.
+    /// flower; the closed bud is a shape of its own (Tools/Blender/build_magnolia_closed_bud.py). The folded flower
+    /// (build_magnolia_bud.py: the open flower's vertices, each petal turned shut) is only the pose the petals open from, and
+    /// lies inside the bud. The stem is the object; the bud and the open flower are its children, the bud shown, the open
+    /// flower hidden until it blooms.
     /// </summary>
     static GameObject AddMagnolia(Transform group, Mesh stem, Mesh open, Texture albedo, Texture normals)
     {
-        var bud = Object.Instantiate(open);
-        bud.name = "Mojave_Magnolia_Bud";
-        var budRoot = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{k_MagnoliaBudModel}");
-        var budFilter = budRoot.GetComponentsInChildren<MeshFilter>(true).Single();
-        var shape = budFilter.sharedMesh;
-        Debug.Assert(shape.vertexCount == open.vertexCount, "the bud has the open flower's vertices");
-        // In the item's own space, as SplitOff leaves the open flower: the import's own turn and scale applied.
-        var toItem = budFilter.transform.localToWorldMatrix;
-        var turn = toItem.inverse.transpose;
-        bud.SetVertices(shape.vertices.Select(v => toItem.MultiplyPoint3x4(v)).ToList());
-        bud.SetNormals(shape.normals.Select(n => turn.MultiplyVector(n).normalized).ToList());
-        if (shape.tangents.Length == shape.vertexCount)
-            bud.SetTangents(shape.tangents.Select(t =>
-            {
-                var d = toItem.MultiplyVector(new Vector3(t.x, t.y, t.z)).normalized;
-                return new Vector4(d.x, d.y, d.z, t.w);
-            }).ToList());
-        bud.RecalculateBounds();
+        var foldedFilter = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{k_MagnoliaFoldedModel}").GetComponentsInChildren<MeshFilter>(true).Single();
+        var folded = Object.Instantiate(open);
+        Debug.Assert(foldedFilter.sharedMesh.vertexCount == open.vertexCount, "the folded flower has the open flower's vertices");
+        folded.SetVertices(foldedFilter.sharedMesh.vertices.Select(v => foldedFilter.transform.localToWorldMatrix.MultiplyPoint3x4(v)).ToList());
+        var seat = FoldInside(folded, open);
+        var bud = MagnoliaBudMesh(open, seat);
 
         // Its own material, as the cedar's: the bud's glow and the bloom's fade go on copies of it.
         var material = DesertMaterial("M_Mojave_Magnolia", GroupOnlyTop + 1, albedo, normals: normals);
@@ -97,7 +87,8 @@ public static partial class PerfumeSetup
         magnolia.transform.localPosition = s_StillLifeParts[k_MagnoliaStemModel].Position;
         magnolia.transform.localRotation = s_StillLifeParts[k_MagnoliaStemModel].Rotation;
         magnolia.transform.localScale = Vector3.one * s_StillLifeParts[k_MagnoliaStemModel].Scale;
-        var budPart = Part("Bud", magnolia.transform, SaveMesh(bud), material, Vector3.zero, isStatic: false);
+        var budMaterial = DesertMaterial("M_Mojave_MagnoliaBud", GroupOnlyTop + 1, albedo, normals: normals);
+        var budPart = Part("Bud", magnolia.transform, SaveMesh(bud), budMaterial, Vector3.zero, isStatic: false);
         var openPart = Part("Open Flower", magnolia.transform, SaveMesh(open), material, Vector3.zero, isStatic: false);
         openPart.SetActive(false);
 
@@ -122,6 +113,12 @@ public static partial class PerfumeSetup
         material.SetVector("_GlowCentre", new Vector4(centre.x, centre.y, centre.z, 0.035f));
         material.SetColor("_BloomGlow", Color.black);
         EditorUtility.SetDirty(material);
+        // The closed bud: the same, a little creamier than the open petals, and with less of their relief on its smooth sides.
+        budMaterial.CopyPropertiesFromMaterial(material);
+        budMaterial.SetColor("_BaseColor", new Color(1f, 0.955f, 0.86f));
+        budMaterial.SetFloat("_PetalShade", 0.88f);
+        budMaterial.SetFloat("_BumpScale", 0.8f);
+        EditorUtility.SetDirty(budMaterial);
         var bloom = magnolia.AddComponent<IngredientBloom>();
         Set(bloom, "m_Ingredient", ingredient);
         Set(bloom, "m_Bud", budPart.GetComponent<Renderer>());
@@ -151,19 +148,70 @@ public static partial class PerfumeSetup
         // The petal split (the default way to open; the crossfade above stays for comparison, IngredientBloom's Mode): the
         // open flower in pieces (Tools/Blender/build_magnolia_petals.py), each closed as in the bud. Outer ring, middle,
         // inner, each petal 1.8 s of the 4 s, starting a little after the one before, over the first 55%; the stamens grow
-        // out with the inner ring; the cone does not move. The bud fades in the first second, its glow with it.
+        // out with the inner ring; the cone does not move. The bud fades over
+        // 1.7 s, its glow with it, so the first petals come out of it before the folded ones inside show.
         Set(bloom, "m_Mode", (int)IngredientBloom.BloomMode.PetalSplit);
-        Set(bloom, "m_BudFadeSeconds", 1f);
+        Set(bloom, "m_BudFadeSeconds", 1.7f);
         Set(bloom, "m_BudOverScale", 1.01f);
         Set(bloom, "m_GoldFrom", 0.43f);
         var starts = new[] { 0f, 0.06f, 0.12f, 0.22f, 0.28f, 0.34f, 0.43f, 0.49f, 0.55f };
         var specs = starts.Select((start, i) => new BloomPieceSpec($"StillLife_Magnolia_Petal_{i + 1}.fbx", $"Petal {i + 1}", start, 0.45f)).ToList();
         specs.Add(new BloomPieceSpec("StillLife_Magnolia_Stamens.fbx", "Stamens", 0.43f, 0.57f));
         specs.Add(new BloomPieceSpec("StillLife_Magnolia_Centre.fbx", "Centre", 0f, 1f));
-        var pieces = AddBloomPieces(magnolia, bloom, openPart.GetComponent<MeshFilter>().sharedMesh, budPart.GetComponent<MeshFilter>().sharedMesh,
+        var pieces = AddBloomPieces(magnolia, bloom, openPart.GetComponent<MeshFilter>().sharedMesh, folded,
                                     material, k_StillLife, "Mojave_Magnolia", specs);
+        Object.DestroyImmediate(folded);
         Note("Magnolia petals", "set", pieces);
         return magnolia;
+    }
+
+    /// <summary>Makes the folded petals smaller towards their foot, so they lie inside the closed bud. Returns which points do not fold: the centre, with the seat on the stalk.</summary>
+    static bool[] FoldInside(Mesh folded, Mesh open)
+    {
+        const float size = 0.9f;
+        Vector3[] closed = folded.vertices, opened = open.vertices;
+        var moves = closed.Select((v, i) => (v - opened[i]).sqrMagnitude > 1e-10f).ToArray();
+        var foot = Vector3.zero;
+        for (var i = 0; i < closed.Length; i++)
+            foot += moves[i] ? Vector3.zero : closed[i];
+        foot /= moves.Count(m => !m);
+        folded.SetVertices(closed.Select((v, i) => moves[i] ? foot + (v - foot) * size : v).ToList());
+        return moves.Select(m => !m).ToArray();
+    }
+
+    /// <summary>
+    /// The closed bud in the magnolia's own space. Its light: the sun and sky that the open flower's petals get from the
+    /// bake, dimmed by how much sky each point sees between the petals (the model's vertex colour).
+    /// The open flower's <paramref name="seat"/> on the stalk belongs to it too.
+    /// </summary>
+    static Mesh MagnoliaBudMesh(Mesh open, bool[] seat)
+    {
+        var filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{k_MagnoliaBudModel}").GetComponentsInChildren<MeshFilter>(true).Single();
+        var shape = filter.sharedMesh;
+        var toItem = filter.transform.localToWorldMatrix;
+        var turn = toItem.inverse.transpose;
+        var bud = new Mesh { name = "Mojave_Magnolia_Bud" };
+        var own = Enumerable.Range(0, seat.Length).Where(i => seat[i]).ToArray();
+        var place = own.Select((v, i) => (v, i)).ToDictionary(p => p.v, p => p.i + shape.vertexCount);
+        Vector3[] openPoints = open.vertices, openNormals = open.normals;
+        var openUVs = open.uv;
+        var openTriangles = open.triangles;
+        bud.SetVertices(shape.vertices.Select(v => toItem.MultiplyPoint3x4(v)).Concat(own.Select(i => openPoints[i])).ToList());
+        bud.SetNormals(shape.normals.Select(n => turn.MultiplyVector(n).normalized).Concat(own.Select(i => openNormals[i])).ToList());
+        bud.SetUVs(0, shape.uv.Concat(own.Select(i => openUVs[i])).ToArray());
+        bud.SetTriangles(shape.triangles.Concat(Enumerable.Range(0, openTriangles.Length).Where(t => seat[openTriangles[t / 3 * 3]]).Select(t => place[openTriangles[t]])).ToArray(), 0);
+        bud.RecalculateTangents();
+        // The brighter half of the open flower's points: the others lie in its own folds.
+        var baked = open.colors;
+        float Bright(System.Func<Color, float> channel) => baked.Select(channel).OrderByDescending(v => v).Take(baked.Length / 2).Average();
+        var light = new Color(Bright(c => c.r), Bright(c => c.g), Bright(c => c.b), Bright(c => c.a));
+        bud.SetColors(shape.colors.Select(c =>
+        {
+            var sky = Mathf.Lerp(0.35f, 1f, c.r);
+            return new Color(light.r * sky, light.g * sky, light.b * sky, light.a * sky);
+        }).Concat(own.Select(i => baked[i])).ToList());
+        bud.RecalculateBounds();
+        return bud;
     }
 
     /// <summary>
