@@ -302,6 +302,9 @@ public static partial class PerfumeSetup
             // The first shrubs stand in bays and points, not in a ring round the floor.
             if (low && !tuft && Mathf.PerlinNoise(at.x * 0.55f + 71f, at.y * 0.55f + 13f) < 0.55f - 0.2f * (distance - k_FlatRadius))
                 return;
+            // Clearings a few metres wide further out, but not on the banks of the wash, where the most grows.
+            if ((low && !tuft || extra) && distance < 45f && WashDistance(at.x, at.y) > 5f && Mathf.PerlinNoise(at.x * 0.19f + 5f, at.y * 0.19f + 47f) < 0.3f)
+                return;
             var room = low || species.StartsWith("plain_") || species == "dead_branches" ? 0.6f : extra ? 0.8f : 1f;
             if (distance > Mathf.Min(cull, k_LandReach) || avoid.Any(a => (a.at - at).magnitude < a.radius * room))
                 return;
@@ -311,6 +314,9 @@ public static partial class PerfumeSetup
             var filter = Lod(asset, lod);
             // Low shrubs grow wide or tall, so no two mounds look alike.
             var shape = low ? new Vector3(R(0.8f, 1.25f), R(0.75f, 1.5f), R(0.8f, 1.25f)) * scale : Vector3.one * scale;
+            // Tufts from flat mats to thin upright ones.
+            if (tuft)
+                shape = new Vector3(R(0.7f, 1.9f), R(0.45f, 1.4f), R(0.7f, 1.9f)) * scale;
             // The same for the five Joshua trees, seen side by side.
             if (species.StartsWith("joshua_"))
                 shape = Vector3.Scale(shape, new Vector3(R(0.86f, 1.15f), R(0.95f, 1.2f), R(0.86f, 1.15f)));
@@ -343,7 +349,8 @@ public static partial class PerfumeSetup
             if (rock && species != "floor_pebbles" && distance < 9f && filter.sharedMesh.vertices.Any(v => new Vector2(place.MultiplyPoint3x4(v).x, place.MultiplyPoint3x4(v).z).magnitude < k_FlatRadius + 0.02f))
                 return;
             // Plants keep their foot (naseberry, 2026-12-21: those near the standing spot come back to life as a whole).
-            if (species.EndsWith("pebbles"))
+            // Pebbles and cobbles get one light each: half sunk, their corners would bake almost black.
+            if (species.EndsWith("bbles"))
                 stones[Quarter(at)].AddPebble(filter.sharedMesh, place);
             else
                 (rock ? stones : plants)[Quarter(at)].AddTextured(filter.sharedMesh, place, keepColours: !rock, foot: rock ? (Vector2?)null : at);
@@ -379,7 +386,7 @@ public static partial class PerfumeSetup
         for (var i = 0; i < plan.washCobbles.Length; i++)
         {
             var c = plan.washCobbles[i];
-            var asset = cobbles.assets[i % cobbles.assets.Length];
+            var asset = cobbles.assets[Pick(cobbles.weights, picks)];
             Place("wash cobbles", asset, cobbles.lodEnds, cobbles.cull, new Vector2(c.x, c.z), c.yaw, c.scale / Width(asset), R(0.2f, 0.4f), 0f, cobbles.tiltMax, true);
         }
 

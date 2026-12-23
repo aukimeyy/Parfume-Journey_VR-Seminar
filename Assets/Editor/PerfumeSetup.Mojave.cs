@@ -605,7 +605,7 @@ public static partial class PerfumeSetup
         var stoneMaterial = DesertMaterial("M_Mojave_Stones", GroupWorld, MojaveTexture("T_FloraRocks_Albedo", size: 2048),
             normals: MojaveTexture("T_FloraRocks_Normal", normal: true, size: 2048));
         // Slightly dusted with sand: grey stones look black on the warm, bright ground.
-        stoneMaterial.SetColor("_BaseColor", new Color(1.06f, 0.98f, 0.88f));
+        stoneMaterial.SetColor("_BaseColor", new Color(1.02f, 0.97f, 0.9f));
         foreach (var (name, mesh) in stones)
             Part(name, props, SaveMesh(mesh), stoneMaterial, Vector3.zero, isStatic: false);
         var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse", size: 2048),
@@ -613,7 +613,7 @@ public static partial class PerfumeSetup
         // Weathered granite of its own (Poly Haven, rock_boulder_dry), tinted towards the tan of the Mojave's.
         var graniteMaterial = DesertMaterial("M_Mojave_Granite", GroupWorld, MojaveTexture("T_Mojave_Granite_Diffuse", size: 1024),
             normals: MojaveTexture("T_Mojave_Granite_Normal", normal: true, size: 1024));
-        graniteMaterial.SetColor("_BaseColor", new Color(1.18f, 1.12f, 1.02f));
+        graniteMaterial.SetColor("_BaseColor", new Color(1.3f, 1.26f, 1.17f));
         graniteMaterial.SetFloat("_WorldTile", 1.9f);
         graniteMaterial.SetFloat("_BumpScale", 1f);
         graniteMaterial.SetFloat("_UseWorldTile", 1f);

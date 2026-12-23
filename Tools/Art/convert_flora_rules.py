@@ -115,10 +115,10 @@ rules.append(dict(BY_NAME['mojave_yucca'], species='joshua_plain', assets=[f'Jos
 # Ughurlu, 22 Dec: busier, taller, less bare ground. Tall trees by hand (x right, z ahead), framing the mountains, over the
 # rock face and on both sides; the builder leaves out any whose shadow would reach the slab.
 for tree, x, z, scale, yaw in (('C', -11.5, 12, 1.5, 60), ('F', -7.5, 18.5, 1.05, 140), ('I', -14, 7.5, 1.05, 200), ('E', -20, 27, 1.3, 210), ('G', -13, 36, 1.35, 15),
-                               ('I', 12.5, 15, 1.1, 100), ('C', 9, 21, 1.5, 250), ('G', 15.5, 9.5, 1.1, 330), ('F', 18, 30, 1.0, 45), ('C', 11, 37, 1.3, 190),
+                               ('I', 12.5, 15, 1.1, 100), ('E', 9, 21, 1.45, 250), ('G', 15.5, 9.5, 1.1, 330), ('F', 18, 30, 1.0, 45), ('A', 11, 37, 1.2, 190),
                                ('H', 16, 2, 1.2, 60), ('E', 22, -3, 1.2, 280), ('F', 14.5, -7, 0.95, 120), ('B', 11, 5, 1.2, 66),
                                ('D', -15.5, -2, 1.2, 170), ('G', -21, 3, 1.25, 300), ('C', -14, -9, 1.2, 95), ('H', -11, 2.5, 1.1, 283),
-                               ('I', -19, -20, 1.1, 40), ('D', 18.5, -21, 1.4, 200), ('G', 10, -17, 1.2, 150), ('C', -12, -16, 1.35, 320)):
+                               ('I', -19, -20, 1.1, 40), ('D', 18.5, -21, 1.4, 200), ('G', 10, -17, 1.2, 150), ('E', -12, -16, 1.3, 320)):
     fixed.append({'species': 'joshua_tall', 'asset': f'JoshuaTree_{tree}', 'x': x, 'z': z, 'scale': scale, 'yaw': yaw, 'lodEnds': [17, 45, 600], 'cull': 600, 'rock': False})
 add('tall_creosote', 'creosote', densityWash=2.6, densityPlain=2.2, innerRadius=7.6, outerRadius=60, clusterMin=1, clusterMax=4, clusterRadius=4, spacing=2.2,
     scaleMin=1.15, scaleMax=1.9, lodEnds=[8, 18, 80])
@@ -134,14 +134,14 @@ add('more_grass', 'galleta_grass', densityWash=16, densityPlain=18, innerRadius=
 add('more_cholla', 'cholla', densityWash=0.1, densityPlain=0.4, innerRadius=8, outerRadius=70, scaleMin=0.9, scaleMax=1.5, lodEnds=[7, 20, 80])
 # Low shrubs, build_mojave_shrubs.py: thick close by, single cards further out, thinning towards the horizon. In groups
 # with bare ground between them.
-for i, (inner, outer, plain, wash) in enumerate(((6.3, 13, 130, 60), (7.0, 30, 60, 34), (30, 80, 30, 20), (80, 130, 16, 12), (130, 195, 8, 8))):
+for i, (inner, outer, plain, wash) in enumerate(((6.3, 13, 130, 170), (7.0, 30, 58, 110), (30, 80, 30, 40), (80, 130, 16, 18), (130, 195, 10, 10))):
     rules.append(dict(BY_NAME['creosote'], species=f'low_shrubs_{i}', assets=['Shrub_Bursage', 'Shrub_Sage', 'Shrub_Gold', 'Shrub_Straw'],
                       weights=[0.42, 0.24, 0.16, 0.18], densityWash=wash, densityPlain=plain, innerRadius=inner, outerRadius=outer, clusterMin=3, clusterMax=11,
-                      clusterRadius=(1.8, 2.6, 5, 5, 5)[i], spacing=(0.4, 0.5, 0.55, 0.55, 0.55)[i], otherSpacing=0.22, scaleMin=0.6, scaleMax=1.55, tiltMax=4, sinkMetres=0.02,
+                      clusterRadius=(1.8, 2.6, 5, 5, 5)[i], spacing=(0.4, 0.5, 0.55, 0.55, 0.55)[i], otherSpacing=0.22, scaleMin=(0.45, 0.45, 0.5, 0.45, 0.35)[i], scaleMax=(1.6, 1.6, 1.5, 1.2, 0.85)[i], tiltMax=4, sinkMetres=0.04,
                       lodEnds=[16, 36, 200], cull=200, low=True))
 # Ankle-high tufts on the teleport floor itself and between the first shrubs, so the floor has no edge: only to look at, without a collider, none within 2.6 m of the standing spot.
-rules.append(dict(rules[-1], species='floor_tufts', assets=['Tuft_A', 'Tuft_B', 'Tuft_C', 'Tuft_D'], densityWash=1700, densityPlain=1700, innerRadius=2.6, outerRadius=8.6,
-                  clusterMin=8, clusterMax=44, clusterRadius=0.42, weights=[0.36, 0.26, 0.22, 0.16], spacing=0.055, otherSpacing=0.055, scaleMin=0.32, scaleMax=1.15,
+rules.append(dict(rules[-1], species='floor_tufts', assets=['Tuft_A', 'Tuft_B', 'Tuft_C', 'Tuft_D'], densityWash=2100, densityPlain=2100, innerRadius=2.6, outerRadius=8.6,
+                  clusterMin=4, clusterMax=44, clusterRadius=0.6, weights=[0.36, 0.26, 0.22, 0.16], spacing=0.055, otherSpacing=0.055, scaleMin=0.25, scaleMax=1.15,
                   sinkMetres=0.005, lodEnds=[200], floor=True))
 # Loose pebbles on the teleport floor, 1.5 to 4.5 cm wide (scale is the width in metres), half sunk, without a collider; none within 1.5 m of the standing spot.
 rules.append(dict(BY_NAME['pebbles'], species='floor_pebbles', weights=[0, 0, 0, 0, 0, 0, 0, 0.06, 0.06, 0.44, 0.44],
