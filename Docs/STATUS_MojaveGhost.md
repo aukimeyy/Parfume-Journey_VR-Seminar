@@ -32,7 +32,9 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   ingredient can be picked up, is built, but no real hand has tried it:** see "Ingredients" below; video, pictures and box list:
   `Docs/review/2026-12-23/every_ingredient/`. **6.3, cards, panels and
   survey, is built, but no real hand has tried it:** see "Strip", "Cards", "Buttons", "Tray shadow" and "Cap" below; pictures:
-  `Docs/review/2026-12-23/cards_and_survey/`. Where the strip stands is still open. 6.4 and later are not started; each needs a plan and Ughurlu's "go".
+  `Docs/review/2026-12-23/cards_and_survey/`. Where the strip stands is still open. **6.4, mountains: drafts only,** waiting for Ughurlu's yes:
+  `Docs/review/2026-12-23/mountain_drafts/` (made with `Preview_Distance`; scripts and draft pictures in `Art/Work/ring_6.4/`, today's six ring pictures
+  in `Art/Work/ring_before_6.4/`, neither in git). No picture in `Assets/` has changed. 6.5 is not started.
 - **Tests:** EditMode 290 of 290; PlayMode 286 passed, 0 failed, 18 skipped on purpose; scan: all checks passed
   (23 Dec, batch mode in the Editor, not on a Quest).
 - **APK:** `Builds/PerfumeTryout.apk`, **APK 1**, built 23 Dec from `f915ead`, about 139 MB, 0 errors, with 6.0 to 6.3 and the **readout on, so not for
