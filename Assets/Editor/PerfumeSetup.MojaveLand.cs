@@ -343,7 +343,10 @@ public static partial class PerfumeSetup
             if (rock && species != "floor_pebbles" && distance < 9f && filter.sharedMesh.vertices.Any(v => new Vector2(place.MultiplyPoint3x4(v).x, place.MultiplyPoint3x4(v).z).magnitude < k_FlatRadius + 0.02f))
                 return;
             // Plants keep their foot (naseberry, 2026-12-21: those near the standing spot come back to life as a whole).
-            (rock ? stones : plants)[Quarter(at)].AddTextured(filter.sharedMesh, place, keepColours: !rock, foot: rock ? (Vector2?)null : at);
+            if (species.EndsWith("pebbles"))
+                stones[Quarter(at)].AddPebble(filter.sharedMesh, place);
+            else
+                (rock ? stones : plants)[Quarter(at)].AddTextured(filter.sharedMesh, place, keepColours: !rock, foot: rock ? (Vector2?)null : at);
             var size = Vector3.Scale(filter.sharedMesh.bounds.size, filter.transform.lossyScale) * scale;
             if (!rock && !low)
                 shade[Quarter(at)].AddTextured(filter.sharedMesh, place);

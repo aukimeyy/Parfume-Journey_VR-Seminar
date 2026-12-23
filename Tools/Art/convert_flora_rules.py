@@ -144,14 +144,26 @@ rules.append(dict(rules[-1], species='floor_tufts', assets=['Tuft_A', 'Tuft_B', 
                   clusterMin=8, clusterMax=44, clusterRadius=0.42, weights=[0.36, 0.26, 0.22, 0.16], spacing=0.055, otherSpacing=0.055, scaleMin=0.32, scaleMax=1.15,
                   sinkMetres=0.005, lodEnds=[200], floor=True))
 # Loose pebbles on the teleport floor, 1.5 to 4.5 cm wide (scale is the width in metres), half sunk, without a collider; none within 1.5 m of the standing spot.
-rules.append(dict(BY_NAME['pebbles'], species='floor_pebbles', weights=[0, 0, 0, 0, 0, 0, 0, 0.16, 0.16, 0.34, 0.34],
+rules.append(dict(BY_NAME['pebbles'], species='floor_pebbles', weights=[0, 0, 0, 0, 0, 0, 0, 0.06, 0.06, 0.44, 0.44],
                   densityWash=2300, densityPlain=2300, innerRadius=1.5, outerRadius=7.5, clusterMin=3, clusterMax=46,
                   clusterRadius=0.6, spacing=0.025, otherSpacing=0.03, scaleMin=0.01, scaleMax=0.048, tiltMax=12, sinkMin=0.25, sinkMax=0.5, lodEnds=[0.5, 2.6, 25], floor=True))
 
 # The Joshua trees are what the visitor looks at: each keeps its fuller model a little longer.
+# None becomes a flat card: a tree 80 m away still stands out against the plain, and the card was paler than its neighbours.
+# Creosote and yucca keep their lighter model through the middle distance, where a card shows its fold; low shrubs their three crossed cards.
 for r in rules + fixed:
     if r['species'].startswith('joshua_'):
-        r['lodEnds'] = [30, 75] + r['lodEnds'][2:]
+        r['lodEnds'] = [26, 600]
+    elif r['species'].startswith(('creosote', 'tall_creosote')) and 'far' not in r['species']:
+        r['lodEnds'] = [r['lodEnds'][0], 34] + r['lodEnds'][2:]
+    elif 'yucca' in r['species']:
+        r['lodEnds'] = [r['lodEnds'][0], 40] + r['lodEnds'][2:]
+    elif r['species'].startswith('low_shrubs'):
+        r['lodEnds'] = [14, 50, 200]
+
+# Dark basalt is the exception among the stones: on pale sand it reads as holes.
+for r in rules:
+    r['weights'] = [round(w * (0.2 if 'Basalt' in a else 1), 3) for a, w in zip(r['assets'], r['weights'])]
 
 cob = json.load(open(COBBLES))
 items = cob['cobbles'] if isinstance(cob, dict) else cob

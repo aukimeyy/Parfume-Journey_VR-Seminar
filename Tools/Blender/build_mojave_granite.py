@@ -19,7 +19,7 @@ def boulder(size, seed, tris, square=2.8, cuts=2, joints=1):
     rng = random.Random(seed)
     unit = lambda flat=1.0: Vector((rng.gauss(0, 1), rng.gauss(0, 1), flat * rng.gauss(0, 1))).normalized()
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=5 if tris > 150 else 3, radius=1)
+    bmesh.ops.create_icosphere(bm, subdivisions=6 if tris > 700 else 5 if tris > 150 else 3, radius=1)
     planes = [(unit(0.5), rng.uniform(0.62, 0.85)) for _ in range(cuts)]
     cracks = [(unit(0.25), rng.uniform(-0.3, 0.3)) for _ in range(joints)]
     shift = Vector((seed * 7.3, seed * 3.1, seed * 1.7))
@@ -33,8 +33,10 @@ def boulder(size, seed, tris, square=2.8, cuts=2, joints=1):
                 p -= n * 0.8 * (over + 0.12) ** 2 / (over + 0.24)
         for n, c in cracks:
             away = p.dot(n) - c + 0.08 * noise.noise(p * 1.4 + shift)
-            p *= 1 - 0.13 * math.exp(-(away / 0.055) ** 2)
-        p *= 1 + 0.02 * noise.noise(d * 6 + shift)
+            p *= 1 - 0.16 * math.exp(-(away / 0.04) ** 2)
+        # Weathered skin: slabs that flaked off leave shallow steps, and the rest is pitted.
+        flake = noise.noise(d * 2.1 + shift * 1.3)
+        p *= 1 - 0.045 * min(1, max(0, (flake - 0.05) / 0.05)) + 0.03 * noise.noise(d * 6 + shift) + 0.014 * noise.noise(d * 15 + shift)
         v.co = Vector((p.x * size[0] / 2, p.y * size[1] / 2, p.z * size[2] / 2))
     mesh = bpy.data.meshes.new('boulder')
     bm.to_mesh(mesh)
@@ -101,13 +103,13 @@ class Group:
 
 # Two loose groups, 9 and 16 m away, one of them above the waist; the middle and the left stay open.
 right = Group('Granite_Low_Right', (6.4, 9.2))
-right.add(0.3, 0.4, (3.1, 2.4, 2.2), 900, turn=20, sink=0.34, square=2.8, cuts=2, joints=1)
-right.add(-1.9, -0.1, (1.8, 1.5, 1.2), 520, turn=-15, sink=0.34)
-right.add(2.4, 0.9, (1.9, 1.6, 1.2), 520, turn=50, sink=0.36)
-right.rubble([(-0.9, -0.9), (-2.8, 0.7), (1.5, -0.8), (3.4, 0.1), (-1, 1.5)], 0.3, 0.65, 130)
+right.add(0.3, 0.4, (3.1, 2.4, 2.2), 2600, turn=20, sink=0.34, square=2.8, cuts=2, joints=1)
+right.add(-1.9, -0.1, (1.8, 1.5, 1.2), 1300, turn=-15, sink=0.34)
+right.add(2.4, 0.9, (1.9, 1.6, 1.2), 1300, turn=50, sink=0.36)
+right.rubble([(-0.9, -0.9), (-2.8, 0.7), (1.5, -0.8), (3.4, 0.1), (-1, 1.5)], 0.3, 0.65, 200)
 back = Group('Granite_Low_Back', (0.6, 16.5))
-back.add(0, 0, (3, 2.2, 1.7), 560, turn=8, sink=0.36, cuts=2, joints=1)
-back.add(-2.1, 0.5, (1.6, 1.4, 1), 340, turn=70, sink=0.34)
+back.add(0, 0, (3, 2.2, 1.7), 1300, turn=8, sink=0.36, cuts=2, joints=1)
+back.add(-2.1, 0.5, (1.6, 1.4, 1), 600, turn=70, sink=0.34)
 back.rubble([(1.8, -0.5), (-0.8, -1.2)], 0.4, 0.7, 110)
 made = [g.finish() for g in (right, back)]
 

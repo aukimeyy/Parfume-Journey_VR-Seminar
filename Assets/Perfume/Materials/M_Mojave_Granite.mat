@@ -26,11 +26,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: f447b785c146c41e8979910cdafb87dd, type: 3}
+        m_Texture: {fileID: 2800000, guid: 3b2892e4a7bf646fe8b0397ed8cbd852, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 606d415bad53c4649940e72144786eec, type: 3}
+        m_Texture: {fileID: 2800000, guid: 137fcbfdb34f34621ad5bd27a8872b95, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailMap:
@@ -49,7 +49,7 @@ Material:
     m_Floats:
     - _AlphaTest: 0
     - _AlphaToMask: 0
-    - _BumpScale: 1.5
+    - _BumpScale: 1
     - _Cull: 2
     - _Fade: 0
     - _FadeIn: 0
@@ -62,9 +62,9 @@ Material:
     - _UseNormalMap: 1
     - _UseWind: 0
     - _UseWorldTile: 1
-    - _WorldTile: 1.4
+    - _WorldTile: 1.9
     m_Colors:
-    - _BaseColor: {r: 1.24, g: 1.27, b: 1.34, a: 1}
+    - _BaseColor: {r: 1.18, g: 1.12, b: 1.02, a: 1}
     - _BloomGlow: {r: 0, g: 0, b: 0, a: 1}
     - _DetailTiling: {r: 1.6, g: 7, b: 0.35, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}

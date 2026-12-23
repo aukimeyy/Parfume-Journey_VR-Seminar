@@ -104,6 +104,30 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>
+    /// Gives each pebble one light, taken 2 cm over its top, and turns its faces half towards the sky. Its
+    /// buried corners lie in the dark, and with so few corners that made whole pebbles black.
+    /// </summary>
+    static void BakePebbles(Mesh mesh, IReadOnlyList<(int start, int count)> pebbles, Vector3[] suns)
+    {
+        var vertices = mesh.vertices;
+        var over = pebbles.Select(p => Enumerable.Range(p.start, p.count).Select(i => vertices[i]).OrderByDescending(v => v.y).First() + 0.02f * Vector3.up).ToArray();
+        var light = BakeLight(over, over.Select(_ => Vector3.up).ToArray(), suns, 1.5f, s_GroundShadowFade);
+        var colours = mesh.colors;
+        var normals = mesh.normals;
+        for (var p = 0; p < pebbles.Count; p++)
+        {
+            for (var i = pebbles[p].start; i < pebbles[p].start + pebbles[p].count; i++)
+            {
+                colours[i] = light[p];
+                normals[i] = (normals[i] + Vector3.up).normalized;
+            }
+        }
+
+        mesh.colors = colours;
+        mesh.normals = normals;
+    }
+
+    /// <summary>
     /// Writes the baked light into the mesh's third UV (a Vector4 per vertex) and keeps its vertex colours, which hold
     /// something else: the plants' sway weights, the ground's texture layers.
     /// </summary>

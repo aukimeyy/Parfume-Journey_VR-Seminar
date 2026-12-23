@@ -21,12 +21,12 @@ SUN_SCALE = math.pi   # a Blender sun of strength pi lights a white surface to 1
 TONES = {
     # Sun yaw/pitch in degrees; colours linear unless written as hex; haze_km = distance for 63 % haze.
     # warm = colour and share of warm rock on slopes facing a low sun, foot = strength of the haze lying at the feet of the ranges, plant = factor on plant colour (low sun hits plants square on),
-    # away = tint of the ranges facing the sun from the other side: their glow had the colour of the sky above them, and the ridge line got lost,
+    # away = tint of the ranges facing the sun from the other side: at sunset their glow had the colour of the sky above them and the ridge line got lost, at dawn they were brighter than the sky,
     # gain = brightness and tint applied in compose, roll = (start, range) of the soft limit for highlights, back = sky behind the preview (top, horizon)
     "midday": dict(yaw=242.0, pitch=42.9, sun=(1.0, 0.96, 0.88), sun_i=1.58, sky=(0.52, 0.58, 0.68), sky_i=0.42,
                    haze="#A3B7D2", haze_km=7.2, warm=None, foot=0.0, plant=(1, 1, 1), gain=(1, 1, 1), roll=None, back=("#6F9CD0", "#B9CDE0")),
     "dawn": dict(yaw=122.0, pitch=10.0, sun=(1.0, 0.81, 0.57), sun_i=2.0, sky=(0.67, 0.77, 0.97), sky_i=0.87,
-                 haze="#BFB8CC", haze_km=6.0, warm=("#9A7767", 0.75), foot=0.45, plant=(0.70, 0.66, 0.70), gain=(1.04, 1.04, 1.05), roll=(0.34, 0.25), back=("#6E82A6", "#DBB69A")),
+                 haze="#BFB8CC", haze_km=6.0, warm=("#9A7767", 0.75), foot=0.45, plant=(0.70, 0.66, 0.70), gain=(1.04, 1.04, 1.05), roll=(0.34, 0.25), away=(0.56, 0.64, 0.82), back=("#6E82A6", "#DBB69A")),
     "sunset": dict(yaw=-70.0, pitch=8.5, sun=(1.0, 0.74, 0.36), sun_i=3.4, sky=(0.72, 0.60, 0.58), sky_i=0.55,
                    haze="#A8604F", haze_km=7.5, warm=("#8E5F50", 0.85), foot=0.18, plant=(0.58, 0.46, 0.42), gain=(1.05, 1.05, 1.08), roll=(0.24, 0.24), away=(0.62, 0.52, 0.70), back=("#5C5C90", "#BA7043")),
 }

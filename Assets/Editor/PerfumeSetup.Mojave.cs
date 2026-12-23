@@ -93,6 +93,8 @@ public static partial class PerfumeSetup
         readonly List<int> m_Triangles = new List<int>();
         // Naseberry (2026-12-21): each plant's foot (x, z) for its vertices, so a shader can treat a plant as a whole.
         readonly List<(int start, int count, Vector2 foot)> m_Feet = new List<(int, int, Vector2)>();
+        // Pebbles: too small for light of their own, each takes one value (BakePebbles).
+        public readonly List<(int start, int count)> pebbles = new List<(int, int)>();
 
         /// <summary>A textured model with its own UVs and tangents (for the normal map), and its vertex colours if kept.</summary>
         /// <param name="foot">The plant's foot on the ground (x, z): written to UV3 as (x, z, 1, 0) for all its vertices.</param>
@@ -112,6 +114,12 @@ public static partial class PerfumeSetup
 
                 yield return new Vector4(foot.x, low, foot.y, high - low);
             }
+        }
+
+        public void AddPebble(Mesh shape, Matrix4x4 place)
+        {
+            pebbles.Add((m_Vertices.Count, shape.vertexCount));
+            AddTextured(shape, place);
         }
 
         public void AddTextured(Mesh shape, Matrix4x4 place, bool keepColours = false, Vector2? foot = null)
@@ -564,7 +572,11 @@ public static partial class PerfumeSetup
             Blocker(mesh);
         Blocker(slabMesh);
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        foreach (var (_, mesh) in stones.Concat(graniteMeshes))
+        foreach (var (_, mesh) in stones)
+            BakeIntoVertices(mesh, Matrix4x4.identity, suns, 1.5f);
+        foreach (var (mesh, pile) in stones.Select(s => s.Item2).Zip(stoneQuarters.Where(q => !q.IsEmpty), (m, q) => (m, q)))
+            BakePebbles(mesh, pile.pebbles, suns);
+        foreach (var (_, mesh) in graniteMeshes)
             BakeIntoVertices(mesh, Matrix4x4.identity, suns, 1.5f);
         // Plant colours hold their sway, so their light goes into the third UV.
         foreach (var (_, mesh) in plants)
@@ -592,15 +604,18 @@ public static partial class PerfumeSetup
             Part(name, props, SaveMesh(mesh), floraMaterial, Vector3.zero, isStatic: false);
         var stoneMaterial = DesertMaterial("M_Mojave_Stones", GroupWorld, MojaveTexture("T_FloraRocks_Albedo", size: 2048),
             normals: MojaveTexture("T_FloraRocks_Normal", normal: true, size: 2048));
+        // Slightly dusted with sand: grey stones look black on the warm, bright ground.
+        stoneMaterial.SetColor("_BaseColor", new Color(1.06f, 0.98f, 0.88f));
         foreach (var (name, mesh) in stones)
             Part(name, props, SaveMesh(mesh), stoneMaterial, Vector3.zero, isStatic: false);
         var slabMaterial = DesertMaterial("M_Mojave_Slab", GroupWorld, MojaveTexture("T_Mojave_Slab_Diffuse", size: 2048),
             normals: MojaveTexture("T_Mojave_Slab_Normal", normal: true, size: 2048));
-        // The slab's own stone photo, so the granite needs no texture of its own.
-        var graniteMaterial = DesertMaterial("M_Mojave_Granite", GroupWorld, slabMaterial.GetTexture(s_BaseMap), normals: slabMaterial.GetTexture("_BumpMap"));
-        graniteMaterial.SetColor("_BaseColor", new Color(1.24f, 1.27f, 1.34f));
-        graniteMaterial.SetFloat("_WorldTile", 1.4f);
-        graniteMaterial.SetFloat("_BumpScale", 1.5f);
+        // Weathered granite of its own (Poly Haven, rock_boulder_dry), tinted towards the tan of the Mojave's.
+        var graniteMaterial = DesertMaterial("M_Mojave_Granite", GroupWorld, MojaveTexture("T_Mojave_Granite_Diffuse", size: 1024),
+            normals: MojaveTexture("T_Mojave_Granite_Normal", normal: true, size: 1024));
+        graniteMaterial.SetColor("_BaseColor", new Color(1.18f, 1.12f, 1.02f));
+        graniteMaterial.SetFloat("_WorldTile", 1.9f);
+        graniteMaterial.SetFloat("_BumpScale", 1f);
         graniteMaterial.SetFloat("_UseWorldTile", 1f);
         graniteMaterial.EnableKeyword("_WORLDTILE");
         EditorUtility.SetDirty(graniteMaterial);
