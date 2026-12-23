@@ -436,6 +436,23 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 56 (2026-12-23): Phase 6.4, light on the mountains, and the smell strip's new place
+
+Request: step 6.4 of `Docs/prompts/phase-6-dry-run-fixes.md`. Ughurlu saw drafts of the mountains and pictures of the strip's places; the go
+("Yes make all needed changes and do whatever necessary") came through the session that coordinates this work. Nothing pushed; no new APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| New pictures of the distance for dawn, midday and sunset: sunlight, sky light and haze are rendered apart, so the haze takes the sky's own colour in each direction and the slopes keep their warm light (`Tools/Blender/build_mojave_ring.py`) | Drafts first; the possible causes checked one by one; brightness of slopes and ground measured in the review pictures; same draw calls and triangles | Ughurlu: `Docs/review/2026-12-23/mountains_and_strip/` |
+| Sunset: extra warm light on the left-facing slopes ahead. The sun does not reach them like that; it is a small cheat | Same | Ughurlu: agreed; does it look right in the headset? |
+| Paler horizon in the dawn sky (`Tools/Blender/build_mojave_sky.py`); the other two skies are unchanged | Files compared | Same pictures |
+| The strip between bottle and tray in all four worlds (`k_PaperRest`, menu 5d), the Mojave's light baked again | Tests changed first and seen failing; pictures; 139 card cases measured again | Ughurlu: place A chosen; Quest: easy to reach? |
+| Two tests adjusted to the new place: the aim card may be 35 degrees from the middle of the view (before 30), one test holds the bottle 3 cm higher | Card and bottle positions logged first | - |
+| Review tools: drafts of the distance in the real scene, the ingredients' tint on the mountains (`Preview_Distance`, `Capture_RingResponses`) | Run | - |
+| Everything together | EditMode 290 of 290; PlayMode 285 passed, 1 failed, 20 skipped on purpose; scan: all checks passed. `Measure_World`: at most 37 draw calls and 380,932 triangles per eye, as before. The failed one, `ASecondTouch_WithinAQuarterSecond` (left hand), missed its very first press once in the long run; it passed in three repeats. Cause not found; this step did not touch the buttons. Not checked on a Quest | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 55 (2026-12-23): Phase 6.3, cards, panels, survey, and open fixes
 
 Request: step 6.3 of `Docs/prompts/phase-6-dry-run-fixes.md`, the open cap and tray shadow faults from the STATUS file, and Ughurlu's wish of 23 Dec that the cap card

@@ -22,7 +22,8 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `Docs/review/2026-12-23/sound_preview/`. Back to the old sounds: set `s_OldMojaveSounds` in `PerfumeSetup.Profiles.cs` to `true`, then run menu 3c. **5.7, the final check, is done except for the Quest:**
   `Docs/review/2026-12-23/phase5_7_final/`. What was done overnight, step by step:
   `Docs/review/2026-12-23/OVERNIGHT.md`.
-  The ring's pictures come from `Tools/Blender/build_mojave_ring.py` (about 12 minutes per tone); if a sun in the profile moves, render them again. Frame rate on a Quest:
+  The ring's pictures come from `Tools/Blender/build_mojave_ring.py` (20 to 40 minutes per tone); if a sun in the profile moves, render them again;
+  if only a sky picture changes, run its `compose` stage (a minute). The six pictures and the dawn sky from before 6.4 are in `Art/Work/ring_before_6.4/` (not in git) and in commit `e8cf40e`. Frame rate on a Quest:
   `Docs/perf/phase5_quest_measuring.md`, still to be done.
 - **Phase 6, fixes after the dry run** (branch `ughurlu/dry-run-fixes`, from `ughurlu/mojave-world-quality`; brief:
   `Docs/prompts/phase-6-dry-run-fixes.md`): **6.0, the five bugs found in the code, is done** (spray with the cap on, lost hand with an
@@ -32,12 +33,12 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   ingredient can be picked up, is built, but no real hand has tried it:** see "Ingredients" below; video, pictures and box list:
   `Docs/review/2026-12-23/every_ingredient/`. **6.3, cards, panels and
   survey, is built, but no real hand has tried it:** see "Strip", "Cards", "Buttons", "Tray shadow" and "Cap" below; pictures:
-  `Docs/review/2026-12-23/cards_and_survey/`. Where the strip stands is still open. **6.4, mountains: drafts only,** waiting for Ughurlu's yes:
-  `Docs/review/2026-12-23/mountain_drafts/` (made with `Preview_Distance`; scripts and draft pictures in `Art/Work/ring_6.4/`, today's six ring pictures
-  in `Art/Work/ring_before_6.4/`, neither in git). No picture in `Assets/` has changed. 6.5 is not started.
-- **Tests:** EditMode 290 of 290; PlayMode 286 passed, 0 failed, 18 skipped on purpose; scan: all checks passed
-  (23 Dec, batch mode in the Editor, not on a Quest).
-- **APK:** `Builds/PerfumeTryout.apk`, **APK 1**, built 23 Dec from `f915ead`, about 139 MB, 0 errors, with 6.0 to 6.3 and the **readout on, so not for
+  `Docs/review/2026-12-23/cards_and_survey/`. **6.4, light on the mountains, is done,** and in the same step
+  the smell strip moved to place A, between bottle and tray: `Docs/review/2026-12-23/mountains_and_strip/`. Neither has been seen on a Quest. 6.5 is not started.
+- **Tests:** EditMode 290 of 290; PlayMode 285 passed, 1 failed, 20 skipped on purpose; scan: all checks passed
+  (23 Dec, batch mode in the Editor, not on a Quest). The failed one (`FingerTouchTests`, a second touch, left hand) missed its first press once and passed in three
+  repeats; cause not found. If a button misses a press on the Quest, look there first.
+- **APK:** `Builds/PerfumeTryout.apk`, **APK 1**, built 23 Dec from `f915ead`, about 139 MB, 0 errors, with 6.0 to 6.3 (not 6.4: old mountains, old place of the strip) and the **readout on, so not for
   participants**; not started on a Quest yet (`Docs/QuestChecklist_APK1.md`). The one before 6.0: `Builds/PerfumeTryout_2026-12-23_before_6.3.apk`.
 - **Test film:** `Docs/review/2026-12-23/phase6_3/test_video.mp4` (not in git; 2:04, with sound), a whole visit in the Editor. Hands are invisible in it, and the
   finger is a plain stand-in.
@@ -66,7 +67,7 @@ All cues, cards and rules below are shared code; only texts, colours and values 
 - **Test readout:** menu 6i switches it on or off; **off for participants**. While a bottle is held it shows whether the index is tracked,
   where it is, travel, bend, ready, pressed and why a press was refused, and writes 20 rows a second to `press_test_<date>.csv`.
   On each hand it also shows two dots, the point that presses buttons (sand) and the tracked index tip (blue), and how far apart they are (6.3).
-- **Strip:** stays on its stone. A puff hits it within 0.2 m of the nozzle and 25° of the mist. Cards: "Remove the cap." shows only
+- **Strip:** stands between the bottle and the tray in all four worlds (x 0.15, z 0.62; `k_PaperRest`, menu 5d moves it in worlds built before) and stays on its stone. A puff hits it within 0.2 m of the nozzle and 25° of the mist. Cards: "Remove the cap." shows only
   from 30 s after arriving in the world, then in every tone while the cap is on, bottle held or on the rock, and never again once the strip was
   sprayed. Taking the cap off and spraying work at any time. Bottle held, cap off, strip dry: the aim card. Strip damp: "Want to smell it? Pick it up." After 10 s without
   a spray the aim card adds: "You can also press with your other hand." Any hand whose fingers are within 5 x 5 x 16 cm round the strip and
@@ -113,8 +114,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 ## Open
 
 **Needs a decision or a fix**
-- Where the smell strip stands: now it looks like a leg of the tray. Place A (between bottle and tray) or B (left of the bottle), pictures:
-  `Docs/review/2026-12-23/strip_places/choice_now_A_B.jpg`. It moves in all four worlds; until the choice it stays where it was.
+- The columns in the `CLAUDE.md` data section: `time,event,object,value` there, `time,event,object,value,detail` in the app since 6.1.
 - Merge Kripa's survey update? It changes H1's question codes.
 - How a world is chosen once a second one is finished (the ID panel does not ask).
 - Should the rock stand closer to the start spot? It is about 1.7 m away, so a small boundary shows the real room. A change
@@ -125,9 +125,9 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - Up to 382k triangles per eye, over the team's 150k warning (Phase 5 allows 500k). Magnolia bud too bright (left alone, it belongs to the interactions).
 - The ghost flower's leaves are shorter and broader than in the photos; single grass tufts have too wide blades, seen when crouching.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
-- At sunset the vetiver roots overlap the strip as seen from the standing spot.
-- Some cards still cover the edge of the tray: the strip's card ("Want to smell it?") by up to 4.5 degrees; at an eye height of 1.45 m also the aim
-  card (2.4) and the naseberry card (3.1). While the bottle is aimed from close by, the aim card can stand over most of the tray (film, 0:46).
+- At sunset the strip is in the shade and stands out less from the stone than at dawn and midday.
+- Some cards still cover the edge of the tray: the strip's card ("Want to smell it?") by up to 4.4 degrees, the naseberry card by 2.1 at an
+  eye height of 1.45 m. At that height, with the bottle 20 cm from the strip, the aim card stands beside the bottle and its outer corner is 34 degrees from the middle of the view.
 - An APK built over an older one can carry empty space (212 MB instead of 139 MB on 23 Dec); it works the same. For a clean file, move
   `Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/intermediates/incremental/packageDebug` away first. The step from 95 to 139 MB in Phase 5 was real content.
 - Nobody has reviewed the generated sounds.
@@ -162,7 +162,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
    - Heart, midday (magnolia, sandalwood, violet): high sun; the magnolia bud, sandalwood and violets.
    - Base, sunset (cedarwood, musk, vetiver): gold light, long shadows; cedar, vetiver roots, a dish with a warm glow for musk.
 5. To spray, take the cap off (after 30 s a card says so), lay the index finger of the hand that **holds** the bottle on the nozzle and press; a
-   fingertip of the other hand works too. Hold the nozzle 10 to 20 cm from the white test paper on its stone right of the rock. The paper turns damp. Pick it up with a pinch and bring it to your
+   fingertip of the other hand works too. Hold the nozzle 10 to 20 cm from the white test paper on its stone, between bottle and tray. The paper turns damp. Pick it up with a pinch and bring it to your
    nose: that is the smell moment (`key_moment`); the tone swells warmer for about 4 s and the strip glows. Let go, and it floats
    back to its stone.
 6. Putting the bottle on the rock, or letting go (it floats there after 1 s), only rests it: the world stays.

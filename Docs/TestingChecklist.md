@@ -10,6 +10,26 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Mountains and the strip's place (6.4), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
+
+Editor only. **PASS (auto):** EditMode 290 of 290; PlayMode 285 passed, 1 failed, 20 skipped on purpose; scan: all checks passed.
+`Measure_World`: at most 37 draw calls and 380,932 triangles per eye, as before.
+The failed one, `ASecondTouch_WithinAQuarterSecond` (left hand), missed its very first press once in the long run; it passed in three repeats. Cause not found; this step did not touch the buttons. Pictures: `Docs/review/2026-12-23/mountains_and_strip/`.
+
+| Part | What was checked |
+|---|---|
+| Slopes and ground | Brightness of the brightest slopes / of the sunlit sand in the review pictures (linear light, sky left out). Dawn: ahead 0.24 / 0.24, left 0.25 / 0.25, behind 0.12 / 0.21. Midday: ahead 0.38 / 0.45, left 0.37 / 0.42, behind 0.24 / 0.37. Sunset: ahead 0.16 / 0.22, left 0.17 / 0.20, behind 0.18 / 0.19. To the right no slope could be measured without sky or trees; judged by eye |
+| Sunny and shaded slopes ahead | 2.2 times as bright at dawn, 1.9 at midday, 3.0 at sunset (the brief's start value: 1.5 to 2) |
+| Cost | Draw calls and triangles of all 27 review views are the same as before (`Capture_Distance`) |
+| Ingredients | Naseberry, magnolia and cedar still tint the mountains (`Capture_RingResponses`, `ring_tint.csv`) |
+| Strip's place | The strip, its stone and its rest stand between bottle and tray and face the visitor, in the template and all four worlds (`WorldTemplateTests`, `TestPaperTests`). Free of the tray by 1.0 to 4.6 degrees at eye heights 1.45 to 1.8 m (before: up to 2.2 degrees in front of it), and of the vetiver |
+| Baked light | The strip's old shadow on the slab is gone |
+| Spray and grab | Hit range, aim, grab zone beside bottle and tray (`SprayCardTests`, `SprayFixTests`, `TestPaperTests`). Two tests changed: `BesideTheStrip` holds the bottle 3 cm higher, because the return rock is now near enough to push it; the aim card's limit from the middle of the view is 35 degrees instead of 30 |
+| Cards | `Capture_Cards`: strip, bottle and tone panel never covered; the tray in 4 cases (before 16), by 4.4 degrees at most; the held cedar in 2 cases, by 0.2 degrees |
+
+**DEVICE (needs a new APK):** do the mountains look lit by the sun you see, in all three tones? Any shimmer on their slopes? Is the strip easy to
+reach and to hit without knocking the bottle against the rock?
+
 ## Cards, panels and survey (6.3), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
 
 Editor only, with stand-in hands, left and right. **PASS (auto):** EditMode 290 of 290; PlayMode 286 passed, 0 failed, 18 skipped on purpose; scan: all checks passed.
@@ -28,7 +48,7 @@ Editor only, with stand-in hands, left and right. **PASS (auto):** EditMode 290 
 | Strip | A grab zone of 5 x 5 x 16 cm round it: the hand takes the strip even when the bottle is a little nearer; a hand that touches the bottle takes the bottle; the tray's items keep their grabs; the zone pushes nothing (`TestPaperTests`) |
 | Tray shadow | Each ingredient of the Mojave's trays takes its shadow with it, and the tray looks as before when it is back (`TrayShadeTests`, `TrayShadeRuleTests`) |
 
-**Still open:** where the strip stands. Pictures of three other places: `Docs/review/2026-12-23/strip_places/`. It has not been moved.
+The strip has moved since (6.4, above); the numbers here are for its old place.
 
 **DEVICE (needs a new APK):** `Docs/QuestChecklist_APK1.md`, and 3b, 3l, 3r, 3s, 5 and 7 in `Docs/STATUS_MojaveGhost.md`. Above all: is the point that presses the buttons
 really at the fingertip (menu 6i shows both points)? Can the cards be read? Do people hit the answer they mean? Does the click sound right?

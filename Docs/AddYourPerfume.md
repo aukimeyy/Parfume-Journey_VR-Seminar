@@ -73,7 +73,7 @@ Don't edit Mojave Ghost's files, the template world (`PerfumeWorld_Template.unit
    rocks or hills.
 3. Drag your models into the right group. The visitor stands at the centre (0, 0, 0) and looks along +Z. The glowing
    **Return Rock** (where the bottle rests) is 0.85 m in front of them, so keep the area around it clear. The same
-   goes for the **Test Paper** on its small stone **Test Paper Rest** (x 0.3, z 0.66, to the right of the rock): every
+   goes for the **Test Paper** on its small stone **Test Paper Rest** (x 0.15, z 0.62, between the bottle and the tray; since 23 Dec 2026): every
    world has them in the same place, so don't move or delete them, and leave about 10 cm free around the strip.
 4. Change the sky, sun, fog, particles and sound of each tone in your profile, under **World Layers**: element 0
    is top, 1 is heart and 2 is base. Every field has a tooltip. To add sounds, drop a looping `.wav` into
