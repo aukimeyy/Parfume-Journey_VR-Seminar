@@ -7,7 +7,8 @@ namespace Perfume
 {
     /// <summary>
     /// The magnetic cap: while the bottle is held, the other hand can pinch it off (it lifts straight
-    /// off, no thread). Let go within 2 cm of its seat and upright (within 25 degrees) it snaps back on. Let go anywhere else, it becomes a
+    /// off, no thread). Let go within 2 cm of its seat and upright (within 25 degrees) it snaps back on. Let go otherwise at
+    /// the nozzle or just above the bottle, it slides off beside it (the two never collide). Let go anywhere else, it becomes a
     /// normal physical object where the hand left it: it falls onto the table, rock or ground and stays there,
     /// and a pinch picks it up again from there, bottle held or not, however far the bottle is carried. The one exception
     /// is a lost cap: one that fell off (below the surface the bottle stands on) floats back onto the bottle, so it cannot
@@ -22,6 +23,12 @@ namespace Perfume
         [SerializeField, Tooltip("...and only when its axis is within this angle (degrees) of the seat's. Released anywhere else it never reattaches.")]
         float m_SnapAngle = 25f;
 
+        [Header("Slides off (let go at the bottle, but not on its seat)")]
+        [SerializeField, Tooltip("Height (m) of the nozzle's top above the cap's seat.")] float m_NozzleHeight = 0.018f;
+        [SerializeField, Tooltip("Let go within this distance (m) of the nozzle, it slides off beside the bottle...")] float m_SlideNear = 0.05f;
+        [SerializeField, Tooltip("...and so it does over the glass, up to this height (m) above the nozzle.")] float m_SlideAbove = 0.15f;
+        [SerializeField, Tooltip("Seconds it takes to slide off; then it falls.")] float m_SlideSeconds = 0.25f;
+
         [Header("Safety return (a loose cap that is lost)")]
         [SerializeField, Tooltip("A loose cap floats back to the bottle when it lies more than this (m) below the surface the bottle stands on at its place (the table, or the rock while the world shows): it fell off.")]
         float m_FallBelow = 0.4f;
@@ -35,6 +42,7 @@ namespace Perfume
         XRGrabInteractable m_Grab;
         Rigidbody m_Body;
         Coroutine m_Return;
+        Coroutine m_Slide;
 
         public bool IsOn { get; private set; } = true;
         public Transform Seat => m_Seat;
@@ -72,7 +80,10 @@ namespace Perfume
         {
             m_Grab.selectEntered.RemoveListener(OnGrabbed);
             m_Grab.selectExited.RemoveListener(OnReleased);
-            m_Return = null;
+            var sliding = IsSliding;
+            StopMoving();
+            if (sliding)
+                MakeLoose();
         }
 
         void Update()
@@ -94,14 +105,23 @@ namespace Perfume
         /// <summary>The safety return is under way (waiting or floating).</summary>
         public bool IsReturning => m_Return != null;
 
-        void OnGrabbed(SelectEnterEventArgs args)
+        /// <summary>Let go at the bottle but not on its seat, the cap is on its way off to the side; then it falls.</summary>
+        public bool IsSliding => m_Slide != null;
+
+        /// <summary>Stops a float-back or a slide under way; the cap stays where it is.</summary>
+        void StopMoving()
         {
             if (m_Return != null)
-            {
                 StopCoroutine(m_Return);
-                m_Return = null;
-            }
+            if (m_Slide != null)
+                StopCoroutine(m_Slide);
+            m_Return = null;
+            m_Slide = null;
+        }
 
+        void OnGrabbed(SelectEnterEventArgs args)
+        {
+            StopMoving();
             IsOn = false;
             transform.SetParent(null, true);
         }
@@ -112,8 +132,65 @@ namespace Perfume
                 return;
             if (CapRules.CanSnap(transform.position, transform.rotation, m_Seat.position, m_Seat.rotation, m_SnapDistance, m_SnapAngle))
                 SnapOn();
-            else
+            else if (!TrySlideOff())
                 Drop();
+        }
+
+        /// <summary>
+        /// The cap was let go where it would fall through the bottle: it goes up clear of the nozzle, then level to the
+        /// side it is on or leans to, turning upright, and falls there. False when it is not in the way.
+        /// </summary>
+        bool TrySlideOff()
+        {
+            if (m_Bottle == null || m_Body == null || !isActiveAndEnabled || !TryGetComponent<Renderer>(out var look) ||
+                !m_Bottle.TryGetComponent<XRGrabInteractable>(out var bottle) || bottle.colliders.Count == 0 || !bottle.colliders[0].TryGetComponent<Renderer>(out var glassLook))
+                return false;
+            // The renderers' boxes, not the colliders': those lag behind a moving bottle until the next physics step.
+            var glass = glassLook.bounds;
+            var middle = look.localBounds.center;
+            var cap = transform.TransformPoint(middle);
+            var radius = look.localBounds.extents.magnitude * transform.lossyScale.y;
+            var nozzle = m_Seat.position + m_Seat.up * m_NozzleHeight;
+            if (!CapRules.InTheWay(cap, radius, nozzle, glass, m_SlideNear, m_SlideAbove))
+                return false;
+
+            var direction = CapRules.SlideDirection(cap - glass.center, transform.up, -m_Bottle.transform.right);
+            CapRules.SlidePath(cap, radius, nozzle, glass, direction, out var lift, out var across);
+            if (lift + across <= 0f)
+                return false;
+            IsOn = false;
+            transform.SetParent(null, true);
+            if (!m_Body.isKinematic)
+            {
+                m_Body.linearVelocity = Vector3.zero;
+                m_Body.angularVelocity = Vector3.zero;
+            }
+
+            m_Body.isKinematic = true;
+            m_Body.useGravity = false;
+            m_Body.interpolation = RigidbodyInterpolation.None;
+            StopMoving();
+            m_Slide = StartCoroutine(SlideOff(cap - m_Bottle.transform.position, middle, direction, lift, across));
+            return true;
+        }
+
+        /// <summary>The slide, relative to the bottle, so it stays beside a bottle that moves in the hand.</summary>
+        IEnumerator SlideOff(Vector3 from, Vector3 middle, Vector3 direction, float lift, float across)
+        {
+            var turn = transform.rotation;
+            var upright = Quaternion.FromToRotation(turn * Vector3.up, Vector3.up) * turn;
+            for (var t = 0f; t < 1f;)
+            {
+                yield return null;
+                t = Mathf.Min(1f, t + Time.deltaTime / Mathf.Max(0.05f, m_SlideSeconds));
+                var e = Mathf.SmoothStep(0f, 1f, t);
+                var rotation = Quaternion.Slerp(turn, upright, e);
+                var at = m_Bottle.transform.position + CapRules.SlideAt(from, direction, lift, across, e);
+                transform.SetPositionAndRotation(at - rotation * Vector3.Scale(middle, transform.lossyScale), rotation);
+            }
+
+            m_Slide = null;
+            Drop();
         }
 
         /// <summary>
@@ -124,8 +201,12 @@ namespace Perfume
         {
             IsOn = false;
             transform.SetParent(null, true);
-            if (m_Body == null)
-                return;
+            if (m_Body != null)
+                MakeLoose();
+        }
+
+        void MakeLoose()
+        {
             m_Body.isKinematic = false;
             m_Body.useGravity = true;
             // Smooth while it moves on its own; never while seated, where it must ride exactly on the bottle.
@@ -143,6 +224,7 @@ namespace Perfume
         {
             if (m_Seat == null)
                 return;
+            StopMoving();
             transform.SetParent(m_Seat.parent, true);
             transform.SetPositionAndRotation(m_Seat.position, m_Seat.rotation);
             if (m_Body != null)
@@ -166,18 +248,12 @@ namespace Perfume
 
         /// <summary>
         /// Back on its seat at once, without the click (the return to the showroom): wherever it was, held (the hold is
-        /// cancelled first) or lying anywhere, and any float-back under way stops.
+        /// cancelled first) or lying anywhere, and any float-back or slide under way stops.
         /// </summary>
         public void PutBack()
         {
             if (m_Grab.isSelected && m_Grab.interactionManager != null)
                 m_Grab.interactionManager.CancelInteractableSelection((UnityEngine.XR.Interaction.Toolkit.Interactables.IXRSelectInteractable)m_Grab);
-            if (m_Return != null)
-            {
-                StopCoroutine(m_Return);
-                m_Return = null;
-            }
-
             var click = m_Click;
             m_Click = null;
             SnapOn();
@@ -187,6 +263,7 @@ namespace Perfume
         /// <summary>Takes the cap off by code (tests), as the second hand would, and lets go of it there.</summary>
         public void TakeOff(Vector3 offset)
         {
+            StopMoving();
             transform.SetParent(null, true);
             transform.position += offset;
             Drop();

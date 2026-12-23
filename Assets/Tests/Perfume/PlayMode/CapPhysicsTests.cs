@@ -229,6 +229,60 @@ namespace Perfume.Tests
             Assert.IsTrue(System.Array.Exists(under, h => h.collider.GetComponentInParent<PerfumeCap>() == null && h.collider.GetComponentInParent<PerfumeBottle>() == null), "it hangs in the air");
         }
 
+        /// <summary>
+        /// Phase 6.0: a cap let go at or above the nozzle, but not so that it snaps on, ends beside the bottle and never
+        /// goes through the glass; the bottle does not move.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LetGoAtTheNozzle_NotSeated_EndsBesideTheBottle([Values] HandSide holding, [Values("tipped", "upright 4 cm up", "10 cm above")] string pose)
+        {
+            OnRigHand(holding, m_HandA);
+            OnRigHand(OtherSide(holding), m_HandB);
+            yield return CapOffTo(m_Cap.Seat.position + Vector3.up * 0.1f);
+            var (up, tilt) = pose == "tipped" ? (0.01f, 60f) : pose == "10 cm above" ? (0.1f, 20f) : (0.04f, 0f);
+            yield return LetGoAndWatch(up, tilt);
+        }
+
+        [UnityTest]
+        public IEnumerator LetGoAtTheNozzle_OfTheRestingBottle_EndsBesideIt([Values] HandSide side)
+        {
+            OnRigHand(side, m_HandB);
+            yield return CapOffTo(m_Cap.Seat.position + new Vector3(-0.3f, 0.2f, 0f));
+            yield return Let(m_HandA, Grab(m_Bottle));
+            yield return WaitFor(() => m_Bottle.IsHome, 4f, "its riser takes the bottle");
+            // It still glides down onto the riser then.
+            yield return Wait(1f);
+            var standing = m_Bottle.transform.position;
+            yield return Wait(0.5f);
+            Assert.Less(Vector3.Distance(standing, m_Bottle.transform.position), 0.0005f, "the bottle stands still before the cap is let go");
+            yield return LetGoAndWatch(0.02f, 50f);
+        }
+
+        /// <summary>Hand B lets the cap go <paramref name="up"/> above its seat, tipped by <paramref name="tilt"/>; watched until it is clear of the glass.</summary>
+        IEnumerator LetGoAndWatch(float up, float tilt)
+        {
+            var glass = Grab(m_Bottle).colliders[0];
+            var cap = m_Cap.GetComponent<Collider>();
+            float Inside() => Physics.ComputePenetration(cap, m_Cap.transform.position, m_Cap.transform.rotation, glass, glass.transform.position, glass.transform.rotation, out _, out var depth) ? depth : 0f;
+            m_Cap.transform.SetPositionAndRotation(m_Cap.Seat.position + Vector3.up * up, m_Cap.Seat.rotation * Quaternion.Euler(tilt, 0f, 0f));
+            Physics.SyncTransforms();
+            var bottle = m_Bottle.transform.position;
+            var atFirst = Inside();
+            m_Manager.SelectExit((IXRSelectInteractor)m_HandB, m_CapGrab);
+            for (var end = Time.time + 1f; Time.time < end;)
+            {
+                yield return null;
+                if (m_Cap.IsOn)
+                    break;
+                Assert.LessOrEqual(Inside(), atFirst + 0.002f, "the cap goes through the glass");
+            }
+
+            Assert.IsFalse(m_Cap.IsOn, "it does not close the bottle");
+            Assert.AreEqual(0f, Inside(), "it is clear of the glass");
+            Assert.Less(m_Cap.transform.position.y, m_Cap.Seat.position.y, "it fell beside the bottle");
+            Assert.Less(Vector3.Distance(bottle, m_Bottle.transform.position), 0.003f, "the bottle was pushed");
+        }
+
         [UnityTest]
         public IEnumerator Gaze_AtTheCapLyingOnTheTable_IsNotGazeAtTheBottle()
         {
