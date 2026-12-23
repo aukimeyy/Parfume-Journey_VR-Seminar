@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.XR.Hands;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -155,7 +156,8 @@ namespace Perfume.Tests
 
         /// <summary>
         /// Puts a stand-in interactor on the rig's own left or right hand, so what it holds finds that hand's
-        /// <see cref="TrackedHand"/>. The hand is switched on and counts as tracked (no headset does it here).
+        /// <see cref="TrackedHand"/>. The hand is switched on and counts as tracked until the test says otherwise: with no
+        /// headset, XR Hands would report it as lost one frame later.
         /// </summary>
         protected static TrackedHand OnRigHand(HandSide side, XRDirectInteractor standIn)
         {
@@ -163,6 +165,8 @@ namespace Perfume.Tests
             Assert.IsNotNull(modality, "the rig has no input modality manager");
             var root = side == HandSide.Left ? modality.leftHand : modality.rightHand;
             root.SetActive(true);
+            foreach (var events in root.GetComponentsInChildren<XRHandTrackingEvents>(true))
+                events.enabled = false;
             var hand = root.GetComponent<TrackedHand>();
             Assert.IsNotNull(hand, $"the rig's {side} hand has no TrackedHand");
             hand.OnTrackingChanged(true);

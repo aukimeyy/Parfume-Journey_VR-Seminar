@@ -8,7 +8,8 @@ namespace Perfume
     /// <summary>
     /// An ingredient of a tone that the visitor can pick up from the still life (base notes step 2: the cedar). It can
     /// be taken only while its tone shows, because it is only visible then (the spawn group hides it by shader, the
-    /// object stays). Held, it follows the hand; let go, it waits a moment and floats back to its place, like the bottle.
+    /// object stays). Held, it follows the hand; let go, it waits a moment (2 s if the hand lost tracking) and floats
+    /// back to its place, like the bottle.
     /// The pick-up goes to the visit's record in <see cref="PerfumeSession"/>.
     /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
@@ -257,12 +258,12 @@ namespace Perfume
             // Unloading the world cancels the grab while it is already inactive: nothing to float home then.
             if (!isActiveAndEnabled || IsHeld)
                 return;
-            m_Return = StartCoroutine(ReturnHome());
+            m_Return = StartCoroutine(ReturnHome(TrackedHand.WaitAfter(hand, m_ReturnDelay)));
         }
 
-        IEnumerator ReturnHome()
+        IEnumerator ReturnHome(float delay)
         {
-            for (var wait = 0f; wait < m_ReturnDelay; wait += Time.deltaTime)
+            for (var wait = 0f; wait < delay; wait += Time.deltaTime)
                 yield return null;
 
             // Back under its spawn group (XRI takes a grabbed object out of its parent), then glide in its local space.

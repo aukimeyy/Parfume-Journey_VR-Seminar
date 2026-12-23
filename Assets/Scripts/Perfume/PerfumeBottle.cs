@@ -40,8 +40,6 @@ namespace Perfume
         [Header("Return when dropped")]
         [SerializeField] float m_ReturnDelay = 1f;
         [SerializeField] float m_ReturnSeconds = 0.9f;
-        [SerializeField, Tooltip("Seconds a bottle stays still where it was when the holding hand lost tracking, before it floats to its place.")]
-        float m_LostHandSeconds = 2f;
 
         PerfumeSession m_Session;
         XRHoverFilterDelegate m_RiserHover;
@@ -370,12 +368,11 @@ namespace Perfume
                 yield break;
 
             // The hand vanished rather than let go: keep the bottle where it was for a moment, then float it home.
-            var lost = m_ReleasingHand != null && m_ReleasingHand.LostWithin(0.25f);
-            if (lost)
+            if (TrackedHand.Vanished(m_ReleasingHand))
                 Freeze();
             else if (m_Body != null)
                 m_Body.isKinematic = false;
-            m_Return = StartCoroutine(ReturnHome(lost ? m_LostHandSeconds : m_ReturnDelay));
+            m_Return = StartCoroutine(ReturnHome(TrackedHand.WaitAfter(m_ReleasingHand, m_ReturnDelay)));
         }
 
         /// <summary>True while the bottle hangs still after its hand lost tracking.</summary>

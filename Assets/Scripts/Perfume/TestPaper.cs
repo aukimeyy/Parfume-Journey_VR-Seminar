@@ -21,7 +21,6 @@ namespace Perfume
         [SerializeField] Renderer m_Renderer;
         [SerializeField, Tooltip("Half the strip's length, along its local up.")] float m_HalfLength = 0.06f;
         [SerializeField] float m_ReturnDelay = 1f;
-        [SerializeField, Tooltip("Seconds the strip hangs still when the holding hand lost tracking.")] float m_LostHandSeconds = 2f;
         [SerializeField] float m_ReturnSeconds = 0.8f;
         [SerializeField] Color m_Dry = new Color(0.97f, 0.96f, 0.93f);
         [SerializeField] Color m_Damp = new Color(0.9f, 0.86f, 0.78f);
@@ -167,8 +166,7 @@ namespace Perfume
             // Unloading the world cancels the grab while the strip is already inactive: nothing to float home then.
             if (!enabled || !gameObject.activeInHierarchy)
                 return;
-            var lost = hand != null && hand.LostWithin(0.25f);
-            m_Return = StartCoroutine(ReturnHome(lost ? m_LostHandSeconds : m_ReturnDelay));
+            m_Return = StartCoroutine(ReturnHome(TrackedHand.WaitAfter(hand, m_ReturnDelay)));
         }
 
         /// <summary>

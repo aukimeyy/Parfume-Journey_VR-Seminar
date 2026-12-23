@@ -36,6 +36,18 @@ namespace Perfume
         /// <summary>The hand lost tracking now or within the last <paramref name="seconds"/>.</summary>
         public bool LostWithin(float seconds) => !m_Tracked || (LostAt >= 0f && Time.time - LostAt <= seconds);
 
+        /// <summary>Seconds a held object hangs still where it was after its hand lost tracking, before it floats to its place.</summary>
+        public const float LostHoldSeconds = 2f;
+
+        /// <summary>
+        /// The one rule for everything a hand can hold: the hold ended because <paramref name="released"/> vanished
+        /// (tracking lost now or just before), not because it opened. Never for controllers and sockets (null).
+        /// </summary>
+        public static bool Vanished(TrackedHand released) => released != null && released.LostWithin(0.25f);
+
+        /// <summary>Seconds an object let go by <paramref name="released"/> waits before it floats to its place: <paramref name="normal"/>, or <see cref="LostHoldSeconds"/> if the hand vanished.</summary>
+        public static float WaitAfter(TrackedHand released, float normal) => Vanished(released) ? LostHoldSeconds : normal;
+
         void Awake()
         {
             m_Block = new MaterialPropertyBlock();

@@ -50,6 +50,19 @@ namespace Perfume.Tests
             yield return null;
         }
 
+        /// <summary>The fist is the rig's own left or right hand from here on.</summary>
+        protected TrackedHand FistOn(HandSide side) => OnRigHand(side, m_Fist);
+
+        /// <summary>Tracking of <paramref name="hand"/> is lost while it holds something: the grip ends, as on the headset.</summary>
+        protected void LoseTracking(TrackedHand hand)
+        {
+            hand.OnTrackingChanged(false);
+            m_Input.SetCurl(0f, 0f, 0f, 0f);
+        }
+
+        /// <summary>Moves the fist by <paramref name="by"/>, with whatever it holds.</summary>
+        protected void MoveFist(Vector3 by) => m_Fist.transform.position += by;
+
         protected IEnumerator PickUp(BaseIngredient what)
         {
             m_Fist.transform.position = what.GetComponent<Collider>().bounds.center;
