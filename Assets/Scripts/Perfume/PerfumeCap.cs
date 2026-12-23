@@ -9,8 +9,8 @@ namespace Perfume
     /// The magnetic cap: while the bottle is held, the other hand can pinch it off (it lifts straight
     /// off, no thread). Let go within 2 cm of its seat and upright (within 25 degrees) it snaps back on. Let go anywhere else, it becomes a
     /// normal physical object where the hand left it: it falls onto the table, rock or ground and stays there,
-    /// and a pinch picks it up again from there, bottle held or not. The one exception is a lost cap: one that fell
-    /// off (below the surface the bottle stands on) or ended up far from the bottle floats back onto it, so it cannot
+    /// and a pinch picks it up again from there, bottle held or not, however far the bottle is carried. The one exception
+    /// is a lost cap: one that fell off (below the surface the bottle stands on) floats back onto the bottle, so it cannot
     /// get lost in a world.
     /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
@@ -25,7 +25,7 @@ namespace Perfume
         [Header("Safety return (a loose cap that is lost)")]
         [SerializeField, Tooltip("A loose cap floats back to the bottle when it lies more than this (m) below the surface the bottle stands on at its place (the table, or the rock while the world shows): it fell off.")]
         float m_FallBelow = 0.4f;
-        [SerializeField, Tooltip("A loose cap also floats back when it is farther than this (m) from the bottle's seat, for example when the bottle is carried away or the floor under the cap unloads with its scene.")]
+        [SerializeField, Tooltip("Only while the bottle has no place (so no surface to fall below): a loose cap floats back when it is farther than this (m) from the bottle's seat.")]
         float m_MaxDistance = 1.5f;
         [SerializeField, Tooltip("Seconds a lost cap waits before it floats back.")] float m_ReturnDelay = 1.5f;
         [SerializeField, Tooltip("Seconds the float back takes.")] float m_ReturnSeconds = 0.6f;
@@ -88,7 +88,7 @@ namespace Perfume
 
         float SurfaceHeight => m_Bottle != null ? m_Bottle.PlaceSurfaceHeight : float.NaN;
 
-        /// <summary>The cap is loose and fell off or is far from the bottle, so it will float back.</summary>
+        /// <summary>The cap is loose and fell off, so it will float back.</summary>
         public bool IsLost => IsLoose && m_Seat != null && CapRules.IsLost(transform.position, m_Seat.position, SurfaceHeight, m_FallBelow, m_MaxDistance);
 
         /// <summary>The safety return is under way (waiting or floating).</summary>

@@ -5,8 +5,9 @@ namespace Perfume.Tests
 {
     /// <summary>
     /// The detachable cap's rules (<see cref="CapRules"/>): a released cap snaps back only when it is near AND upright
-    /// on its seat, otherwise it stays loose; a loose cap that fell off or ended up far away counts as lost and floats back.
-    /// Values as built: snap 2 cm and 25 degrees, fall 0.4 m below the bottle's surface, far 1.5 m.
+    /// on its seat, otherwise it stays loose; a loose cap that fell off counts as lost and floats back, one that lies
+    /// safely never does, however far the bottle is.
+    /// Values as built: snap 2 cm and 25 degrees, fall 0.4 m below the bottle's surface, far 1.5 m (only without a surface).
     /// </summary>
     public class CapRulesTests
     {
@@ -77,10 +78,11 @@ namespace Perfume.Tests
         }
 
         [Test]
-        public void TooFarFromTheSeat_IsLost()
+        public void FarFromTheBottle_ButOnASurface_IsNotLost()
         {
-            Assert.IsTrue(Lost(s_Seat + new Vector3(1.6f, 0f, 0f)), "1.6 m away at the same height");
-            Assert.IsFalse(Lost(s_Seat + new Vector3(1.4f, 0f, 0f)), "1.4 m away");
+            Assert.IsFalse(Lost(s_Seat + new Vector3(1.6f, 0f, 0f)), "1.6 m away at the same height");
+            Assert.IsFalse(Lost(s_Seat + new Vector3(4f, 0f, 0f)), "4 m away");
+            Assert.IsTrue(Lost(s_Seat + new Vector3(4f, -0.6f, 0f)), "far away and fallen");
         }
 
         [Test]

@@ -10,11 +10,11 @@ namespace Perfume
     {
         /// <summary>
         /// A loose cap is lost when it lies more than <paramref name="fallBelow"/> below the surface the bottle stands on
-        /// (it fell off the table or the rock), or is farther than <paramref name="maxDistance"/> from the seat.
-        /// Without a known surface (NaN) only the distance counts.
+        /// (it fell off the table or the rock). However far the bottle is carried, a cap that lies on something waits there.
+        /// Without a known surface (NaN) it is lost when it is farther than <paramref name="maxDistance"/> from the seat.
         /// </summary>
         public static bool IsLost(Vector3 cap, Vector3 seat, float surfaceHeight, float fallBelow, float maxDistance) =>
-            (!float.IsNaN(surfaceHeight) && cap.y < surfaceHeight - fallBelow) || Vector3.Distance(cap, seat) > maxDistance;
+            float.IsNaN(surfaceHeight) ? Vector3.Distance(cap, seat) > maxDistance : cap.y < surfaceHeight - fallBelow;
 
         /// <summary>
         /// A released cap snaps on only when it is within <paramref name="snapDistance"/> of the seat and its axis is

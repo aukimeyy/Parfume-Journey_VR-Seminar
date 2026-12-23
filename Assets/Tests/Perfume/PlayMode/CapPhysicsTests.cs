@@ -187,6 +187,48 @@ namespace Perfume.Tests
             }
         }
 
+        /// <summary>Phase 6.0: carrying the bottle away from a cap that lies safely on the table leaves it there.</summary>
+        [UnityTest]
+        public IEnumerator CapOnTheTable_StaysThere_WhenTheBottleIsCarriedTwoMetresAway([Values] HandSide holding)
+        {
+            OnRigHand(holding, m_HandA);
+            OnRigHand(OtherSide(holding), m_HandB);
+            var spot = FreeSpotOnTheTable(m_HandA.transform.position);
+            yield return LetGoOverTheTable(spot);
+            var lying = m_Cap.transform.position;
+
+            for (var step = 0; step < 40; step++)
+            {
+                m_HandA.transform.position += Vector3.back * 0.05f;
+                yield return Wait(0.02f);
+            }
+
+            yield return Wait(3f);
+            Assert.IsTrue(m_Bottle.IsHeld);
+            Assert.Greater(Vector3.Distance(m_Bottle.transform.position, lying), 1.8f, "the bottle is far from its cap");
+            Assert.IsFalse(m_Cap.IsOn || m_Cap.IsReturning, "the cap flew to the bottle");
+            Assert.Less(Vector3.Distance(lying, m_Cap.transform.position), 0.005f, "it waits where it lies");
+        }
+
+        /// <summary>Phase 6.0: the boutique's table goes with the boutique, so its cap falls: it never hangs in the air, and ends on the bottle or on solid ground in reach.</summary>
+        [UnityTest]
+        public IEnumerator CapOnTheTable_WhenTheWorldComes_IsNeverLost()
+        {
+            var spot = FreeSpotOnTheTable(m_HandA.transform.position);
+            yield return LetGoOverTheTable(spot);
+            m_Menu.EnterButton.onClick.Invoke();
+            yield return WaitFor(() => m_Worlds.Current == PerfumeWorldManager.State.InWorld && !ShowroomLoaded(), 20f, "in the world");
+            yield return Wait(6f);
+            if (m_Cap.IsOn)
+                yield break;
+            Assert.IsTrue(m_Cap.IsLoose && !m_Cap.IsLost, "it waits in reach");
+            var lying = m_Cap.transform.position;
+            yield return Wait(0.5f);
+            Assert.Less(Vector3.Distance(lying, m_Cap.transform.position), 0.002f, "at rest");
+            var under = Physics.RaycastAll(lying + Vector3.up * 0.05f, Vector3.down, 0.15f, ~0, QueryTriggerInteraction.Ignore);
+            Assert.IsTrue(System.Array.Exists(under, h => h.collider.GetComponentInParent<PerfumeCap>() == null && h.collider.GetComponentInParent<PerfumeBottle>() == null), "it hangs in the air");
+        }
+
         [UnityTest]
         public IEnumerator Gaze_AtTheCapLyingOnTheTable_IsNotGazeAtTheBottle()
         {
