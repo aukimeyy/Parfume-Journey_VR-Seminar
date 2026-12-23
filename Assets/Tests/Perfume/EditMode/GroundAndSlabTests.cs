@@ -162,6 +162,30 @@ namespace Perfume.Tests
             }
         }
 
+        // Phase 6.5: where a ledge jumped back between two neighbouring points, the stone tore into dark slots like the teeth of a comb.
+        [Test]
+        public void TheSlab_StepsBackGently_SoNoLedgeTears()
+        {
+            var mesh = Named("Slab").Single().sharedMesh;
+            var verts = mesh.vertices;
+            var tris = mesh.triangles;
+            var middle = new Vector2(0f, 0.5f * (verts.Min(v => v.z) + verts.Max(v => v.z)));
+            var worst = (step: 0f, at: Vector3.zero);
+            for (var i = 0; i < tris.Length; i++)
+            {
+                Vector3 a = verts[tris[i]], b = verts[tris[i % 3 == 2 ? i - 2 : i + 1]];
+                if (Mathf.Max(a.y, b.y) > 0.9f)
+                    continue;
+                // How far one end of the edge lies behind the other: across the outline, a rounded rectangle 1.7 m by 0.75 m.
+                var outwards = new Vector2(Mathf.Pow(a.x / 0.85f, 3f) / 0.85f, Mathf.Pow((a.z - middle.y) / 0.375f, 3f) / 0.375f).normalized;
+                var step = Mathf.Abs(Vector2.Dot(new Vector2(a.x - b.x, a.z - b.z), outwards));
+                if (step > worst.step)
+                    worst = (step, a);
+            }
+
+            Assert.Less(worst.step, 0.045f, $"at {worst.at:F2}");
+        }
+
         // Phase 6.5: the plants ended at full density where the distance picture begins, which drew a line.
         [Test]
         public void ThePlants_ThinOut_OverTheLastThirtyMetres()

@@ -339,22 +339,28 @@ public static partial class PerfumeSetup
         float c = Mathf.Cos(a), s = Mathf.Sin(a), around = Mathf.Repeat(a / (2f * Mathf.PI), 1f);
         float Dice(float n) => Mathf.Repeat(Mathf.Sin(n * 12.9898f + 4.1f) * 43758.5453f, 1f);
         var beds = new[] { 0.1f, 0.21f, 0.35f, 0.46f, 0.6f, 0.7f, 0.81f };
-        var bed = 0;
         var groove = 0f;
+        var metres = Depth(0);
         for (var i = 0; i < beds.Length; i++)
         {
             var plane = beds[i] + 0.05f * (Mathf.PerlinNoise(c * 1.6f + 13f + 7f * i, s * 1.6f + 13f) - 0.5f) + 0.015f * (Mathf.PerlinNoise(c * 9f + 5f * i, s * 9f + 40f) - 0.5f);
-            bed += y > plane ? 1 : 0;
+            // One bed runs into the next over 9 cm, and one block into the next over half its width: a sudden step
+            // between two neighbouring points tore into dark slots.
+            metres = Mathf.Lerp(metres, Depth(i + 1), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(plane - 0.045f, plane + 0.045f, y)));
             groove = Mathf.Max(groove, Mathf.Exp(-Mathf.Pow((y - plane) / 0.012f, 2f)));
         }
 
         // Blocks 25 to 50 cm wide, their joints out of line from bed to bed.
-        var blocks = 10 + Mathf.FloorToInt(8f * Dice(bed + 60f));
-        var at = around * blocks + Dice(bed + 20f) + 0.35f * (Mathf.PerlinNoise(c * 3f + 60f, s * 3f + bed) - 0.5f);
-        float Depth(int block) => Mathf.Pow(Dice(bed * 31f + (block % blocks + blocks) % blocks), 1.4f);
-        var block = Mathf.FloorToInt(at);
-        var metres = 0.145f * Mathf.Lerp(Depth(block), Depth(block + 1), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.84f, 1f, at - block)));
-        metres += 0.007f * groove + 0.022f * (Mathf.PerlinNoise(c * 7f + 71f, s * 7f + y * 7f + 71f) - 0.3f) + 0.012f * (Mathf.PerlinNoise(c * 19f + 91f, s * 19f + y * 19f + 91f) - 0.5f);
+        float Depth(int bed)
+        {
+            var blocks = 10 + Mathf.FloorToInt(8f * Dice(bed + 60f));
+            var at = around * blocks + Dice(bed + 20f) + 0.35f * (Mathf.PerlinNoise(c * 3f + 60f, s * 3f + bed) - 0.5f);
+            float Broken(int block) => Mathf.Pow(Dice(bed * 31f + (block % blocks + blocks) % blocks), 1.4f);
+            var block = Mathf.FloorToInt(at);
+            return 0.145f * Mathf.Lerp(Broken(block), Broken(block + 1), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 1f, at - block)));
+        }
+
+        metres += 0.012f * groove + 0.022f * (Mathf.PerlinNoise(c * 7f + 71f, s * 7f + y * 7f + 71f) - 0.3f) + 0.012f * (Mathf.PerlinNoise(c * 19f + 91f, s * 19f + y * 19f + 91f) - 0.5f);
         // Under the rim the ledges are shallower, so the top never hangs far over.
         metres *= Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(0.7f, 0.86f, y)) * Mathf.InverseLerp(0.925f, 0.9f, y);
         // The lowest bed runs into the sand without gaps.
