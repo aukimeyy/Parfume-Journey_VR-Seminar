@@ -10,6 +10,14 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## The picture ring and the low boulders, in the world (5.3), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
+
+**PASS (auto):** EditMode 185 of 185 (new: `DistanceRingTests`, 3; pebbles in `GroundAndSlabTests`); PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed.
+Also run: `Capture_Bookmarks`, `Capture_Distance` (replaces `Preview_Distance`), `Record_MojaveInteractions` (same logged events), `Measure_World` (at most
+33 draw calls, 273k triangles per eye).
+**VISUAL:** `Docs/review/2026-12-23/ring_and_boulders/`. **DEVICE (needs a new APK):** frame rate looking straight ahead; do the mountains look flat, or slide
+when you walk to the edge of the floor? Is there a line where the real desert ends? Do far trees flicker? Do the pebbles on the floor bother you?
+
 ## Alternatives behind the visitor, second ring, sunset ground, 2026-12-23 (branch `ughurlu/mojave-world-quality`)
 
 **PASS (auto):** EditMode 182 of 182; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Also run: `Capture_Bookmarks`, `Record_MojaveInteractions` (same logged events),

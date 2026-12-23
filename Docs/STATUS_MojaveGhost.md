@@ -15,11 +15,11 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   Kloofendal with thin clouds from Rustig Koppie (midday, 42.9°) and Kloppenheim graded to amber (sunset, 8.5°); its five open points were
   fixed on 22 Dec (`c7c4efb`). 5.2, ground and slab, is done:
   `Docs/review/2026-12-22/phase5_2_ground/`. Part of 5.4 was brought forward (low shrubs, tall Joshua trees, grass tufts, branches,
-  stonier ground): `Docs/review/2026-12-22/phase5_4_shrubs/`. **5.3, the distance: two midday prototypes (mountain meshes, picture ring) wait for
-  Ughurlu's choice; neither is in the world:** `Docs/review/2026-12-23/phase5_3_distance/`. Their generators and files are only on Ughurlu's Mac
-  (`Art/Work/blender-environment/{ring,ranges}`, `Art/Incoming/blender-environment/{ring,ranges}`), not in git; commit the chosen one with its script. Frame rate on a Quest:
+  stonier ground): `Docs/review/2026-12-22/phase5_4_shrubs/`. **5.3, the distance, is done:**
+  a picture ring beyond 130 m for each tone, low granite boulders behind the visitor, new Joshua crowns: `Docs/review/2026-12-23/ring_and_boulders/`.
+  The ring's pictures come from `Tools/Blender/build_mojave_ring.py` (about 12 minutes per tone); if a sun in the profile moves, render them again. Frame rate on a Quest:
   `Docs/perf/phase5_quest_measuring.md`, still to be done.
-- **Tests:** EditMode 182 of 182 passed; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks
+- **Tests:** EditMode 185 of 185 passed; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks
   passed (23 Dec, batch mode in the Editor, not on a Quest).
 - **APK:** `Builds/PerfumeTryout.apk`, built 22 Dec from `f34ce27` (with the hand fix), 95.4 MB, 0 errors; not started on a Quest yet. **It contains nothing of Phase 5.** A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
@@ -62,9 +62,6 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 ## Open
 
 **Needs a decision or a fix**
-- The distance (5.3): picture ring (second version, recommended) or improved mountain meshes?
-- Behind the visitor: Ughurlu dislikes the stacked rocks. Open desert, low boulders or a boulder hill? Both choices: `Docs/review/2026-12-23/behind_and_ring/`.
-  `PERFUME_BEHIND=open|low|hill` builds a version; remove the switch and the other models once one is chosen.
 - Merge Kripa's survey update? It changes H1's question codes.
 - How a world is chosen once a second one is finished (the ID panel does not ask).
 - Should the rock stand closer to the start spot? It is about 1.7 m away, so a small boundary shows the real room. A change
@@ -72,12 +69,10 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
-- Up to 230k triangles per eye, over the team's 150k warning (Phase 5 allows 500k); the Joshua crowns look like round
-  pom-poms; from the edge of the floor the slab's shadow looks detached. More in `Docs/review/2026-12-23/behind_and_ring/README.md`.
+- Up to 273k triangles per eye, over the team's 150k warning (Phase 5 allows 500k). Magnolia bud too bright, flat plants in the middle distance,
+  smooth boulders: `Docs/review/2026-12-23/ring_and_boulders/README.md`.
 - The wash has no white flowers now; the ghost flower gets its own model in 5.5.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
-- The template's return-rock blob shadow lies at the standing spot (0, 0): `Shadow()` takes a world position, the call passes a
-  local one.
 - At sunset the vetiver roots overlap the strip as seen from the standing spot.
 - With the nozzle 14 cm from the strip the aim card stands in front of the strip: it hangs above the bottle, and the visitor looks
   down (`Docs/review/2026-12-22/04_nozzle_at_the_strip.jpg`). The strip's card overlaps the ingredient tray.
@@ -86,7 +81,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
   more than 1.5 m away brings the cap to the hand.
 - Nobody has reviewed the generated sounds.
 - Not referenced by any scene, left in place: `Assets/Perfume/Models/World/*.fbx` with their material slots in
-  `PerfumeSetup.Bottle.cs`, three rock models in `Assets/Perfume/Models/Mojave/` (only the cliff is used), and the shaders
+  `PerfumeSetup.Bottle.cs`, and the shaders
   `PerfumeMote` and `PerfumeVegetationStatic`.
 
 **Only a headset can tell** (values are first guesses; tune after the test)

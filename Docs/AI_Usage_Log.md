@@ -436,6 +436,20 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 46 (2026-12-23): the picture ring and the low boulders go into the world (Phase 5.3 done)
+
+Ughurlu: "Go ahead" (low boulders without the left one, and the picture ring). Interactions, timings and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| The far background as a picture ring in three tones (`build_mojave_ring.py`, `Perfume/DistanceRing`, `RingMesh`, `RingMaterial`); the old mountains and the old rock wall removed | Stills all round from the middle and the edge of the floor in three tones; `art-reviewer` agent; a filmed visit; draw calls, triangles and textures counted | Ughurlu: does the distance convince you in each tone? |
+| Two groups of low granite boulders; new crowns for all nine Joshua trees (`build_joshua_crowns.py`); stonier soil with real pebbles, also on the teleport floor | The same stills and agent, one correction round | Ughurlu: the crowns and pebbles were placed without a preview for you. Keep them? |
+| Found and fixed: the dark patch that looked like the slab's shadow was the small rock's shadow, put at the standing spot by a wrong position in the shared template (all four worlds) | Stills from the edge of the floor | - |
+| The AI's own mistakes, found and fixed: a first gravel that looked like printed flecks, then smooth sand with black pebbles | Stills after each build | - |
+| New tests: the ring's pictures and suns, nothing left behind the ring, pebbles flat and away from the visitor | EditMode 185 of 185; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Not checked on a Quest | Ughurlu: agree with the open points? |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 45 (2026-12-23): alternatives to the rocks behind the visitor, second ring, three fixes
 
 Ughurlu: "fix the problems, and also i dont like rocks behind offer good solution, then we will choose what to move with". Interactions, timings and data are unchanged; nothing pushed.
