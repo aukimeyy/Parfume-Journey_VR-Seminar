@@ -139,7 +139,7 @@ namespace Perfume.Tests
         }
 
         [UnityTest]
-        public IEnumerator HoldingHand_CannotPress_OtherHandCan()
+        public IEnumerator HoldingHand_CannotPoke_OtherHandCan_PastItsFinger()
         {
             var holding = NewHand("Test Holding Hand");
             m_HandA.transform.SetParent(holding.transform, true);
@@ -152,15 +152,13 @@ namespace Perfume.Tests
             var own = Fingertip("Own Fingertip", top + Vector3.up * 0.05f, holding.transform);
             yield return Move(own.transform, top + Vector3.up * 0.05f, top - Vector3.up * 0.009f);
             yield return Wait(0.1f);
-            Assert.AreEqual(0, m_Sprays, "the holding hand's own finger is busy with the pinch");
-            Object.Destroy(own.gameObject);
-            yield return null;
+            Assert.AreEqual(0, m_Sprays, "a poke of the holding hand never sprays");
 
             top = Press().position + Vector3.up * 0.006f;
             var tip = Fingertip("Other Fingertip", top + Vector3.up * 0.05f, other.transform);
             yield return Move(tip.transform, top + Vector3.up * 0.05f, top - Vector3.up * 0.009f);
             yield return Wait(0.1f);
-            Assert.AreEqual(1, m_Sprays, "the other hand presses the top");
+            Assert.AreEqual(1, m_Sprays, "the other hand presses the top, though the holding hand's finger still lies on it");
         }
 
         [UnityTest]

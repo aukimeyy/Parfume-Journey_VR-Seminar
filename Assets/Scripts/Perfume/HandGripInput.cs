@@ -15,7 +15,8 @@ namespace Perfume
     /// into a fist and lets go when it opens. Pointed at anything else (the cap, the test paper, the menu), it passes
     /// on the pinch input it was built with, unchanged. While the hand points at a closed-hand object a pinch does
     /// nothing, so a pinch never uses up the press that the fist needs (XRI starts a grab only on the frame the input
-    /// goes down). Controllers and sockets don't have one.
+    /// goes down). Around a bottle only the middle, ring and little fingers keep hold (Phase 6.1), so the index can press
+    /// the nozzle. Controllers and sockets don't have one.
     /// </summary>
     [DefaultExecutionOrder(XRInteractionUpdateOrder.k_InteractionManager - 10)]
     public class HandGripInput : MonoBehaviour, IXRInputButtonReader
@@ -27,12 +28,8 @@ namespace Perfume
         [SerializeField, Tooltip("The hand's pinch, as the interactor read it before (the sample's release-threshold reader).")]
         XRInputButtonReader m_Pinch = new XRInputButtonReader("Pinch");
 
-        [Header("Closed hand (tune on a Quest)")]
-        [SerializeField, Range(0f, 1f)] float m_CloseCurl = 0.6f;
-        [SerializeField, Range(0f, 1f)] float m_OpenCurl = 0.4f;
-        [SerializeField, Range(0f, 1f), Tooltip("The index must be bent too, so a poke (index straight) is no fist.")] float m_IndexCloseCurl = 0.5f;
-        [SerializeField, Range(0f, 1f)] float m_IndexOpenCurl = 0.3f;
-        [SerializeField, Range(1, 3)] int m_FingersNeeded = 2;
+        [SerializeField, Tooltip("How far the fingers must bend (Assets/Perfume/HandSettings.asset).")]
+        HandSettings m_Settings;
 
         readonly FistDetector m_Fist = new FistDetector();
         readonly List<IXRInteractable> m_Targets = new List<IXRInteractable>();
@@ -64,15 +61,15 @@ namespace Perfume
             ApplyThresholds();
         }
 
-        void OnValidate() => ApplyThresholds();
-
         void ApplyThresholds()
         {
-            m_Fist.CloseCurl = m_CloseCurl;
-            m_Fist.OpenCurl = Mathf.Min(m_OpenCurl, m_CloseCurl);
-            m_Fist.FingersNeeded = m_FingersNeeded;
-            m_Fist.IndexCloseCurl = m_IndexCloseCurl;
-            m_Fist.IndexOpenCurl = Mathf.Min(m_IndexOpenCurl, m_IndexCloseCurl);
+            var s = HandSettings.Or(m_Settings);
+            m_Fist.CloseCurl = s.closeCurl;
+            m_Fist.OpenCurl = Mathf.Min(s.openCurl, s.closeCurl);
+            m_Fist.FingersNeeded = s.fingersNeeded;
+            m_Fist.IndexCloseCurl = s.indexCloseCurl;
+            m_Fist.IndexOpenCurl = Mathf.Min(s.indexOpenCurl, s.indexCloseCurl);
+            m_Fist.IndexFreeOpenCurl = Mathf.Min(s.bottleOpenCurl, s.closeCurl);
         }
 
         void OnEnable()
@@ -100,7 +97,9 @@ namespace Perfume
 
         void OnJointsUpdated(XRHandJointsUpdatedEventArgs args)
         {
-            if (Curl(args.hand, XRHandFingerID.Index, out var index) &&
+            var hasIndex = Curl(args.hand, XRHandFingerID.Index, out var index);
+            // Round a bottle the index does not count, so the other three let go even while it cannot be read.
+            if ((hasIndex || HoldsBottle()) &&
                 Curl(args.hand, XRHandFingerID.Middle, out var middle) &&
                 Curl(args.hand, XRHandFingerID.Ring, out var ring) &&
                 Curl(args.hand, XRHandFingerID.Little, out var little))
@@ -117,7 +116,15 @@ namespace Perfume
         }
 
         /// <summary>New curl (0 straight – 1 bent) of the index, middle, ring and little fingers. Joint data calls it; tests too.</summary>
-        public void SetCurl(float index, float middle, float ring, float little) => m_Fist.Update(index, middle, ring, little);
+        public void SetCurl(float index, float middle, float ring, float little)
+        {
+            m_Fist.IndexFree = HoldsBottle();
+            m_Fist.Update(index, middle, ring, little);
+        }
+
+        /// <summary>A bottle is held by the other fingers; the index is free to lie on the nozzle and press.</summary>
+        bool HoldsBottle() => m_Interactor != null && m_Interactor.hasSelection &&
+            m_Interactor.interactablesSelected[0] is Component held && held.TryGetComponent<PerfumeBottle>(out _);
 
         void Update()
         {

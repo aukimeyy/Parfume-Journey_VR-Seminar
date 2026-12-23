@@ -162,6 +162,14 @@ namespace Perfume
         /// <summary>What holds the bottle in a hand now (null when resting or in a socket).</summary>
         public IXRSelectInteractor HeldBy => IsHeld && m_Grab.isSelected ? m_Grab.firstInteractorSelecting : null;
 
+        /// <summary>The middle of the nozzle's top in the world.</summary>
+        public Vector3 NozzleTop => PressTarget != null ? transform.TransformPoint(PressTarget.NozzleTopLocal) : transform.position;
+
+        /// <summary>The press target on the bottle's top.</summary>
+        public PressToSpray PressTarget => m_PressTarget != null ? m_PressTarget : m_PressTarget = GetComponentInChildren<PressToSpray>(true);
+
+        PressToSpray m_PressTarget;
+
         /// <summary>True if <paramref name="hand"/> holds this bottle.</summary>
         public bool IsHeldBy(TrackedHand hand) => hand != null && m_HoldingHands.Contains(hand);
 
@@ -463,22 +471,36 @@ namespace Perfume
         }
 
         /// <summary>Controller trigger (development): sprays if held and the cap is off.</summary>
-        public bool Spray() => IsHeld && SprayIfAllowed(null, afterHandling: false);
+        public bool Spray() => IsHeld && SprayIfAllowed(null, SprayMethod.Controller, afterHandling: false);
 
         /// <summary>
-        /// A fingertip pressed the bottle's top (<see cref="PressToSpray"/>), held or resting. Never for an index of the
-        /// hand holding the bottle; the thumb of that hand may (<paramref name="byThumb"/>, from <see cref="ThumbPress"/>).
+        /// A fingertip pressed the bottle's top (<see cref="PressToSpray"/>), held or resting. A poke of the hand that holds
+        /// the bottle never counts; its index presses as <see cref="SprayMethod.OneHand"/> (<see cref="OneHandPress"/>).
         /// Never with the cap on or just after a grab or release, at most once per 0.6 s.
         /// </summary>
-        public bool Press(TrackedHand by, bool byThumb = false) => !DisplayOnly && IsShown && SprayIfAllowed(by, afterHandling: true, byThumb);
-
-        bool SprayIfAllowed(TrackedHand by, bool afterHandling, bool byThumb = false)
+        public bool Press(TrackedHand by, SprayMethod method = SprayMethod.OtherHand)
         {
-            if (m_SprayRequiresCapOff && m_Cap != null && m_Cap.IsOn)
-                return false;
-            if (!m_Guard.TryPress(Time.time, by != null && m_HoldingHands.Contains(by) && !byThumb, afterHandling))
+            if (!DisplayOnly && IsShown)
+                return SprayIfAllowed(by, method, afterHandling: true);
+            LastRefusal = SprayRefusal.NotShown;
+            return false;
+        }
+
+        /// <summary>What made the last puff.</summary>
+        public SprayMethod LastSprayMethod { get; private set; }
+
+        /// <summary>Why the last press did not spray (None if it did).</summary>
+        public SprayRefusal LastRefusal { get; private set; }
+
+        bool SprayIfAllowed(TrackedHand by, SprayMethod method, bool afterHandling)
+        {
+            LastRefusal = m_SprayRequiresCapOff && m_Cap != null && m_Cap.IsOn
+                ? SprayRefusal.CapOn
+                : m_Guard.TryPress(Time.time, method == SprayMethod.OtherHand && IsHeldBy(by), afterHandling);
+            if (LastRefusal != SprayRefusal.None)
                 return false;
 
+            LastSprayMethod = method;
             if (m_Mist != null)
                 m_Mist.Emit(m_MistParticles);
             if (m_Audio != null && m_Hiss != null)

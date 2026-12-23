@@ -139,7 +139,7 @@ namespace Perfume
             if (!pushed)
                 return;
             Pushes++;
-            if (press.PressBy(m_Hand, byThumb: true))
+            if (press.PressBy(m_Hand, SprayMethod.Thumb))
                 Sprays++;
         }
     }

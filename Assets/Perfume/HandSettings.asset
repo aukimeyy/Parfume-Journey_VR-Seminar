@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93a8669a64f26457fbc71943631f9bfb, type: 3}
+  m_Name: HandSettings
+  m_EditorClassIdentifier: Perfume.Runtime::Perfume.HandSettings
+  closeCurl: 0.6
+  openCurl: 0.4
+  indexCloseCurl: 0.5
+  indexOpenCurl: 0.3
+  fingersNeeded: 2
+  bottleOpenCurl: 0.4
+  nozzleOut: 0.045
+  nozzleAbove: 0.01
+  settleMax: 0.04
+  settleSeconds: 0.12
+  boxWidth: 0.09
+  boxBottom: 0.056
+  boxTop: 0.136
+  onlyTrackedTip: 1
+  readySeconds: 0.15
+  restTravel: 0.005
+  pressTravel: 0.01
+  pressCurl: 0.12
+  pressMinSeconds: 0.08
+  pressMaxSeconds: 0.5
+  comeBack: 0.5
+  nozzleTravel: 0.004

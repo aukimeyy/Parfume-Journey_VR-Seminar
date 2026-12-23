@@ -157,6 +157,7 @@ public static partial class PerfumeSetup
         ConfigureHandTints(origin);
         ConfigureHandGrip(origin);
         ConfigureThumbPress(origin);
+        ConfigureOneHandPress(origin);
         EditorUtility.SetDirty(origin);
         return origin;
     }

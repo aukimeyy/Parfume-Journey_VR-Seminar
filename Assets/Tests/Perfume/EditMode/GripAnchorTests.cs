@@ -36,6 +36,24 @@ namespace Perfume.Tests
             Assert.Less(Vector3.Distance(new Vector3(1.05f, 0f, 0f), p), 1e-5f, "5 cm in front of the palm, turned with it");
         }
 
+        /// <summary>Phase 6.1: the nozzle goes 45 mm out from the index knuckle along the palm normal and 10 mm above it.</summary>
+        [Test]
+        public void Settle_BringsTheNozzleToItsPlace_AtMost40mm()
+        {
+            var settings = HandSettings.Or(null);
+            var knuckle = new Vector3(0.1f, 1.2f, 0.4f);
+            // The palm faces +X: its own down (XR Hands' palm direction) turned there.
+            var palm = Quaternion.FromToRotation(Vector3.down, Vector3.right);
+            var place = knuckle + new Vector3(0.045f, 0.01f, 0f);
+            var near = place + new Vector3(0.01f, -0.02f, 0.015f);
+            Assert.Less(Vector3.Distance(place, near + GripAnchor.Settle(near, Vector3.up, knuckle, palm, settings)), 1e-5f);
+
+            var far = place + new Vector3(0f, -0.09f, 0f);
+            var by = GripAnchor.Settle(far, Vector3.up, knuckle, palm, settings);
+            Assert.AreEqual(0.04f, by.magnitude, 1e-5f, "never moved further than 40 mm");
+            Assert.Less(Vector3.Angle(Vector3.up, by), 0.1f, "towards its place");
+        }
+
         [Test]
         public void Core_EachHandHoldsByAGripAnchor_ThatCopiesThePinchPose()
         {

@@ -1,9 +1,8 @@
 namespace Perfume
 {
     /// <summary>
-    /// Decides whether a press on the bottle's top may spray. Never for an index press by the hand that holds the
-    /// bottle (its fingers are closed round it; only that hand's thumb may press, which the bottle passes as not by the
-    /// holding hand), never in the half second after the bottle was
+    /// Decides whether a press on the bottle's top may spray. Never for a poke by the hand that holds the bottle (its
+    /// index presses in its own way, <see cref="OneHandPress"/>), never in the half second after the bottle was
     /// picked up or let go (fingers brush the top while grabbing), and at most one puff per cooldown.
     /// </summary>
     public sealed class SprayGuard
@@ -25,15 +24,19 @@ namespace Perfume
         public void Handled(float now) => m_LastHandling = now;
 
         /// <summary>
-        /// A press at <paramref name="now"/>; true if it sprays (and starts the cooldown). A controller's trigger is
+        /// A press at <paramref name="now"/>; None if it sprays (and starts the cooldown), else why not. A controller's trigger is
         /// its own button, so it skips the pause after handling (<paramref name="afterHandling"/> false).
         /// </summary>
-        public bool TryPress(float now, bool byHoldingHand, bool afterHandling = true)
+        public SprayRefusal TryPress(float now, bool byHoldingHand, bool afterHandling = true)
         {
-            if (byHoldingHand || (afterHandling && now - m_LastHandling < AfterHandling) || now - m_LastSpray < Cooldown)
-                return false;
+            if (byHoldingHand)
+                return SprayRefusal.HoldingHand;
+            if (afterHandling && now - m_LastHandling < AfterHandling)
+                return SprayRefusal.JustHandled;
+            if (now - m_LastSpray < Cooldown)
+                return SprayRefusal.Cooldown;
             m_LastSpray = now;
-            return true;
+            return SprayRefusal.None;
         }
     }
 }

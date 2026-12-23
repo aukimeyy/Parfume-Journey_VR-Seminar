@@ -152,6 +152,32 @@ namespace Perfume.Tests
             Assert.Less(Vector3.Distance(m_Pinch.position, m_Anchor.transform.position), 1e-4f);
         }
 
+        /// <summary>
+        /// Phase 6.1: wherever the fingers touch the bottle, its nozzle ends up at the same place in the hand, and the
+        /// bottle does not turn.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PickedUp_TheBottleSettlesInTheHand([Values(0f, 0.012f, 0.024f)] float higher)
+        {
+            UseAnchor(true);
+            // The knuckle is so high that the bottle goes up: clear of the riser, nothing but the hand moves it.
+            var at = m_Bottle.GetComponentInChildren<Collider>().bounds.center;
+            m_Hand.transform.position = at;
+            m_Pinch.position = at;
+            // Palm on the bottle's right, facing it (XR Hands: the palm faces its own down).
+            m_Palm = new Pose(at + new Vector3(0.05f, 0f, 0f), Quaternion.FromToRotation(Vector3.down, Vector3.left));
+            var knuckle = new Vector3(m_Bottle.NozzleTop.x + 0.06f, m_Bottle.NozzleTop.y + higher, m_Bottle.NozzleTop.z + 0.01f);
+            m_Anchor.SetPalm(m_Palm);
+            m_Anchor.SetKnuckle(knuckle);
+            yield return Wait(0.1f);
+            var turned = m_Bottle.transform.rotation;
+            m_Input.SetCurl(1f, 1f, 1f, 1f);
+            yield return WaitFor(() => m_Bottle.IsHeld, 1f, "the closed hand holds the bottle");
+            yield return Wait(0.4f);
+            Assert.Less(Vector3.Distance(knuckle + new Vector3(-0.045f, 0.01f, 0f), m_Bottle.NozzleTop), 0.003f, "the nozzle's place in the hand");
+            Assert.Less(Quaternion.Angle(turned, m_Bottle.transform.rotation), 1f, "it did not turn");
+        }
+
         [UnityTest]
         public IEnumerator PinchHold_OfTheCap_StillFollowsThePinchPose()
         {

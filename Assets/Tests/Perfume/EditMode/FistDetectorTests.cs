@@ -54,6 +54,17 @@ namespace Perfume.Tests
             Assert.IsFalse(fist.Update(0.29f, 1f, 1f, 1f), "a fist that turns into a poke is open");
         }
 
+        /// <summary>Phase 6.1: round a bottle the index is free; opening the other fingers lets go.</summary>
+        [Test]
+        public void IndexFree_AStraightIndexKeepsHold_TheOtherFingersLetGo()
+        {
+            var fist = new FistDetector { IndexFree = true };
+            Assert.IsFalse(fist.Update(0f, 1f, 1f, 1f), "picking up still needs the index: a poke is no fist");
+            Assert.IsTrue(fist.Update(1f, 1f, 1f, 1f));
+            Assert.IsTrue(fist.Update(0f, 0.45f, 0.45f, 0.1f), "a straight index and two bent fingers keep hold");
+            Assert.IsFalse(fist.Update(1f, 0.45f, 0.39f, 0.39f), "one bent finger besides the index does not");
+        }
+
         [Test]
         public void Reset_ForgetsTheClosedHand()
         {

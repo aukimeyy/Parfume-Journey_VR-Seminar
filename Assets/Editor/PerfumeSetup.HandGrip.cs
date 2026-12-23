@@ -49,6 +49,23 @@ public static partial class PerfumeSetup
         Summary("Thumb press");
     }
 
+    [MenuItem(k_Menu + "6h One-Hand Press (hands in Core)", priority = 59)]
+    public static void SetUpOneHandPress()
+    {
+        var scene = OpenScene(SessionManager.ScenePath);
+        var origin = All<XROrigin>().FirstOrDefault();
+        if (origin == null)
+        {
+            Debug.LogError("[Perfume] No XR Origin in Core: run '6a Build Core' first.");
+            return;
+        }
+
+        ConfigureHandGrip(origin);
+        ConfigureOneHandPress(origin);
+        SaveScene(scene);
+        Summary("One-hand press");
+    }
+
     [MenuItem(k_Menu + "6g Hand Tint Parts Off (hands in Core)", priority = 59)]
     public static void SwitchHandTintsOff()
     {
@@ -221,6 +238,100 @@ public static partial class PerfumeSetup
         return true;
     }
 
+    const string k_HandSettings = "Assets/Perfume/HandSettings.asset";
+
+    /// <summary>Every value of the hand interaction; made once with the starting values, then kept as tuned.</summary>
+    static HandSettings EnsureHandSettings()
+    {
+        var settings = AssetDatabase.LoadAssetAtPath<HandSettings>(k_HandSettings);
+        if (settings != null)
+            return settings;
+        settings = ScriptableObject.CreateInstance<HandSettings>();
+        AssetDatabase.CreateAsset(settings, k_HandSettings);
+        AssetDatabase.SaveAssets();
+        return settings;
+    }
+
+    /// <summary>
+    /// Phase 6.1: each tracked hand gets a 'One-Hand Press' object (<see cref="OneHandPress"/>), and Core the 'One-Hand
+    /// Readout' (<see cref="OneHandReadout"/>), off when first made; a rerun keeps it on or off (menu 6i switches it).
+    /// Needs the closed-hand grab (6d) for the hand's joint events. Adds or updates, never duplicates.
+    /// </summary>
+    static void ConfigureOneHandPress(XROrigin origin)
+    {
+        var modality = origin.GetComponentInChildren<XRInputModalityManager>(true);
+        if (modality == null)
+        {
+            Note("One-hand press", "MISSING", "no XR Input Modality Manager, so no hands found");
+            return;
+        }
+
+        var presses = new System.Collections.Generic.List<Object>();
+        foreach (var hand in new[] { modality.leftHand, modality.rightHand })
+        {
+            var grip = hand != null ? hand.GetComponentInChildren<HandGripInput>(true) : null;
+            if (grip == null || !grip.TryGetComponent<XRHandTrackingEvents>(out var tracking))
+            {
+                Note("One-hand press", "MISSING", "a hand without HandGripInput and joint events: run 6d first");
+                continue;
+            }
+
+            var existing = hand.transform.Find("One-Hand Press");
+            var go = existing != null ? existing.gameObject : new GameObject("One-Hand Press");
+            go.transform.SetParent(hand.transform, false);
+            var press = go.GetComponent<OneHandPress>() ?? go.AddComponent<OneHandPress>();
+            Set(press, "m_Tracking", tracking);
+            Set(press, "m_Settings", EnsureHandSettings());
+            EditorUtility.SetDirty(go);
+            presses.Add(press);
+            Note($"One-hand press '{hand.name}'", existing != null ? "updated" : "set", "the index finger of the hand that holds the bottle presses the nozzle");
+        }
+
+        ConfigureOneHandReadout(origin, presses);
+    }
+
+    const string k_OneHandReadout = "One-Hand Readout";
+
+    static void ConfigureOneHandReadout(XROrigin origin, System.Collections.Generic.List<Object> presses)
+    {
+        var existing = origin.transform.Find(k_OneHandReadout);
+        if (existing != null)
+        {
+            Set(existing.GetComponent<OneHandReadout>(), "m_Hands", presses);
+            Note("One-hand readout", existing.gameObject.activeSelf ? "ON" : "off", "already there; switch with menu 6i, keep off for participants");
+            return;
+        }
+
+        var canvas = WorldCanvas(k_OneHandReadout, origin.transform, new Vector2(150f, 34f), origin.transform.position, Quaternion.identity, false);
+        canvas.GetComponent<Canvas>().enabled = false;
+        Panel(canvas, new Color(0f, 0f, 0f, 0.7f));
+        var text = Text(canvas, "Text", "", 6f, TMPro.FontStyles.Normal, new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.94f), new Color(1f, 0.95f, 0.4f), TMPro.TextAlignmentOptions.Center);
+        var readout = canvas.gameObject.AddComponent<OneHandReadout>();
+        Set(readout, "m_Text", text);
+        Set(readout, "m_Hands", presses);
+        MakeReadoutUntouchable(canvas.gameObject);
+        canvas.gameObject.SetActive(false);
+        Note("One-hand readout", "off", "a tuning aid that shows and records why a press did or did not spray; switch with menu 6i, keep off for participants");
+    }
+
+    [MenuItem(k_Menu + "6i One-Hand Readout On or Off (tuning aid)", priority = 59)]
+    public static void ToggleOneHandReadout()
+    {
+        var scene = OpenScene(SessionManager.ScenePath);
+        var origin = All<XROrigin>().FirstOrDefault();
+        var readout = origin != null ? origin.transform.Find(k_OneHandReadout) : null;
+        if (readout == null)
+        {
+            Debug.LogError("[Perfume] No One-Hand Readout in Core: run '6h One-Hand Press' first.");
+            return;
+        }
+
+        readout.gameObject.SetActive(!readout.gameObject.activeSelf);
+        EditorUtility.SetDirty(readout.gameObject);
+        SaveScene(scene);
+        Debug.Log($"[Perfume] One-hand readout {(readout.gameObject.activeSelf ? "ON (tuning only, not for participants)" : "off")}.");
+    }
+
     static void ConfigureHandGrip(XROrigin origin)
     {
         var modality = origin.GetComponentInChildren<XRInputModalityManager>(true);
@@ -264,6 +375,7 @@ public static partial class PerfumeSetup
         }
 
         input.Wire(interactor, tracking, pinch);
+        Set(input, "m_Settings", EnsureHandSettings());
         interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ObjectReference;
         interactor.selectInput.SetObjectReference(input);
 
@@ -308,6 +420,7 @@ public static partial class PerfumeSetup
         Set(anchor, "m_Pinch", pinch);
         Set(anchor, "m_Interactor", interactor);
         Set(anchor, "m_Tracking", interactor.GetComponent<XRHandTrackingEvents>());
+        Set(anchor, "m_Settings", EnsureHandSettings());
         attach.transformToFollow = go.transform;
         foreach (var changed in new Object[] { go, anchor, attach })
         {

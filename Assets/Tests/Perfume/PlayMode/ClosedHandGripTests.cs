@@ -115,6 +115,34 @@ namespace Perfume.Tests
             yield return WaitFor(() => m_Bottle.IsHeld, 1f, "the fist after a pinch picks up the bottle");
         }
 
+        /// <summary>Phase 6.1: laying the index on the nozzle does not drop the bottle; opening the other fingers does.</summary>
+        [UnityTest]
+        public IEnumerator StraightIndex_KeepsTheBottle_OpeningTheOtherFingersDropsIt()
+        {
+            yield return HandAt(m_Bottle.transform);
+            Fist();
+            yield return WaitFor(() => m_Bottle.IsHeld, 1f, "a fist picks up the bottle");
+
+            m_Input.SetCurl(0.02f, 0.8f, 0.8f, 0.8f);
+            yield return s_Settle;
+            Assert.IsTrue(m_Bottle.IsHeld, "a straight index dropped the bottle");
+
+            m_Input.SetCurl(0.02f, 0.3f, 0.3f, 0.3f);
+            yield return WaitFor(() => !m_Bottle.IsHeld, 1f, "the other fingers open and the bottle is let go");
+        }
+
+        /// <summary>The free hand comes to press the nozzle with a straight index: the bottle stays in the hand that holds it.</summary>
+        [UnityTest]
+        public IEnumerator PointingFreeHand_NeverTakesTheBottle()
+        {
+            yield return Hold();
+            yield return HandAt(m_Bottle.transform);
+            m_Input.SetCurl(0.05f, 0.9f, 0.9f, 0.9f);
+            yield return s_Settle;
+            Assert.IsFalse(HandHolds(Grab(m_Bottle)), "the pointing hand took the bottle");
+            Assert.IsTrue(m_HandA.IsSelecting((IXRSelectInteractable)Grab(m_Bottle)), "the first hand still holds it");
+        }
+
         [UnityTest]
         public IEnumerator OpeningTheHand_LetsGo_ALooserFistDoesNot()
         {

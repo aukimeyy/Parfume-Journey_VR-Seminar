@@ -160,12 +160,12 @@ namespace Perfume.Tests
         public void HoldingHandsIndex_StillBlocked_TheGuardIsUnchanged()
         {
             var guard = new SprayGuard();
-            Assert.IsFalse(guard.TryPress(10f, byHoldingHand: true, afterHandling: true), "the holding hand's index");
-            Assert.IsTrue(guard.TryPress(10f, byHoldingHand: false, afterHandling: true), "the thumb (passed as not the holding hand) or the other hand");
-            Assert.IsFalse(guard.TryPress(10.3f, false, true), "0.6 s cooldown");
+            Assert.AreEqual(SprayRefusal.HoldingHand, guard.TryPress(10f, byHoldingHand: true, afterHandling: true), "the holding hand's index");
+            Assert.AreEqual(SprayRefusal.None, guard.TryPress(10f, byHoldingHand: false, afterHandling: true), "the thumb (passed as not the holding hand) or the other hand");
+            Assert.AreEqual(SprayRefusal.Cooldown, guard.TryPress(10.3f, false, true), "0.6 s cooldown");
             guard.Handled(20f);
-            Assert.IsFalse(guard.TryPress(20.3f, false, true), "0.5 s after a grab or release");
-            Assert.IsTrue(guard.TryPress(20.6f, false, true));
+            Assert.AreEqual(SprayRefusal.JustHandled, guard.TryPress(20.3f, false, true), "0.5 s after a grab or release");
+            Assert.AreEqual(SprayRefusal.None, guard.TryPress(20.6f, false, true));
         }
 
         // --- Spray card rule (spray flow) ---
