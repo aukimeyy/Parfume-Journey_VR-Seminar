@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace Perfume.Tests
@@ -11,7 +12,8 @@ namespace Perfume.Tests
     /// <summary>
     /// Phase 6.3: buttons are touched with the tip of an index finger, of either hand. A touch counts once, when the tip
     /// arrives, however long it stays; a second one within 0.25 s does not count; the button shows that a finger is near
-    /// and that it was pressed, and clicks. Pointing from afar and pinching presses nothing.
+    /// and that it was pressed, and clicks. Pointing from afar and pinching presses nothing. All at the Quest's 72 frames
+    /// a second: what the finger's speed is measured from lasts five times as long there as in a free-running Editor.
     /// </summary>
     public class FingerTouchTests : PerfumeRoomFixture
     {
@@ -23,6 +25,7 @@ namespace Perfume.Tests
         [UnitySetUp]
         public IEnumerator OpenTheQuestions()
         {
+            Application.targetFrameRate = 72;
             m_Survey = Object.FindFirstObjectByType<PostSurveyPanel>(FindObjectsInactive.Include);
             m_Survey.Open();
             yield return null;
@@ -30,6 +33,9 @@ namespace Perfume.Tests
             yield return null;
             Assert.AreEqual(PostSurveyPanel.Step.Asking, m_Survey.Current);
         }
+
+        [TearDown]
+        public void FreeFrameRate() => Application.targetFrameRate = -1;
 
         Button Named(string name) => m_Survey.GetComponentsInChildren<Button>(true).Single(b => b.name == name);
 
@@ -61,7 +67,9 @@ namespace Perfume.Tests
                 yield return null;
             }
 
-            yield return null;
+            // The toolkit sees the touch in one frame and reports it in the next.
+            for (var i = 0; i < 3; i++)
+                yield return null;
         }
 
         IEnumerator StartBefore(Component button)
@@ -135,6 +143,98 @@ namespace Perfume.Tests
             yield return Wait(0.3f);
             yield return MoveTo(button, -0.002f);
             Assert.AreEqual(2, clicks, "a new touch counts");
+        }
+
+        /// <summary>The fingertip at these distances (mm) in front of the button, one a frame; how often it was pressed.</summary>
+        IEnumerator Frames(Button button, int presses, string why, params float[] millimetres)
+        {
+            var clicks = 0;
+            button.onClick.AddListener(() => clicks++);
+            var into = m_Survey.GetComponentInChildren<Canvas>().transform.forward;
+            foreach (var before in millimetres)
+            {
+                m_Tip.position = Middle(button) - into * (before * 0.001f);
+                yield return null;
+            }
+
+            for (var i = 0; i < 3; i++)
+                yield return null;
+            Assert.AreEqual(presses, clicks, why);
+        }
+
+        /// <summary>The hand was lost behind the panel and is found again in front of it: the very next touch counts.</summary>
+        [UnityTest]
+        public IEnumerator ATouch_RightAfterTheHandJumped_Counts([Values] HandSide side)
+        {
+            UseFinger(side);
+            var button = Named("Row 1 Option 3");
+            var into = m_Survey.GetComponentInChildren<Canvas>().transform.forward;
+            m_Tip.SetPositionAndRotation(Middle(button) + into * 0.6f, Quaternion.LookRotation(into));
+            yield return Wait(0.5f);
+            yield return Frames(button, 1, "the touch after the jump", 30f, 26f, 22f, 18f, 14f, 10f, 6f, 2f, -2f);
+        }
+
+        /// <summary>One frame finds the fingertip in the very plane of the button, where the toolkit sees no button at all.</summary>
+        [UnityTest]
+        public IEnumerator ATouch_ExactlyOnTheFace_Counts([Values] HandSide side, [Values(0f, 0.005f, -0.005f)] float face)
+        {
+            UseFinger(side);
+            var button = Named("Row 1 Option 3");
+            yield return StartBefore(button);
+            yield return Frames(button, 1, "the touch through the face", 40f, 34f, 28f, 22f, 16f, 10f, 5f, face, -5f, -5f);
+        }
+
+        /// <summary>The rig hand's grabbing interactor and a thing for it to take; both go with the test's scene.</summary>
+        (XRBaseInteractor hand, XRGrabInteractable thing) SomethingInReach()
+        {
+            var hand = m_Tip.GetComponentInParent<TrackedHand>(true).GetComponentInChildren<NearFarInteractor>(true);
+            var thing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            thing.transform.localScale = Vector3.one * 0.03f;
+            var grab = thing.AddComponent<XRGrabInteractable>();
+            thing.GetComponent<Rigidbody>().isKinematic = true;
+            thing.transform.position = hand.transform.position;
+            return (hand, grab);
+        }
+
+        /// <summary>A hand that holds something presses nothing, and above all not at the moment it lets go.</summary>
+        [UnityTest]
+        public IEnumerator AHandThatHoldsSomething_PressesNothing_NorWhenItLetsGo([Values] HandSide side)
+        {
+            UseFinger(side);
+            var (hand, thing) = SomethingInReach();
+            var button = Named("Row 1 Option 3");
+            var clicks = 0;
+            button.onClick.AddListener(() => clicks++);
+            yield return StartBefore(button);
+            m_Manager.SelectEnter((IXRSelectInteractor)hand, thing);
+            yield return null;
+            Assert.IsTrue(thing.isSelected, "it is in the hand");
+            yield return MoveTo(button, -0.002f);
+            yield return Wait(0.3f);
+            Assert.AreEqual(0, clicks, "while it holds something");
+            if (thing.isSelected)
+                m_Manager.SelectExit((IXRSelectInteractor)hand, thing);
+            yield return Wait(0.3f);
+            Assert.AreEqual(0, clicks, "nor when it lets go");
+            Object.Destroy(thing.gameObject);
+            yield return MoveTo(button, 0.05f);
+            yield return MoveTo(button, -0.002f);
+            Assert.AreEqual(1, clicks, "a new touch with the empty hand counts");
+        }
+
+        /// <summary>Something to pick up lies within the hand's reach, but it holds nothing: the finger still presses.</summary>
+        [UnityTest]
+        public IEnumerator SomethingNearTheHand_DoesNotStopTheFinger([Values] HandSide side)
+        {
+            UseFinger(side);
+            var (_, thing) = SomethingInReach();
+            var button = Named("Row 1 Option 3");
+            var clicks = 0;
+            button.onClick.AddListener(() => clicks++);
+            yield return StartBefore(button);
+            yield return MoveTo(button, -0.002f);
+            Object.Destroy(thing.gameObject);
+            Assert.AreEqual(1, clicks);
         }
 
         [UnityTest]

@@ -53,6 +53,7 @@ public static partial class PerfumeSetup
         Set(manager, "m_Shaders", BuildShaderCollection());
         BuildMenu(systems.transform, session);
         BuildParticipantPanel(systems.transform, manager);
+        BuildStartRoom(systems.transform, manager);
         Set(manager, "m_Survey", BuildPostSurveyPanel(systems.transform, manager, session, log));
         ConfigureTouch(origin, systems.transform);
 

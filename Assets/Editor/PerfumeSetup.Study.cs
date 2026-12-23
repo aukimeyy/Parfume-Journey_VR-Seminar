@@ -14,6 +14,20 @@ public static partial class PerfumeSetup
     // Keypad: 1-9 and 0, then A-Z. Participants are P01, P02 ...; test runs T01, T02 ...
     const string k_IdKeys = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+    /// <summary>The floor, horizon and soft light around the start panel (<see cref="StartRoom"/>); gone before the boutique comes.</summary>
+    static void BuildStartRoom(Transform parent, SessionManager manager)
+    {
+        var material = SaveAsset(new Material(Shader.Find("Perfume/Start Room")), $"{k_Materials}/M_StartRoom.mat");
+        var go = Part("Start Room", parent, Resources.GetBuiltinResource<Mesh>("Sphere.fbx"), material, Vector3.zero, isStatic: false);
+        go.transform.localScale = Vector3.one * 60f;
+        var renderer = go.GetComponent<Renderer>();
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var room = go.AddComponent<StartRoom>();
+        Set(room, "m_Manager", manager);
+        Set(room, "m_Renderer", renderer);
+        Note("Start room", "set", "floor, horizon and soft light around the start panel, one draw call");
+    }
+
     /// <summary>Start panel, 32 x 30 cm: title, number display, keypad (0-9, A-Z, DEL), OK; then "Is this correct?".</summary>
     static void BuildParticipantPanel(Transform parent, SessionManager manager)
     {
