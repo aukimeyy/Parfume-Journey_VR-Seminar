@@ -20,7 +20,7 @@ namespace Perfume
         [SerializeField] CanvasGroup m_Prompt;
         [SerializeField] TMP_Text m_PromptTitle;
         [SerializeField] Button m_EnterButton;
-        [SerializeField, Tooltip("Metres in front of the eyes.")] float m_PromptDistance = 0.55f;
+        [SerializeField, Tooltip("Metres in front of the eyes.")] float m_PromptDistance = 0.5f;
         [SerializeField, Tooltip("Metres below eye height.")] float m_PromptDrop = 0.16f;
 
         [Header("Tones (inside a world)")]

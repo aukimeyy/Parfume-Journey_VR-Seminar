@@ -54,6 +54,7 @@ public static partial class PerfumeSetup
         BuildMenu(systems.transform, session);
         BuildParticipantPanel(systems.transform, manager);
         Set(manager, "m_Survey", BuildPostSurveyPanel(systems.transform, manager, session, log));
+        ConfigureTouch(origin, systems.transform);
 
         // Core brings no lighting of its own: no lights, sky or fog, only a plain grey so the hands are visible
         // at the start panel. The showroom and the worlds bring theirs.

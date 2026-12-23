@@ -7,8 +7,8 @@ namespace Perfume
     /// <summary>
     /// The first thing in the headset: a panel with an on-screen keypad where the participant (or the
     /// researcher) enters the personal ID from the pre-survey. The boutique only loads once the ID is
-    /// entered and confirmed, so nothing is logged without an ID. Touch a key with a finger, or point at it
-    /// and pinch.
+    /// entered and confirmed, so nothing is logged without an ID. Touch a key with the index
+    /// finger.
     /// </summary>
     public class ParticipantIdPanel : MonoBehaviour
     {
@@ -30,7 +30,7 @@ namespace Perfume
         [SerializeField] Button m_Yes;
         [SerializeField] Button m_Change;
 
-        [SerializeField, Tooltip("Metres in front of the eyes.")] float m_Distance = 0.6f;
+        [SerializeField, Tooltip("Metres in front of the eyes.")] float m_Distance = 0.5f;
         [SerializeField, Tooltip("Metres below eye height.")] float m_Drop = 0.12f;
         [SerializeField, Tooltip("Degrees the visitor may turn away before the panel moves in front again.")] float m_FollowAfter = 50f;
         [SerializeField] int m_MaxLength = 3;

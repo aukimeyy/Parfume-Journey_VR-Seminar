@@ -13,6 +13,9 @@ namespace Perfume
         [SerializeField] TMP_Text m_High;
         [SerializeField, Tooltip("Shown at the left edge until the row is answered.")] Image m_Open;
 
+        /// <summary>Free space between the buttons of two rows, in mm (the panel's units).</summary>
+        const float k_RowGap = 12f;
+
         public Button[] Options => m_Options;
 
         /// <summary>
@@ -24,7 +27,9 @@ namespace Perfume
             m_Question.text = item.Question;
             m_Low.text = underHeadings ? "" : item.LowLabel;
             m_High.text = underHeadings ? "" : item.HighLabel;
-            var bottom = underHeadings ? 0.12f : 0.32f;
+            // The end words need the row's lower third; without them only the gap to the next row stays free.
+            var bottom = underHeadings ? 0f : 0.32f;
+            var margin = underHeadings ? k_RowGap * 0.5f : 0f;
             var count = item.Options.Length;
             for (var i = 0; i < m_Options.Length; i++)
             {
@@ -34,7 +39,9 @@ namespace Perfume
                 var rect = (RectTransform)m_Options[i].transform;
                 var column = Column(i, count, edges, gap);
                 rect.anchorMin = new Vector2(column.x, bottom);
-                rect.anchorMax = new Vector2(column.y, 0.9f);
+                rect.anchorMax = new Vector2(column.y, underHeadings ? 1f : 0.9f);
+                rect.offsetMin = new Vector2(0f, margin);
+                rect.offsetMax = new Vector2(0f, -margin);
                 m_Options[i].GetComponentInChildren<TMP_Text>(true).text = underHeadings ? "" : item.Options[i];
             }
         }

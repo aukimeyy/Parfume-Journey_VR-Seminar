@@ -47,12 +47,12 @@ namespace Perfume
         [SerializeField] Color m_OptionColor = new Color(0.914f, 0.898f, 0.871f);
         [SerializeField] Color m_ChosenColor = new Color(0.788f, 0.647f, 0.478f);
         [SerializeField, Tooltip("Left and right edge of the answer columns (0-1 of the panel width).")] Vector2 m_Columns = new Vector2(0.35f, 0.97f);
-        [SerializeField, Tooltip("Gap between answer columns (0-1 of the panel width).")] float m_Gap = 0.01f;
+        [SerializeField, Tooltip("Gap between answer columns (0-1 of the panel width).")] float m_Gap = 0.025f;
         [SerializeField, Tooltip("Bottom and top of the table's rows (0-1 of the panel height).")] Vector2 m_Table = new Vector2(0.18f, 0.7f);
         [SerializeField, Tooltip("Tallest row (0-1 of the panel height).")] float m_MaxRow = 0.16f;
 
         [Header("Placement")]
-        [SerializeField, Tooltip("Metres in front of the eyes.")] float m_Distance = 0.7f;
+        [SerializeField, Tooltip("Metres in front of the eyes.")] float m_Distance = 0.5f;
         [SerializeField, Tooltip("Metres below eye height.")] float m_Drop = 0.1f;
         [SerializeField, Tooltip("Degrees the visitor may turn away before the panel moves in front again.")] float m_FollowAfter = 50f;
 
@@ -142,8 +142,9 @@ namespace Perfume
                     continue;
                 var column = SurveyRow.Column(i, headings.Length, m_Columns, m_Gap);
                 var rect = m_Headings[i].rectTransform;
-                rect.anchorMin = new Vector2(column.x, rect.anchorMin.y);
-                rect.anchorMax = new Vector2(column.y, rect.anchorMax.y);
+                // A heading may use most of the gap beside its column, so no word breaks in the middle.
+                rect.anchorMin = new Vector2(column.x - m_Gap * 0.4f, rect.anchorMin.y);
+                rect.anchorMax = new Vector2(column.y + m_Gap * 0.4f, rect.anchorMax.y);
                 m_Headings[i].text = headings[i];
             }
 

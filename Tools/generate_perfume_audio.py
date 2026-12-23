@@ -172,6 +172,12 @@ def click(rng):
     return [math.exp(-i / (0.006 * RATE)) * (math.sin(TAU * 1800 * i / RATE) + 0.5 * math.sin(TAU * 4200 * i / RATE)) for i in range(n)]
 
 
+def button_click():
+    """A button touched (Phase 6.3): a soft, short tick, lower and quieter than the cap's click. No noise, no rng."""
+    n = int(0.09 * RATE)
+    return [min(1.0, i / 20) * math.exp(-i / (0.009 * RATE)) * (math.sin(TAU * 900 * i / RATE) + 0.3 * math.sin(TAU * 2300 * i / RATE)) for i in range(n)]
+
+
 def wood_tone():
     """Cedar picked up (base notes step 3): one dry, warm, woody note, like a soft mallet on a wooden bar (D4, with the
     bar's 4x and 10x overtones dying fast), about 1.4 s. No noise, no rng."""
@@ -280,6 +286,7 @@ def main():
         "Magnolia_Breath": (magnolia_breath(), 0.4),
         "Magnolia_Bloom": (magnolia_bloom(), 0.45),
         "Magnolia_Pad": (magnolia_pad(S), 0.4),
+        "Button_Click": (button_click(), 0.45),
     }
     for name, (samples, peak) in clips.items():
         write(name, samples, peak)

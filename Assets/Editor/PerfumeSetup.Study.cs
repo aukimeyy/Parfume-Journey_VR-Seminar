@@ -84,7 +84,7 @@ public static partial class PerfumeSetup
         Set(panel, "m_CheckId", checkId);
         Set(panel, "m_Yes", yes);
         Set(panel, "m_Change", change);
-        Note("Start panel", "set", "32 x 30 cm, 60 cm in front at start: participant number keypad (0-9, A-Z), DEL, OK, then Yes / Change");
+        Note("Start panel", "set", "32 x 30 cm, 50 cm in front at start: participant number keypad (0-9, A-Z), DEL, OK, then Yes / Change");
     }
 
     /// <summary>An empty full-size area on a canvas, to show or hide a group of elements together.</summary>

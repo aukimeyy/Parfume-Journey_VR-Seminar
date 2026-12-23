@@ -1,0 +1,230 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+namespace Perfume.Tests
+{
+    /// <summary>
+    /// Phase 6.3: buttons are touched with the tip of an index finger, of either hand. A touch counts once, when the tip
+    /// arrives, however long it stays; a second one within 0.25 s does not count; the button shows that a finger is near
+    /// and that it was pressed, and clicks. Pointing from afar and pinching presses nothing.
+    /// </summary>
+    public class FingerTouchTests : PerfumeRoomFixture
+    {
+        PostSurveyPanel m_Survey;
+        Transform m_Tip;
+
+        protected override int WorldCode => 2;
+
+        [UnitySetUp]
+        public IEnumerator OpenTheQuestions()
+        {
+            m_Survey = Object.FindFirstObjectByType<PostSurveyPanel>(FindObjectsInactive.Include);
+            m_Survey.Open();
+            yield return null;
+            Named("Start Button").onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(PostSurveyPanel.Step.Asking, m_Survey.Current);
+        }
+
+        Button Named(string name) => m_Survey.GetComponentsInChildren<Button>(true).Single(b => b.name == name);
+
+        /// <summary>The rig's own finger point on this hand, moved by the test instead of by tracking.</summary>
+        void UseFinger(HandSide side)
+        {
+            var hand = OnRigHand(side, m_HandB);
+            var poke = hand.GetComponentInChildren<XRPokeInteractor>(true);
+            foreach (var driver in poke.GetComponents<Behaviour>().Where(b => b.GetType().Name == "TrackedPoseDriver"))
+                driver.enabled = false;
+            m_Tip = poke.transform;
+        }
+
+        static Vector3 Middle(Component button)
+        {
+            var rect = (RectTransform)button.transform;
+            return rect.TransformPoint(rect.rect.center);
+        }
+
+        /// <summary>Moves the fingertip to this far in front of the button (negative: behind its face) at 0.2 m/s.</summary>
+        IEnumerator MoveTo(Component button, float before)
+        {
+            var into = m_Survey.GetComponentInChildren<Canvas>().transform.forward;
+            m_Tip.rotation = Quaternion.LookRotation(into);
+            var to = Middle(button) - into * before;
+            while (Vector3.Distance(m_Tip.position, to) > 0.0005f)
+            {
+                m_Tip.position = Vector3.MoveTowards(m_Tip.position, to, 0.2f * Mathf.Max(0.001f, Time.unscaledDeltaTime));
+                yield return null;
+            }
+
+            yield return null;
+        }
+
+        IEnumerator StartBefore(Component button)
+        {
+            var into = m_Survey.GetComponentInChildren<Canvas>().transform.forward;
+            m_Tip.SetPositionAndRotation(Middle(button) - into * 0.15f, Quaternion.LookRotation(into));
+            yield return Wait(0.35f);
+        }
+
+        [UnityTest]
+        public IEnumerator ATouch_CountsOnce_WhenTheTipArrives_AndNotAgainWhileItStays([Values] HandSide side)
+        {
+            UseFinger(side);
+            var button = Named("Row 1 Option 3");
+            var clicks = 0;
+            button.onClick.AddListener(() => clicks++);
+            yield return StartBefore(button);
+            Assert.AreEqual(0, clicks);
+            yield return MoveTo(button, -0.004f);
+            Assert.AreEqual(1, clicks, "the touch counts when the tip arrives");
+            Assert.AreEqual(2, m_Survey.ChoiceOf(0));
+            yield return Wait(0.8f);
+            Assert.AreEqual(1, clicks, "not again while the finger stays");
+            yield return MoveTo(button, 0.08f);
+            Assert.AreEqual(1, clicks, "nor when it leaves");
+        }
+
+        [UnityTest]
+        public IEnumerator ASecondTouch_WithinAQuarterSecond_DoesNotCount_ALaterOneDoes([Values] HandSide side)
+        {
+            UseFinger(side);
+            var button = Named("Row 1 Option 3");
+            var clicks = 0;
+            button.onClick.AddListener(() => clicks++);
+            yield return StartBefore(button);
+            yield return MoveTo(button, -0.002f);
+            Assert.AreEqual(1, clicks);
+            var into = m_Survey.GetComponentInChildren<Canvas>().transform.forward;
+            var pressedAt = Time.unscaledTime;
+            m_Tip.position = Middle(button) - into * 0.05f;
+            yield return null;
+            yield return null;
+            m_Tip.position = Middle(button) - into * 0.01f;
+            yield return null;
+            m_Tip.position = Middle(button) + into * 0.002f;
+            yield return null;
+            yield return null;
+            Assert.Less(Time.unscaledTime - pressedAt, 0.25f, "the test itself was too slow");
+            Assert.AreEqual(1, clicks, "a bounce is no second press");
+            yield return MoveTo(button, 0.05f);
+            yield return Wait(0.3f);
+            yield return MoveTo(button, -0.002f);
+            Assert.AreEqual(2, clicks, "a new touch counts");
+        }
+
+        [UnityTest]
+        public IEnumerator TheButton_ShowsAFingerNear_AndThePress_AndClicks([Values] HandSide side)
+        {
+            UseFinger(side);
+            var button = Named("Row 1 Option 3");
+            yield return StartBefore(button);
+            float Light() => button.targetGraphic.canvasRenderer.GetColor().r;
+            Assert.AreEqual(1f, Light(), 0.01f, "nothing near it");
+            yield return MoveTo(button, 0.008f);
+            yield return Wait(0.2f);
+            Assert.Less(Light(), 0.85f, "a finger is near");
+            Assert.AreEqual(-1, m_Survey.ChoiceOf(0), "but has not pressed");
+            var near = Light();
+            yield return MoveTo(button, -0.002f);
+            Assert.Less(Light(), near - 0.1f, "the press shows");
+            var sound = GameObject.Find("Button Click");
+            Assert.IsNotNull(sound, "Core has the buttons' click");
+            Assert.IsTrue(sound.GetComponent<AudioSource>().isPlaying, "and it plays");
+        }
+
+        [UnityTest]
+        public IEnumerator OnlyTheFingertip_ReachesTheButtons()
+        {
+            foreach (var side in new[] { HandSide.Left, HandSide.Right })
+            {
+                var hand = OnRigHand(side, m_HandB);
+                foreach (var far in hand.GetComponentsInChildren<NearFarInteractor>(true))
+                    Assert.IsFalse(far.enableUIInteraction, $"{side}: pointing and pinching presses no button");
+                var pokes = hand.GetComponentsInChildren<XRPokeInteractor>(true);
+                Assert.AreEqual(1, pokes.Length, $"{side}: one fingertip");
+                Assert.IsTrue(pokes[0].enableUIInteraction && pokes[0].clickUIOnDown, $"{side}: it presses on contact");
+                Assert.AreEqual(Vector3.zero, pokes[0].transform.localPosition, $"{side}: on the tracked tip, no offset");
+                Assert.Less(Vector3.Distance(pokes[0].transform.position, pokes[0].GetAttachTransform(null).position), 0.0001f, $"{side}: and the pressing point is there too");
+            }
+
+            yield return null;
+        }
+
+        /// <summary>The tuning view for the Quest: both points and how far apart they are; off for participants.</summary>
+        [UnityTest]
+        public IEnumerator FingerReadout_ShowsHowFarThePressingPointIsFromTheTrackedTip([Values] HandSide side)
+        {
+            UseFinger(side);
+            var readout = m_Tip.GetComponentInParent<TrackedHand>().GetComponentInChildren<FingerReadout>(true);
+            Assert.IsNotNull(readout, "run '6a Build Core'");
+            Assert.IsFalse(readout.gameObject.activeSelf, "off for participants");
+            readout.gameObject.SetActive(true);
+            var space = readout.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>().CameraFloorOffsetObject.transform;
+            using (var joints = new HandJoints(space))
+            {
+                m_Tip.position = new Vector3(0.1f, 1.3f, 0.4f);
+                readout.UseHand(joints.Hand(new Pose(m_Tip.position, Quaternion.identity), m_Tip.position + Vector3.up * 0.007f, true));
+                Assert.AreEqual(0.007f, readout.Apart, 0.0001f);
+                Assert.AreEqual("7.0 mm apart", readout.Text);
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator EveryTable_HasRoomBetweenItsButtons()
+        {
+            for (var page = 0; page < PostSurveyItems.Pages.Count; page++)
+            {
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var (first, count) = PostSurveyItems.Pages[page];
+                CheckTable($"table {page + 1}", count);
+                for (var r = 0; r < count; r++)
+                    m_Survey.Choose(r, 0);
+                m_Survey.Next();
+            }
+
+            Assert.AreEqual(PostSurveyPanel.Step.Done, m_Survey.Current);
+        }
+
+        void CheckTable(string table, int count)
+        {
+            var board = m_Survey.GetComponentInChildren<Canvas>().transform;
+            var previousRow = default(Rect);
+            for (var r = 0; r < count; r++)
+            {
+                var buttons = m_Survey.GetComponentsInChildren<Button>().Where(b => b.name.StartsWith($"Row {r + 1} Option")).Select(b => OnBoard(board, b)).ToArray();
+                for (var i = 0; i < buttons.Length; i++)
+                {
+                    Assert.GreaterOrEqual(buttons[i].width, 0.022f, $"{table}: width");
+                    Assert.GreaterOrEqual(buttons[i].height, 0.022f, $"{table}: height");
+                    if (i > 0)
+                        Assert.GreaterOrEqual(buttons[i].xMin - buttons[i - 1].xMax, 0.0139f, $"{table}: gap between columns");
+                }
+
+                if (r > 0)
+                    Assert.GreaterOrEqual(previousRow.yMin - buttons[0].yMax, 0.0119f, $"{table}: gap between rows");
+                previousRow = buttons[0];
+            }
+
+            foreach (var heading in m_Survey.GetComponentsInChildren<TMPro.TMP_Text>().Where(t => t.name.StartsWith("Heading")))
+                foreach (var word in heading.text.Split(' '))
+                    Assert.LessOrEqual(heading.GetPreferredValues(word).x, heading.rectTransform.rect.width, $"{table}: '{word}' breaks in the middle");
+        }
+
+        /// <summary>The button on its board, in metres.</summary>
+        static Rect OnBoard(Transform board, Button button)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)button.transform).GetWorldCorners(corners);
+            Vector2 a = board.InverseTransformPoint(corners[0]) * 0.001f, b = board.InverseTransformPoint(corners[2]) * 0.001f;
+            return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
+        }
+    }
+}

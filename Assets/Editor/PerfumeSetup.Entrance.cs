@@ -475,7 +475,7 @@ public static partial class PerfumeSetup
         Set(menu, "m_ToneLabels", labels);
         Set(menu, "m_ToneNotes", notes);
         Set(menu, "m_LeaveButton", leave);
-        Note("Menu", "set", "Enter prompt (24 x 12 cm, 55 cm in front while holding a bottle), tone panel (16.5 x 24 cm, below eye height left of the slab inside a world)");
+        Note("Menu", "set", "Enter prompt (24 x 12 cm, 50 cm in front while holding a bottle), tone panel (16.5 x 24 cm, below eye height left of the slab inside a world)");
         return menu;
     }
 
@@ -489,10 +489,13 @@ public static partial class PerfumeSetup
         image.raycastTarget = false;
     }
 
-    /// <summary>A flat button: coloured board, bold centred label, a light tint on hover and a darker one when pressed.</summary>
+    /// <summary>
+    /// A flat button for a fingertip (<see cref="FingerButton"/>): coloured board, bold centred label, a tint while a finger
+    /// is near and a clearly darker one when pressed.
+    /// </summary>
     static (Button, Image, TextMeshProUGUI) UIButton(Transform parent, string name, string label, Vector2 min, Vector2 max, Color background, Color ink, float size)
     {
-        var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(FingerButton));
         go.transform.SetParent(parent, false);
         Stretch(go.GetComponent<RectTransform>(), min, max);
         var image = go.GetComponent<Image>();
@@ -501,8 +504,8 @@ public static partial class PerfumeSetup
         button.targetGraphic = image;
         var colors = button.colors;
         colors.normalColor = Color.white;
-        colors.highlightedColor = new Color(0.86f, 0.86f, 0.86f);
-        colors.pressedColor = new Color(0.68f, 0.68f, 0.68f);
+        colors.highlightedColor = new Color(0.8f, 0.8f, 0.8f);
+        colors.pressedColor = new Color(0.55f, 0.55f, 0.55f);
         colors.selectedColor = Color.white;
         colors.fadeDuration = 0.08f;
         button.colors = colors;

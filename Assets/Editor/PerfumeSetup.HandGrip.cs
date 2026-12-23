@@ -329,6 +329,7 @@ public static partial class PerfumeSetup
 
         readout.gameObject.SetActive(!readout.gameObject.activeSelf);
         EditorUtility.SetDirty(readout.gameObject);
+        SetFingerReadouts(origin, readout.gameObject.activeSelf);
         SaveScene(scene);
         Debug.Log($"[Perfume] One-hand readout {(readout.gameObject.activeSelf ? "ON (tuning only, not for participants)" : "off")}.");
     }

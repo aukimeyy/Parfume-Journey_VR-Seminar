@@ -40,7 +40,7 @@ namespace Perfume
     /// </summary>
     public static class PostSurveyItems
     {
-        public const string Intro = "You have finished exploring the fragrance world. Please answer a few questions before you take off your headset.\n\nTouch your answer with a finger, or point at it and pinch.";
+        public const string Intro = "You have finished exploring the fragrance world. Please answer a few questions before you take off your headset.\n\nTouch your answer with your index finger.";
         public const string End = "Thank you! You have completed the study.\n\nPlease wait. A team member will help you take off the headset.";
 
         static readonly string[] k_Seven = { "1", "2", "3", "4", "5", "6", "7" };
