@@ -7,8 +7,9 @@ namespace Perfume
     /// <summary>
     /// Runs one visit from the start panel to the end: checks the ID, opens the session file,
     /// brings in the showroom (the assigned world then loads behind it), counts the time inside the world and
-    /// ends it when the visitor goes back to the boutique, or takes them back when the time is up; the post-survey
-    /// opens there. The same for all four worlds; only the registry entry differs. Lives in Core.
+    /// ends it when the visitor goes back to the boutique, or takes them back when the time is up (a running smell or an
+    /// opening flower may finish first, <see cref="MaxExtraSeconds"/> at most); the post-survey opens there.
+    /// The same for all four worlds; only the registry entry differs. Lives in Core.
     /// </summary>
     public class SessionManager : MonoBehaviour
     {
@@ -21,6 +22,9 @@ namespace Perfume
         [SerializeField] PostSurveyPanel m_Survey;
         [SerializeField, Tooltip("Seconds a visitor spends inside the world, the same for every world.")] float m_WorldSeconds = 240f;
         [SerializeField, Tooltip("The worlds' shaders, prepared while the visitor is in the showroom. Made by 6a Build Core.")] ShaderVariantCollection m_Shaders;
+
+        /// <summary>Seconds a running smell or an opening flower may go on after the time is up, at most.</summary>
+        public const float MaxExtraSeconds = 5f;
 
         bool m_WorldStarted;
         bool m_Finishing;
@@ -113,7 +117,10 @@ namespace Perfume
             }
 
             WorldTime += Time.deltaTime;
-            if (WorldTime >= m_WorldSeconds)
+            if (WorldTime < m_WorldSeconds)
+                return;
+            var mayFinish = WorldTime < m_WorldSeconds + MaxExtraSeconds && m_Worlds.Rig != null && m_Worlds.Rig.IsMomentRunning;
+            if (!mayFinish)
                 m_Session.Leave();
         }
 

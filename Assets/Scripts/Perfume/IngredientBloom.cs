@@ -84,6 +84,9 @@ namespace Perfume
         /// <summary>Fully open.</summary>
         public bool IsOpen => m_Progress >= 1f;
 
+        /// <summary>It is opening now, and the visitor can see it: its tone shows.</summary>
+        public bool IsOpeningInView => HasStarted && !IsOpen && m_Session != null && m_Ingredient != null && m_Session.Layer == m_Ingredient.Layer;
+
         /// <summary>0 closed, 1 open; -1 before the bloom.</summary>
         public float Progress => m_Progress;
 

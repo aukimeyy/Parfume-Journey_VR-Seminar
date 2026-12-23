@@ -49,6 +49,8 @@ namespace Perfume
         public bool IsAtRest { get; private set; } = true;
         public bool IsFrozen { get; private set; }
         public bool IsGlowing => m_GlowNow > 0.01f;
+        /// <summary>The damp strip is held at the nose now (a little farther out than where the smell moment starts).</summary>
+        public bool IsAtNose => AtNose(HeadDistance());
         public int KeyMoments { get; private set; }
         public SmellMoment Moment => m_Moment;
 
@@ -116,6 +118,8 @@ namespace Perfume
             return Vector3.Distance(m_Head.position, a + ab * t);
         }
 
+        bool AtNose(float distance) => IsHeld && m_Moment.Sprayed && distance <= m_Moment.Near * 1.5f;
+
         void Update()
         {
             var distance = HeadDistance();
@@ -128,7 +132,7 @@ namespace Perfume
                     m_Rig.Swell(transform.position);
             }
 
-            var target = IsHeld && m_Moment.Sprayed && distance <= m_Moment.Near * 1.5f ? 1f : 0f;
+            var target = AtNose(distance) ? 1f : 0f;
             var shimmer = Time.time - m_ShimmerAt;
             if (shimmer >= 0f && shimmer < m_ShimmerSeconds)
                 target = Mathf.Max(target, Mathf.Sin(shimmer / m_ShimmerSeconds * Mathf.PI) * 0.8f);

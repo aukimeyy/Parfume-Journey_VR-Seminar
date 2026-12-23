@@ -90,6 +90,7 @@ namespace Perfume
         bool m_Responding;
         int m_SeenPicked;
         BaseIngredient[] m_Ingredients;
+        IngredientBloom[] m_Blooms;
 
         /// <summary>The ingredient responses running in this world (base notes step 3).</summary>
         public IngredientResponses Responses => m_Responses;
@@ -120,6 +121,7 @@ namespace Perfume
             m_Session = FindFirstObjectByType<PerfumeSession>();
             m_RingBlock = new MaterialPropertyBlock();
             m_Ingredients = GetComponentsInChildren<BaseIngredient>(true);
+            m_Blooms = GetComponentsInChildren<IngredientBloom>(true);
             ApplyRevive(0f, Color.white, 0f);
         }
 
@@ -440,6 +442,23 @@ namespace Perfume
         {
             m_SwellAt = m_PuffAt = Time.time;
             m_Particles.Puff(position, Vector3.up * 0.15f, 40);
+        }
+
+        /// <summary>
+        /// Something the visitor is in the middle of: a smell (its swell runs, or the damp strip is still at the nose) or an
+        /// ingredient opening in the tone that shows. The time limit lets it finish (<see cref="SessionManager"/>).
+        /// </summary>
+        public bool IsMomentRunning
+        {
+            get
+            {
+                if (Time.time - m_SwellAt < Mathf.Max(0.1f, m_SwellSeconds) || (m_Paper != null && m_Paper.IsAtNose))
+                    return true;
+                foreach (var bloom in m_Blooms)
+                    if (bloom.IsOpeningInView)
+                        return true;
+                return false;
+            }
         }
 
         /// <summary>0 outside the swell, rising to 1 halfway and back to 0.</summary>
