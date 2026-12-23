@@ -62,6 +62,7 @@ namespace Perfume
         [SerializeField, Tooltip("PetalSplit: the parent of the pieces, shown only while it opens.")] Transform m_PieceRoot;
         [SerializeField, Tooltip("PetalSplit: the pieces, outer first.")] Piece[] m_Pieces = Array.Empty<Piece>();
         [SerializeField, Tooltip("PetalSplit: seconds the bud (and its glow) takes to fade away at the start.")] float m_BudFadeSeconds = 1f;
+        [SerializeField, Tooltip("PetalSplit: seconds the bud stays whole while the first petals already leave it.")] float m_BudStaysSeconds;
         [SerializeField, Tooltip("PetalSplit: the bud is drawn this much larger, about the centre, so it lies over the closed pieces.")] float m_BudOverScale = 1.01f;
         [SerializeField, Tooltip("PetalSplit: share of the bloom at which the gold light starts to rise (as the inner petals open).")] float m_GoldFrom = 0.43f;
         [SerializeField, Tooltip("Played once at the first pick-up: a soft breath of air.")] AudioClip m_PickUpSound;
@@ -132,7 +133,7 @@ namespace Perfume
 
             // PetalSplit: the bud's hint glow fades with the bud instead of stopping at once.
             if (m_Ingredient != null)
-                m_Ingredient.GlowFadeOutSeconds = Split ? m_BudFadeSeconds : 0f;
+                m_Ingredient.GlowFadeOutSeconds = Split ? m_BudStaysSeconds + m_BudFadeSeconds : 0f;
         }
 
         void Start()
@@ -230,7 +231,7 @@ namespace Perfume
             var opening = progress >= 0f && progress < 1f;
             var open = progress >= 1f;
             // The bud: whole before, then dissolving away as it starts to open, a little larger than the closed pieces.
-            var budFade = progress < 0f ? 0f : Eased(progress * m_Seconds / Mathf.Max(0.05f, m_BudFadeSeconds));
+            var budFade = progress < 0f ? 0f : Eased((progress * m_Seconds - m_BudStaysSeconds) / Mathf.Max(0.05f, m_BudFadeSeconds));
             if (m_Bud != null)
             {
                 m_Bud.gameObject.SetActive(!open && budFade < 1f);

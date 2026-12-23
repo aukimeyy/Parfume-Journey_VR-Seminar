@@ -148,10 +148,12 @@ public static partial class PerfumeSetup
         // The petal split (the default way to open; the crossfade above stays for comparison, IngredientBloom's Mode): the
         // open flower in pieces (Tools/Blender/build_magnolia_petals.py), each closed as in the bud. Outer ring, middle,
         // inner, each petal 1.8 s of the 4 s, starting a little after the one before, over the first 55%; the stamens grow
-        // out with the inner ring; the cone does not move. The bud fades over
-        // 1.7 s, its glow with it, so the first petals come out of it before the folded ones inside show.
+        // out with the inner ring; the cone does not move. The bud stays
+        // while the outer petals leave it and fades from 0.9 to 2 s, its glow with it, as the middle ones come out: it hides
+        // the folded ones inside, which look grey and angular.
         Set(bloom, "m_Mode", (int)IngredientBloom.BloomMode.PetalSplit);
-        Set(bloom, "m_BudFadeSeconds", 1.7f);
+        Set(bloom, "m_BudStaysSeconds", 0.9f);
+        Set(bloom, "m_BudFadeSeconds", 1.1f);
         Set(bloom, "m_BudOverScale", 1.01f);
         Set(bloom, "m_GoldFrom", 0.43f);
         var starts = new[] { 0f, 0.06f, 0.12f, 0.22f, 0.28f, 0.34f, 0.43f, 0.49f, 0.55f };

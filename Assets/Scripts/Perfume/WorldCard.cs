@@ -19,7 +19,7 @@ namespace Perfume
         // The strip is thin and what the visit is about: rather anything else covered than that.
         const float k_StripPrice = CardClearance.Never * 10f;
         // The tray may be covered when leaving it free takes the card further away than this (m).
-        const float k_TrayPrice = 0.05f;
+        const float k_TrayPrice = 0.14f;
         static readonly Bounds s_Strip = new Bounds(Vector3.zero, new Vector3(0.01f, 0.12f, 0.0015f));
         static readonly List<WorldCard> s_Cards = new List<WorldCard>();
 

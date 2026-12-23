@@ -21,6 +21,14 @@ namespace Perfume.Tests
 
         static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
 
+        /// <summary>At sunset the strip stands in the shade; without this it was as brown there as the stone behind it.</summary>
+        [Test]
+        public void TheStrip_StaysLightInTheShade()
+        {
+            var paper = AssetDatabase.LoadAssetAtPath<Material>("Assets/Perfume/Materials/M_World_TestPaper.mat");
+            Assert.GreaterOrEqual(paper.GetFloat("_MinLight"), 0.6f, "as a share of full light");
+        }
+
         [Test]
         public void EveryWorld_HasTheSharedParts_InTheSamePlaces()
         {

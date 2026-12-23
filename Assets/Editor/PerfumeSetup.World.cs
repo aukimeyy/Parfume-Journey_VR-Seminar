@@ -47,6 +47,7 @@ public static partial class PerfumeSetup
     [MenuItem(k_Menu + "5d Add Shared World Parts to Every World (test paper)", priority = 57)]
     public static void AddSharedPartsMenu()
     {
+        TestPaperMaterial();
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
         AddSharedParts();
@@ -216,8 +217,16 @@ public static partial class PerfumeSetup
         }
     }
 
-    /// <summary>The board in mm: one line, or for the aim card two sentences in three lines.</summary>
-    static Vector2 HintCardSize(SprayHintCard.Kind kind) => kind == SprayHintCard.Kind.Aim ? new Vector2(200f, 60f) : new Vector2(150f, 34f);
+    /// <summary>
+    /// The board in mm: one line, or for the aim card two sentences in three lines. "Want to smell it? Pick it up." has two
+    /// lines, so its card fits over the strip, between the bottle and the tray.
+    /// </summary>
+    static Vector2 HintCardSize(SprayHintCard.Kind kind) => kind switch
+    {
+        SprayHintCard.Kind.Aim => new Vector2(200f, 60f),
+        SprayHintCard.Kind.PickUp => new Vector2(92f, 50f),
+        _ => new Vector2(150f, 34f),
+    };
 
     /// <summary>From the middle of the bottle or strip to the middle of the board (m): the board's lower edge is 11.5 cm up.</summary>
     static float HintCardLift(SprayHintCard.Kind kind) => 0.115f + HintCardSize(kind).y * 0.0005f;
@@ -424,7 +433,7 @@ public static partial class PerfumeSetup
         paper.transform.SetParent(strip.transform, false);
         paper.transform.localScale = new Vector3(0.01f, k_PaperLength, 0.0015f);
         var renderer = paper.GetComponent<MeshRenderer>();
-        renderer.sharedMaterial = DissolveMaterial("M_World_TestPaper", Hex("#F7F5EE"), 0.05f, GroupWorld);
+        renderer.sharedMaterial = TestPaperMaterial();
         renderer.shadowCastingMode = ShadowCastingMode.Off;
         var box = strip.AddComponent<BoxCollider>();
         box.size = paper.transform.localScale;
@@ -446,6 +455,17 @@ public static partial class PerfumeSetup
         Set(testPaper, "m_Renderer", renderer);
         Set(testPaper, "m_HalfLength", k_PaperLength * 0.5f);
         PlaceTestPaper(root);
+    }
+
+    /// <summary>White paper that stays light in the shade: at sunset the slab's far side left the strip as brown as the stone.</summary>
+    static Material TestPaperMaterial()
+    {
+        var paper = DissolveMaterial("M_World_TestPaper", Hex("#F7F5EE"), 0.05f, GroupWorld);
+        paper.SetFloat("_MinLight", 0.7f);
+        // With all of the sunset's colour the lifted light turned the paper pink.
+        paper.SetFloat("_NeutralLight", 0.5f);
+        EditorUtility.SetDirty(paper);
+        return paper;
     }
 
     /// <summary>Sets the strip, its rest and its stone on their place, turned towards the visitor. False if they were there already.</summary>

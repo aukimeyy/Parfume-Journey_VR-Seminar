@@ -16858,7 +16858,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 1.2}
-  m_SizeDelta: {x: 150, y: 34}
+  m_SizeDelta: {x: 92, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1512151941
 MonoBehaviour:
@@ -16873,7 +16873,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Perfume.Runtime::Perfume.SprayHintCard
   m_FadeSeconds: 0.25
-  m_Lift: 0.132
+  m_Lift: 0.14
   m_TowardsHead: 0.03
   m_FollowSeconds: 0.08
   m_Kind: 1

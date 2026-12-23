@@ -180,7 +180,8 @@ Shader "Perfume/Desert"
                 float3 albedo = photo.rgb * _BaseColor.rgb;
                 #if defined(_BLOOM)
                 // The petals only: leaves and branch are darker and keep their colour.
-                albedo *= lerp(1.0, _PetalShade, smoothstep(0.3, 0.55, min(albedo.r, min(albedo.g, albedo.b))));
+                float petal = smoothstep(0.3, 0.55, min(albedo.r, min(albedo.g, albedo.b)));
+                albedo *= lerp(1.0, _PetalShade, petal);
                 #endif
                 #if defined(_ALPHATEST)
                 // A sharp edge one pixel wide, which MSAA turns into soft coverage (alpha to coverage).
@@ -213,6 +214,10 @@ Shader "Perfume/Desert"
                 #endif
                 Light sun = GetMainLight();
                 float direct = saturate(dot(n, sun.direction)) * dot(baked.rgb, PerfumeToneWeights());
+                #if defined(_BLOOM)
+                // Thin petals let light through: turned away or folded into each other they stay pale, not grey.
+                direct = max(direct, 0.4 * petal);
+                #endif
                 // Sky light from above, and a little sunlight thrown back up by the ground.
                 float3 ambient = SampleSH(n) * (0.8 + 0.3 * n.y) + sun.color * float3(0.14, 0.11, 0.08) * (0.5 - 0.5 * n.y);
                 float3 emission = _EmissionColor.rgb;
