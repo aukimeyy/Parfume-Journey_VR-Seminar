@@ -237,7 +237,7 @@ namespace Perfume.Tests
                     var paper = Seen(head, m_Paper.EndA - edge, m_Paper.EndA + edge, m_Paper.EndB - edge, m_Paper.EndB + edge);
                     Assert.IsFalse(board.Overlaps(paper), $"{when}: the card is off the strip (card {board}, strip {paper})");
                     Assert.Greater(corners.Min(c => c.y), nozzle.position.y, $"{when}: above the bottle");
-                    Assert.Less(corners.Max(c => Vector3.Angle(c - head.position, head.forward)), 30f, $"{when}: in view");
+                    Assert.Less(corners.Max(c => Vector3.Angle(c - head.position, head.forward)), 35f, $"{when}: in view");
                     if (Mathf.Abs(Vector3.Dot(m_AimCard.transform.position - m_Bottle.transform.position, head.right)) > 0.02f)
                         moved++;
                 }

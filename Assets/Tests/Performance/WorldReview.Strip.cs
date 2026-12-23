@@ -15,8 +15,8 @@ namespace Performance.Tests
     {
         static readonly (string name, Vector2 at)[] k_StripPlaces =
         {
-            ("now", new Vector2(0.3f, 0.66f)),
-            ("A_between_bottle_and_tray", new Vector2(0.15f, 0.62f)),
+            ("before", new Vector2(0.3f, 0.66f)),
+            ("A_between_bottle_and_tray", new Vector2(0.15f, 0.62f)), // chosen
             ("B_left_of_the_bottle", new Vector2(-0.2f, 0.62f)),
             ("C_right_of_the_tray", new Vector2(0.56f, 0.64f)),
         };

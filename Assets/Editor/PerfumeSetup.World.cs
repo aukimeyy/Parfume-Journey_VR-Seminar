@@ -22,8 +22,9 @@ public static partial class PerfumeSetup
     const string k_WorldRoot = "World Rig";
     // The table socket: table at z 0.85, top 0.92 m, plus the 4 cm acrylic riser.
     static readonly Vector3 k_SocketBase = new Vector3(0f, 0.96f, 0.85f);
-    // The test paper's stone rest: to the right of the bottle, nearer the visitor (top centre).
-    static readonly Vector3 k_PaperRest = new Vector3(0.3f, 0.945f, 0.66f);
+    const float k_PaperLength = 0.12f;
+    // The test paper's stone rest (top centre): between the bottle and the tray, chosen by Ughurlu on 23 Dec 2026 (place A in Docs/review/2026-12-23/strip_places).
+    static readonly Vector3 k_PaperRest = new Vector3(0.15f, 0.945f, 0.62f);
 
     [MenuItem(k_Menu + "5 Build Worlds (template + Mojave Ghost)", priority = 50)]
     public static void BuildWorlds()
@@ -94,6 +95,10 @@ public static partial class PerfumeSetup
                 AddPaperStone(rig.transform, SandstoneMaterial());
                 added.Add("test paper stone");
             }
+
+            // 2026-12-23: the strip's new place, for worlds built before.
+            if (PlaceTestPaper(rig.transform))
+                added.Add("test paper moved to its place");
 
             // 2026-12-21: the spray hint, the same in every world (made once, then its words, kind and size kept up to date).
             EnsureHintCard(rig.transform, "Spray Card", SprayHintText, SprayHintCard.Kind.Aim, added);
@@ -405,22 +410,19 @@ public static partial class PerfumeSetup
     {
         var pillar = Lathe("TestPaperRest", new[] { new Vector2(0.045f, 0f), new Vector2(0.045f, k_PaperRest.y - 0.004f), new Vector2(0.04f, k_PaperRest.y), new Vector2(0f, k_PaperRest.y) },
             4, true, outward: true, rotationDegrees: 45f);
-        var rest = Part("Test Paper Rest", root, SaveMesh(pillar), stone, new Vector3(k_PaperRest.x, 0f, k_PaperRest.z), isStatic: false);
+        var rest = Part("Test Paper Rest", root, SaveMesh(pillar), stone, Vector3.zero, isStatic: false);
         rest.AddComponent<BoxCollider>().center = new Vector3(0f, k_PaperRest.y * 0.5f, 0f);
         rest.GetComponent<BoxCollider>().size = new Vector3(0.064f, k_PaperRest.y, 0.064f);
-        Shadow(rest.transform, new Vector3(k_PaperRest.x, 0.01f, k_PaperRest.z), 0.16f, shadow);
+        Shadow(rest.transform, Vector3.up * 0.01f, 0.16f, shadow);
         AddPaperStone(root, stone);
 
-        const float length = 0.12f;
         var strip = new GameObject("Test Paper");
         strip.transform.SetParent(root, false);
-        strip.transform.localPosition = new Vector3(k_PaperRest.x, k_PaperRest.y - 0.005f + length * 0.5f, k_PaperRest.z);
-        strip.transform.localRotation = Quaternion.LookRotation(new Vector3(k_PaperRest.x, 0f, k_PaperRest.z));
         var paper = GameObject.CreatePrimitive(PrimitiveType.Cube);
         paper.name = "Paper";
         Object.DestroyImmediate(paper.GetComponent<Collider>());
         paper.transform.SetParent(strip.transform, false);
-        paper.transform.localScale = new Vector3(0.01f, length, 0.0015f);
+        paper.transform.localScale = new Vector3(0.01f, k_PaperLength, 0.0015f);
         var renderer = paper.GetComponent<MeshRenderer>();
         renderer.sharedMaterial = DissolveMaterial("M_World_TestPaper", Hex("#F7F5EE"), 0.05f, GroupWorld);
         renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -442,7 +444,28 @@ public static partial class PerfumeSetup
         grab.snapToColliderVolume = true;
         var testPaper = strip.AddComponent<TestPaper>();
         Set(testPaper, "m_Renderer", renderer);
-        Set(testPaper, "m_HalfLength", length * 0.5f);
+        Set(testPaper, "m_HalfLength", k_PaperLength * 0.5f);
+        PlaceTestPaper(root);
+    }
+
+    /// <summary>Sets the strip, its rest and its stone on their place, turned towards the visitor. False if they were there already.</summary>
+    static bool PlaceTestPaper(Transform root)
+    {
+        var turn = Quaternion.LookRotation(new Vector3(k_PaperRest.x, 0f, k_PaperRest.z));
+        var moved = Put("Test Paper Rest", new Vector3(k_PaperRest.x, 0f, k_PaperRest.z), Quaternion.identity);
+        moved |= Put("Test Paper Stone", k_PaperRest, turn);
+        moved |= Put("Test Paper", k_PaperRest + Vector3.up * (k_PaperLength * 0.5f - 0.005f), turn);
+        return moved;
+
+        bool Put(string name, Vector3 at, Quaternion rotation)
+        {
+            var part = root.Find(name);
+            if (Vector3.Distance(part.localPosition, at) < 0.0005f && Quaternion.Angle(part.localRotation, rotation) < 0.05f)
+                return false;
+            part.SetLocalPositionAndRotation(at, rotation);
+            EditorUtility.SetDirty(part);
+            return true;
+        }
     }
 
     /// <summary>A flat square facing up, <paramref name="half"/> metres from its centre to each side, UV 0..1.</summary>
@@ -472,7 +495,7 @@ public static partial class PerfumeSetup
     static void AddPaperStone(Transform root, Material stone)
     {
         var go = Part("Test Paper Stone", root, SaveMesh(StoneMesh("PaperRestStone", "TestPaperStone")), stone, k_PaperRest, isStatic: false);
-        go.transform.localRotation = Quaternion.Euler(0f, 24.444f, 0f);
+        go.transform.localRotation = Quaternion.LookRotation(new Vector3(k_PaperRest.x, 0f, k_PaperRest.z));
     }
 
     static Transform Shadow(Transform parent, Vector3 worldPosition, float size, Material material, string name = "Blob Shadow")

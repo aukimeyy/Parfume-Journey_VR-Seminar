@@ -13,7 +13,7 @@ namespace Perfume.Tests
     public class WorldTemplateTests
     {
         const string k_Template = "Assets/Scenes/Worlds/PerfumeWorld_Template.unity";
-        static readonly Vector3 s_Paper = new Vector3(0.3f, 1f, 0.66f);
+        static readonly Vector3 s_Paper = new Vector3(0.15f, 1f, 0.62f);
         static readonly Vector2 s_BottleSpot = new Vector2(0f, 0.85f);
 
         static string[] WorldScenes() =>
@@ -48,6 +48,12 @@ namespace Perfume.Tests
                     var rest = rig.transform.Find("Test Paper Rest");
                     Assert.IsNotNull(rest, $"{path}: the paper's stone rest");
                     Assert.Less(Vector2.Distance(Flat(rest.position), Flat(s_Paper)), 0.005f, $"{path}: rest under the paper");
+                    var stone = rig.transform.Find("Test Paper Stone");
+                    Assert.IsNotNull(stone, $"{path}: the paper's stone");
+                    Assert.Less(Vector2.Distance(Flat(stone.position), Flat(s_Paper)), 0.005f, $"{path}: stone under the paper");
+                    var towards = Quaternion.LookRotation(new Vector3(s_Paper.x, 0f, s_Paper.z));
+                    Assert.Less(Quaternion.Angle(papers[0].transform.rotation, towards), 0.5f, $"{path}: the paper faces the visitor");
+                    Assert.Less(Quaternion.Angle(stone.rotation, towards), 0.5f, $"{path}: and so does the slot it stands in");
                 }
                 finally
                 {

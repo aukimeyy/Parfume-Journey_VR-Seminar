@@ -58,8 +58,8 @@ namespace Perfume.Tests
             Assert.IsTrue(m_Paper.IsAtRest);
             Assert.IsFalse(m_Paper.IsSprayed);
             var p = m_Paper.transform.position;
-            Assert.AreEqual(0.3f, p.x, 0.01f);
-            Assert.AreEqual(0.66f, p.z, 0.01f);
+            Assert.AreEqual(0.15f, p.x, 0.01f);
+            Assert.AreEqual(0.62f, p.z, 0.01f);
             Assert.AreEqual(1f, p.y, 0.01f, "standing upright in the rest's top");
         }
 
@@ -194,7 +194,8 @@ namespace Perfume.Tests
         {
             var strip = m_Paper.transform;
             var glass = Grab(m_Bottle).colliders[0];
-            var at = strip.position + strip.right * (0.02f * beside);
+            // At the upper half of the strip: lower down the return rock, left of it, pushes the bottle.
+            var at = strip.position + strip.right * (0.02f * beside) + Vector3.up * 0.03f;
             // The bottle in the other hand, its glass 1 cm past the fingers.
             var gap = glass.bounds.extents.magnitude + 0.01f;
             m_HandA.transform.position += at + strip.right * (gap * beside) - glass.bounds.center;
