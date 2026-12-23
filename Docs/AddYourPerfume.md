@@ -25,8 +25,8 @@ so it checks your perfume instead of an empty slot.
    into the perfume's world.
 3. A panel at your left lists **TOP**, **HEART** and **BASE**, with each tone's notes. Press one to see that tone.
    Choosing heart also keeps the top objects, and choosing base shows all three groups.
-4. To spray, press the top of the bottle (the cap, or the nozzle once the cap is off) straight down with a fingertip
-   of your **other** hand. It works while you hold the bottle and while it stands on the rock. To the right of the rock
+4. To spray, hold the bottle and pinch the cap off with your **other** hand: with the cap on, a press does nothing. Then
+   press the nozzle straight down with a fingertip of that hand. It works while you hold the bottle and while it stands on the rock. To the right of the rock
    a white **test paper** stands on a small stone. Spray it, pick it up with a pinch and bring it to your nose: that
    is the smell moment, and the session file gets a `key_moment` line. Let go of the paper and it floats back to its
    stone.

@@ -28,9 +28,9 @@ World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 | `tone_change` | Another tone was chosen on the side panel. Every entry starts on Top, which is not logged | Fragrance | `Top`, `Heart` or `Base` |
 | `rest` | The bottle sits on the rock in the world | Fragrance | Seconds held so far |
 | `return` | The bottle is back on its place in the showroom | Fragrance | Seconds held so far |
-| `spray` | One puff: a fingertip of the other hand pressed the bottle's top (held or resting on the rock). At most one per 0.6 s; never in the 0.5 s after a grab or release | Fragrance | Seconds held so far |
+| `spray` | One puff: a fingertip of the other hand pressed the bottle's top (held or resting on the rock), with the cap off. Since Phase 6.0 (2026-12-23) a press on the cap does nothing and writes no row; before that it wrote a `spray` row. At most one per 0.6 s; never in the 0.5 s after a grab or release | Fragrance | Seconds held so far |
 | `key_moment` | The visitor holds the sprayed test paper at the nose: the virtual strip is in a hand, a puff reached it earlier, and it is within 15 cm of the head. Written once; again only after the strip was more than 40 cm from the head for 3 s in a row | `test_paper` | empty |
-| `world_end` | The visitor left the world: "Back to the boutique" was pressed, or the time was up and the app took them back. Since 2026-12-21 every hand lets go at that moment, so if the bottle was in a hand a `release` row follows right after `world_end` (same second) | Fragrance | Seconds spent inside the world |
+| `world_end` | The visitor left the world: "Back to the boutique" was pressed, or the time was up and the app took them back (a running smell or an opening flower may finish first, 5 s at most). Since 2026-12-21 every hand lets go at that moment, so if the bottle was in a hand a `release` row follows right after `world_end` (same second) | Fragrance | Seconds spent inside the world |
 | `survey_start` | The post-survey opened in the boutique, about 2 s after `world_end` | empty | empty |
 | `answer` | NEXT was pressed: one line per question of that table. If someone goes back and changes an answer, it gets another line and **the last line counts** | Question code, e.g. `pi_1` | 1–7, symptoms 0–3 |
 | `survey_end` | All 20 questions are answered | empty | empty |
@@ -42,9 +42,10 @@ intention, `fit`, `ing_like`, `wtb_1`–`wtb_3` willingness to buy online, `att_
 
 Good to know for the analysis:
 
-- **The time in the world** is at most 240 s, the same for every world (`World Seconds` on `SessionManager`). Pressing "Back to
+- **The time in the world** is 240 s, the same for every world (`World Seconds` on `SessionManager`). Since Phase 6.0
+  (2026-12-23), if a smell or an opening flower is running at 240 s, it may finish first, 5 s at most. Pressing "Back to
   the boutique" ends it earlier, and there is no way back in. So the time differs between participants: use the value of
-  `world_end`. About 240 means the full time; less means the visitor pressed Back.
+  `world_end`. 240 to about 245 means the full time; less means the visitor pressed Back.
 - **`gaze` is where the head points, not eye tracking.** It is one thin ray from the middle of the view, so looking at
   the bottle out of the corner of the eye counts as 0. The cap counts as the bottle only while it is on it (since
   2026-12-20): looking at a cap that was taken off and lies on the table or rock is 0.

@@ -24,9 +24,12 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `Docs/review/2026-12-23/OVERNIGHT.md`.
   The ring's pictures come from `Tools/Blender/build_mojave_ring.py` (about 12 minutes per tone); if a sun in the profile moves, render them again. Frame rate on a Quest:
   `Docs/perf/phase5_quest_measuring.md`, still to be done.
-- **Tests:** EditMode 200 of 200 passed; PlayMode 127 passed, 0 failed, 13 skipped on purpose; scan: all checks
+- **Phase 6, fixes after the dry run** (branch `ughurlu/dry-run-fixes`, from `ughurlu/mojave-world-quality`; brief:
+  `Docs/prompts/phase-6-dry-run-fixes.md`): **6.0, the five bugs found in the code, is done** (spray with the cap on, lost hand with an
+  ingredient, tipped cap, cap flying to the hand, sudden end at 240 s). 6.1 and later are not started; each needs a plan and Ughurlu's "go".
+- **Tests:** EditMode 209 of 209 passed; PlayMode 159 passed, 0 failed, 13 skipped on purpose; scan: all checks
   passed (23 Dec, batch mode in the Editor, not on a Quest).
-- **APK:** `Builds/PerfumeTryout.apk`, built 23 Dec from `53bf682`, 138.7 MB, 0 errors, with all of Phase 5; not started on a Quest yet. The one before: `Builds/PerfumeTryout_2026-12-22.apk`. A full visit
+- **APK:** `Builds/PerfumeTryout.apk`, built 23 Dec from `53bf682`, 138.7 MB, 0 errors, with all of Phase 5 but **without the 6.0 fixes**; not started on a Quest yet. The one before: `Builds/PerfumeTryout_2026-12-22.apk`. A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
@@ -39,19 +42,23 @@ All cues, cards and rules below are shared code; only texts, colours and values 
 `MojaveTones()` in `PerfumeSetup.Profiles.cs`, menus 3e and 3c).
 
 - **Grip:** a closed hand (fist) takes the bottle and the ingredients, a pinch does not. Cap, paper strip and everything else take a
-  pinch. Held things follow the palm (`GripAnchor`), so thumb and fingers do not move them.
-- **Spray:** the index finger of the free hand presses the top. The bottle hand cannot spray. The thumb press is off; its code and
+  pinch. Held things follow the palm (`GripAnchor`), so thumb and fingers do not move them. If the holding hand loses tracking, the
+  bottle, the strip and the ingredients hang still for 2 s, then float to their place (one rule, `TrackedHand.WaitAfter`).
+- **Spray:** only with the cap off; a press on the cap does nothing. The index finger of the free hand presses the nozzle. The bottle hand cannot spray. The thumb press is off; its code and
   menus 6e/6f stay. Mist goes away from the visitor, 10° up.
 - **Strip:** stays on its stone. A puff hits it within 0.2 m of the nozzle and 25° of the mist. Cards in order: "Remove the cap."
   (cap on), aim card (cap off, strip dry), "Pick up the damp test strip."
-- **Cap:** physical once taken off; snaps on only within 2 cm and 25° of upright; a lost cap floats back after 1.5 s. It counts as
-  the bottle for gaze only while it is on.
+- **Cap:** physical once taken off; snaps on only within 2 cm and 25° of upright. Let go otherwise within 5 cm of the nozzle, or up to
+  15 cm above the bottle, it slides off to the side in 0.25 s and falls there. It waits where it lies, however far the bottle goes;
+  only a cap that fell (0.4 m below its surface) floats back, after 1.5 s. It counts as the bottle for gaze only while it is on.
 - **Cedar (sunset):** amber hint glow until the first pick-up; then one wooden note, and the whole view turns warmer and drier for
   the rest of the visit, in every tone. A card shows while it is held.
 - **Naseberry (dawn):** two halves, each with its own glow and card. After both were picked up: a chime, all plants within
   7.8 m turn green (softer since 23 Dec, because there are many more), warmer light, gold motes; then once a "Look around" card. Only at dawn; it returns there without the chime.
 - **Magnolia (midday):** a glowing bud with a soft halo. The first pick-up opens it petal by petal in 4 s (PetalSplit; Crossfade
   is kept behind the Mode field of `IngredientBloom`), then clearer light, white mist and a soft pad until midday is left.
+- **Time limit:** at 240 s a running smell (the 4 s swell, or the damp strip still at the nose) or an opening flower may finish, 5 s
+  at most; otherwise the world ends at once.
 - **Return:** Back or the time limit logs `world_end`, empties both hands (a held bottle then writes `release`), puts the cap on,
   and brings bottle and strip home. The survey hides the bottle.
 - **Data:** each ingredient pick-up writes one `grab` row (`Cedar`, `Naseberry`, `Magnolia`). See `Docs/DataDictionary.md`.
@@ -81,8 +88,9 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - With the nozzle 14 cm from the strip the aim card stands in front of the strip: it hangs above the bottle, and the visitor looks
   down (`Docs/review/2026-12-22/04_nozzle_at_the_strip.jpg`). The strip's card overlaps the ingredient tray.
 - An APK built over an older one can carry empty space (139 MB instead of 95 MB on 22 Dec); it works the same.
-- A cap let go tipped at the nozzle falls through the bottle (they never collide). With the cap on the table, carrying the bottle
-  more than 1.5 m away brings the cap to the hand.
+- Cap and bottle never collide. A cap let go more than 15 cm above the nozzle, or a bottle moved under a falling cap, still passes
+  through the glass; so may a bottle turned quickly during the cap's 0.25 s slide.
+- If the hand that holds the **cap** loses tracking, the cap drops at once (it does not wait 2 s like the other things).
 - Nobody has reviewed the generated sounds.
 - Not referenced by any scene, left in place: `Assets/Perfume/Models/World/*.fbx` with their material slots in
   `PerfumeSetup.Bottle.cs`, and the shaders
@@ -118,7 +126,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
    nose: that is the smell moment (`key_moment`); the tone swells warmer for about 4 s and the strip glows. Let go, and it floats
    back to its stone.
 6. Putting the bottle on the rock, or letting go (it floats there after 1 s), only rests it: the world stays.
-7. **Back to the boutique** ends the time in the desert; after 4 minutes the app goes back by itself. The desert is unloaded and the
+7. **Back to the boutique** ends the time in the desert; after 4 minutes the app goes back by itself (up to 5 s later if a smell or an opening flower is running). The desert is unloaded and the
    post-survey opens in the boutique: no answer chosen beforehand, NEXT locked until a table is complete, BACK to correct. There is
    no way back into the desert. On the thank-you screen **FINISH (RESEARCHER)** closes the data file and opens the start panel for
    the next participant.
@@ -139,13 +147,14 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
    like a fist: it should come up; open the hand and it should drop. Try a loose, natural wrap around the glass too and note whether
    it picks up. Do your fingers stay on the glass (not sunk into it)? Does the bottle follow without lagging? Does your hand fade
    while holding and come back when you let go? Press ENTER.
-3. **Press to spray, 10 times.** Hold the bottle in one hand and press the top straight down with the index finger of the other
+3. **Press to spray, 10 times.** Take the cap off, hold the bottle in one hand and press the nozzle straight down with the index finger of the other
    hand. The pressing hand must never take the bottle over. Write down: how many presses sprayed, how many did nothing, and any puff
-   you did **not** mean (while picking up, letting go or passing the bottle between hands). Take the cap off and press the nozzle
-   3 times. Put the bottle on the rock and press its top 3 times.
+   you did **not** mean (while picking up, letting go or passing the bottle between hands). Put the bottle on the rock and press its top 3 times. First of all, with the cap on, press the cap 3 times: nothing
+   should happen (needs an APK newer than 23 Dec).
    - **3b. Cap.** Hold the bottle, pinch the cap off, let go above the table: does it fall and stay (not jump back, not sink in)?
-     Pinch it from the table without holding the bottle and let go again. Tipped at the nozzle: it should **not** go on. Upright on
+     Pinch it from the table without holding the bottle and let go again. Tipped at the nozzle: it should **not** go on, but slide off and fall beside the bottle. Upright on
      the nozzle: it should click on (audible?) and move with the bottle. Drop it off the table edge: back at the bottle after 2 s?
+     Put the cap on the table and carry the bottle 2 m away: does the cap stay there?
    - **3c. Air.** In each tone look around: is the air clear, with no floating dots? Spray once: does a small cloud of dots appear
      and drift away? At sunset too.
    - **3d. Cedar.** At sunset close your hand around the cedar branch on the tray right of the bottle: does it come up? A pinch
@@ -228,7 +237,7 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
 | T2 | World → entrance | 1.6 s, starts on Back, once the boutique has loaded again |
 | T3 | White glow in between | Peak 0.55 (limit 0.8) at the middle; `Haze Peak` on the world manager |
 | T4 | Spawn group fade-in | 1.5 s per group; groups stay once shown |
-| T7 | Time in the world | At most 240 s (`World Seconds` on `SessionManager` in `Core.unity`) |
+| T7 | Time in the world | 240 s, up to 5 s more for a running smell or an opening flower (`World Seconds` on `SessionManager` in `Core.unity`) |
 | W1 | Land, plants, stones | `PerfumeSetup.MojaveLand.cs`; plant and stone rules in `Models/MojaveFlora/scatter_rules.json`; flat within 6.15 m |
 | W3 | Rock face behind | Eight Poly Haven cliff pieces 7–10 m away, `MojaveLayout()` in `PerfumeSetup.Mojave.cs` |
 | W7 | Return rock | Flat top at 0.96 m exactly under the table socket, glowing ring, in a stone slab 1.7 × 0.75 m (top 0.935 m) |
@@ -236,8 +245,8 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
 | W9 | Heart / midday | Photo sky Kloofendal 43d Clear with thin clouds from Rustig Koppie; sun 42.9°, yaw 242°; fog 400–5,000 m |
 | W10 | Base / sunset | Photo sky Kloppenheim 06, graded to amber; sun 8.5°, yaw −70°; fog 200–2,800 m |
 | W12 | Shadows | None in real time: the sun of all three tones is baked into vertices and one ground texture (menu 5a) |
-| B4 | Cap | Snap 2 cm and 25°; floats back 0.4 m below its surface or 1.5 m from the bottle, after 1.5 s |
-| B5 | `sprayRequiresCapOff` | false (spray works with the cap on) |
+| B4 | Cap | Snap 2 cm and 25°; slides off within 5 cm of the nozzle or 15 cm above it; floats back only from 0.4 m below its surface, after 1.5 s |
+| B5 | `sprayRequiresCapOff` | true for every bottle (menu 4c): a press on the cap does nothing |
 | B6 | Label | Jost Regular on a 2048 × 1225 texture, `#F2F1EE` paper, `#1A1A1A` ink |
 | B7 | `showBox` | false (the white box is optional) |
 | C1 | Spec card | 40 × 30 cm on an oak stand, 70° to the table, right of the bottle; all text in the profile's `specCard` |
@@ -278,3 +287,4 @@ world registry (next free code), and rebuilds the table. Fill the new world's To
 | 22 Dec | Phase 5.0: baseline stills, colours and cost of the world, asset kit checked |
 | 22 Dec | Phase 5.1 (skies and light) and 5.2 (ground and slab) |
 | 23 Dec | Part of 5.4 brought forward: low shrubs, tall trees, grass tufts, branches, stonier ground |
+| 23 Dec | Phase 6.0: the five bugs found in the code before 6.1 |

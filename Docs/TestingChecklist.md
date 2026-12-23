@@ -10,6 +10,21 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Bugs found in the code (6.0), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
+
+Editor only, with stand-in hands on the rig's left and right hand. **PASS (auto):** EditMode 209 of 209; PlayMode 159 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Every bug had a test that failed before its fix.
+
+| Bug | What the tests check |
+|---|---|
+| Spray with the cap on | A press on the cap: no puff, the strip stays dry, the cap card stays. Cap off: the same press sprays. Every bottle prefab has the rule (`PressToSprayTests`, `SprayCardTests`, `SprayFixTests`) |
+| Ingredient whose hand lost tracking | Cedar, naseberry and magnolia hang still for 2 s, then float home. Let go by an open hand: as before (`LostHandTests`) |
+| Cap let go at the nozzle | Tipped, or upright but too high: it ends beside the bottle, never goes through the glass and does not push the bottle (`CapPhysicsTests`) |
+| Cap flying to the hand | It stays on the table when the bottle is carried 2 m away; on the floor it still comes back (`CapPhysicsTests`, `CapRulesTests`) |
+| Sudden end after 4 minutes | Ends at once when nothing runs; a smell or an opening flower may finish, 5 s at most; the file has the real time (`TimeLimitTests`) |
+
+**DEVICE (needs a new APK):** press the cap 3 times: nothing should happen. Let the cap go tipped at the nozzle: does it fall beside the bottle? Put the cap
+on the rock and walk away with the bottle: does it stay there? Hold an ingredient and hide that hand behind your back: does the ingredient wait where it was?
+
 ## Final check of Phase 5 (5.7), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
 
 **PASS (auto):** EditMode 200 of 200; PlayMode 127 passed, 0 failed, 13 skipped on purpose; scan: all checks passed; same logged events in a filmed visit. At most 34 draw calls and 380,962 triangles per eye. Building the world twice: same scene (apart from random ids), same ground picture, same changed files; the contents of the mesh files were not compared.
