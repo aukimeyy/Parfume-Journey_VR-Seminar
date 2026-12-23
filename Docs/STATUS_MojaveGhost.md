@@ -18,6 +18,8 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   stonier ground): `Docs/review/2026-12-22/phase5_4_shrubs/`. **5.3, the distance, is done:**
   a picture ring beyond 130 m for each tone, low granite boulders behind the visitor, new Joshua crowns: `Docs/review/2026-12-23/ring_and_boulders/`.
   Four fixes after it (dawn mountains, granite, pebbles, middle distance): `Docs/review/2026-12-23/four_fixes/`.
+  The rest of 5.4 (more grass, taller trees, clean trunks, clearings): `Docs/review/2026-12-23/phase5_4_finish/`. What was done overnight, step by step:
+  `Docs/review/2026-12-23/OVERNIGHT.md`.
   The ring's pictures come from `Tools/Blender/build_mojave_ring.py` (about 12 minutes per tone); if a sun in the profile moves, render them again. Frame rate on a Quest:
   `Docs/perf/phase5_quest_measuring.md`, still to be done.
 - **Tests:** EditMode 185 of 185 passed; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks
@@ -70,7 +72,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
-- Up to 348k triangles per eye, over the team's 150k warning (Phase 5 allows 500k). Magnolia bud too bright (left alone, it belongs to the interactions).
+- Up to 344k triangles per eye, over the team's 150k warning (Phase 5 allows 500k). Magnolia bud too bright (left alone, it belongs to the interactions).
 - The wash has no white flowers now; the ghost flower gets its own model in 5.5.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
 - At sunset the vetiver roots overlap the strip as seen from the standing spot.

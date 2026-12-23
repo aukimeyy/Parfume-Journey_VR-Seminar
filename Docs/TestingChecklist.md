@@ -10,6 +10,12 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Rest of 5.4: plants, stones, density, 2026-12-23 (branch `ughurlu/mojave-world-quality`)
+
+**PASS (auto):** EditMode 185 of 185; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Also run: `Capture_Distance`,
+`Record_MojaveInteractions` (same logged events), `Measure_World` (at most 33 draw calls, 343,784 triangles per eye).
+**VISUAL:** `Docs/review/2026-12-23/phase5_4_finish/`. **DEVICE (needs a new APK):** frame rate all round; does the grass on the floor bother you when you teleport?
+
 ## Four fixes after 5.3, 2026-12-23 (branch `ughurlu/mojave-world-quality`)
 
 **PASS (auto):** EditMode 185 of 185; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Also run: `Capture_Bookmarks`, `Capture_Distance`,
