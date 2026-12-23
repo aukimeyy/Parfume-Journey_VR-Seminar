@@ -10,6 +10,24 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Boutique (6.6), and the magnolia bud and slab end, 2026-12-24 (branch `ughurlu/dry-run-fixes`)
+
+Editor only. **PASS (auto):** EditMode 299 of 299; PlayMode 290 passed, 0 failed, 22 skipped on purpose; scan: all checks passed.
+`Measure_World`: at most 37 draw calls and 388,575 triangles per eye (before: 387,523). Pictures: `Docs/review/2026-12-23/boutique/`
+(`Capture_Boutique`), `bud_*.jpg` and `slab_end_*.jpg` in `Docs/review/2026-12-23/mojave_faults/` (`Capture_Faults`).
+
+| Part | What was checked |
+|---|---|
+| Magnolia bud | Smooth normals and the old folded petals hidden inside (`MagnoliaBudTests`). Brightest 0.5 % of the picture's middle: 0.80 at its faintest, 0.84 at its brightest, open flower 0.86 to 0.88. Grab box and data rows: the existing tests |
+| Slab, right end | Ledges step back by less than 4.5 cm between neighbouring points (`TheSlab_StepsBackGently_SoNoLedgeTears`, 16.5 cm before) and are still at least 5 cm deep on average; top unchanged; light baked again |
+| Table, coasters, labels | Below white, no yellow cast, coasters and plates differ in brightness from the table (`BoutiqueLightTests`, calculated from light and colour); how clear it looks was judged by eye in the pictures |
+| Wall | Dither of less than one screen step in the room's shader; the `_steps` pictures show the colour steps much stronger than they are |
+| Survey | No stand, plates or riser behind it (`TheSurvey_HasNoEmptyStandRiserOrLabelPlateBehindIt`) |
+| ENTER | Above the card for eyes at 1.45, 1.60 and 1.80 m (`Prompt_LeavesThePerfumeCardFree`). The bottle in the hand can still cover part of the card |
+
+**DEVICE (needs a new APK):** table and labels clear, not too bright? Any bands or grain on the wall? ENTER and card both readable with the bottle in the
+hand, ENTER easy to reach? Does the bud read as a magnolia, and does its opening look natural in the second when the petals inside are still folded?
+
 ## Other faults in the Mojave world (6.5), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
 
 Editor only. **PASS (auto):** EditMode 294 of 294; PlayMode 286 passed, 0 failed, 21 skipped on purpose; scan: all checks passed.

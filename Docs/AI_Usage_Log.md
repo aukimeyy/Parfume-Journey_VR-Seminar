@@ -436,6 +436,25 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 58 (2026-12-23 and 24): Phase 6.6, the boutique; before it the magnolia bud and the slab's right end
+
+Request: two faults left from 6.5 (the closed bud looked like a grey crystal, dark slots at the slab's right end), then step 6.6 of
+`Docs/prompts/phase-6-dry-run-fixes.md`. Ughurlu's "Yes" came through the session that coordinates this work. Nothing pushed; no new APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| A new closed bud of nine smooth, wrapped petals, built by a script (`Tools/Blender/build_magnolia_closed_bud.py`); no outside asset. The bud now fades over 1.7 s instead of 1 s | Test for the hidden petals seen failing first; the test for smooth faces passed before the change too, so it is only a guard; brightness measured; pictures of the opening | Ughurlu: `bud_*.jpg` in `Docs/review/2026-12-23/mojave_faults/`; Quest: 3p, 3q |
+| Softer ledges on the slab (`SlabLedges`), light baked again | Test seen failing first; pictures from all sides | `slab_end_before_and_after.jpg` |
+| Boutique: weaker table light, darker table and coasters, neutral labels | Test seen failing first; pictures | `Docs/review/2026-12-23/boutique/`; Quest: 3t |
+| Wall: a fine dither in the shared shader (`PerfumeDither`) | Pictures with the colour steps made visible | Same pictures; Quest: bands or grain? |
+| Survey: card stand, label plates and riser hidden; the riser lost its underside, which flickered in the table top | Test seen failing first; pictures | Same pictures |
+| ENTER panel above the card (menu 6k) | Test seen failing first, three eye heights; its standing place was corrected afterwards, because the test's room shows all four bottles | Same pictures; Quest: easy to reach? |
+| Two more of my tests corrected on the way: the slab test now measures across the outline, the bud test leaves out the side of the stalk, where the bud is open | Points that failed were looked at first | - |
+| Search for the button press missed once in 6.4 | Tried in a throwaway test, one run each: a slow frame of 0 to 0.4 s still gave one click, one of 0.9 s gave none. So a very long stall could explain it, but nothing shows that one happened. Cause still unknown | - |
+| Everything together | EditMode 299 of 299; PlayMode 290 passed, 0 failed, 22 skipped on purpose; scan: all checks passed; at most 37 draw calls and 388,575 triangles per eye. Not checked on a Quest | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 57 (2026-12-23): Phase 6.5, other faults in the Mojave world
 
 Request: step 6.5 of `Docs/prompts/phase-6-dry-run-fixes.md`; Ughurlu: "Go with 6.5". Nothing pushed; no new APK.

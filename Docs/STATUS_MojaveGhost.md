@@ -4,7 +4,7 @@ Read this first in a new session. It holds the current state, what is open, the 
 a step are in `Docs/TestingChecklist.md` (checks and results), `Docs/AI_Usage_Log.md` (what was done) and git. The long version
 of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGhost.md`.
 
-## Where it stands (2026-12-23)
+## Where it stands (2026-12-24)
 
 - **Code version:** `ughurlu/mojave-steps` holds the dry-run version of 21 Dec ("dry run version on 1221", from the team's branch
   `mojave-Interactions`, pulled on 22 Dec). Nothing is pushed without Ughurlu's OK.
@@ -36,15 +36,17 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `Docs/review/2026-12-23/cards_and_survey/`. **6.4, light on the mountains, is done,** and in the same step
   the smell strip moved to place A, between bottle and tray: `Docs/review/2026-12-23/mountains_and_strip/`. Neither has been seen on a Quest.
   **6.5, other faults in the Mojave world, is done:** magnolia, naseberry green, slab, middle distance, bark, and a list of all sounds:
-  `Docs/review/2026-12-23/mojave_faults/`, `Docs/review/2026-12-23/sound_preview/SOUND_LIST.md`. Not seen on a Quest. 6.6 (boutique) is not started.
-- **Tests:** EditMode 294 of 294; PlayMode 286 passed, 0 failed, 21 skipped on purpose; scan: all checks passed
-  (23 Dec after 6.5, batch mode in the Editor, not on a Quest). In 6.4 one test (`FingerTouchTests`, a second touch, left hand) missed its first press once; it has passed
-  since; cause not found. If a button misses a press on the Quest, look there first.
-- **APK:** `Builds/PerfumeTryout.apk`, **APK 1**, built 23 Dec from `f915ead`, about 139 MB, 0 errors, with 6.0 to 6.3 (not 6.4 and 6.5: old mountains, old place of the strip, old magnolia, green and slab) and the **readout on, so not for
+  `Docs/review/2026-12-23/mojave_faults/`, `Docs/review/2026-12-23/sound_preview/SOUND_LIST.md`. Not seen on a Quest.
+  **6.6, the boutique, is done,** and before it two faults left from 6.5, the magnolia bud and the slab's right end: `Docs/review/2026-12-23/boutique/`,
+  `bud_*.jpg` and `slab_end_*.jpg` in `Docs/review/2026-12-23/mojave_faults/`. Not seen on a Quest. 6.7 (Quest results, final check, APK 2) is not started.
+- **Tests:** EditMode 299 of 299; PlayMode 290 passed, 0 failed, 22 skipped on purpose; scan: all checks passed
+  (24 Dec after 6.6, batch mode in the Editor, not on a Quest). In 6.4 one test (`FingerTouchTests`, a second touch, left hand) missed its first press once; it has passed
+  since; cause not found. Tried in 6.6: a single slow frame of up to 0.4 s still gave one click, one of 0.9 s gave none; whether such a stall happened then is not known. If a button misses a press on the Quest, look there first.
+- **APK:** `Builds/PerfumeTryout.apk`, **APK 1**, built 23 Dec from `f915ead`, about 139 MB, 0 errors, with 6.0 to 6.3 (not 6.4 to 6.6: old mountains, old place of the strip, old magnolia, green and slab, old boutique) and the **readout on, so not for
   participants**; not started on a Quest yet (`Docs/QuestChecklist_APK1.md`). The one before 6.0: `Builds/PerfumeTryout_2026-12-23_before_6.3.apk`.
 - **Test film:** `Docs/review/2026-12-23/phase6_3/test_video.mp4` (not in git; 2:04, with sound), a whole visit in the Editor. Hands are invisible in it, and the
   finger is a plain stand-in.
-- **Frame cost** in the Editor, one eye: at most 37 draw calls and 387,523 triangles in the Mojave (after 6.5); every scene, before 6.5: `Docs/perf/frame_cost_2026-12-23.md`.
+- **Frame cost** in the Editor, one eye: at most 37 draw calls and 388,575 triangles in the Mojave (after 6.6); every scene, before 6.5: `Docs/perf/frame_cost_2026-12-23.md`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
 Byredo Mojave Ghost is reproduced as an academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds
@@ -79,7 +81,8 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   (`CardClearance`); only the tray's edge (4.5 degrees at most) and a sliver of the held cedar (0.2 degrees) were still covered in the pictures. Hint text 10 mm, ingredient text 9 mm, board 88 % opaque.
 - **Buttons** (6.3, `FingerButton`): only an index fingertip presses, once per touch, with a hover and a pressed look and a click; no button
   takes a second press for 0.25 s. A hand's pinch and far ray do nothing on buttons (controllers, development only, keep their ray). Survey answers are 14 mm apart, rows at least 12 mm.
-  The start, ENTER and survey panels stand 50 cm from the eyes; the tone panel stays where it was.
+  The start, ENTER and survey panels stand 50 cm from the eyes; the tone panel stays where it was. ENTER sits 3 cm below eye height, above the
+  perfume card (6.6; menu 6k). During the survey the card's stand, the empty label plates and the riser are hidden.
 - **Tray shadow** (6.3, `TrayShade`): each ingredient's baked shadow leaves the tray as the item is lifted and comes back with it.
 - **Cap:** physical once taken off; snaps on only within 2 cm and 25° of upright. Let go otherwise within 5 cm of the nozzle, or up to
   15 cm above the bottle, it slides off to the side in 0.25 s and falls there. It waits where it lies, however far the bottle goes;
@@ -94,7 +97,7 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   the rest of the visit, in every tone. A card shows while it is held.
 - **Naseberry (dawn):** two halves, each with its own glow and card. After both were picked up: a chime, the plants
   turn a spring green, each a little differently, fully up to 8 m and fading out to 20 m (6.5), warmer light, gold motes; then once a "Look around" card. Only at dawn; it returns there without the chime.
-- **Magnolia (midday):** a softly glowing bud with a halo that breathes behind it (6.5: petals never brighter than 91 % of white by the shader, haze and mist on top). The first pick-up opens it petal by petal in 4 s (PetalSplit; Crossfade
+- **Magnolia (midday):** a softly glowing bud with a halo that breathes behind it (6.5: petals never brighter than 91 % of white by the shader, haze and mist on top; 6.6: smooth, wrapped petals from `Tools/Blender/build_magnolia_closed_bud.py`, the bud fades over 1.7 s). The first pick-up opens it petal by petal in 4 s (PetalSplit; Crossfade
   is kept behind the Mode field of `IngredientBloom`), then clearer light, white mist and a soft pad until midday is left.
 - **Time limit:** at 240 s a running smell (the 4 s swell, or the damp strip still at the nose) or an opening flower may finish, 5 s
   at most; otherwise the world ends at once.
@@ -123,10 +126,11 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
-- Up to 388k triangles per eye with the bottle in hand (456k in one view from the edge of the floor), over the team's 150k warning (Phase 5 allows 500k).
+- Up to 389k triangles per eye with the bottle in hand (456k in one view from the edge of the floor), over the team's 150k warning (Phase 5 allows 500k).
 - The ghost flower's leaves are shorter and broader than in the photos; single grass tufts have too wide blades, seen when crouching.
 - The start panel floats in a grey void; the showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
-- The slab's right end shows a few narrow dark slots between its ledges. The magnolia bud is built from flat faces, which show more now that it no longer burns out.
+- While the magnolia opens, the folded petals inside look grey and angular for about a second (`bud_opening.jpg`); the closed bud and the open flower are smooth.
+- A bottle held in front of the perfume card still hides part of its text. The ENTER panel no longer does.
 - At sunset the strip is in the shade and stands out less from the stone than at dawn and midday.
 - Some cards still cover the edge of the tray: the strip's card ("Want to smell it?") by up to 4.4 degrees, the naseberry card by 2.1 at an
   eye height of 1.45 m. At that height, with the bottle 20 cm from the strip, the aim card stands beside the bottle and its outer corner is 34 degrees from the middle of the view.
@@ -230,7 +234,7 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
      hand should: a breath and a rising tone, card once it is open. Let it go: slightly clearer light, a faint white mist, a soft
      pad. Another visit: let go while it opens: it finishes on the tray. Dusk and back: flower still open, no mist, pad or light.
      Pick up again: card, no bloom, no sound. Sounds pleasant and loud enough, mist visible?
-   - **3q. Petals.** During the opening: does the bud's glow fade within a second while three outer petals fold out, then the middle
+   - **3q. Petals.** During the opening: does the bud's glow fade within two seconds while three outer petals fold out, then the middle
      three, then the inner three with stamens and gold centre, done after 4 s? Does it look like petals opening? Petals passing
      through each other, a flicker at the start, a jump at the end? Then a second APK with Mode = Crossfade on the magnolia's
      `IngredientBloom`: which reads better?
@@ -245,6 +249,9 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
      hand take the one you mean, above all at sunset, where cedar, vetiver and musk lie close together? Card readable? Do the soft
      glows show that they can be taken, without hiding their colours? Does the
      item's shadow leave the tray with it?
+   - **3t. Boutique** (needs an APK with step 6.6). Are the table's edge, the coasters and the labels clear, and nothing too bright? Rings of
+     colour or fine grain on the wall around the light? With the bottle in the hand: can you read both ENTER and the card, and is ENTER easy to
+     reach? During the survey: is the table behind the panel free of the card's stand, the plates and the riser?
 4. **Test paper.** Pick up the damp strip with a pinch and bring it to your nose. Does the world turn a little warmer and the strip
    glow? Let go: does it float back to its stone? Once more after holding it away from your face for a few seconds.
 5. **Lost hand.** While holding the strip or the bottle, hide that hand behind your back for a moment. The object should
