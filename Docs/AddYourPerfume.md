@@ -90,7 +90,12 @@ Don't edit Mojave Ghost's files, the template world (`PerfumeWorld_Template.unit
   `GlassBody` and the cap for your own. Set your profile's **Bottle Prefab** to it. Don't edit
   `Empty_Bottle.prefab` itself, because the other empty slots use it too.
 - **Ingredients on the table:** in your profile under **Ingredients**, add up to four entries (prefab, name,
-  TOP/HEART/BASE, a few words).
+  TOP/HEART/BASE, a few words). The visitor can pick them up before ENTER; they float back to their coaster. If the same thing has
+  another name in your world, write that name under **Log Name**, so the session file uses one name for both.
+- **Ingredients in your world:** put each one as its own object into its Spawn group, add an entry with its name under **Ingredient
+  Responses** in your profile (the card's texts; the rest may stay empty), and give the object exactly that name. Something in two
+  halves is called `Name A` and `Name B`. Then open your world scene and run **Tools > Perfume Tryout > 5f Make Ingredients Movable**. They then
+  behave like Mojave's: a closed hand takes them, a card shows, they float back. Leave a few millimetres between neighbours.
 
 A copy of `Empty_Bottle` made after 23 Dec 2026 already has the new mist. An older bottle sprays a simple burst of dots: put its prefab in
 `Assets/Perfume/Prefabs`, name its particle object `Mist` and run **Tools > Perfume Tryout > 4d Update Spray Mist (all bottles)**.

@@ -10,6 +10,21 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Every ingredient can be picked up (6.2), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
+
+Editor only, with stand-in hands, left and right. **PASS (auto):** EditMode 294 of 294; PlayMode 219 passed, 0 failed, 15 skipped on purpose; scan: all checks passed. One practice visit wrote a correct session file.
+`Measure_World`: at most 39 draw calls (34 before; limit for this step: 10 more) and 380,962 triangles per eye.
+
+| Part | What the tests check |
+|---|---|
+| World | All nine with each hand: come up, card, `world` row, back home; hidden tones give nothing; tone change and lost tracking while held; musk glow; nothing pushes the bottle or the cap (`WorldIngredientsTests`) |
+| Boutique | All four with each hand: come up, `boutique` row, no card, back on the coaster; still glow and respond in the world; ENTER while holding; second visit (`BoutiqueIngredientsTests`) |
+| Choosing | The rig's own hand at every one of the 63 boxes takes that item; nearest surface, not nearest middle (fails with the rule switched off) |
+| Boxes | Follow the shape, never reach into a neighbour, the bottle or the strip (`ItemBoxTests`, both test files above). List: `Docs/review/2026-12-23/every_ingredient/boxes.md` |
+| Teammates' step | By name, once, brought up to date on a second run, stretched and mirrored models (`WorldIngredientStepTests`) |
+
+**DEVICE (needs a new APK):** checklist 3s in `Docs/STATUS_MojaveGhost.md`.
+
 ## Spraying with one hand (6.1), 2026-12-23 (branch `ughurlu/dry-run-fixes`)
 
 Editor only, with stand-in hands, left and right. **PASS (auto):** EditMode 282 of 282; PlayMode 198 passed, 0 failed, 14 skipped on purpose; scan: all checks passed. One practice visit wrote a correct session file.

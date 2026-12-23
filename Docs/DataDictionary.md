@@ -17,7 +17,8 @@ World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 - `time`: seconds since `session_start`, 3 decimals. The clock keeps running through scene changes.
 - `object`: what the event is about, often the fragrance name.
 - `value`: depends on the event, see below.
-- `detail`: filled only for `spray` (how it was pressed), empty in every other row. **Files from before Phase 6.1
+- `detail`: filled for `spray` (how it was pressed) and, since Phase 6.2 (2026-12-23), for the `grab` of an ingredient (where it
+  was: `boutique` or `world`); empty in every other row. **Files from before Phase 6.1
   (2026-12-23) have only the first four columns.** Those four did not change, so old and new files can be joined: read the
   missing `detail` as "not known".
 
@@ -25,7 +26,7 @@ World codes: 1 Alto Astral, 2 Mojave Ghost, 3 Blanche, 4 Rose of No Man's Land.
 |---|---|---|---|
 | `session_start` | "Yes, start" on the start panel | Fragrance of the world in this build | Start time in UTC, ISO 8601 |
 | `gaze` | Twice a second, from the showroom until the visitor leaves the world | Fragrance of the visitor's bottle | 1 if the head points at the bottle, else 0 |
-| `grab`, `release` | The bottle is picked up, let go. `grab` also when an ingredient is picked up from the still life, every time; it has no `release`. Since 2026-12-20 the cedar (base tone only); since 2026-12-21 the naseberry (top tone only), which is two halves: a pick-up of either half writes `Naseberry`, the row does not say which half; and the magnolia (heart tone only): a pick-up of the bud or of the open flower writes `Magnolia`, the row does not say which | Fragrance, or the ingredient (`Cedar`, `Naseberry`, `Magnolia`) | Seconds held so far in this round; empty for an ingredient |
+| `grab`, `release` | The bottle is picked up, let go. `grab` also when an ingredient is picked up from the still life, every time; it has no `release`. Since 2026-12-20 the cedar (base tone only); since 2026-12-21 the naseberry (top tone only), which is two halves: a pick-up of either half writes `Naseberry`, the row does not say which half; and the magnolia (heart tone only): a pick-up of the bud or of the open flower writes `Magnolia`, the row does not say which. Since Phase 6.2 (2026-12-23) every ingredient can be picked up, in the world and on the table in the boutique before ENTER; `detail` says where: `world` or `boutique`. **To count pick-ups in the world, keep only the rows with `world`**; files from before Phase 6.2 have only world pick-ups, with an empty `detail` | Fragrance, or the ingredient. World: `Ambrette`, `Naseberry` (top), `Sandalwood`, `Violet`, `Magnolia` (heart), `Vetiver`, `Cedar`, `Musk` (base). Boutique: `Naseberry`, `Violet`, `Magnolia`, `Cedar` | Seconds held so far in this round; empty for an ingredient |
 | `enter`, `leave` | ENTER pressed; the world is left, by "Back to the boutique" or because the time is up | Fragrance | Seconds held so far |
 | `world_start` | The world is completely there for the first time (after the dissolve) | Fragrance | empty |
 | `tone_change` | Another tone was chosen on the side panel. Every entry starts on Top, which is not logged | Fragrance | `Top`, `Heart` or `Base` |

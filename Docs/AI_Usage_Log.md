@@ -436,6 +436,23 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 54 (2026-12-23): Phase 6.2, every ingredient can be picked up
+
+Request: step 6.2 of `Docs/prompts/phase-6-dry-run-fixes.md`; Ughurlu saw the plan and the five card texts and said "go, exact boxes" (instead of the
+brief's 50 mm minimum). Another agent reviewed the changes. Nothing pushed; no new APK.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Five more ingredients cut out of the still life, movable, with a hint glow and a card each; card texts written by the AI, approved by Ughurlu before building | Tests with stand-in hands, left and right; pictures before and after | Friend with the Quest: checklist 3s |
+| Four ingredients on the boutique table movable; ENTER puts a held one back (menu 6j) | Same; the ENTER test fails with that code switched off | Checklist 3s |
+| Boxes that follow the shape, neighbours kept apart (menu 5e); same step for teammates' worlds (menu 5f) | Tests on every item in every world; stretched and mirrored models | Teammates: `Docs/AddYourPerfume.md` |
+| After the review: the hand sees every box within reach (`HandReach`); before, it could take the vetiver when it touched the cedar | The rig's own hand put at all 63 boxes: 1 to 2 wrong before, 0 after | Checklist 3s |
+| `boutique` or `world` in the fifth data column | Tests that read the written file; one practice visit | Team: count only rows with `world` |
+| Hint glow of ambrette, sandalwood, violet and vetiver halved after the AI saw that it hid their colours | Pictures | Ughurlu: `Docs/review/2026-12-23/every_ingredient/` |
+| Everything together | EditMode 294 of 294; PlayMode 219 passed, 0 failed, 15 skipped on purpose; scan: all checks passed. Not checked on a Quest | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 53 (2026-12-23): Phase 6.1, spraying with one hand
 
 Request: step 6.1 of `Docs/prompts/phase-6-dry-run-fixes.md`; Ughurlu saw the plan and said "go" (with a fifth data column), then asked for a more

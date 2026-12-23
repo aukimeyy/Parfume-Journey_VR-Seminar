@@ -28,11 +28,12 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `Docs/prompts/phase-6-dry-run-fixes.md`): **6.0, the five bugs found in the code, is done** (spray with the cap on, lost hand with an
   ingredient, tipped cap, cap flying to the hand, sudden end at 240 s). **6.1, spraying with
   one hand, is built, but no real hand has tried it:** see "Spray" and "Test readout" below. In the same step, on Ughurlu's wish: a more
-  realistic mist (`Docs/review/2026-12-23/spray_new_*.jpg`) and collision boxes exactly as big as the items. 6.2 and later are not
-  started; each needs a plan and Ughurlu's "go".
-- **Tests:** EditMode 282 of 282 passed; PlayMode 198 passed, 0 failed, 14 skipped on purpose; scan: all checks
+  realistic mist (`Docs/review/2026-12-23/spray_new_*.jpg`) and collision boxes exactly as big as the items. **6.2, every
+  ingredient can be picked up, is built, but no real hand has tried it:** see "Ingredients" below; video, pictures and box list:
+  `Docs/review/2026-12-23/every_ingredient/`. 6.3 and later are not started; each needs a plan and Ughurlu's "go".
+- **Tests:** EditMode 294 of 294 passed; PlayMode 219 passed, 0 failed, 15 skipped on purpose; scan: all checks
   passed (23 Dec, batch mode in the Editor, not on a Quest).
-- **APK:** `Builds/PerfumeTryout.apk`, built 23 Dec from `53bf682`, 138.7 MB, 0 errors, with all of Phase 5 but **without the 6.0 fixes and without 6.1**; not started on a Quest yet. The one before: `Builds/PerfumeTryout_2026-12-22.apk`. A full visit
+- **APK:** `Builds/PerfumeTryout.apk`, built 23 Dec from `53bf682`, 138.7 MB, 0 errors, with all of Phase 5 but **without 6.0, 6.1 and 6.2**; not started on a Quest yet. The one before: `Builds/PerfumeTryout_2026-12-22.apk`. A full visit
   with every interaction was filmed in the Editor without an error: `Docs/review/2026-12-22/`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
@@ -63,6 +64,11 @@ All cues, cards and rules below are shared code; only texts, colours and values 
 - **Cap:** physical once taken off; snaps on only within 2 cm and 25° of upright. Let go otherwise within 5 cm of the nozzle, or up to
   15 cm above the bottle, it slides off to the side in 0.25 s and falls there. It waits where it lies, however far the bottle goes;
   only a cap that fell (0.4 m below its surface) floats back, after 1.5 s. It counts as the bottle for gaze only while it is on.
+- **Ingredients:** all nine in the world and all four on the boutique table can be picked up with a closed hand; let go, they wait 0.6 s and
+  float back. In the world only while their tone shows, with a hint glow until the first pick-up and a card while held. Ambrette, sandalwood,
+  violet, vetiver and musk do nothing else (the musk keeps its own warm glow). On the table: no card, no glow, and it never counts as
+  the first pick-up in the world; ENTER puts a held one back before the room fades. Several close together: the hand takes the one whose
+  surface is nearest (`HandReach`: XRI's own hand sees only 10 boxes at a time). They push nothing.
 - **Cedar (sunset):** amber hint glow until the first pick-up; then one wooden note, and the whole view turns warmer and drier for
   the rest of the visit, in every tone. A card shows while it is held.
 - **Naseberry (dawn):** two halves, each with its own glow and card. After both were picked up: a chime, all plants within
@@ -74,7 +80,9 @@ All cues, cards and rules below are shared code; only texts, colours and values 
 - **Return:** Back or the time limit logs `world_end`, empties both hands (a held bottle then writes `release`), puts the cap on,
   and brings bottle and strip home. The survey hides the bottle.
 - **Boxes:** the collision box of the bottle, cap, strip and every ingredient is exactly as big as the item (menu 5e), without extra room.
-- **Data:** the file has a fifth column, `detail`: `one_hand` or `other_hand` for a `spray`, empty in all other rows. Each ingredient pick-up writes one `grab` row (`Cedar`, `Naseberry`, `Magnolia`). See `Docs/DataDictionary.md`.
+  An ingredient has 2 to 12 small boxes that follow its shape. Vetiver, musk and cedar nearly touch, so some of their boxes end up
+  to 6.5 mm short of the item next to a neighbour. Teammates: menu 5f (world), 6j (table).
+- **Data:** the file has a fifth column, `detail`: `one_hand` or `other_hand` for a `spray`, `boutique` or `world` for the `grab` of an ingredient, empty in all other rows. Each ingredient pick-up writes one `grab` row. See `Docs/DataDictionary.md`.
 - **Air:** no floating motes in any tone; only a spray, the smell moment and the responses above make them.
 
 ### Kripa's panels
@@ -105,6 +113,8 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
   through the glass; so may a bottle turned quickly during the cap's 0.25 s slide.
 - If the hand that holds the **cap** loses tracking, the cap drops at once (it does not wait 2 s like the other things).
 - Nobody has reviewed the generated sounds.
+- The shadows on the tray are baked: a dark spot stays where an ingredient stood while it is in the hand (seen best under the musk dish).
+- The builder keeps the closed magnolia bud's boxes apart from its neighbours; for the open flower only a test checks it.
 - Not referenced by any scene, left in place: `Assets/Perfume/Models/World/*.fbx` with their material slots in
   `PerfumeSetup.Bottle.cs`, and the shaders
   `PerfumeMote` and `PerfumeVegetationStatic`.
@@ -115,7 +125,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - Fist detection (curl: close 0.6, index 0.5; `HandGripInput` on each hand's Near-Far Interactor): a loose wrap may not count.
 - Spray: reaching within 20 cm of the strip, comfort of the index press, whether hit range and angle must grow.
 - Whether hints, halo, cards, sounds and responses are noticed, readable and pleasant; whether the bloom reads as petals opening;
-  whether the reset on return is complete. Items 3b to 3r below.
+  whether the reset on return is complete. Items 3b to 3s below.
 - What is recorded from Ughurlu's Quest tests on 21 Dec: the cedar's glow, sound and grab worked; its colour change was too weak
   (since made stronger); the thumb press never sprayed (since switched off). No results of the dry run itself are written down here.
 
@@ -209,6 +219,11 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
      up the bottle: "Remove the cap." above it, readable? Cap off: the aim card instead? Cap on again: the cap card again? Then hold
      the bottle (cap off) and the strip and press "Back to the boutique": both hands empty at once? After the survey (or ask the
      researcher to look): bottle on its spot, cap on? Note anything left behind.
+   - **3s. Every ingredient** (needs an APK with step 6.2). On the boutique table, before ENTER: take each of the four things with a closed
+     hand, each hand once. Do they come up easily (they are small and flat) and float back? Hold one and press ENTER with the other
+     hand: is it gone from your hand before the room fades? In the world, in each tone: take all three things on the tray. Does the
+     hand take the one you mean, above all at sunset, where cedar, vetiver and musk lie close together? Card readable? Do the soft
+     glows show that they can be taken, without hiding their colours? Does the dark spot left on the tray disturb you?
 4. **Test paper.** Pick up the damp strip with a pinch and bring it to your nose. Does the world turn a little warmer and the strip
    glow? Let go: does it float back to its stone? Once more after holding it away from your face for a few seconds.
 5. **Lost hand.** While holding the strip or the bottle, hide that hand behind your back for a moment. The object should
