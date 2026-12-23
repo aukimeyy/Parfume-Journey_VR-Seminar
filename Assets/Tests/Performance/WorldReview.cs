@@ -272,11 +272,11 @@ namespace Performance.Tests
         }
 
         /// <summary>
-        /// Films a visit as a participant would make it, a still at every step: the boutique; the first 30 s in the world
+        /// Films a visit as a participant would make it, a still at every step: the start panel; the boutique; the first 30 s in the world
         /// without a hint (a walk past the ghost flowers, two things from the tray); then the "Remove the cap." card, cap off,
         /// one-hand spray at the strip, the smell moment; the second naseberry half, sandalwood, magnolia, vetiver and cedar in
         /// their tones; the return with the cap in the hand, and the first survey page answered with a fingertip. Under
-        /// 150 s. Also copies the session file.
+        /// 180 s. Also copies the session file.
         /// </summary>
         [UnityTest, Explicit("Writes an MP4 and stills; run by name"), Timeout(1800000)]
         public IEnumerator Record_MojaveInteractions()
@@ -324,8 +324,20 @@ namespace Performance.Tests
 
             void Drop(XRGrabInteractable what) => manager.SelectExit((IXRSelectInteractor)otherHand, what);
 
+            // The start panel: type the ID, check it, start.
+            var start = Object.FindFirstObjectByType<ParticipantIdPanel>();
+            yield return Film(1.5f);
+            foreach (var key in "T01")
+                yield return Touch(start.GetComponentsInChildren<UnityEngine.UI.Button>(true).Single(k => k.name == $"Key {key}"));
+            Assert.AreEqual("T01", start.Typed, "the finger typed the ID");
+            Shot("start_id");
+            yield return Touch(start.OkButton);
+            yield return Film(0.8f);
+            Shot("start_check");
+            yield return Touch(start.StartButton);
+            Assert.IsTrue(m_Visit.Running, "the visit has started");
+
             // The boutique: pick up the bottle, press Enter.
-            Assert.IsTrue(m_Visit.Begin("T01", 2, out var message), message);
             yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.Entrance, "the showroom");
             var bottle = session.Assigned;
 
@@ -566,7 +578,7 @@ namespace Performance.Tests
             var length = m_Filmed / (float)k_Fps;
             Debug.Log($"[Perfume] ===== filmed {length:0.0} s; loudest sound {m_Loudest:0.000}");
             Assert.Greater(m_Loudest, 0.01f, "the video has sound");
-            Assert.Less(length, 150f, "seconds of film");
+            Assert.Less(length, 180f, "seconds of film");
         }
 
         static void PressButton(PostSurveyPanel survey, string name) => survey.GetComponentsInChildren<UnityEngine.UI.Button>(true).Single(b => b.name == name).onClick.Invoke();
