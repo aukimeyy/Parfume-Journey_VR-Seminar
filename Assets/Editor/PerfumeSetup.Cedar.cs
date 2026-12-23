@@ -230,7 +230,6 @@ public static partial class PerfumeSetup
         return piece;
     }
 
-    /// <summary>The cedar as its own object in Spawn Base, at its place on the tray, drawn with its own copy of the sunset still-life material.</summary>
     /// <summary>
     /// The card beside an ingredient while it is held (<see cref="IngredientCard"/>): 19 x 12.5 cm, a dark board with three
     /// blocks of Jost to read at the 0.4 to 0.6 m a held branch is from the eyes (body 9 mm, title 14 mm; Phase 6.3: 7 mm on

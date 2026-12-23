@@ -35,6 +35,9 @@ namespace Perfume
         }
 
         readonly Thing[] m_Things;
+        // The slots in use this frame: a world has a slot for each of its 60 or so grab boxes, but only a few are held.
+        readonly int[] m_Used;
+        int m_UsedCount;
         Pose m_Board;
         Vector2 m_Half;
         Vector3 m_Eyes;
@@ -42,7 +45,11 @@ namespace Perfume
         int m_Side = -1;
         int m_Up = -1;
 
-        public CardClearance(int slots) => m_Things = new Thing[slots];
+        public CardClearance(int slots)
+        {
+            m_Things = new Thing[slots];
+            m_Used = new int[slots];
+        }
 
         /// <summary>The card was hidden: the next place is chosen afresh.</summary>
         public void Forget() => m_Side = m_Up = -1;
@@ -56,8 +63,7 @@ namespace Perfume
             m_Board = board;
             m_Half = halfSize;
             m_Eyes = eyes;
-            for (var i = 0; i < m_Things.Length; i++)
-                m_Things[i].Price = 0f;
+            m_UsedCount = 0;
         }
 
         /// <summary>A box in the way, given in the space of <paramref name="toWorld"/>.</summary>
@@ -83,8 +89,10 @@ namespace Perfume
                 max = Vector2.Max(max, at);
             }
 
-            if (inFront)
-                m_Things[slot] = new Thing { Min = min, Max = max, Price = price };
+            if (!inFront)
+                return;
+            m_Things[slot] = new Thing { Min = min, Max = max, Price = price };
+            m_Used[m_UsedCount++] = slot;
         }
 
         /// <summary>How far the board moves along its own right (x) and up (y), in metres.</summary>
@@ -93,23 +101,25 @@ namespace Perfume
             var best = Vector2.zero;
             var least = float.PositiveInfinity;
             var (side, up) = (0, 0);
-            for (var s = 0; s <= m_Things.Length * 2; s++)
+            for (var i = 0; i <= m_UsedCount * 2; i++)
             {
-                var beside = (s - 1) / 2;
-                if (s > 0 && m_Things[beside].Price <= 0f)
+                var beside = i == 0 ? -1 : m_Used[(i - 1) / 2];
+                var right = i % 2 == 0;
+                var s = i == 0 ? 0 : beside * 2 + (right ? 2 : 1);
+                var x = i == 0 ? 0f : right ? m_Things[beside].Max.x + Margin + m_Half.x : m_Things[beside].Min.x - Margin - m_Half.x;
+                if (Mathf.Abs(x) > MaxSide)
                     continue;
-                var x = s == 0 ? 0f : s % 2 == 1 ? m_Things[beside].Min.x - Margin - m_Half.x : m_Things[beside].Max.x + Margin + m_Half.x;
-                for (var u = 0; u <= m_Things.Length; u++)
+                for (var j = 0; j <= m_UsedCount; j++)
                 {
-                    if (u > 0 && m_Things[u - 1].Price <= 0f)
+                    var above = j == 0 ? -1 : m_Used[j - 1];
+                    var y = j == 0 ? 0f : m_Things[above].Max.y + Margin + m_Half.y;
+                    if (y < 0f || y > MaxUp)
                         continue;
-                    var y = u == 0 ? 0f : m_Things[u - 1].Max.y + Margin + m_Half.y;
-                    if (Mathf.Abs(x) > MaxSide || y < 0f || y > MaxUp)
-                        continue;
-                    var stays = s == m_Side && u == m_Up;
-                    var cost = Mathf.Abs(x) + y * k_Up + Covered(new Vector2(x, y), s == 0 ? -1 : beside, u - 1, stays || m_Side < 0 ? Margin : Margin + k_ExtraRoom) - (stays ? k_Switch : 0f);
+                    var stays = s == m_Side && above + 1 == m_Up;
+                    var margin = stays || m_Side < 0 ? Margin : Margin + k_ExtraRoom;
+                    var cost = Mathf.Abs(x) + y * k_Up + Covered(new Vector2(x, y), beside, above, margin) - (stays ? k_Switch : 0f);
                     if (cost < least)
-                        (least, best, side, up) = (cost, new Vector2(x, y), s, u);
+                        (least, best, side, up) = (cost, new Vector2(x, y), s, above + 1);
                 }
             }
 
@@ -121,10 +131,11 @@ namespace Perfume
         float Covered(Vector2 at, int beside, int above, float margin)
         {
             var price = 0f;
-            for (var i = 0; i < m_Things.Length; i++)
+            for (var used = 0; used < m_UsedCount; used++)
             {
-                var thing = m_Things[i];
-                if (thing.Price > 0f && i != beside && i != above &&
+                var i = m_Used[used];
+                ref readonly var thing = ref m_Things[i];
+                if (i != beside && i != above &&
                     Mathf.Abs(at.x - (thing.Min.x + thing.Max.x) * 0.5f) < m_Half.x + margin + (thing.Max.x - thing.Min.x) * 0.5f &&
                     Mathf.Abs(at.y - (thing.Min.y + thing.Max.y) * 0.5f) < m_Half.y + margin + (thing.Max.y - thing.Min.y) * 0.5f)
                     price += thing.Price;

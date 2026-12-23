@@ -54,17 +54,20 @@ namespace Perfume
             var fingers = effectiveCastOrigin.position;
             Collider strip = null;
             foreach (var target in targets)
-            {
                 if (target.TryGetComponent<TestPaper>(out var paper) && paper.InGrabZone(fingers))
                     strip = target;
-                else if ((target.ClosestPoint(fingers) - fingers).sqrMagnitude < k_Touch * k_Touch && manager.TryGetInteractableForCollider(target, out _))
-                    return;
-            }
-
             if (strip == null)
                 return;
+
+            foreach (var target in targets)
+                if (target != strip && manager.TryGetInteractableForCollider(target, out _) && Touches(target, fingers))
+                    return;
             targets.Clear();
             targets.Add(strip);
         }
+
+        /// <summary>Land and rocks have hollow shapes, which Unity cannot ask for their nearest point.</summary>
+        static bool Touches(Collider target, Vector3 fingers) =>
+            !(target is MeshCollider { convex: false }) && (target.ClosestPoint(fingers) - fingers).sqrMagnitude < k_Touch * k_Touch;
     }
 }

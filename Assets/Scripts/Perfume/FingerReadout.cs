@@ -20,7 +20,11 @@ namespace Perfume
         [SerializeField] Transform m_TipDot;
         [SerializeField] TMP_Text m_Text;
 
+        // New words cost memory and time: not in every frame of a frame-rate test.
+        const float k_WriteEvery = 0.2f;
+
         Transform m_Space;
+        float m_WriteAt;
 
         /// <summary>Metres between the two points; NaN while the tip is not tracked.</summary>
         public float Apart { get; private set; } = float.NaN;
@@ -57,7 +61,12 @@ namespace Perfume
             m_TipDot.position = m_Space.TransformPoint(tip.position);
             m_PokeDot.position = m_Poke.position;
             Apart = Vector3.Distance(m_TipDot.position, m_PokeDot.position);
-            m_Text.text = string.Format(CultureInfo.InvariantCulture, "{0:0.0} mm apart", Apart * 1000f);
+            if (Time.unscaledTime >= m_WriteAt)
+            {
+                m_WriteAt = Time.unscaledTime + k_WriteEvery;
+                m_Text.text = string.Format(CultureInfo.InvariantCulture, "{0:0.0} mm apart", Apart * 1000f);
+            }
+
             var head = Camera.main;
             if (head == null)
                 return;
@@ -67,8 +76,11 @@ namespace Perfume
 
         void Show(bool shown)
         {
-            foreach (var part in new Component[] { m_PokeDot, m_TipDot, m_Text })
-                part.gameObject.SetActive(shown);
+            if (m_TipDot.gameObject.activeSelf == shown)
+                return;
+            m_PokeDot.gameObject.SetActive(shown);
+            m_TipDot.gameObject.SetActive(shown);
+            m_Text.gameObject.SetActive(shown);
         }
     }
 }

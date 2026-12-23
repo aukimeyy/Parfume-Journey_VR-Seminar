@@ -154,6 +154,9 @@ namespace Performance.Tests
                     yield return WaitFor(() => bottle.IsAway && paper.IsAtRest, "everything back");
                 }
 
+                foreach (var eyes in new[] { 1.45f, 1.6f, 1.8f })
+                    yield return Look("bottle on the rock with its cap on", 1, eyes, bottle);
+
                 if (tone == 0)
                 {
                     var halves = items.Where(i => i.IngredientName == "Naseberry").ToArray();

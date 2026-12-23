@@ -89,6 +89,34 @@ namespace Perfume.Tests
             Assert.AreEqual(1, clicks, "nor when it leaves");
         }
 
+        /// <summary>8 mm out of the button and in again, smoothly, in a tenth of a second (a jump is no touch for XRI).</summary>
+        IEnumerator Bounce(Component button)
+        {
+            yield return MoveTo(button, 0.008f);
+            yield return MoveTo(button, -0.002f);
+        }
+
+        /// <summary>The finger rests on the button, then trembles out and in once.</summary>
+        [UnityTest]
+        public IEnumerator ARestingFingerThatTrembles_IsNoSecondPress([Values] HandSide side)
+        {
+            UseFinger(side);
+            var button = Named("Row 1 Option 3");
+            var clicks = 0;
+            button.onClick.AddListener(() => clicks++);
+            yield return StartBefore(button);
+            yield return MoveTo(button, -0.002f);
+            yield return Wait(0.5f);
+            Assert.AreEqual(1, clicks);
+            var leftAt = Time.unscaledTime;
+            yield return Bounce(button);
+            Assert.Less(Time.unscaledTime - leftAt, 0.2f, "the test itself was too slow");
+            Assert.AreEqual(1, clicks, "a tremble is no second press");
+            yield return MoveTo(button, 0.02f);
+            yield return MoveTo(button, -0.002f);
+            Assert.AreEqual(2, clicks, "2 cm away and back at once: a quick second touch counts");
+        }
+
         [UnityTest]
         public IEnumerator ASecondTouch_WithinAQuarterSecond_DoesNotCount_ALaterOneDoes([Values] HandSide side)
         {
@@ -99,16 +127,8 @@ namespace Perfume.Tests
             yield return StartBefore(button);
             yield return MoveTo(button, -0.002f);
             Assert.AreEqual(1, clicks);
-            var into = m_Survey.GetComponentInChildren<Canvas>().transform.forward;
             var pressedAt = Time.unscaledTime;
-            m_Tip.position = Middle(button) - into * 0.05f;
-            yield return null;
-            yield return null;
-            m_Tip.position = Middle(button) - into * 0.01f;
-            yield return null;
-            m_Tip.position = Middle(button) + into * 0.002f;
-            yield return null;
-            yield return null;
+            yield return Bounce(button);
             Assert.Less(Time.unscaledTime - pressedAt, 0.25f, "the test itself was too slow");
             Assert.AreEqual(1, clicks, "a bounce is no second press");
             yield return MoveTo(button, 0.05f);

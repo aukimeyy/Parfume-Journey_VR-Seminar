@@ -292,6 +292,23 @@ namespace Perfume.Tests
             Assert.Less(Vector3.Distance(m_Cap.transform.position, m_HandB.transform.position), 0.01f);
         }
 
+        /// <summary>The other hand brings the bottle up, or level, into the cap that hangs there.</summary>
+        [UnityTest]
+        public IEnumerator BottleMovedIntoAHangingCap_PushesItAhead([Values] HandSide holding, [Values] bool fromBelow)
+        {
+            OnRigHand(OtherSide(holding), m_HandA);
+            var hand = OnRigHand(holding, m_HandB);
+            var way = fromBelow ? Vector3.up : Vector3.right;
+            yield return CapOffTo(m_Cap.Seat.position + Vector3.up * 0.1f);
+            var beside = Grab(m_Bottle).colliders[0].bounds.center + way * 0.13f;
+            m_HandB.transform.position = beside;
+            yield return WaitFor(() => Vector3.Distance(m_Cap.transform.position, beside) < 0.005f, 1f, "the cap follows hand B");
+            var goal = m_HandA.transform.position + way * 0.12f;
+            hand.OnTrackingChanged(false);
+            yield return Watch(() => m_Manager.SelectExit((IXRSelectInteractor)m_HandB, m_CapGrab),
+                t => m_HandA.transform.position = Vector3.MoveTowards(m_HandA.transform.position, goal, 0.4f * Time.deltaTime));
+        }
+
         /// <summary>Phase 6.3: from however high it falls, it never goes through the glass.</summary>
         [UnityTest]
         public IEnumerator FallingFromHighAbove_EndsBesideTheBottle([Values] HandSide holding, [Values(0.25f, 0.6f)] float up)

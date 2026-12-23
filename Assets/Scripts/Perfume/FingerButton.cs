@@ -3,18 +3,23 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.UI;
 
 namespace Perfume
 {
     /// <summary>
     /// A button for the tip of an index finger (Phase 6.3), the same on every panel: a touch counts when the tip arrives,
-    /// and for 0.25 s after it no button counts another one (a trembling finger, or the next page appearing under it). The
-    /// press stays visible for a moment, because a touch is over in one frame. <see cref="ButtonClick"/> makes its sound.
+    /// and for 0.25 s after it no button counts another one (a bounce, or the next page appearing under it). The same button
+    /// counts the same finger again only once it was 12 mm away, so a resting finger that trembles presses once. The press stays visible for a moment, because a touch is over in one frame. <see cref="ButtonClick"/> makes its sound.
     /// </summary>
     public class FingerButton : Button
     {
         /// <summary>Seconds after a press in which no button takes another.</summary>
         public const float BlockSeconds = 0.25f;
+
+        /// <summary>So far (m) the fingertip must have gone from a button before it can press it again.</summary>
+        public const float LeaveDistance = 0.012f;
 
         const float k_ShowSeconds = 0.18f;
         static float s_LastPress = float.NegativeInfinity;
@@ -23,6 +28,8 @@ namespace Perfume
         public static event Action<FingerButton> Pressed;
 
         Coroutine m_Show;
+        Coroutine m_Leave;
+        XRPokeInteractor m_Finger;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Forget()
@@ -35,6 +42,9 @@ namespace Perfume
         {
             if (!IsActive() || !IsInteractable() || Time.unscaledTime - s_LastPress < BlockSeconds)
                 return;
+            var finger = eventData is TrackedDeviceEventData tracked ? tracked.interactor as XRPokeInteractor : null;
+            if (finger != null && finger == m_Finger)
+                return;
             s_LastPress = Time.unscaledTime;
             Pressed?.Invoke(this);
             base.OnPointerClick(eventData);
@@ -44,11 +54,34 @@ namespace Perfume
             if (m_Show != null)
                 StopCoroutine(m_Show);
             m_Show = StartCoroutine(ShowPress());
+            if (m_Leave != null)
+                StopCoroutine(m_Leave);
+            m_Finger = finger;
+            m_Leave = finger != null ? StartCoroutine(UntilTheFingerLeaves()) : null;
+        }
+
+        IEnumerator UntilTheFingerLeaves()
+        {
+            while (m_Finger != null && m_Finger.isActiveAndEnabled && Away(m_Finger.GetAttachTransform(null).position) < LeaveDistance)
+                yield return null;
+            m_Finger = null;
+            m_Leave = null;
+        }
+
+        /// <summary>From the button's face to a point in front of it or beside it (m); behind the face is not away.</summary>
+        float Away(Vector3 point)
+        {
+            var rect = (RectTransform)transform;
+            var local = rect.InverseTransformPoint(point);
+            var nearest = new Vector3(Mathf.Clamp(local.x, rect.rect.xMin, rect.rect.xMax), Mathf.Clamp(local.y, rect.rect.yMin, rect.rect.yMax), Mathf.Max(0f, local.z));
+            return Vector3.Distance(point, rect.TransformPoint(nearest));
         }
 
         protected override void OnDisable()
         {
             m_Show = null;
+            m_Leave = null;
+            m_Finger = null;
             base.OnDisable();
         }
 

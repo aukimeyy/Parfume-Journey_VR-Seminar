@@ -155,10 +155,22 @@ namespace Perfume
                 Drop();
         }
 
+        /// <summary>It hangs still, but a bottle that the other hand moves into it pushes it ahead.</summary>
         IEnumerator HangThenFall()
         {
             Freeze();
-            yield return new WaitForSeconds(TrackedHand.LostHoldSeconds);
+            var glass = m_Bottle != null ? m_Bottle.GetComponent<XRGrabInteractable>().colliders[0] : null;
+            var allowed = glass != null ? InGlass(glass, out _) : 0f;
+            for (var end = Time.time + TrackedHand.LostHoldSeconds; Time.time < end;)
+            {
+                yield return null;
+                if (glass == null)
+                    continue;
+                var tooDeep = InGlass(glass, out var way) - allowed;
+                if (tooDeep > 0f)
+                    transform.position += way * tooDeep;
+            }
+
             m_Hang = null;
             if (!TrySlideOff(m_SlideAbove))
                 Drop();

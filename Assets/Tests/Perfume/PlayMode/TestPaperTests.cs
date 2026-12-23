@@ -158,6 +158,36 @@ namespace Perfume.Tests
             return nearest;
         }
 
+        /// <summary>
+        /// A hand that reaches near the rock, the land or the strip's stone asks none of them for its nearest point: Unity
+        /// complains about such a shape in the log, each time.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ReachingForTheBottleOnTheRock_LogsNoError([Values] HandSide side)
+        {
+            yield return Let(m_HandA, Grab(m_Bottle));
+            yield return WaitFor(() => m_Bottle.IsAway, 3f, "on the rock");
+            var reach = OnRigHand(side, m_HandB).GetComponentInChildren<HandReach>(true);
+            var before = reach.castOrigin;
+            var probe = new GameObject("Probe").transform;
+            reach.castOrigin = probe;
+            var found = new System.Collections.Generic.List<Collider>();
+            var complaints = 0;
+            void Listen(string message, string stack, LogType type) => complaints += message.Contains("ClosestPoint") ? 1 : 0;
+            Application.logMessageReceived += Listen;
+            foreach (var at in new[] { m_Bottle.transform.position + Vector3.up * 0.02f, m_Paper.EndA, m_Paper.EndB })
+            {
+                probe.position = at;
+                Physics.SyncTransforms();
+                Assert.IsTrue(reach.TryGetColliderTargets(m_Manager, found), "something is within reach");
+            }
+
+            Application.logMessageReceived -= Listen;
+            reach.castOrigin = before;
+            Object.Destroy(probe.gameObject);
+            Assert.AreEqual(0, complaints);
+        }
+
         /// <summary>Phase 6.3: round the strip is a zone, 5 x 5 cm and 2 cm longer than the strip at each end, where a hand takes the strip.</summary>
         [UnityTest]
         public IEnumerator BesideTheStrip_TheHandTakesTheStrip_EvenWithTheBottleNearer([Values] HandSide side, [Values(-1, 1)] int beside)

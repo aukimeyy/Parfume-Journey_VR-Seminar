@@ -141,7 +141,7 @@ namespace Perfume.Tests
             Assert.IsTrue(m_Bottle.Cap.IsOn, "with its cap on");
         }
 
-        static XRDirectInteractor StandIn(string name, Vector3 position)
+        protected static XRDirectInteractor StandIn(string name, Vector3 position)
         {
             var go = new GameObject(name);
             go.transform.position = position;
