@@ -103,6 +103,55 @@ public static partial class PerfumeSetup
         mesh.colors = BakeLight(points, normals, suns, skyReach, shadowFade);
     }
 
+    /// <summary>What lies on a tone's tray: each item's object name and the models it is made of.</summary>
+    static IEnumerable<(string name, string[] models)> TrayItems(int tone)
+    {
+        var items = s_StillLifeItems[tone].Select(i => (i.name, new[] { i.model }));
+        return tone == 1 ? items.Append(("Magnolia", new[] { k_MagnoliaStemModel, k_MagnoliaOpenModel })) : items;
+    }
+
+    /// <summary>
+    /// The tray's light taken apart for <see cref="TrayShade"/>: bare, and what each item alone lets through (sun of this tone
+    /// and sky, two bytes per vertex). The tray's vertex colours become all of it together, so at rest it looks as saved.
+    /// </summary>
+    static (byte[] bare, byte[] through) BakeTrayShade(Mesh still, int tone, Vector3[] suns, float skyReach, System.Func<Mesh, MeshCollider> blocker)
+    {
+        // The tray lies first in the mesh, before every item.
+        var items = TrayItems(tone).Select(i => i.models.Select(m => s_StillLifeParts[m]).ToArray()).ToArray();
+        var count = items.SelectMany(i => i).Min(p => p.FirstVertex);
+        var trayIndices = items.SelectMany(i => i).Min(p => p.FirstIndex);
+        var points = still.vertices.Take(count).ToArray();
+        var normals = still.normals.Take(count).ToArray();
+        var indices = still.triangles;
+
+        Color[] LightWith(StillLifePart[] parts)
+        {
+            var some = Object.Instantiate(still);
+            some.triangles = parts.Aggregate(indices.Take(trayIndices), (all, p) => all.Concat(indices.Skip(p.FirstIndex).Take(p.IndexCount))).ToArray();
+            var own = blocker(some);
+            var light = BakeLight(points, normals, suns, skyReach);
+            own.enabled = false;
+            return light;
+        }
+
+        byte Share(float with, float without) => without < 1f / 255f ? (byte)255 : (byte)Mathf.RoundToInt(Mathf.Clamp01(with / without) * 255f);
+
+        var empty = LightWith(new StillLifePart[0]);
+        var bare = empty.SelectMany(c => new[] { (byte)Mathf.RoundToInt(c[tone] * 255f), (byte)Mathf.RoundToInt(c.a * 255f) }).ToArray();
+        var through = items.SelectMany(item => LightWith(item).Zip(empty, (with, without) => new[] { Share(with[tone], without[tone]), Share(with.a, without.a) }).SelectMany(s => s)).ToArray();
+
+        var colours = still.colors32;
+        var atRest = new float[items.Length];
+        for (var v = 0; v < count; v++)
+        {
+            colours[v][tone] = TrayShade.Light(bare[v * 2], through, v * 2, bare.Length, atRest);
+            colours[v].a = TrayShade.Light(bare[v * 2 + 1], through, v * 2 + 1, bare.Length, atRest);
+        }
+
+        still.colors32 = colours;
+        return (bare, through);
+    }
+
     /// <summary>
     /// Gives each pebble one light, taken 2 cm over its top, and turns its faces half towards the sky. Its
     /// buried corners lie in the dark, and with so few corners that made whole pebbles black.

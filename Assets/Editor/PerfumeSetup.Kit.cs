@@ -255,6 +255,11 @@ public static partial class PerfumeSetup
             case bool flag: property.boolValue = flag; break;
             case string text: property.stringValue = text; break;
             case Color color: property.colorValue = color; break;
+            case byte[] bytes:
+                property.arraySize = bytes.Length;
+                for (var i = 0; i < bytes.Length; i++)
+                    property.GetArrayElementAtIndex(i).intValue = bytes[i];
+                break;
             case Vector4[] vectors:
                 property.arraySize = vectors.Length;
                 for (var i = 0; i < vectors.Length; i++)

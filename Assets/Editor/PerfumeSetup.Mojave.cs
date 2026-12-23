@@ -587,11 +587,13 @@ public static partial class PerfumeSetup
         BakeIntoUV3(ring, suns, 6f, s_GroundShadowFade);
         SmoothSkirtLight(ring, skirt);
         var groundLight = BakeGround("T_Mojave_GroundLight", land, s_BakedCentre, k_BakedSize, 1024, suns);
-        foreach (var mesh in still)
+        var trayShades = new (byte[] bare, byte[] through)[3];
+        for (var tone = 0; tone < 3; tone++)
         {
-            var own = Blocker(mesh);
-            BakeIntoVertices(mesh, Matrix4x4.identity, suns, 0.15f);
+            var own = Blocker(still[tone]);
+            BakeIntoVertices(still[tone], Matrix4x4.identity, suns, 0.15f);
             own.enabled = false;
+            trayShades[tone] = BakeTrayShade(still[tone], tone, suns, 0.15f, Blocker);
         }
 
         Object.DestroyImmediate(blockers.gameObject);
@@ -674,7 +676,7 @@ public static partial class PerfumeSetup
             if (tone == 1)
                 AddMagnolia(groups[tone], pieces[k_MagnoliaStemModel], pieces[k_MagnoliaOpenModel], stillAlbedo, stillNormal);
 
-            Part("Still Life", groups[tone], SaveMesh(still[tone]), material, Vector3.zero, isStatic: false);
+            var tray = Part("Still Life", groups[tone], SaveMesh(still[tone]), material, Vector3.zero, isStatic: false);
             var halves = new List<BaseIngredient>();
             foreach (var (model, name, ingredient, parts) in s_StillLifeItems[tone])
             {
@@ -695,6 +697,12 @@ public static partial class PerfumeSetup
                 if (parts > 1)
                     halves.Add(item.GetComponent<BaseIngredient>());
             }
+
+            var shade = tray.AddComponent<TrayShade>();
+            Set(shade, "m_Tone", tone);
+            Set(shade, "m_Items", TrayItems(tone).Select(i => (Object)groups[tone].Find(i.name).GetComponent<BaseIngredient>()));
+            Set(shade, "m_Bare", trayShades[tone].bare);
+            Set(shade, "m_Through", trayShades[tone].through);
 
             // Side by side on the tray: no grab box reaches into a neighbour's.
             FitGroupBoxes(groups[tone]);
