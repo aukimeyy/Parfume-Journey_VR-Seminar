@@ -55,7 +55,7 @@ Read this at the start of every session. It's short on purpose: details live in 
 
 ## Data logging (study data, must not break)
 - One CSV per session in `Application.persistentDataPath`, file name `P<ID>_W<code>.csv` (for example `P07_W2.csv`).
-- Columns: `time,event,object,value`. Events: `session_start, world_start, gaze (2 Hz), grab, release, key_moment, world_end, answer, session_end`.
+- Columns: `time,event,object,value,detail`. Events: `session_start, world_start, gaze (2 Hz), grab, release, key_moment, world_end, answer, session_end`.
 - Numbers written with invariant culture. Flush often and on app pause/quit (the Quest pauses apps when the headset comes off).
 - Gaze: a ray from the head camera, 2 times per second; it must hit the bottle and ignore effect layers (particles, haze, UI glow).
 - No names, voice, camera images or IP addresses in any file.
