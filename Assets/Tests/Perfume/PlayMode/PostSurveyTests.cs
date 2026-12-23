@@ -58,6 +58,21 @@ namespace Perfume.Tests
             Assert.That(float.Parse(end[3], System.Globalization.CultureInfo.InvariantCulture), Is.InRange(0.9f, 8f), "the time in the world, not the full four minutes");
         }
 
+        /// <summary>Phase 6.6: the card was gone, but its wooden stand stayed behind the panel like a blank board.</summary>
+        [UnityTest]
+        public IEnumerator TheSurvey_HasNoEmptyStandRiserOrLabelPlateBehindIt()
+        {
+            m_Visit.WorldSeconds = 1000f;
+            string[] Seen() => Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)
+                .Where(r => r.enabled && (r.name.StartsWith("Card ") || r.name.StartsWith("Riser ") || r.name.StartsWith("Label "))).Select(r => r.name).ToArray();
+            CollectionAssert.IsSupersetOf(Seen(), new[] { "Card Stand", "Card Foot", "Riser Mojave Ghost", "Label Magnolia" }, "before the visit all are there");
+            yield return HoldAndEnter();
+            m_Menu.LeaveButton.onClick.Invoke();
+            yield return WaitFor(() => m_Survey.Shown, 20f, "the survey opens in the boutique");
+            CollectionAssert.IsEmpty(Seen(), "nothing empty is left standing");
+            Assert.IsTrue(Object.FindObjectsByType<BaseIngredient>(FindObjectsSortMode.None).Any(i => i.InBoutique), "the ingredients still lie there");
+        }
+
         [UnityTest]
         public IEnumerator TimeUp_EmptiesTheHands_PutsTheCapOn_BeforeTheSurvey()
         {

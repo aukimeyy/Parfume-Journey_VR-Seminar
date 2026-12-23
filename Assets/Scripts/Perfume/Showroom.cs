@@ -28,8 +28,19 @@ namespace Perfume
         public MoodController Mood => m_Mood;
         public PerfumeBottle[] Bottles => m_Bottles;
         public ShowroomSlot[] Slots => m_Slots;
-        /// <summary>Off for the survey after the visit: the card would still ask to pick up the bottle.</summary>
-        public bool ShowCards { get; set; } = true;
+        /// <summary>Off for the survey after the visit: the card would still ask to pick up the bottle. What held the cards and labels goes with them.</summary>
+        public bool ShowCards
+        {
+            get => m_ShowCards;
+            set
+            {
+                m_ShowCards = value;
+                foreach (var slot in m_Slots)
+                    slot.ShowCardHolders(value);
+            }
+        }
+
+        bool m_ShowCards = true;
 
         void Awake()
         {
@@ -87,6 +98,12 @@ namespace Perfume
             var cards = ShowCards ? Mathf.Clamp01((visible - 0.5f) * 2f) : 0f;
             foreach (var group in m_Canvases)
                 group.alpha = cards;
+        }
+
+        public void ShowRisers(bool shown)
+        {
+            foreach (var slot in m_Slots)
+                slot.ShowRiser(shown);
         }
 
         public void ShowBottles(bool shown)

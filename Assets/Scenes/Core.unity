@@ -19084,7 +19084,7 @@ MonoBehaviour:
   m_PromptTitle: {fileID: 178893381}
   m_EnterButton: {fileID: 1422865569}
   m_PromptDistance: 0.5
-  m_PromptDrop: 0.16
+  m_PromptDrop: 0.03
   m_Tones: {fileID: 1130012704}
   m_TonesTitle: {fileID: 1830235878}
   m_ToneButtons:

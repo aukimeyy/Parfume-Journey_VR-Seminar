@@ -13,6 +13,8 @@ namespace Perfume
         [SerializeField] PerfumeProfile m_Profile;
         [SerializeField] GameObject[] m_Parts;
         [SerializeField, Tooltip("World x of the slot's riser, as built.")] float m_CentreX;
+        [SerializeField, Tooltip("What holds the card and the label texts: gone when they are.")] Renderer[] m_CardHolders;
+        [SerializeField, Tooltip("The bottle's riser: gone when the bottle is put away for the survey.")] Renderer m_Riser;
 
         public PerfumeProfile Profile => m_Profile;
         public bool IsShown { get; private set; } = true;
@@ -36,6 +38,14 @@ namespace Perfume
                     part.transform.position += new Vector3(dx, 0f, 0f);
             }
         }
+
+        public void ShowCardHolders(bool shown)
+        {
+            foreach (var holder in m_CardHolders)
+                holder.enabled = shown;
+        }
+
+        public void ShowRiser(bool shown) => m_Riser.enabled = shown;
 
         public void Show(bool shown)
         {

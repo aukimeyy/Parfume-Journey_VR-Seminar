@@ -132,7 +132,7 @@ Shader "Perfume/Dissolve Lit"
                     color += refl * _Reflectivity * fresnel;
                 }
                 color = MixFog(color, i.fog);
-                return half4(PerfumeHaze(color, _Group), 1);
+                return half4(PerfumeDither(PerfumeHaze(color, _Group), i.positionCS.xy), 1);
             }
             ENDHLSL
         }

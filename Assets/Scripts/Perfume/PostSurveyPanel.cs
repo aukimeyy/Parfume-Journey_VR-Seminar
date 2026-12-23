@@ -95,7 +95,7 @@ namespace Perfume
             m_Panel.gameObject.SetActive(false);
         }
 
-        /// <summary>Shows the intro; the bottle is hidden from now on.</summary>
+        /// <summary>Shows the intro; the bottle and its riser are hidden from now on.</summary>
         public void Open()
         {
             if (m_Step != Step.Waiting)
@@ -103,6 +103,7 @@ namespace Perfume
 
             m_Step = Step.Intro;
             m_Session.Assigned.SetShown(false);
+            m_Session.Worlds.ShowRisers(false);
             m_Placed = false;
             m_Panel.gameObject.SetActive(true);
             m_Intro.SetActive(true);

@@ -136,6 +136,13 @@ namespace Perfume
             }
         }
 
+        /// <summary>Hides or shows the empty risers in the boutique.</summary>
+        public void ShowRisers(bool shown)
+        {
+            if (m_Room != null)
+                m_Room.ShowRisers(shown);
+        }
+
         IEnumerator Run()
         {
             while (true)

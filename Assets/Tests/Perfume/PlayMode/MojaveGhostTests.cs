@@ -56,6 +56,31 @@ namespace Perfume.Tests
             Assert.IsNull(m_Session.Active);
         }
 
+        /// <summary>Phase 6.6: the prompt covered the top of the perfume card. Checked at the start spot, short to tall visitors.</summary>
+        [UnityTest]
+        public IEnumerator Prompt_LeavesThePerfumeCardFree([Values(1.45f, 1.6f, 1.8f)] float eyes)
+        {
+            var head = Camera.main.transform;
+            foreach (var driver in head.GetComponents<Behaviour>().Where(b => b.GetType().Name == "TrackedPoseDriver"))
+                driver.enabled = false;
+            // A participant's boutique has one bottle, 14 cm left of the middle; this one shows all four, so stand before this one.
+            head.SetPositionAndRotation(new Vector3(m_Bottle.transform.position.x + 0.14f, eyes, 0f), Quaternion.Euler(20f, 0f, 0f));
+            yield return Hold();
+            yield return WaitFor(() => m_Menu.PromptShown, 1f, "Enter prompt while holding");
+            // The highest corner of the card and the lowest of the prompt, in degrees above eye level.
+            float[] Heights(Component canvas)
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)canvas.transform).GetWorldCorners(corners);
+                return corners.Select(c => Mathf.Asin((c - head.position).normalized.y) * Mathf.Rad2Deg).ToArray();
+            }
+
+            var card = Object.FindObjectsByType<SpecCardView>(FindObjectsSortMode.None).Single(c => c.Profile == m_Bottle.Profile).GetComponentInParent<Canvas>();
+            var prompt = m_Menu.EnterButton.GetComponentInParent<Canvas>();
+            Assert.Greater(Heights(prompt).Min(), Heights(card).Max() + 1f, "the prompt stands over the card");
+            Assert.Less(Heights(prompt).Max(), 12f, "without looking up");
+        }
+
         [UnityTest]
         public IEnumerator Enter_LoadsWorldAdditively_HidesEntranceAndOtherBottles()
         {

@@ -21,7 +21,7 @@ namespace Perfume
         [SerializeField] TMP_Text m_PromptTitle;
         [SerializeField] Button m_EnterButton;
         [SerializeField, Tooltip("Metres in front of the eyes.")] float m_PromptDistance = 0.5f;
-        [SerializeField, Tooltip("Metres below eye height.")] float m_PromptDrop = 0.16f;
+        [SerializeField, Tooltip("Metres below eye height; higher than a tablet would hang, so the perfume card on the table stays free.")] float m_PromptDrop = 0.03f;
 
         [Header("Tones (inside a world)")]
         [SerializeField] CanvasGroup m_Tones;

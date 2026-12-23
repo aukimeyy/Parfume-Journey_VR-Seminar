@@ -74,6 +74,10 @@ public static partial class PerfumeSetup
             Set(slot, "m_Profile", profiles[i]);
             Set(slot, "m_Parts", parts.Cast<Object>().ToArray());
             Set(slot, "m_CentreX", k_TableCentre.x + x);
+            // What stands empty during the survey: the card's stand and the plates without their texts, and the riser without its bottle.
+            Object[] Named(params string[] starts) => parts.Where(p => starts.Any(s => p.name.StartsWith(s))).Select(p => p.GetComponent<Renderer>()).Where(r => r != null).Cast<Object>().ToArray();
+            Set(slot, "m_CardHolders", Named("Card ", "Label "));
+            Set(slot, "m_Riser", Named("Riser ").Single());
             // A slot may slide to the table's middle when others are hidden, so its parts can't be static-batched.
             foreach (var go in parts.SelectMany(p => p.GetComponentsInChildren<Transform>(true)).Select(c => c.gameObject))
                 GameObjectUtility.SetStaticEditorFlags(go, GameObjectUtility.GetStaticEditorFlags(go) & ~StaticEditorFlags.BatchingStatic);
@@ -139,7 +143,7 @@ public static partial class PerfumeSetup
         tableLight.transform.position = new Vector3(0f, 2.3f, k_TableCentre.z - 0.15f);
         tableLight.type = LightType.Point;
         tableLight.range = 2.8f;
-        tableLight.intensity = 0.9f;
+        tableLight.intensity = 0.55f;
         tableLight.color = new Color(1f, 0.94f, 0.86f);
         tableLight.shadows = LightShadows.None;
 
@@ -159,7 +163,7 @@ public static partial class PerfumeSetup
 
     static void BuildTable(Transform table)
     {
-        var white = DissolveMaterial("M_Table_White", Hex("#F4F2EE"), 0.12f, GroupEntrance, specular: 0.08f);
+        var white = DissolveMaterial("M_Table_White", Hex("#C7C5C2"), 0.12f, GroupEntrance, specular: 0.08f);
         var oak = DissolveMaterial("M_Table_Oak", Hex("#C9A57A"), 0.3f, GroupEntrance, map: AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_ModelIngredients}/T_CedarEnd.png"), tiling: new Vector2(6f, 0.4f));
         var plinthMat = DissolveMaterial("M_Table_Plinth", Hex("#E9E5DE"), 0.1f, GroupEntrance);
         var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
@@ -186,7 +190,8 @@ public static partial class PerfumeSetup
 
         // Clear acrylic riser, 4 cm.
         var acrylic = PetalMaterial("M_Acrylic", new Color(0.92f, 0.96f, 1f, 0.22f), GroupEntrance, null, 0.2f, queueOffset: -5);
-        var riserMesh = SaveMesh(Lathe("Riser", new[] { new Vector2(0f, 0f), new Vector2(0.044f, 0f), new Vector2(0.046f, 0.002f), new Vector2(0.046f, k_RiserHeight - 0.002f), new Vector2(0.044f, k_RiserHeight), new Vector2(0f, k_RiserHeight) }, 40, false, outward: true));
+        // No underside: it would lie in the table top's own plane and flicker through the clear riser.
+        var riserMesh = SaveMesh(Lathe("Riser", new[] { new Vector2(0.044f, 0f), new Vector2(0.046f, 0.002f), new Vector2(0.046f, k_RiserHeight - 0.002f), new Vector2(0.044f, k_RiserHeight), new Vector2(0f, k_RiserHeight) }, 40, false, outward: true));
         var riser = Part($"Riser {profile.displayName}", table, riserMesh, acrylic, new Vector3(x, k_TableTop, 0f));
         riser.AddComponent<MeshCollider>().sharedMesh = riserMesh;
 
@@ -227,9 +232,9 @@ public static partial class PerfumeSetup
 
     static void BuildCoasters(PerfumeProfile profile, Transform table, float x)
     {
-        var stone = DissolveMaterial("M_Coaster_Stone", Hex("#D8D2C8"), 0.35f, GroupEntrance, specular: 0.2f);
+        var stone = DissolveMaterial("M_Coaster_Stone", Hex("#A3A09C"), 0.35f, GroupEntrance, specular: 0.2f);
         var coasterMesh = SaveMesh(Lathe("Coaster", new[] { new Vector2(0f, 0f), new Vector2(0.043f, 0f), new Vector2(0.045f, 0.002f), new Vector2(0.045f, 0.01f), new Vector2(0.043f, 0.012f), new Vector2(0f, 0.012f) }, 40, false, outward: true));
-        var plate = DissolveMaterial("M_LabelPlate", Hex("#E6E1D8"), 0.3f, GroupEntrance, specular: 0.15f);
+        var plate = DissolveMaterial("M_LabelPlate", Hex("#E6E4E1"), 0.3f, GroupEntrance, specular: 0.15f);
         var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
         var count = profile.ingredients.Length;
         for (var i = 0; i < count; i++)
@@ -467,6 +472,7 @@ public static partial class PerfumeSetup
         Set(menu, "m_Session", session);
         Set(menu, "m_Prompt", promptGroup);
         Set(menu, "m_PromptTitle", promptTitle);
+        Set(menu, "m_PromptDrop", k_PromptDrop);
         Set(menu, "m_EnterButton", enter);
         Set(menu, "m_Tones", tonesGroup);
         Set(menu, "m_TonesTitle", tonesTitle);
@@ -478,6 +484,19 @@ public static partial class PerfumeSetup
         Note("Menu", "set", "Enter prompt (24 x 12 cm, 50 cm in front while holding a bottle), tone panel (16.5 x 24 cm, below eye height left of the slab inside a world)");
         return menu;
     }
+
+    /// <summary>Phase 6.6: puts the Enter prompt of the Core scene over the perfume card (a rebuilt Core has it there already).</summary>
+    [MenuItem(k_Menu + "6k Enter Prompt over the Card (panels in Core)", priority = 59)]
+    public static void PlaceEnterPrompt()
+    {
+        var scene = OpenScene(SessionManager.ScenePath);
+        Set(Object.FindFirstObjectByType<PerfumeMenu>(FindObjectsInactive.Include), "m_PromptDrop", k_PromptDrop);
+        SaveScene(scene);
+        Note("Enter prompt", "set", $"{k_PromptDrop * 100f:0} cm below eye height");
+        Summary("Enter prompt");
+    }
+
+    const float k_PromptDrop = 0.03f;
 
     static void Panel(Transform canvas, Color color)
     {

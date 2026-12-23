@@ -103,6 +103,14 @@ float PerfumeDissolveClip(float group, float3 positionWS, float scale)
     return saturate(1.0 - v / 0.035) * step(0.001, amount);
 }
 
+// Less than one brightness step of the screen, up or down from pixel to pixel: a slow gradient (the light on the
+// boutique's wall) then runs smoothly instead of in bands. The colour is linear, the screen's steps are sRGB.
+float3 PerfumeDither(float3 color, float2 pixel)
+{
+    float noise = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715)))) - 0.5;
+    return max(0.0, color + noise / 255.0 * 2.275 * pow(max(color, 0.0001), 0.5833));
+}
+
 // The transition haze, then the fade into the glow. Call it last, after fog.
 float3 PerfumeHaze(float3 color, float group)
 {
