@@ -436,6 +436,19 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 49 (2026-12-23): Phase 5.5, the ghost flower
+
+Same request as session 48. Interactions, timings and data are unchanged; nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| The ghost flower: models and picture (`build_ghost_flower.py`), shader (`PerfumeGhostFlower.shader`), placement (`PerfumeSetup.GhostFlower.cs`) | Stills from the standing spot and close by in three tones, photos of the real plant, `art-reviewer` agent on the first version | Ughurlu: `Docs/review/2026-12-23/phase5_5_ghost_flower/`. Does it look like the flower you had in mind? |
+| Corrections to 5.4: more trees, darker granite, grass in clumps, twigs on the floor | The same stills | - |
+| The AI's own mistakes on the way: petals like white paper; sand heaped round twigs on the flat floor (found by a test) | Stills, EditMode test | - |
+| New test: the flowers' places | EditMode 186 of 186; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed; a filmed visit with the same logged events. Not checked on a Quest | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 48 (2026-12-23): the rest of Phase 5.4
 
 Ughurlu, going to sleep: do the remaining phases without questions, with the recommended option each time. Interactions, timings and data are unchanged; nothing pushed.

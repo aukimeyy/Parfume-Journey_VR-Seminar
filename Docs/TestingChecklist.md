@@ -10,6 +10,13 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## The ghost flower (5.5), 2026-12-23 (branch `ughurlu/mojave-world-quality`)
+
+**PASS (auto):** EditMode 186 of 186; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. New test: the flowers stand in sight, clear of slab, panel and paper, without a collider.
+Also run: `Capture_Distance` (with two flower views), `Record_MojaveInteractions` (same logged events), `Measure_World` (at most 34 draw calls, 382,608 triangles per eye).
+**VISUAL:** `Docs/review/2026-12-23/phase5_5_ghost_flower/`. **DEVICE (needs a new APK):** do you notice the flowers within 10 seconds without being told? Do their edges
+flicker? Do you want to pick one, and does it bother you that you can't?
+
 ## Rest of 5.4: plants, stones, density, 2026-12-23 (branch `ughurlu/mojave-world-quality`)
 
 **PASS (auto):** EditMode 185 of 185; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed. Also run: `Capture_Distance`,

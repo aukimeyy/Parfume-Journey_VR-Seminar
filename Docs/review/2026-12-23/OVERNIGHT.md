@@ -16,12 +16,12 @@ Nothing is pushed. Nothing here was checked on a Quest.
 - **Checked:** stills in three tones, cost (33 draw calls, 343,784 triangles per eye), independent review; EditMode 185 of 185, PlayMode 125 passed,
   0 failed, 13 skipped on purpose, scan passed, a filmed visit with the same logged events.
 
-### 3. Drafted, not in the project
-Scripts in `Art/Work/steps/`, rehearsed on a copy (they match the files; nothing compiled in Unity yet). Order, with Unity closed:
-1. `follow54.py`: the reviewer's small corrections (more trees, darker boulders, grass in clumps, twigs on the floor, no basalt).
-2. `ghost55.py`, `credits.py fixes ghost`: the ghost flower (5.5). Then BuildCore once, for the new shader.
-3. `wire.py`, `wire2.py`, `WorldSoundsTests.cs`, `credits.py sound`: wind, steps, raven and bee (5.6). Then menu 3c and BuildWorlds.
-4. `asm57.py`, `example57.py`, `PerfumeSetup.Proof.cs`: the assembly tool and its proof (5.7).
+### 3. 5.5, the ghost flower, and the reviewer's corrections to 5.4: done
+- **Done:** 26 plants in 7 clumps, half closed at dawn, open at midday, glowing at sunset; more Joshua trees in the middle distance, darker granite, grass in clumps,
+  twigs on the floor. Pictures: `phase5_5_ghost_flower/`.
+- **Decided:** no card and no logging for the flowers, so the study's procedure stays the same.
+- **Found and fixed:** a new test failed because the builder heaped sand round the twigs on the teleport floor; the petals were white paper at first; the scan stopped at 501,260 triangles in the world (limit 500k), so the flowers use the lighter model and half the far Joshua trees are gone.
+- **Checked:** EditMode 186 of 186; PlayMode 125 passed, 0 failed, 13 skipped on purpose; scan: all checks passed; same logged events in a filmed visit; at most 34 draw calls and 382,608 triangles per eye.
 
 ## Needs Ughurlu
 - Listen to `sound_preview/`; nobody has heard it yet.
