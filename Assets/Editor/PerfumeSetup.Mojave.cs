@@ -409,9 +409,13 @@ public static partial class PerfumeSetup
 
     /// <summary>A texture made by Tools/Blender/slim_polyhaven_rocks.py, imported for the Quest.</summary>
     static Texture2D MojaveTexture(string name, bool normal = false, bool colour = true, int size = 1024, bool clamp = false, bool cutOut = false,
+        TextureImporterFormat format = TextureImporterFormat.ASTC_6x6, int aniso = 1) =>
+        WorldTexture($"{k_Textures}/Mojave/{name}.png", normal, colour, size, clamp, cutOut, format, aniso);
+
+    /// <summary>A world's picture with the import settings the Quest needs; the picture must have an alpha channel if <paramref name="cutOut"/>.</summary>
+    static Texture2D WorldTexture(string path, bool normal = false, bool colour = true, int size = 1024, bool clamp = false, bool cutOut = false,
         TextureImporterFormat format = TextureImporterFormat.ASTC_6x6, int aniso = 1)
     {
-        var path = $"{k_Textures}/Mojave/{name}.png";
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
         importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
         importer.sRGBTexture = colour && !normal;
@@ -546,7 +550,7 @@ public static partial class PerfumeSetup
         var shadeQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var stoneQuarters = Enumerable.Range(0, 4).Select(_ => new Pile()).ToArray();
         var nearStones = new List<Vector3>();
-        var flora = ScatterFlora(land, plantQuarters, shadeQuarters, stoneQuarters, s_Granite.Select(g => (g.at, g.reach)).Concat(s_GhostClumps.Select(c => (c.at, c.reach + 0.35f))).ToList(), nearStones, suns);
+        var flora = ScatterFlora(land, plantQuarters, shadeQuarters, stoneQuarters, s_Granite.Select(g => (g.at, g.reach)).Append((new Vector2(0.53f, 2.92f), 0.5f)).Concat(s_GhostClumps.Select(c => (c.at, c.reach + 0.35f))).ToList(), nearStones, suns);
         var (ghostFlowers, ghostPlants) = GhostFlowers(land, shadeQuarters);
         // The loose sand joins the outer ring: the same material, so no extra draw call.
         var skirt = ring.vertexCount;

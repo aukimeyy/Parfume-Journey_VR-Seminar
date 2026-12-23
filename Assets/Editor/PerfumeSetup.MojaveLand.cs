@@ -44,6 +44,7 @@ public static partial class PerfumeSetup
         public string species, asset;
         public float x, z, scale, yaw, cull;
         public float[] lodEnds;
+        public bool rock;
     }
 
     [System.Serializable]
@@ -271,6 +272,9 @@ public static partial class PerfumeSetup
 
     static int Quarter(Vector2 at) => (Mathf.RoundToInt(Mathf.Atan2(at.x, at.y) / (0.5f * Mathf.PI)) + 4) % 4;
 
+    // Two scanned stones that turn their open or unlit side to the standing spot (review of 23 Dec): direction in degrees, metres from and to.
+    static readonly (float yaw, float near, float far)[] s_BadStones = { (17.2f, 7.5f, 14f), (-86.7f, 6f, 9.5f) };
+
     /// <summary>
     /// Places the plants and stones from the flora rules on <paramref name="land"/>: plants into <paramref name="plants"/>,
     /// stones into <paramref name="stones"/>, one pile per quarter. Keeps clear of <paramref name="avoid"/> (the granite).
@@ -339,6 +343,8 @@ public static partial class PerfumeSetup
                 return;
             var room = low || species.StartsWith("plain_") || species == "dead_branches" ? 0.6f : extra ? 0.8f : 1f;
             if (distance > Mathf.Min(cull, k_LandReach) || avoid.Any(a => (a.at - at).magnitude < a.radius * room))
+                return;
+            if (rock && s_BadStones.Any(b => distance > b.near && distance < b.far && Mathf.Abs(Mathf.DeltaAngle(Mathf.Atan2(at.x, at.y) * Mathf.Rad2Deg, b.yaw)) < 1.5f))
                 return;
             var lod = 0;
             while (lod < lodEnds.Length - 1 && distance > lodEnds[lod])

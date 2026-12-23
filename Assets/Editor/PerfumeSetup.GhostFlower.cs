@@ -76,7 +76,8 @@ public static partial class PerfumeSetup
                 plants.Add((pile.VertexCount, mesh.vertexCount));
                 pile.AddTextured(mesh, Matrix4x4.TRS(foot, Quaternion.Euler(R(-5f, 5f), facing + R(-50f, 50f), R(-5f, 5f)), Vector3.one * scale), keepColours: true);
                 var size = mesh.bounds.size * scale;
-                shade[Quarter(spot)].AddTextured(cushion, Matrix4x4.TRS(foot, Quaternion.identity, new Vector3(size.x * 0.55f, size.y * 0.6f, size.z * 0.55f)));
+                // Low and wide: a taller shade falls beside the stems, and the plant seems to float.
+                shade[Quarter(spot)].AddTextured(cushion, Matrix4x4.TRS(foot, Quaternion.identity, new Vector3(size.x * 0.85f, size.y * 0.3f, size.z * 0.85f)));
             }
         }
 
