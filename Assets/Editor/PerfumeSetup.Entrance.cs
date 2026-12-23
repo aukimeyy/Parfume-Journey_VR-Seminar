@@ -302,6 +302,13 @@ public static partial class PerfumeSetup
         foot.transform.localScale = new Vector3(0.36f, 0.012f, 0.14f);
 
         var canvas = WorldCanvas($"Spec Card {profile.displayName}", table, new Vector2(400f, 300f), centre + rotation * new Vector3(0f, 0f, -0.0005f), rotation, true);
+        FillSpecCard(canvas, profile);
+        Note("Spec card", "set", $"{profile.displayName}: 40 x 30 cm at 70 degrees right of the bottle, generated from the profile's spec card data");
+    }
+
+    /// <summary>The perfume card's board, lines and texts on a 400 x 300 canvas or panel; without a profile it waits for one.</summary>
+    static SpecCardView FillSpecCard(Transform canvas, PerfumeProfile profile)
+    {
         var bg = new GameObject("Board", typeof(RectTransform), typeof(Image));
         bg.transform.SetParent(canvas, false);
         Stretch(bg.GetComponent<RectTransform>(), Vector2.zero, Vector2.one);
@@ -361,7 +368,7 @@ public static partial class PerfumeSetup
         Set(view, "m_Ingredients", ingredients);
         Set(view, "m_Footer", footer);
         view.Apply();
-        Note("Spec card", "set", $"{profile.displayName}: 40 x 30 cm at 70 degrees right of the bottle, generated from the profile's spec card data");
+        return view;
     }
 
     // ------------------------------------------------------------------ Optional box (profile.showBox)
@@ -431,6 +438,14 @@ public static partial class PerfumeSetup
         Text(prompt, "Question", "Step into its world?", 10f, FontStyles.Normal, new Vector2(0.06f, 0.45f), new Vector2(0.94f, 0.62f), soft, TextAlignmentOptions.Center);
         var (enter, _, enterLabel) = UIButton(prompt, "Enter Button", "ENTER", new Vector2(0.22f, 0.1f), new Vector2(0.78f, 0.4f), sand, ink, 13f);
         enterLabel.characterSpacing = 12f;
+        // The perfume card once more, 20 x 15 cm beside the prompt: the bottle in the hand hides the one on the table.
+        var cardRect = new GameObject("Perfume Card", typeof(RectTransform)).GetComponent<RectTransform>();
+        cardRect.SetParent(prompt, false);
+        cardRect.sizeDelta = new Vector2(400f, 300f);
+        cardRect.localScale = Vector3.one * 0.5f;
+        var promptCard = FillSpecCard(cardRect, null);
+        foreach (var graphic in cardRect.GetComponentsInChildren<Graphic>(true))
+            graphic.raycastTarget = false;
 
         // Tones: 16.5 x 24 cm, below eye height on the slab's left side (placed by PerfumeMenu). Sizes in mm; the notes
         // cover at least the angle they did on the old, larger panel at 0.62 m, and nothing is italic (Meta's typography
@@ -473,6 +488,7 @@ public static partial class PerfumeSetup
         Set(menu, "m_Prompt", promptGroup);
         Set(menu, "m_PromptTitle", promptTitle);
         Set(menu, "m_PromptDrop", k_PromptDrop);
+        Set(menu, "m_PromptCard", promptCard);
         Set(menu, "m_EnterButton", enter);
         Set(menu, "m_Tones", tonesGroup);
         Set(menu, "m_TonesTitle", tonesTitle);

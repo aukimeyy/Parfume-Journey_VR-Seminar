@@ -25,6 +25,13 @@ namespace Perfume
 
         void Start() => Apply();
 
+        /// <summary>Shows this perfume.</summary>
+        public void Show(PerfumeProfile profile)
+        {
+            m_Profile = profile;
+            Apply();
+        }
+
         public void Apply()
         {
             if (m_Profile == null || m_Profile.specCard == null)

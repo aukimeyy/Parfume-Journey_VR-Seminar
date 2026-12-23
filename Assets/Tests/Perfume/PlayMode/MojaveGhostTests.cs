@@ -75,8 +75,9 @@ namespace Perfume.Tests
                 return corners.Select(c => Mathf.Asin((c - head.position).normalized.y) * Mathf.Rad2Deg).ToArray();
             }
 
-            var card = Object.FindObjectsByType<SpecCardView>(FindObjectsSortMode.None).Single(c => c.Profile == m_Bottle.Profile).GetComponentInParent<Canvas>();
             var prompt = m_Menu.EnterButton.GetComponentInParent<Canvas>();
+            // The card on the table, not its copy beside the prompt.
+            var card = Object.FindObjectsByType<SpecCardView>(FindObjectsSortMode.None).Single(c => c.Profile == m_Bottle.Profile && !c.transform.IsChildOf(prompt.transform)).GetComponentInParent<Canvas>();
             Assert.Greater(Heights(prompt).Min(), Heights(card).Max() + 1f, "the prompt stands over the card");
             Assert.Less(Heights(prompt).Max(), 12f, "without looking up");
         }

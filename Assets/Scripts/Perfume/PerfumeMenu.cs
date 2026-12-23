@@ -1,6 +1,8 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace Perfume
 {
@@ -22,6 +24,8 @@ namespace Perfume
         [SerializeField] Button m_EnterButton;
         [SerializeField, Tooltip("Metres in front of the eyes.")] float m_PromptDistance = 0.5f;
         [SerializeField, Tooltip("Metres below eye height; higher than a tablet would hang, so the perfume card on the table stays free.")] float m_PromptDrop = 0.03f;
+        [SerializeField, Tooltip("The perfume card beside the prompt, on the side of the free hand.")] SpecCardView m_PromptCard;
+        [SerializeField, Tooltip("Degrees from the middle of the prompt to the middle of the card.")] float m_PromptCardAside = 28f;
 
         [Header("Tones (inside a world)")]
         [SerializeField] CanvasGroup m_Tones;
@@ -85,6 +89,9 @@ namespace Perfume
             {
                 m_PromptTitle.text = active.Profile.displayName.ToUpperInvariant();
                 PanelPlacement.Place(m_Prompt.transform, m_Head, PanelPlacement.Yaw(m_Head), m_PromptDistance, m_PromptDrop);
+                m_PromptCard.Show(active.Profile);
+                var aside = HeldOnTheLeft(active) ? m_PromptCardAside : -m_PromptCardAside;
+                PanelPlacement.Place(m_PromptCard.transform, m_Head, PanelPlacement.Yaw(m_Head) + aside, m_PromptDistance, m_PromptDrop);
             }
 
             if (wantTones && !m_Tones.interactable)
@@ -105,6 +112,16 @@ namespace Perfume
 
             Fade(m_Prompt, wantPrompt);
             Fade(m_Tones, wantTones);
+        }
+
+        /// <summary>Which hand holds it; a hand that does not say counts by where it is.</summary>
+        bool HeldOnTheLeft(PerfumeBottle bottle)
+        {
+            var hand = bottle.GetComponent<XRGrabInteractable>().firstInteractorSelecting;
+            if (hand != null && hand.handedness != InteractorHandedness.None)
+                return hand.handedness == InteractorHandedness.Left;
+            var aside = bottle.transform.position - m_Head.position;
+            return Vector3.Dot(aside, m_Head.right) < 0f;
         }
 
         void Highlight(int layer)
