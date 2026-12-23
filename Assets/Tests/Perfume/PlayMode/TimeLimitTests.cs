@@ -105,5 +105,21 @@ namespace Perfume.Tests
             Assert.Less(m_Visit.WorldTime, limit + k_AtMost);
             AssertLogged(m_Visit.WorldTime);
         }
+
+        [UnityTest]
+        public IEnumerator FlowerOfAHiddenTone_DoesNotHoldTheVisitorBack()
+        {
+            m_Session.ChooseLayer(1);
+            yield return Wait(0.3f);
+            var magnolia = Ingredient("Magnolia");
+            var bloom = magnolia.GetComponent<IngredientBloom>();
+            yield return PickUp(magnolia);
+            yield return WaitFor(() => bloom.HasStarted, 1f, "the flower begins to open");
+            m_Session.ChooseLayer(0);
+            var limit = TimeIsUpIn(0.3f);
+            yield return WaitFor(() => m_Visit.Ended, 1.5f, "the time is up");
+            Assert.IsFalse(bloom.IsOpen, "it was still opening, out of sight");
+            Assert.Less(m_Visit.WorldTime, limit + 0.2f, "nobody sees it, so nothing waits");
+        }
     }
 }

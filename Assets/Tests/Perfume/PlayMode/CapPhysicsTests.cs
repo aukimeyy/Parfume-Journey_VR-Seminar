@@ -258,6 +258,43 @@ namespace Perfume.Tests
             yield return LetGoAndWatch(0.02f, 50f);
         }
 
+        /// <summary>Lets the cap go tipped at the nozzle and waits until it is sliding off.</summary>
+        IEnumerator StartSliding()
+        {
+            yield return CapOffTo(m_Cap.Seat.position + Vector3.up * 0.1f);
+            m_Cap.transform.SetPositionAndRotation(m_Cap.Seat.position + Vector3.up * 0.01f, m_Cap.Seat.rotation * Quaternion.Euler(60f, 0f, 0f));
+            m_Manager.SelectExit((IXRSelectInteractor)m_HandB, m_CapGrab);
+            yield return null;
+            Assert.IsTrue(m_Cap.IsSliding, "it slides off");
+        }
+
+        [UnityTest]
+        public IEnumerator TakenAgainWhileItSlides_ItStaysInTheHand()
+        {
+            yield return StartSliding();
+            var at = m_Cap.Seat.position + new Vector3(-0.15f, 0.2f, 0f);
+            m_HandB.transform.position = at;
+            m_Manager.SelectEnter((IXRSelectInteractor)m_HandB, m_CapGrab);
+            yield return null;
+            Assert.IsFalse(m_Cap.IsSliding, "the slide is over");
+            yield return Wait(0.6f);
+            Assert.IsTrue(m_HandB.IsSelecting(m_CapGrab));
+            Assert.Less(Vector3.Distance(m_Cap.transform.position, at), 0.01f, "it follows the hand");
+            yield return Let(m_HandB, m_CapGrab);
+            Assert.IsTrue(m_Cap.IsLoose, "let go beside the bottle, it falls as always");
+        }
+
+        [UnityTest]
+        public IEnumerator PutBackWhileItSlides_ItStaysOnTheBottle()
+        {
+            yield return StartSliding();
+            m_Cap.PutBack();
+            Assert.IsFalse(m_Cap.IsSliding, "the slide is over");
+            yield return Wait(0.6f);
+            Assert.IsTrue(m_Cap.IsOn);
+            Assert.Less(Vector3.Distance(m_Cap.transform.position, m_Cap.Seat.position), 0.001f, "seated");
+        }
+
         /// <summary>Hand B lets the cap go <paramref name="up"/> above its seat, tipped by <paramref name="tilt"/>; watched until it is clear of the glass.</summary>
         IEnumerator LetGoAndWatch(float up, float tilt)
         {
