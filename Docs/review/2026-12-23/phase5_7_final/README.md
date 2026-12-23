@@ -4,6 +4,7 @@ Everything here comes from the Editor on a Mac. **Nothing was checked on a Quest
 
 - `before_after_ahead.jpg`: before Phase 5, now, and a public-domain reference photo. `before_after_views.jpg`: to the sides and behind.
 - `visit.mp4` (only on Ughurlu's Mac, not in git): a full visit, filmed in the Editor, without sound.
+- `test_video.mp4` and `test_video_small.mp4` (only on Ughurlu's Mac, not in git): 79 seconds with the app's own sound. Cap, spray, strip, the ingredients in all three tones, a short walk past the ghost flowers, and back to the survey. Filmed in the Editor.
 - `assembly_tool_example.jpg`: a test world put together from a folder by the new menu; the example is no longer in the project.
 
 | Per eye, at most | Before Phase 5 | Now | Limit |

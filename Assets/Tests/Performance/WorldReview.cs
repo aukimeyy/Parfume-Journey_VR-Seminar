@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using NUnit.Framework;
 using Perfume;
+using Unity.Collections;
 using Unity.Profiling;
 using Unity.XR.CoreUtils;
 using UnityEditor.Media;
@@ -48,7 +49,9 @@ namespace Performance.Tests
         Transform m_Hand;
         XRDirectInteractor m_Interactor;
         float m_Yaw, m_Pitch = 8f;
-        Vector3 m_Reach;
+        Vector3 m_Reach, m_Feet;
+        int m_Channels;
+        float m_Loudest;
 
         static string Setting(string name, string fallback)
         {
@@ -60,6 +63,8 @@ namespace Performance.Tests
         public IEnumerator End()
         {
             Time.captureFramerate = 0;
+            if (m_Encoder != null)
+                AudioRenderer.Stop();
             m_Encoder?.Dispose();
             m_Encoder = null;
             if (m_Camera != null)
@@ -268,7 +273,7 @@ namespace Performance.Tests
         /// <summary>
         /// Films the visitor's own way through the Mojave world, a still at every step: remove the cap, aim and spray the
         /// strip on its stone, smell it, put the bottle down, pick up both naseberry halves, the magnolia and the cedar in
-        /// their tones, then press return with the cap in the hand. Also copies the session file.
+        /// their tones, take a short walk past the ghost flowers, then press return with the cap in the hand. Also copies the session file.
         /// </summary>
         [UnityTest, Explicit("Writes an MP4 and stills; run by name"), Timeout(1800000)]
         public IEnumerator Record_MojaveInteractions()
@@ -415,6 +420,23 @@ namespace Performance.Tests
             yield return LookAt(magnolia.HomePosition + Vector3.up * 0.1f, 3f);
             Shoot(folder, "22_magnolia_mist");
 
+            // A few steps past the ghost flowers and back, for the ground and the footsteps.
+            var sounds = Object.FindFirstObjectByType<WorldSounds>();
+            var stepsBefore = sounds.StepCount;
+            var flowers = new Vector3(1.85f, 0.15f, 1.75f);
+            yield return Walk(new Vector3(1.9f, 0f, 0.1f), flowers);
+            yield return Walk(new Vector3(2.9f, 0f, 1.3f), flowers);
+            yield return Film(1.5f);
+            Shoot(folder, "22b_ghost_flowers");
+            yield return Walk(new Vector3(3f, 0f, 3.4f), new Vector3(1f, 1.2f, 12f));
+            yield return Film(1.5f);
+            Shoot(folder, "22c_from_the_edge");
+            yield return Walk(new Vector3(2.4f, 0f, 0.2f), new Vector3(-6f, 1.2f, -3f));
+            yield return Walk(Vector3.zero, new Vector3(-6f, 1.2f, 1f));
+            m_Yaw = Mathf.DeltaAngle(0f, m_Yaw);
+            m_Pitch = Mathf.DeltaAngle(0f, m_Pitch);
+            Assert.Greater(sounds.StepCount, stepsBefore + 5, "footsteps on the walk");
+
             menu.ToneButton(2).onClick.Invoke();
             yield return Film(3f, 0f, 10f);
             Shoot(folder, "23_sunset");
@@ -440,6 +462,8 @@ namespace Performance.Tests
             var log = Object.FindFirstObjectByType<SessionLogger>();
             log.Close("finished");
             File.Copy(log.FilePath, Path.Combine(folder, "T01_W2_interactions.csv"), true);
+            Debug.Log($"[Perfume] ===== filmed; loudest sound {m_Loudest:0.000}");
+            Assert.Greater(m_Loudest, 0.01f, "the video has sound");
         }
 
         static void PressButton(PostSurveyPanel survey, string name) => survey.GetComponentsInChildren<UnityEngine.UI.Button>(true).Single(b => b.name == name).onClick.Invoke();
@@ -823,13 +847,20 @@ namespace Performance.Tests
             File.Delete(path);
             Time.captureFramerate = k_Fps;
             m_Frame = new Texture2D(k_Width, k_Height, TextureFormat.RGBA32, false);
+            Assert.AreEqual(AudioSpeakerMode.Stereo, AudioSettings.speakerMode);
+            m_Channels = 2;
             m_Encoder = new MediaEncoder(path, new VideoTrackEncoderAttributes(new H264EncoderAttributes
             {
                 gopSize = k_Fps, numConsecutiveBFrames = 0, profile = UnityEditor.VideoEncodingProfile.H264High,
             })
             {
-                frameRate = new MediaRational(k_Fps), width = k_Width, height = k_Height, targetBitRate = 3000000,
+                frameRate = new MediaRational(k_Fps), width = k_Width, height = k_Height, targetBitRate = 6000000,
+            }, new AudioTrackAttributes
+            {
+                sampleRate = new MediaRational(AudioSettings.outputSampleRate), channelCount = (ushort)m_Channels, language = "en",
             });
+            m_Loudest = 0f;
+            Assert.IsTrue(AudioRenderer.Start(), "the sound is recorded");
         }
 
         /// <summary>Films for some seconds while the view turns smoothly to the given direction.</summary>
@@ -859,6 +890,27 @@ namespace Performance.Tests
             yield return null;
             Capture();
             Assert.IsTrue(m_Encoder.AddFrame(m_Frame), "the video encoder refused a frame");
+            using var sound = new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame() * m_Channels, Allocator.Temp);
+            if (sound.Length == 0)
+                yield break;
+            Assert.IsTrue(AudioRenderer.Render(sound) && m_Encoder.AddSamples(sound), "the video encoder refused the sound");
+            foreach (var sample in sound)
+                m_Loudest = Mathf.Max(m_Loudest, Mathf.Abs(sample));
+        }
+
+        /// <summary>Films a walk on the floor at an easy pace, looking at a point on the way.</summary>
+        IEnumerator Walk(Vector3 to, Vector3 lookAt)
+        {
+            var from = m_Feet;
+            var frames = Mathf.CeilToInt(Vector3.Distance(from, to) / 1.1f * k_Fps);
+            for (var i = 1; i <= frames; i++)
+            {
+                m_Feet = Vector3.Lerp(from, to, (float)i / frames);
+                var turn = Quaternion.LookRotation(lookAt - m_Feet - Vector3.up * k_EyeHeight).eulerAngles;
+                m_Yaw += Mathf.DeltaAngle(m_Yaw, turn.y) * 0.08f;
+                m_Pitch += Mathf.DeltaAngle(m_Pitch, turn.x) * 0.08f;
+                yield return FilmFrame();
+            }
         }
 
         void Capture()
@@ -944,8 +996,8 @@ namespace Performance.Tests
         void Aim()
         {
             var turn = Quaternion.Euler(0f, m_Yaw, 0f);
-            m_Camera.transform.SetPositionAndRotation(Vector3.up * k_EyeHeight, Quaternion.Euler(m_Pitch, m_Yaw, 0f));
-            m_Hand.SetPositionAndRotation(Vector3.up * k_EyeHeight + turn * new Vector3(0.16f, -0.24f, 0.42f) + m_Reach, turn);
+            m_Camera.transform.SetPositionAndRotation(m_Feet + Vector3.up * k_EyeHeight, Quaternion.Euler(m_Pitch, m_Yaw, 0f));
+            m_Hand.SetPositionAndRotation(m_Feet + Vector3.up * k_EyeHeight + turn * new Vector3(0.16f, -0.24f, 0.42f) + m_Reach, turn);
         }
 
         void Grab(PerfumeBottle bottle) =>
