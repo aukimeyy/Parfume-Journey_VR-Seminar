@@ -132,6 +132,10 @@ namespace Perfume.Tests
                 Assert.IsNotEmpty(interactors, $"no Near-Far interactor on the {side} hand");
                 foreach (var interactor in interactors)
                 {
+                    Assert.AreEqual(NearFarInteractor.NearCasterSortingStrategy.ClosestPointOnCollider, interactor.nearCasterSortingStrategy, $"{side} hand: takes the item whose surface is nearest");
+                    Assert.IsInstanceOf<HandReach>(interactor.nearInteractionCaster, $"{side} hand: sees every grab box within reach, not only 10");
+                    Assert.AreEqual(0.1f, ((HandReach)interactor.nearInteractionCaster).castRadius, 1e-4f, $"{side} hand: the reach of the sample");
+                    Assert.IsNotNull(((HandReach)interactor.nearInteractionCaster).castOrigin, $"{side} hand: reaches from nowhere");
                     var input = interactor.GetComponent<HandGripInput>();
                     Assert.IsNotNull(input, $"{side} hand: no HandGripInput");
                     Assert.AreEqual(XRInputButtonReader.InputSourceMode.ObjectReference, interactor.selectInput.inputSourceMode);

@@ -8,6 +8,7 @@ using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.Interactors.Casters;
 
 /// <summary>
 /// Base notes step 1: the closed-hand grab. Each tracked hand's Near-Far interactor gets a <see cref="HandGripInput"/>
@@ -378,6 +379,9 @@ public static partial class PerfumeSetup
         Set(input, "m_Settings", EnsureHandSettings());
         interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ObjectReference;
         interactor.selectInput.SetObjectReference(input);
+        // Among several things within reach the one whose surface is nearest, not the one whose middle is (Phase 6.2).
+        interactor.nearCasterSortingStrategy = NearFarInteractor.NearCasterSortingStrategy.ClosestPointOnCollider;
+        UseHandReach(interactor);
 
         foreach (var changed in new Object[] { interactor, input, tracking })
         {
@@ -386,6 +390,26 @@ public static partial class PerfumeSetup
         }
 
         Note($"Closed-hand grab '{side}'", "set", $"'{interactor.name}' selects through HandGripInput (fist on ClosedHandGrip objects, else pinch from '{(pinch as Component)?.name}')");
+    }
+
+    /// <summary>
+    /// The hand looks for near things with <see cref="HandReach"/>, on an object of its own (a hand's object takes only one
+    /// caster), with the settings of the sample's caster it replaces. Safe to run again.
+    /// </summary>
+    static void UseHandReach(NearFarInteractor interactor)
+    {
+        if (interactor.nearInteractionCaster is HandReach || !(interactor.nearInteractionCaster is SphereInteractionCaster old))
+            return;
+        var go = new GameObject("Hand Reach");
+        go.transform.SetParent(old.transform, false);
+        var reach = go.AddComponent<HandReach>();
+        var to = new SerializedObject(reach);
+        var from = new SerializedObject(old).GetIterator();
+        for (var enter = true; from.NextVisible(enter); enter = false)
+            if (from.name != "m_Script")
+                to.CopyFromSerializedProperty(from);
+        to.ApplyModifiedPropertiesWithoutUndo();
+        interactor.nearInteractionCaster = reach;
     }
 
     /// <summary>
