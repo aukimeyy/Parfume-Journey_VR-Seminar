@@ -131,5 +131,92 @@ namespace Perfume.Tests
             Assert.Less(Vector3.Distance(m_Paper.transform.position, left), 0.002f);
             yield return WaitFor(() => m_Paper.IsAtRest, 3f, "floats back after the 2 s");
         }
+
+        /// <summary>What the rig's own hand would take with its pinch point at <paramref name="at"/>, nearest first as XRI sorts it.</summary>
+        IXRInteractable Takes(HandSide side, Vector3 at)
+        {
+            var hand = OnRigHand(side, m_HandB);
+            var reach = hand.GetComponentInChildren<HandReach>(true);
+            var before = reach.castOrigin;
+            var probe = new GameObject("Probe").transform;
+            probe.position = at;
+            reach.castOrigin = probe;
+            var found = new System.Collections.Generic.List<Collider>();
+            Physics.SyncTransforms();
+            reach.TryGetColliderTargets(m_Manager, found);
+            reach.castOrigin = before;
+            Object.Destroy(probe.gameObject);
+            IXRInteractable nearest = null;
+            var least = float.PositiveInfinity;
+            foreach (var one in found)
+            {
+                var distance = Vector3.Distance(one.ClosestPoint(at), at);
+                if (distance < least && m_Manager.TryGetInteractableForCollider(one, out var thing))
+                    (nearest, least) = (thing, distance);
+            }
+
+            return nearest;
+        }
+
+        /// <summary>Phase 6.3: round the strip is a zone, 5 x 5 cm and 2 cm longer than the strip at each end, where a hand takes the strip.</summary>
+        [UnityTest]
+        public IEnumerator BesideTheStrip_TheHandTakesTheStrip_EvenWithTheBottleNearer([Values] HandSide side, [Values(-1, 1)] int beside)
+        {
+            var strip = m_Paper.transform;
+            var glass = Grab(m_Bottle).colliders[0];
+            var at = strip.position + strip.right * (0.02f * beside);
+            // The bottle in the other hand, its glass 1 cm past the fingers.
+            var gap = glass.bounds.extents.magnitude + 0.01f;
+            m_HandA.transform.position += at + strip.right * (gap * beside) - glass.bounds.center;
+            yield return Wait(0.4f);
+            var bottleAway = Vector3.Distance(glass.ClosestPoint(at), at);
+            m_HandA.transform.position -= strip.right * ((bottleAway - 0.01f) * beside);
+            yield return Wait(0.4f);
+            bottleAway = Vector3.Distance(glass.ClosestPoint(at), at);
+            Assert.That(bottleAway, Is.InRange(0.003f, 0.015f), "the bottle is nearer than the strip, but not touched");
+            Assert.AreSame(PaperGrab(), Takes(side, at));
+        }
+
+        [UnityTest]
+        public IEnumerator TouchingTheBottle_BesideTheStrip_TheHandTakesTheBottle([Values] HandSide side)
+        {
+            var strip = m_Paper.transform;
+            var glass = Grab(m_Bottle).colliders[0];
+            var at = strip.position + strip.right * 0.02f;
+            m_HandA.transform.position += at - glass.bounds.center;
+            yield return Wait(0.4f);
+            Assert.AreSame(Grab(m_Bottle), Takes(side, at));
+        }
+
+        [UnityTest]
+        public IEnumerator TheZone_IsFiveByFiveBySixteenCentimetres_AndPushesNothing()
+        {
+            yield return null;
+            var strip = m_Paper.transform;
+            Assert.IsTrue(m_Paper.InGrabZone(strip.TransformPoint(0.0249f, 0.0799f, -0.0249f)));
+            Assert.IsFalse(m_Paper.InGrabZone(strip.TransformPoint(0.0255f, 0f, 0f)));
+            Assert.IsFalse(m_Paper.InGrabZone(strip.TransformPoint(0f, 0.081f, 0f)));
+            Assert.IsFalse(m_Paper.InGrabZone(strip.TransformPoint(0f, 0f, 0.0255f)));
+            var solid = m_Paper.GetComponentsInChildren<Collider>(true);
+            Assert.AreEqual(1, solid.Length, "nothing but the strip itself can push");
+            Assert.Less(solid[0].bounds.size.x, 0.012f);
+        }
+
+        /// <summary>The tray's items keep every grab meant for them.</summary>
+        [UnityTest]
+        public IEnumerator OnTheTray_TheHandTakesTheItem([Values] HandSide side)
+        {
+            yield return null;
+            var shown = Object.FindObjectsByType<BaseIngredient>(FindObjectsSortMode.None).Where(i => i.GetComponent<XRGrabInteractable>().enabled).ToArray();
+            Assert.IsNotEmpty(shown);
+            foreach (var item in shown)
+            {
+                foreach (var box in item.GetComponents<BoxCollider>())
+                {
+                    Assert.IsFalse(m_Paper.InGrabZone(box.bounds.center), item.name);
+                    Assert.AreSame(item.GetComponent<XRGrabInteractable>(), Takes(side, box.transform.TransformPoint(box.center)), item.name);
+                }
+            }
+        }
     }
 }

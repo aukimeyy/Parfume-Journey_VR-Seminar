@@ -1,33 +1,70 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Interactors.Casters;
 
 namespace Perfume
 {
     /// <summary>
     /// What a hand can take: everything within the cast radius. XRI's own caster stops at 10 colliders, in no useful order,
-    /// and an ingredient has up to 12 grab boxes; the one the hand touches could be left out (Phase 6.2).
+    /// and an ingredient has up to 12 grab boxes; the one the hand touches could be left out (Phase 6.2). The thin test strip
+    /// has a zone round it (<see cref="TestPaper.InGrabZone"/>, Phase 6.3): fingers in it take the strip even when something
+    /// else is a little nearer, unless they touch that.
     /// </summary>
     public class HandReach : SphereInteractionCaster
     {
         const int k_MostFromBase = 10;
+        /// <summary>Nearer than this (m) to its surface, the fingers touch a thing.</summary>
+        const float k_Touch = 0.003f;
         readonly Collider[] m_Within = new Collider[64];
+        NearFarInteractor m_Hand;
+
+        /// <inheritdoc />
+        protected override void Awake()
+        {
+            base.Awake();
+            m_Hand = GetComponentInParent<NearFarInteractor>(true);
+        }
 
         /// <inheritdoc />
         public override bool TryGetColliderTargets(XRInteractionManager interactionManager, List<Collider> targets)
         {
             if (!base.TryGetColliderTargets(interactionManager, targets))
                 return false;
-            if (targets.Count < k_MostFromBase)
-                return true;
+            if (targets.Count >= k_MostFromBase)
+                AddTheRest(targets);
+            if (m_Hand == null || !m_Hand.hasSelection)
+                PreferTheStrip(interactionManager, targets);
+            return true;
+        }
 
+        void AddTheRest(List<Collider> targets)
+        {
             var count = gameObject.scene.GetPhysicsScene().OverlapSphere(effectiveCastOrigin.position, castRadius * transform.lossyScale.x,
                 m_Within, physicsLayerMask, physicsTriggerInteraction);
             for (var i = 0; i < count; i++)
                 if (!targets.Contains(m_Within[i]))
                     targets.Add(m_Within[i]);
-            return true;
+        }
+
+        /// <summary>With the fingers in the strip's zone and touching nothing else, the strip is all there is to take.</summary>
+        void PreferTheStrip(XRInteractionManager manager, List<Collider> targets)
+        {
+            var fingers = effectiveCastOrigin.position;
+            Collider strip = null;
+            foreach (var target in targets)
+            {
+                if (target.TryGetComponent<TestPaper>(out var paper) && paper.InGrabZone(fingers))
+                    strip = target;
+                else if ((target.ClosestPoint(fingers) - fingers).sqrMagnitude < k_Touch * k_Touch && manager.TryGetInteractableForCollider(target, out _))
+                    return;
+            }
+
+            if (strip == null)
+                return;
+            targets.Clear();
+            targets.Add(strip);
         }
     }
 }

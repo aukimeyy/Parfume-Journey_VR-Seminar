@@ -20,6 +20,8 @@ namespace Perfume
 
         [SerializeField] Renderer m_Renderer;
         [SerializeField, Tooltip("Half the strip's length, along its local up.")] float m_HalfLength = 0.06f;
+        [SerializeField, Tooltip("The strip is thin: fingers within this box (m) round it take it. Not a collider, so it pushes nothing.")]
+        Vector3 m_GrabZone = new Vector3(0.05f, 0.16f, 0.05f);
         [SerializeField] float m_ReturnDelay = 1f;
         [SerializeField] float m_ReturnSeconds = 0.8f;
         [SerializeField] Color m_Dry = new Color(0.97f, 0.96f, 0.93f);
@@ -53,6 +55,13 @@ namespace Perfume
         public bool IsAtNose => AtNose(HeadDistance());
         public int KeyMoments { get; private set; }
         public SmellMoment Moment => m_Moment;
+
+        /// <summary>A point where a hand takes the strip (<see cref="HandReach"/>): 5 x 5 cm round it, 2 cm past each end.</summary>
+        public bool InGrabZone(Vector3 point)
+        {
+            var at = transform.InverseTransformPoint(point);
+            return Mathf.Abs(at.x) <= m_GrabZone.x * 0.5f && Mathf.Abs(at.y) <= m_GrabZone.y * 0.5f && Mathf.Abs(at.z) <= m_GrabZone.z * 0.5f;
+        }
 
         /// <summary>The strip's two ends, in world space.</summary>
         public Vector3 EndA => transform.TransformPoint(Vector3.down * m_HalfLength);
