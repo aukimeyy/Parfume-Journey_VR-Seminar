@@ -143,7 +143,7 @@ namespace Perfume
         [Tooltip("Seconds to fade out when its tone is left (only with onlyInLayer 0 to 2).")] public float fadeOutSeconds = 1f;
 
         [Header("Plants coming back to life (naseberry, 2026-12-21)")]
-        [Tooltip("Metres from the standing spot: plants whose foot is within it take the tint. 0 for none.")] public float reviveRadius;
+        [Tooltip("Metres from the standing spot: plants whose foot is within it take the tint, less and less from 40 % of it outwards. 0 for none.")] public float reviveRadius;
         [Tooltip("The colour the plants within reach turn towards (multiplies their colour).")] public Color reviveTint = Color.white;
         [Tooltip("How far they turn towards it, 0..1, at full blend.")] [Range(0f, 1f)] public float reviveAmount;
         [Tooltip("Saturation of the plants within reach at full blend, before the tint (1 = unchanged).")] public float reviveSaturation = 1f;

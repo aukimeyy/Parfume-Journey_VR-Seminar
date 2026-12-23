@@ -1,7 +1,7 @@
 // The hint halo (2026-12-21): a soft round glow round an ingredient that may be picked up (the magnolia's bud), so the
 // hint reads from the standing spot where the emission on a pale object alone does not. One quad (corners at +-0.5 in
 // its own x and y), turned to face the eye in the vertex shader (no script), as wide as the object's x scale, and moved
-// _TowardsEye metres towards the eye so it lies a little over the object it surrounds. Additive (alpha 0), no texture:
+// _TowardsEye metres towards the eye (negative: behind the object, whose own shape then stays clear). Additive (alpha 0), no texture:
 // _Color x _Glow (set each frame by BaseIngredient through a property block, 0 when the hint is off) with a smooth
 // fall-off from the middle. No light, no fog (it is about 1 m from the eyes). It fades with the world into the transition
 // glow (_Group).

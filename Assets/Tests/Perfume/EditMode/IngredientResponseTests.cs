@@ -235,6 +235,30 @@ namespace Perfume.Tests
             Assert.That(r.glowColor.maxColorComponent, Is.InRange(0.2f, 0.4f), "the hint reads from the standing spot");
         }
 
+        /// <summary>Phase 6.5: the vivid version turned the grass neon and ended in a hard line at 7.8 m.</summary>
+        [Test]
+        public void Mojave_NaseberryGreen_IsASpringGreen_ThatReachesTheShrubs()
+        {
+            var r = AssetDatabase.LoadAssetAtPath<PerfumeProfile>(k_Profile).Response("Naseberry");
+            Assert.Less(r.reviveSaturation, 1f, "the plants' own yellow is held back, not made vivid");
+            Color.RGBToHSV(r.reviveTint, out var hue, out var saturation, out _);
+            Assert.That(hue * 360f, Is.InRange(75f, 110f), "a spring green");
+            Assert.Less(saturation * r.reviveSaturation, 0.45f, "not neon: it was 0.56");
+            Assert.GreaterOrEqual(r.reviveRadius, 15f, "the shrubs behind the grass too");
+        }
+
+        /// <summary>Phase 6.5: petals, glow and halo together burnt the magnolia white at midday.</summary>
+        [Test]
+        public void Magnolia_PetalsHoldBack_AndTheHaloLiesBehindTheBud()
+        {
+            const string materials = "Assets/Perfume/Materials/";
+            var petals = AssetDatabase.LoadAssetAtPath<Material>(materials + "M_Mojave_Magnolia.mat");
+            Assert.IsTrue(petals.HasProperty("_Brightest"), "the shader keeps the petals below a brightest value");
+            Assert.LessOrEqual(Mathf.LinearToGammaSpace(petals.GetFloat("_Brightest")), 0.95f, "of white, on the screen");
+            var halo = AssetDatabase.LoadAssetAtPath<Material>(materials + "M_HintHalo_G6.mat");
+            Assert.Less(halo.GetFloat("_TowardsEye"), 0f, "in front of the bud it hides the folds");
+        }
+
         /// <summary>Phase 6.2: the five that only glow and show their card; nothing else in the world changes.</summary>
         [TestCase("Ambrette", "AMBRETTE", "Top Note · Musky", "Ambrette opens Mojave Ghost with a soft, musky warmth, giving the fragrance a gentle, quiet beginning.")]
         [TestCase("Sandalwood", "SANDALWOOD", "Heart Note · Woody", "Sandalwood adds a smooth, creamy woodiness to Mojave Ghost, giving its floral heart a calm, warm body.")]

@@ -197,10 +197,9 @@ public static partial class PerfumeSetup
             skyTint = C(1.06f, 1.03f, 0.97f),
             fogTint = C(1f, 1f, 1f), fogDistance = 1f, blendSeconds = 2f,
             onlyInLayer = 0, fadeOutSeconds = 1f,
-            // Every plant within 7.8 m: the grass tufts on the floor and the first row of shrubs behind it.
-            // Saturation first, then a green tint. Softer since the grass covers the floor (2026-12-23): on six plants the
-            // vivid version was a hint, on hundreds it was neon.
-            reviveRadius = 7.8f, reviveTint = C(0.88f, 1.2f, 0.7f), reviveAmount = 1f, reviveSaturation = 1.35f,
+            // A natural spring green (Phase 6.5): the plants lose half of their own yellow or grey first, so grass and shrubs
+            // turn alike. Full up to 8 m, then less and less, gone at 20 m; the vivid version ended in a line at 7.8 m.
+            reviveRadius = 20f, reviveTint = C(1f, 1.32f, 0.54f), reviveAmount = 1f, reviveSaturation = 0.6f,
             // Rise among those plants (6 to 8 m away), so far larger than the cedar's (3.5 cm hardly showed in the stills):
             // about 24 alive (shared cap 30).
             particles = new ParticlePreset { shape = ParticleShape.Dot, color = C(1f, 0.88f, 0.5f, 0.9f), speed = 0.12f, size = 0.07f, rate = 6f, lifetime = 4f, direction = new Vector3(0f, 1f, 0f), spread = 0.03f, emitHeight = 0f },
@@ -220,11 +219,10 @@ public static partial class PerfumeSetup
         {
             name = "Magnolia",
             onlyInLayer = 1,
-            // The bud's hint: pale milky white, breathing every 4 s; 4x the first value (0.085, 0.082, 0.075), 2026-12-21,
-            // so it reads from the standing spot.
-            glowColor = C(0.34f, 0.33f, 0.30f), glowPeriod = 4f,
-            // ... and a soft milky halo round the bud, breathing with it (the bud alone is pale already).
-            haloColor = C(0.9f, 0.9f, 0.82f),
+            // The bud's hint: pale milky white, breathing every 4 s. Weaker than the first ones (0.34), which burnt the folds away (Phase 6.5).
+            glowColor = C(0.3f, 0.29f, 0.25f), glowPeriod = 4f,
+            // ... and a soft milky halo behind the bud, breathing with it: that is what reads from the standing spot.
+            haloColor = C(0.78f, 0.78f, 0.69f),
             // Once the flower is open, at midday only, and not again once midday is left: the light a little brighter and
             // clearer (warm, not softer), a faint white mist drifting out from the flower, a soft pad fading in over 3 s.
             sunTint = C(1f, 0.97f, 0.9f), sunIntensity = 1.08f,

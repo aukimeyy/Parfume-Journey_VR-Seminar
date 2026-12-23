@@ -112,6 +112,10 @@ public static partial class PerfumeSetup
         material.SetFloat("_Fade", 0f);
         material.SetFloat("_FadeIn", 0f);
         material.SetFloat("_FadeScale", 60f);
+        // In the midday sun: petals with folds and shading, never brighter than 91 % of white on the screen.
+        material.SetFloat("_PetalShade", 0.8f);
+        material.SetFloat("_Brightest", 0.8f);
+        material.SetFloat("_BumpScale", 1.5f);
         var openVertices = openPart.GetComponent<MeshFilter>().sharedMesh.vertices;
         var centre = openVertices.Aggregate(Vector3.zero, (s, v) => s + v) / openVertices.Length;
         centre = new Vector3((float)System.Math.Round(centre.x, 4), (float)System.Math.Round(centre.y, 4), (float)System.Math.Round(centre.z, 4));
@@ -342,6 +346,8 @@ public static partial class PerfumeSetup
             ? Mathf.RoundToInt(target.sharedMaterial.GetFloat("_Group")) : GroupWorld;
         var material = new Material(Shader.Find("Perfume/HintHalo")) { name = $"M_HintHalo_G{group}" };
         material.SetFloat("_Group", group);
+        // Behind the object it surrounds, so the object's own shape stays clear.
+        material.SetFloat("_TowardsEye", -0.05f);
         material = SaveAsset(material, $"{k_Materials}/M_HintHalo_G{group}.mat");
         var centre = target != null ? target.transform.InverseTransformPoint(target.bounds.center) : Vector3.zero;
         var go = Part("Hint Halo", target != null ? target.transform : parent, SaveMesh(quad), material, centre, isStatic: false);

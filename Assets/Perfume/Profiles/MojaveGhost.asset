@@ -335,10 +335,10 @@ MonoBehaviour:
     blendSeconds: 2
     onlyInLayer: 0
     fadeOutSeconds: 1
-    reviveRadius: 7.8
-    reviveTint: {r: 0.88, g: 1.2, b: 0.7, a: 1}
+    reviveRadius: 20
+    reviveTint: {r: 1, g: 1.32, b: 0.54, a: 1}
     reviveAmount: 1
-    reviveSaturation: 1.35
+    reviveSaturation: 0.6
     particles:
       shape: 0
       color: {r: 1, g: 0.88, b: 0.5, a: 0.9}
@@ -405,9 +405,9 @@ MonoBehaviour:
     followUpDelay: 2.5
     followUpSeconds: 7
     followUpLatest: 10
-    glowColor: {r: 0.34, g: 0.33, b: 0.3, a: 1}
+    glowColor: {r: 0.3, g: 0.29, b: 0.25, a: 1}
     glowPeriod: 4
-    haloColor: {r: 0.9, g: 0.9, b: 0.82, a: 1}
+    haloColor: {r: 0.78, g: 0.78, b: 0.69, a: 1}
   - name: Ambrette
     sunTint: {r: 1, g: 1, b: 1, a: 1}
     sunIntensity: 1

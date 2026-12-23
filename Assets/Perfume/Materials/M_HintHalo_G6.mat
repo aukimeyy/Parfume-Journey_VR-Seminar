@@ -28,7 +28,7 @@ Material:
     - _Core: 0.25
     - _Glow: 0
     - _Group: 6
-    - _TowardsEye: 0.04
+    - _TowardsEye: -0.05
     m_Colors:
     - _Color: {r: 0.6, g: 0.6, b: 0.56, a: 1}
   m_BuildTextureStacks: []

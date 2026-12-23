@@ -9,6 +9,7 @@
 // The magnolia (_BLOOM, 2026-12-21): its bud dissolves away while its open flower dissolves in through the same noise
 // in the object's own space (_Fade 0..1; _FadeIn 1 for the one that appears), a faint gold at the dissolving edge, and
 // a soft gold light round the flower's centre (_BloomGlow, _GlowCentre: object-space centre and radius).
+// Its pale petals hold back (_PetalShade) and nothing on it passes _Brightest (Phase 6.5): it burnt white at midday.
 Shader "Perfume/Desert"
 {
     Properties
@@ -41,6 +42,8 @@ Shader "Perfume/Desert"
         _FadeScale ("Bloom noise scale (per m, object space)", Float) = 60
         [HDR] _BloomGlow ("Bloom gold light", Color) = (0,0,0,1)
         _GlowCentre ("Bloom gold light: centre (object space), radius (m)", Vector) = (0,0,0,0)
+        _PetalShade ("Bloom: how much of their light the pale petals keep", Range(0, 1)) = 1
+        _Brightest ("Bloom: nothing gets brighter than this (linear; bright parts are eased towards it)", Range(0.1, 1)) = 1
     }
     SubShader
     {
@@ -68,7 +71,7 @@ Shader "Perfume/Desert"
             #include "PerfumeCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor; float4 _BaseMap_ST; float4 _LightArea; float4 _EmissionColor; float4 _DetailTiling; float4 _Wind; float _Group; float _NoiseScale; float _BumpScale; float _WorldTile;
-                float4 _BloomGlow; float4 _GlowCentre; float _Fade; float _FadeIn; float _FadeScale;
+                float4 _BloomGlow; float4 _GlowCentre; float _Fade; float _FadeIn; float _FadeScale; float _PetalShade; float _Brightest;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
@@ -175,6 +178,10 @@ Shader "Perfume/Desert"
                 half4 photo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 #endif
                 float3 albedo = photo.rgb * _BaseColor.rgb;
+                #if defined(_BLOOM)
+                // The petals only: leaves and branch are darker and keep their colour.
+                albedo *= lerp(1.0, _PetalShade, smoothstep(0.3, 0.55, min(albedo.r, min(albedo.g, albedo.b))));
+                #endif
                 #if defined(_ALPHATEST)
                 // A sharp edge one pixel wide, which MSAA turns into soft coverage (alpha to coverage).
                 float alpha = saturate((photo.a - 0.5) / max(fwidth(photo.a), 0.0001) + 0.5);
@@ -218,6 +225,11 @@ Shader "Perfume/Desert"
                 emission += _BloomGlow.rgb * (glowNear * glowNear + 0.6 * bloomEdge);
                 #endif
                 float3 color = albedo * (sun.color * direct + ambient * baked.a) + emission;
+                #if defined(_BLOOM)
+                // Eased towards the brightest value instead of cut off there, so the folds still show in full sun and glow.
+                float knee = 0.55 * _Brightest;
+                color = min(color, knee + (_Brightest - knee) * (1.0 - exp(-max(color - knee, 0.0) / (_Brightest - knee))));
+                #endif
                 color = MixFog(color, i.fog);
                 return half4(PerfumeHaze(color, _Group), alpha);
             }
