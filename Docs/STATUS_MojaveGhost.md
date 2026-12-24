@@ -41,13 +41,15 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   `bud_*.jpg` and `slab_end_*.jpg` in `Docs/review/2026-12-23/mojave_faults/`. Not seen on a Quest.
   **Before the Quest test (24 Dec), done:** the six small faults left from 6.0 to 6.6, a review of all code of the branch, and what it found; see
   "Buttons", "Cards" and "Start room" below, pictures in `Docs/review/2026-12-24/before_the_quest_test/`. 6.7 waits for the Quest results.
-- **Tests:** EditMode 301 of 301; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan: all checks passed
+  **Items as in real life (24 Dec), done:** same models on the table and in the desert, one cut naseberry, real violets, the cap card only in the last tone:
+  `Docs/review/2026-12-24/real_items/`. Not seen on a Quest.
+- **Tests:** EditMode 304 of 304; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan: all checks passed
   (24 Dec, batch mode in the Editor, not on a Quest).
-- **APK for the Quest test:** `Builds/PerfumeTryout.apk`, built 24 Dec from `1d8a9cf`, 138 MB, 0 errors, with everything up to here and the **readout on, so not for
-  participants**; not started on a Quest yet. Checklist for the friend: `Docs/QuestChecklist.md`. The one before it (APK 1, 23 Dec, 6.0 to 6.3): `Builds/PerfumeTryout_2026-12-23_APK1.apk`.
-- **Test film:** `Docs/review/2026-12-24/before_the_quest_test/film/interactions.mp4` (not in git; 2:12, with sound), a whole visit in the Editor from the start panel to the
-  survey. Hands are invisible in it, and the finger is a plain stand-in.
-- **Frame cost** in the Editor, one eye: at most 37 draw calls and 388,575 triangles in the Mojave (24 Dec); every scene, before 6.5: `Docs/perf/frame_cost_2026-12-23.md`.
+- **APK for the Quest test:** `Builds/PerfumeTryout.apk`, built 24 Dec from `01bcf5a`, 138 MB, 0 errors, with everything up to here and the **readout on, so not for
+  participants**; not started on a Quest yet. Checklist for the friend: `Docs/QuestChecklist.md`. Older ones: `Builds/PerfumeTryout_2026-12-24_before_real_items.apk`, `Builds/PerfumeTryout_2026-12-23_APK1.apk` (6.0 to 6.3).
+- **Test film:** `Docs/review/2026-12-24/real_items/film/interactions.mp4` (not in git; 2:10, with sound), a whole visit in the Editor from the start panel to the
+  survey, with the spray in the last tone. Hands are invisible in it, and the finger is a plain stand-in.
+- **Frame cost** in the Editor, one eye: at most 37 draw calls and 390,255 triangles in the Mojave (24 Dec); every scene, before 6.5: `Docs/perf/frame_cost_2026-12-23.md`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
 Byredo Mojave Ghost is reproduced as an academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds
@@ -73,8 +75,8 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   where it is, travel, bend, ready, pressed and why a press was refused, and writes 20 rows a second to `press_test_<date>.csv`.
   On each hand it also shows two dots, the point that presses buttons (sand) and the tracked index tip (blue), and how far apart they are (6.3).
 - **Strip:** stands between the bottle and the tray in all four worlds (x 0.15, z 0.62; `k_PaperRest`, menu 5d moves it in worlds built before) and stays on its stone. A puff hits it within 0.2 m of the nozzle and 25° of the mist. Cards: "Remove the cap." shows only
-  from 30 s after arriving in the world, then in every tone while the cap is on, bottle held or on the rock, and never again once the strip was
-  sprayed. Taking the cap off and spraying work at any time. Bottle held, cap off, strip dry: the aim card. Strip damp: "Want to smell it? Pick it up." After 10 s without
+  in the last tone, BASE (`SprayHintCard.LastTone`, 24 Dec), never before 30 s in the world, while the cap is on, bottle held or on the rock, and never again once the
+  strip was sprayed. A visitor who never chooses BASE never sees it. Taking the cap off and spraying work at any time. Bottle held, cap off, strip dry: the aim card. Strip damp: "Want to smell it? Pick it up." After 10 s without
   a spray the aim card adds: "You can also press with your other hand." Any hand whose fingers are within 5 x 5 x 16 cm round the strip and
   touch nothing else takes the strip (`TestPaper.InGrabZone`); the zone is not a collider and pushes nothing.
 - **Cards** (6.3, `WorldCard`): only one shows at a time. The item picked up last goes first, an ingredient before a spray hint; the other
@@ -101,7 +103,8 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   surface is nearest (`HandReach`: XRI's own hand sees only 10 boxes at a time). They push nothing.
 - **Cedar (sunset):** amber hint glow until the first pick-up; then one wooden note, and the whole view turns warmer and drier for
   the rest of the visit, in every tone. A card shows while it is held.
-- **Naseberry (dawn):** two halves, each with its own glow and card. After both were picked up: a chime, the plants
+- **Prefabs:** menu 4 also rewrites the bottle prefabs and their materials without the later steps' settings (glass, mist): restore those files from git after running it.
+- **Naseberry (dawn):** one fruit cut in two; the halves lie together in the same light, each with its own glow and card. After both were picked up: a chime, the plants
   turn a spring green, each a little differently, fully up to 8 m and fading out to 20 m (6.5), warmer light, gold motes; then once a "Look around" card. Only at dawn; it returns there without the chime.
 - **Magnolia (midday):** a softly glowing bud with a halo that breathes behind it (6.5: petals never brighter than 91 % of white by the shader, haze and mist on top; 6.6: smooth, wrapped petals from `Tools/Blender/build_magnolia_closed_bud.py`, the bud covers the folded petals for 0.9 s and then fades over 1.1 s). The first pick-up opens it petal by petal in 4 s (PetalSplit; Crossfade
   is kept behind the Mode field of `IngredientBloom`), then clearer light, white mist and a soft pad until midday is left.
@@ -172,10 +175,10 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
    into the Mojave at dawn (T1): a flat ledge at the edge of a dry wash, a granite rock pile behind, dark mountains ahead. You stay
    where you are, the bottle stays in your hand, and the boutique is unloaded.
 4. A panel low on your left picks the tone:
-   - Top, dawn (ambrette, naseberry): cold light; on the slab ambrette pods and two halved naseberries.
+   - Top, dawn (ambrette, naseberry): cold light; on the slab ambrette pods and one naseberry cut in two.
    - Heart, midday (magnolia, sandalwood, violet): high sun; the magnolia bud, sandalwood and violets.
    - Base, sunset (cedarwood, musk, vetiver): gold light, long shadows; cedar, vetiver roots, a dish with a warm glow for musk.
-5. To spray, take the cap off (after 30 s a card says so), lay the index finger of the hand that **holds** the bottle on the nozzle and press; a
+5. To spray, take the cap off (in the last tone a card says so), lay the index finger of the hand that **holds** the bottle on the nozzle and press; a
    fingertip of the other hand works too. Hold the nozzle 10 to 20 cm from the white test paper on its stone, between bottle and tray. The paper turns damp. Pick it up with a pinch and bring it to your
    nose: that is the smell moment (`key_moment`); the tone swells warmer for about 4 s and the strip glows. Let go, and it floats
    back to its stone.
@@ -247,7 +250,7 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
      through each other, a flicker at the start, a jump at the end? Then a second APK with Mode = Crossfade on the magnolia's
      `IngredientBloom`: which reads better?
    - **3r. Return, cues, cap card.** Do the naseberry halves, the cedar and the bud (milky halo) glow clearly, never fully dark? Leave
-     the cap on for the first 30 s in the world: no card about the cap? After that: "Remove the cap." above the bottle, in your hand and on the rock, readable?
+     the cap on in TOP and HEART: no card about the cap? In BASE: "Remove the cap." above the bottle, in your hand and on the rock, readable?
      Pick up an ingredient: its card instead? Hold the bottle, cap off: the aim card instead? Cap on again before you have sprayed the strip: the cap card again? Then hold
      the bottle (cap off) and the strip and press "Back to the boutique": both hands empty at once? After the survey (or ask the
      researcher to look): bottle on its spot, cap on? Note anything left behind.
@@ -283,7 +286,7 @@ them; 3a, 3g, 3i, 3j, 3k and 3m are gone (replaced by later versions).
 | R1 | Room | Round; walls `#E9E4DC`, floor `#CFC8BD`, no dust motes |
 | R2 | Table | 1.2 × 0.55 m, top at 0.92 m, 0.85 m ahead; grows by 0.9 m per perfume beyond one |
 | R3 | Bottle place | Real-size bottle on a 4 cm clear riser; the socket sits on the riser top |
-| R4 | Ingredients | Four 9 cm stone coasters in an arc (top → base, left → right), models fitted to 8.5 cm |
+| R4 | Ingredients | Four 9 cm stone coasters in an arc (top → base, left → right), the same models as in the desert (24 Dec), fitted to 11.5 cm |
 | R4b | Coaster labels | Angled plate per coaster on the table's front edge: name 9–17 mm, layer, 3–4 words |
 | R5 | Lights | Mood light plus a soft table light; no shadows |
 | R6 | Neutral state | As R1, light 0.7, exponential fog 0.004, room tone at 0.18 |
@@ -358,3 +361,4 @@ world registry (next free code), and rebuilds the table. Fill the new world's To
 | 23 Dec | Phase 6.1: spraying with one hand, new mist, boxes as big as the items |
 | 23 Dec | Phase 6.2: every ingredient can be picked up |
 | 23 Dec | Phase 6.3: one readable card at a time, cap card after 30 s, fingertip buttons, wider survey gaps, cap and tray shadow fixes |
+| 24 Dec | Items as in real life: the table shows the desert's models, one naseberry cut in two, violets with petals; cap card only in BASE |

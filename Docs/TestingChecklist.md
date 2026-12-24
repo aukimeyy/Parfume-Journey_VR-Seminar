@@ -10,6 +10,20 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## Items as in real life, 2026-12-24 (branch `ughurlu/dry-run-fixes`)
+
+Editor only. **PASS (auto):** EditMode 304 of 304; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan: all checks passed. `Measure_World`: at most 37 draw calls and
+390,255 triangles per eye. Pictures: `Docs/review/2026-12-24/real_items/`.
+
+| Part | What was checked |
+|---|---|
+| Right note in the right tone | Every note of the perfume lies in its own tone on the tray, none missing, none in two tones; the table's labels name the right tone (`RealItemsTests`) |
+| Table | The same models as in the desert (`RealItemsTests`); each can be picked up with either hand and goes back (`BoutiqueIngredientsTests`) |
+| Naseberry | The halves lie less than 6 mm apart (`RealItemsTests`); same light on both and colours: by eye, in pictures |
+| Cap card | Only in the last tone (`SprayCardTests`, `SprayFixTests`, seen failing first) |
+
+**DEVICE:** does the cut naseberry read as one fruit, are the violets clear, does "Remove the cap." come in BASE only?
+
 ## Before the Quest test, 2026-12-24 (branch `ughurlu/dry-run-fixes`)
 
 Editor only. **PASS (auto):** EditMode 301 of 301; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan: all checks passed.
@@ -94,7 +108,7 @@ Editor only, with stand-in hands, left and right. **PASS (auto):** EditMode 290 
 | Card place | Finds a place free of the strip and other things, does not jump when the hand trembles, also with the strip at the face (`CardClearanceTests`, `SprayCardTests`). `Capture_Cards`, 139 cases (three tones, eye heights 1.45, 1.6 and 1.8 m, each hand): strip, bottle and tone panel never covered; the tray in 16 cases, by 4.5 degrees at most; the held cedar in 2 cases, by 0.2 degrees. Before: two cards in 24 cases. Tables: `Docs/review/2026-12-23/cards_and_survey/` |
 | Readable | Hints at least 10 mm, ingredient cards at least 9 mm, board 88 % opaque, all words fit (`IngredientCardTests`, `SprayFixTests`) |
 | Words | "Want to smell it? Pick it up." above the damp strip, until it is picked up (`SprayCardTests`, `SprayFixTests`) |
-| Cap card | "Remove the cap." only from 30 s after arriving in the world; then in every tone while the cap is on, bottle held or on the rock; never again once the strip was sprayed; an ingredient's card goes before it; cap and spray work before the 30 s too (`SprayCardTests`) |
+| Cap card | "Remove the cap." only in the last tone and not before 30 s in the world, while the cap is on, bottle held or on the rock; never again once the strip was sprayed; an ingredient's card goes before it; cap and spray work before that too (`SprayCardTests`; changed 24 Dec, before: in every tone) |
 | Buttons | Only the index fingertip, once per touch; a second touch within 0.25 s does not count; a near finger and the press can be seen; a click plays; no far ray or pinch (`FingerTouchTests`) |
 | Survey | On all 6 tables: buttons at least 22 x 22 mm, 14 mm between columns, 12 mm between rows, no heading breaks inside a word (`FingerTouchTests`) |
 | Cap | Hangs still for 2 s when its hand is lost, then falls; can be taken again while it hangs; does not go through the glass when it falls from 25 or 60 cm, or when the bottle moves or turns (`CapPhysicsTests`) |

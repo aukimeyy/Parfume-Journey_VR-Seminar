@@ -11,7 +11,7 @@ Start: ID `T01`, OK, YES, START, typed at a normal pace without pulling the hand
 | # | Try this | What should happen | Right hand | Left hand |
 |---|---|---|---|---|
 | **1. Spray** | | | | |
-| 1a | Hold the bottle, cap on, press with the index | No spray. The card "Remove the cap." comes only after 30 s in the desert | | |
+| 1a | Hold the bottle, cap on, press with the index | No spray. The card "Remove the cap." comes only in BASE | | |
 | 1b | Cap off, 10 to 20 cm from the strip, label to you, press down with the index of the **holding** hand, 10 times | One spray per press. How many of 10? | __ /10 | __ /10 |
 | 1b2 | If 1b often fails: read the small panel while your index rests on the nozzle | It says the index is tracked. If not, please write that down, it is the most useful thing to know | | |
 | 1c | Squeeze, shake and turn the bottle for 20 s without pressing | No spray. How many? | | |
@@ -20,15 +20,16 @@ Start: ID `T01`, OK, YES, START, typed at a normal pace without pulling the hand
 | 2a | Let the cap go high above the bottle, then again while you turn the bottle | It slides off beside the glass, never through it | | |
 | 2b | Hold the cap, hide that hand behind your back | The cap waits about 2 s, then falls | | |
 | **3. Every item once** | | | | |
-| 3a | TOP: ambrette, two naseberry halves | Comes up, floats back, its shadow leaves the tray with it | | |
+| 3a | TOP: ambrette, the two halves of the cut naseberry | Comes up, floats back, its shadow leaves the tray with it | | |
 | 3b | HEART: magnolia, sandalwood, violet | Same | | |
 | 3c | BASE: cedar, vetiver, musk (close together) | The hand takes the one you mean | | |
+| 3c2 | Boutique table: pick up all four; look at the items on the table and in the desert | They come up and go back. Do they look like the real things? Which one does not? | | |
 | 3d | Pinch the smell strip; do not aim carefully | Comes easily; the bottle and the tray's items are never taken instead | | |
 | **4. Cards** | | | | |
 | 4a | Read each card at a normal distance, in all three tones | Readable without leaning in, nothing important hidden | | |
 | 4b | A naseberry half in each hand | Only one card: the half taken last | | |
 | 4c | Hold an item and look at it: can you see its card without searching? | Yes (it stands higher than before for tall items) | | |
-| 4d | Leave the cap on, put the bottle on the rock and wait. Change the tone. Later spray the strip and put the cap back on | "Remove the cap." comes about 30 s after you arrive, in every tone. After the strip was sprayed it never comes back | | |
+| 4d | Leave the cap on and put the bottle on the rock. Go through TOP, HEART and BASE. Later spray the strip and put the cap back on | "Remove the cap." comes only in BASE. After the strip was sprayed it never comes back | | |
 | **5. Buttons** | | | | |
 | 5a | Look at your index tip | The sand and the blue dot are together. How far apart, by the number shown? | __ mm | __ mm |
 | 5b | TOP, HEART, BASE, back to the boutique | One touch, one click, no double press; other fingers do nothing | | |

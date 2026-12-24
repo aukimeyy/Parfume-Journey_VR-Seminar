@@ -436,6 +436,23 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 60 (2026-12-24): items as in real life, cap card in the last tone
+
+Request by Ughurlu: "Is items at entry showromm pickable ? And also i think some of them wrong. Fix it if im right. And also i want the remove cap on last tone not first tone.
+And are all items correct on tones. I feel like i saw naseberry twice. Make sure everything correct and looks like real one", then "Dont ask questions". Nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Notes and tones compared with shop pages that carry the perfume's notes: all eight are right. Shops differ on the base: some name vetiver, others crisp amber | `RealItemsTests` | Keep vetiver, or amber? |
+| The table's four items replaced by the desert's models; the old ones were simpler and looked like other things | Test seen failing first; pictures before and after | Ughurlu: do they look real? |
+| Naseberry: the halves lay 12 cm apart, one skin up, tinted yellow by the hint glow, so it looked like two fruits. Now together, in the same light, honey-brown flesh, weaker glow. Each half still counts by itself, as decided on 21 Dec | Test seen failing first; pictures | Ughurlu: look at it |
+| Violets with round petals facing the visitor | Pictures | - |
+| Two tests adjusted: the halves nearly touch, so their grab boxes may end up to 8 mm short (as for cedar, vetiver, musk); the table's texture is compared by its file | All EditMode tests | - |
+| "Remove the cap." only in the last tone | Tests seen failing first | Risk: who never chooses BASE never sees it |
+| Everything together | EditMode 304 of 304; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan passed; at most 37 draw calls and 390,255 triangles per eye. **Nothing checked on a Quest** | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 59 (2026-12-24): everything small before the Quest test
 
 Requests by Ughurlu: "Fix all problems then we will push and wait for my friend to try on quest. And before that make screen recording as well", then "check everything
