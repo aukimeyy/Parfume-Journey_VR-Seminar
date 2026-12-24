@@ -200,14 +200,17 @@ namespace Perfume.Tests
         }
 
         [Test]
-        public void Card3_Shows_FromThirtySecondsOn_WhileTheCapIsOn_UntilSprayed()
+        public void Card3_Shows_InTheLastToneOnly_FromThirtySecondsOn_WhileTheCapIsOn_UntilSprayed()
         {
             Assert.AreEqual(30f, SprayHintCard.RemoveCapAfter);
-            Assert.IsTrue(SprayHintCard.ShouldShowRemoveCap(inWorld: true, secondsInWorld: 30f, capOn: true, sprayed: false));
-            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 29.9f, true, false), "too early");
-            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(false, 60f, true, false), "not in the world");
-            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 60f, false, false), "cap off");
-            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 60f, true, true), "the strip was sprayed");
+            Assert.AreEqual(2, SprayHintCard.LastTone);
+            Assert.IsTrue(SprayHintCard.ShouldShowRemoveCap(inWorld: true, tone: 2, secondsInWorld: 30f, capOn: true, sprayed: false));
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 0, 200f, true, false), "the first tone");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 1, 200f, true, false), "the second tone");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 2, 29.9f, true, false), "too early");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(false, 2, 60f, true, false), "not in the world");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 2, 60f, false, false), "cap off");
+            Assert.IsFalse(SprayHintCard.ShouldShowRemoveCap(true, 2, 60f, true, true), "the strip was sprayed");
         }
 
         [Test]

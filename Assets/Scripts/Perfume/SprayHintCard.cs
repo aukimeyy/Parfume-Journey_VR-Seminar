@@ -13,9 +13,9 @@ namespace Perfume
     /// <item><b>Pick up</b> (<see cref="PickUpWords"/>): shows in the world once the strip is damp and not held,
     /// until the first time it is picked up while damp (then never again in this visit), and when the world ends. It
     /// stands above the strip, facing the head.</item>
-    /// <item><b>Remove cap</b> (words from the profile's capHintText, "Remove the cap."): shows in the world from
-    /// <see cref="RemoveCapAfter"/> seconds after arriving, in every tone, while the cap is on, whether the bottle is held or
-    /// stands on the rock (2026-12-23, so the visitor can look around first). It hides when the cap comes off and when the
+    /// <item><b>Remove cap</b> (words from the profile's capHintText, "Remove the cap."): shows in the last tone only
+    /// (<see cref="LastTone"/>, 2026-12-24), at the earliest <see cref="RemoveCapAfter"/> seconds after arriving, while the
+    /// cap is on, whether the bottle is held or stands on the rock, so the visitor can look around first. It hides when the cap comes off and when the
     /// world ends, and stays away once the strip was sprayed in this visit. It stands above the bottle.</item>
     /// </list>
     /// An ingredient's card goes before them, and only one card is ever drawn, off the strip and everything else near
@@ -40,6 +40,9 @@ namespace Perfume
         /// <summary>Seconds after arriving in the world before the card that asks for the cap to be taken off may show.</summary>
         public const float RemoveCapAfter = 30f;
 
+        /// <summary>The only tone in which that card shows: base, the last one.</summary>
+        public const int LastTone = 2;
+
         [SerializeField] Kind m_Kind = Kind.Aim;
         [SerializeField] TMP_Text m_Text;
 
@@ -58,9 +61,9 @@ namespace Perfume
         public static bool ShouldShowAim(bool inWorld, bool capOff, bool bottleHeld, bool stripDamp) =>
             inWorld && capOff && bottleHeld && !stripDamp;
 
-        /// <summary>Card 3: in the world for <see cref="RemoveCapAfter"/> seconds, cap on, strip never sprayed in this visit.</summary>
-        public static bool ShouldShowRemoveCap(bool inWorld, float secondsInWorld, bool capOn, bool sprayed) =>
-            inWorld && secondsInWorld >= RemoveCapAfter && capOn && !sprayed;
+        /// <summary>Card 3: in the last tone, in the world for <see cref="RemoveCapAfter"/> seconds, cap on, strip never sprayed in this visit.</summary>
+        public static bool ShouldShowRemoveCap(bool inWorld, int tone, float secondsInWorld, bool capOn, bool sprayed) =>
+            inWorld && tone == LastTone && secondsInWorld >= RemoveCapAfter && capOn && !sprayed;
 
         /// <summary>Card 2: in the world, strip damp and not held, not yet picked up since it became damp.</summary>
         public static bool ShouldShowPickUp(bool inWorld, bool stripDamp, bool stripHeld, bool pickedUpSinceDamp) =>
@@ -102,7 +105,7 @@ namespace Perfume
 
             var bottle = Bottle;
             if (m_Kind == Kind.RemoveCap)
-                return ShouldShowRemoveCap(InWorld, SecondsInWorld, bottle != null && bottle.Cap != null && bottle.Cap.IsOn, m_WasSprayed);
+                return ShouldShowRemoveCap(InWorld, Session.Layer, SecondsInWorld, bottle != null && bottle.Cap != null && bottle.Cap.IsOn, m_WasSprayed);
 
             var held = bottle != null && bottle.IsHeld;
             var aims = ShouldShowAim(InWorld, bottle != null && bottle.Cap != null && !bottle.Cap.IsOn, held, damp);
