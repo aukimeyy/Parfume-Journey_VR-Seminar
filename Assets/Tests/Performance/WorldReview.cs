@@ -272,10 +272,10 @@ namespace Performance.Tests
         }
 
         /// <summary>
-        /// Films a visit as a participant would make it, a still at every step: the start panel; the boutique; the first 30 s in the world
-        /// without a hint (a walk past the ghost flowers, two things from the tray); then the "Remove the cap." card, cap off,
-        /// one-hand spray at the strip, the smell moment; the second naseberry half, sandalwood, magnolia, vetiver and cedar in
-        /// their tones; the return with the cap in the hand, and the first survey page answered with a fingertip. Under
+        /// Films a visit as a participant would make it, a still at every step: the start panel; the boutique; the world
+        /// without a hint (a walk past the ghost flowers); ambrette and both naseberry halves, sandalwood and magnolia, vetiver
+        /// and cedar in their tones; in the last tone the "Remove the cap." card, cap off, one-hand spray at the strip, the smell
+        /// moment; the return with the cap in the hand, and the first survey page answered with a fingertip. Under
         /// 180 s. Also copies the session file.
         /// </summary>
         [UnityTest, Explicit("Writes an MP4 and stills; run by name"), Timeout(1800000)]
@@ -363,7 +363,7 @@ namespace Performance.Tests
             Click(menu.EnterButton);
             yield return FilmUntil(() => session.Worlds.Current == PerfumeWorldManager.State.InWorld, "the world");
 
-            // The first 30 s: no hint. Put the bottle down, a few steps past the ghost flowers, two things from the tray.
+            // No hint yet. Put the bottle down, a few steps past the ghost flowers, then the things on the tray.
             SprayHintCard Hint(SprayHintCard.Kind kind) => Object.FindObjectsByType<SprayHintCard>(FindObjectsSortMode.None).Single(c => c.CardKind == kind);
             var capCard = Hint(SprayHintCard.Kind.RemoveCap);
             var aimCard = Hint(SprayHintCard.Kind.Aim);
@@ -432,13 +432,58 @@ namespace Performance.Tests
             yield return PickUp(halves[0], 2f);
             yield return LetGo(halves[0]);
 
-            // 30 s after arriving: the cap card, above the bottle on the rock, then above the bottle in the hand.
+            // The second naseberry half: the desert answers.
+            var lookAround = Object.FindObjectsByType<IngredientCard>(FindObjectsSortMode.None).Single(c => c.Kind == IngredientCard.CardKind.FollowUp);
+            yield return PickUp(halves[1], 1.8f);
+            Drop(halves[1].GetComponent<XRGrabInteractable>());
+            yield return Walk(Vector3.zero, lookAround.transform.position);
+            yield return LookAt(lookAround.transform.position, 0.8f, 45f);
+            yield return FilmUntil(() => lookAround.Alpha >= 1f, "the look-around card");
+            yield return Film(2.2f);
+            Shot("look_around_card");
+            yield return Film(1.8f, 38f, 5f, wide);
+            Shot("naseberry_right");
+            yield return Film(1.8f, -38f, 5f);
+            Shot("naseberry_left");
+
+            IEnumerator ChooseTone(int tone)
+            {
+                yield return LookAt(menu.TonePanel.position, 0.8f, wide);
+                Click(menu.ToneButton(tone));
+                yield return Film(0.3f);
+                Assert.AreEqual(tone, session.Layer, "the tone of the button");
+                yield return Film(3f, 0f, 6f);
+                Shot(new[] { "dawn", "midday", "sunset" }[tone]);
+                yield return Walk(atTheTray, tray);
+            }
+
+            yield return ChooseTone(1);
+            var sandalwood = Named("Sandalwood").Single();
+            var magnolia = Named("Magnolia").Single();
+            yield return PickUp(sandalwood, 2.4f);
+            yield return LetGo(sandalwood);
+            yield return PickUp(magnolia, 2.4f);
+            yield return LetGo(magnolia);
+            yield return Film(1f);
+            Shot("magnolia_mist");
+            yield return Walk(Vector3.zero, tray);
+
+            Assert.IsFalse(capCard.Wants, "no cap card before the last tone");
+            yield return ChooseTone(2);
+            var vetiver = Named("Vetiver").Single();
+            var cedar = Named("Cedar").Single();
+            yield return PickUp(vetiver, 2.4f);
+            yield return LetGo(vetiver);
+            yield return PickUp(cedar, 2.4f);
+            yield return LetGo(cedar);
+            yield return Walk(Vector3.zero, tray);
+            yield return Film(2f, 0f, 6f);
+            Shot("cedar_response");
+
+            // The last tone: the cap card, above the bottle on the rock, then above the bottle in the hand.
             yield return Walk(Vector3.zero, rock);
             yield return LookAt(rock + Vector3.up * 0.1f, 0.8f, 42f);
-            Assert.Less(m_Visit.WorldTime, 30f, "all this within the first 30 s");
-            Assert.IsFalse(capCard.Wants, "no cap card before 30 s");
             yield return FilmUntil(() => capCard.Alpha >= 1f, "the cap card");
-            Assert.GreaterOrEqual(m_Visit.WorldTime, 30f, "the cap card waits for 30 s");
             yield return Film(1.2f);
             Shot("cap_card_on_the_rock");
             yield return TakeBottle();
@@ -488,54 +533,6 @@ namespace Performance.Tests
             Assert.AreEqual(1, paper.KeyMoments, "the smell moment");
             Drop(strip);
             yield return Film(1.8f, 0f, 14f);
-
-            // The second naseberry half: the desert answers.
-            var lookAround = Object.FindObjectsByType<IngredientCard>(FindObjectsSortMode.None).Single(c => c.Kind == IngredientCard.CardKind.FollowUp);
-            yield return Walk(atTheTray, tray);
-            yield return PickUp(halves[1], 1.8f);
-            Drop(halves[1].GetComponent<XRGrabInteractable>());
-            yield return Walk(Vector3.zero, lookAround.transform.position);
-            yield return LookAt(lookAround.transform.position, 0.8f, 45f);
-            yield return FilmUntil(() => lookAround.Alpha >= 1f, "the look-around card");
-            yield return Film(2.2f);
-            Shot("look_around_card");
-            yield return Film(1.8f, 38f, 5f, wide);
-            Shot("naseberry_right");
-            yield return Film(1.8f, -38f, 5f);
-            Shot("naseberry_left");
-
-            IEnumerator ChooseTone(int tone)
-            {
-                yield return LookAt(menu.TonePanel.position, 0.8f, wide);
-                Click(menu.ToneButton(tone));
-                yield return Film(0.3f);
-                Assert.AreEqual(tone, session.Layer, "the tone of the button");
-                yield return Film(3f, 0f, 6f);
-                Shot(new[] { "dawn", "midday", "sunset" }[tone]);
-                yield return Walk(atTheTray, tray);
-            }
-
-            yield return ChooseTone(1);
-            var sandalwood = Named("Sandalwood").Single();
-            var magnolia = Named("Magnolia").Single();
-            yield return PickUp(sandalwood, 2.4f);
-            yield return LetGo(sandalwood);
-            yield return PickUp(magnolia, 2.4f);
-            yield return LetGo(magnolia);
-            yield return Film(1f);
-            Shot("magnolia_mist");
-            yield return Walk(Vector3.zero, tray);
-
-            yield return ChooseTone(2);
-            var vetiver = Named("Vetiver").Single();
-            var cedar = Named("Cedar").Single();
-            yield return PickUp(vetiver, 2.4f);
-            yield return LetGo(vetiver);
-            yield return PickUp(cedar, 2.4f);
-            yield return LetGo(cedar);
-            yield return Walk(Vector3.zero, tray);
-            yield return Film(2f, 0f, 6f);
-            Shot("cedar_response");
 
             // Return with the cap in the hand.
             yield return LookAt(rock, 0.5f, wide);
