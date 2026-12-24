@@ -52,20 +52,20 @@
       {
         "model": "StillLife_AmbrettePods.fbx",
         "position": [
-          0.5,
+          0.516,
           0.9525,
           0.975
         ],
         "euler": [
           0,
-          27.15,
+          27.89,
           0
         ],
         "quaternion": [
           0.0,
-          0.234715,
+          0.240983,
           0.0,
-          0.972064
+          0.970529
         ],
         "scale": 1.0,
         "height_above_tray_m": 0.1314,
@@ -74,45 +74,45 @@
       {
         "model": "StillLife_NaseberryHalf_A.fbx",
         "position": [
-          0.37,
-          0.9553,
-          0.93
+          0.344,
+          0.9576,
+          0.918
         ],
         "euler": [
-          -24,
-          46.7,
-          0
+          -26,
+          20.54,
+          -24
         ],
         "quaternion": [
-          -0.190887,
-          0.387647,
-          0.082397,
-          0.898055
+          -0.252631,
+          0.12392,
+          -0.160103,
+          0.946144
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.0459,
+        "height_above_tray_m": 0.049,
         "slot": "S2"
       },
       {
         "model": "StillLife_NaseberryHalf_B.fbx",
         "position": [
-          0.537,
-          0.9943,
-          0.881
+          0.397,
+          0.9637,
+          0.93
         ],
         "euler": [
-          162,
-          21.36,
-          0
+          -30,
+          23.12,
+          -44
         ],
         "quaternion": [
-          0.970573,
-          0.028996,
-          -0.183074,
-          0.153724
+          -0.307607,
+          0.084457,
+          -0.306422,
+          0.896856
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.0431,
+        "height_above_tray_m": 0.0545,
         "slot": "S3"
       }
     ],
@@ -180,7 +180,7 @@
           0.099005
         ],
         "scale": 1.0,
-        "height_above_tray_m": 0.0244,
+        "height_above_tray_m": 0.0322,
         "slot": "S3"
       }
     ],
@@ -257,7 +257,7 @@
     "dawn": {
       "x_range": [
         0.2844,
-        0.6056
+        0.6183
       ],
       "z_range": [
         0.8298,
@@ -273,9 +273,9 @@
       "tallest_item_height_above_slab_m": 0.1494,
       "highest_point_y": 1.0844,
       "closest_gap_between_items_m": {
-        "AmbrettePods-NaseberryHalf_A": 0.0469,
-        "AmbrettePods-NaseberryHalf_B": 0.0267,
-        "NaseberryHalf_A-NaseberryHalf_B": 0.1244
+        "AmbrettePods-NaseberryHalf_A": 0.0708,
+        "AmbrettePods-NaseberryHalf_B": 0.0156,
+        "NaseberryHalf_A-NaseberryHalf_B": 0.004
       },
       "passes": true
     },
@@ -300,7 +300,7 @@
       "closest_gap_between_items_m": {
         "Magnolia-Sandalwood": 0.0377,
         "Magnolia-Violets": 0.0159,
-        "Sandalwood-Violets": 0.0663
+        "Sandalwood-Violets": 0.0661
       },
       "passes": true
     },

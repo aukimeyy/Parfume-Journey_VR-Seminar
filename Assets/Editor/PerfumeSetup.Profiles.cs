@@ -208,8 +208,8 @@ public static partial class PerfumeSetup
             cardTitle = "NASEBERRY",
             cardSubtitle = "Top Note · Fruity",
             cardBody = "Naseberry brings a fresh, gently sweet fruity note to Mojave Ghost, adding brightness and a delicate sense of vitality to the fragrance's opening.",
-            // The hint, 3x the first value (0.12, 0.085, 0.02), 2026-12-21, so it reads from the standing spot.
-            glowColor = C(0.36f, 0.255f, 0.06f), glowPeriod = 2f,
+            // The hint: warm as the flesh, and weaker than the first gold (0.36, 0.255, 0.06), which turned the fruit into a lemon (2026-12-24).
+            glowColor = C(0.24f, 0.145f, 0.07f), glowPeriod = 2f,
             // Once per visit, 2.5 s after the response starts (later while a half is still held, at the latest 10 s), 7 s long.
             followUpBody = "Look around. The whole desert has grown brighter and more cheerful, just as naseberry lifts the fragrance with its fresh, sweet vitality.",
             followUpDelay = 2.5f, followUpSeconds = 7f, followUpLatest = 10f,

@@ -45,7 +45,7 @@ public static partial class PerfumeSetup
         new[]
         {
             ("StillLife_Sandalwood.fbx", "Sandalwood", "Sandalwood", 1),
-            ("StillLife_Violets.fbx", "Violet", "Violet", 1),
+            (k_VioletsModel, "Violet", "Violet", 1),
         },
         new[]
         {
@@ -56,6 +56,7 @@ public static partial class PerfumeSetup
     };
 
     const string k_MuskModel = "StillLife_MuskDish.fbx";
+    const string k_VioletsModel = "StillLife_Violets.fbx";
 
     const string k_MagnoliaModel = "StillLife_Magnolia.fbx";
     const string k_MagnoliaStemModel = "StillLife_Magnolia_Stem.fbx";

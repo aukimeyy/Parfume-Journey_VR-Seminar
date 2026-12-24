@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Perfume;
 using UnityEditor;
@@ -91,6 +92,44 @@ public static partial class PerfumeSetup
         Summary("Table ingredients");
     }
 
+    /// <summary>
+    /// A coaster's ingredient from the desert's still life: the same models, turned to the visitor as they lie on the tray
+    /// (stilllife_layout.json), around the middle of their footprint, and by <paramref name="turn"/> degrees more. The front is +Z, as BuildCoasters expects.
+    /// </summary>
+    static GameObject BuildTablePrefab(string prefabPath, float turn, string[] models)
+    {
+        var layout = JsonUtility.FromJson<StillLifeLayout>(File.ReadAllText($"{k_StillLife}/stilllife_layout.json"));
+        var places = layout.tones.dawn.Concat(layout.tones.midday).Concat(layout.tones.sunset).ToArray();
+        var material = DissolveMaterial("M_Table_StillLife", Color.white, 0.2f, GroupEntrance, map: MojaveTexture("T_StillLife_Albedo", size: 2048), twoSided: true);
+        var root = new GameObject(Path.GetFileNameWithoutExtension(prefabPath));
+        foreach (var model in models)
+        {
+            var place = places.Single(p => p.model == model);
+            var item = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{model}"), root.transform);
+            item.name = Path.GetFileNameWithoutExtension(model);
+            // On the tray an item's front looks at the visitor, who stands at the origin.
+            var toFront = Quaternion.Euler(0f, 180f + turn - Mathf.Atan2(place.position[0], place.position[2]) * Mathf.Rad2Deg, 0f);
+            item.transform.localPosition = toFront * new Vector3(place.position[0], place.position[1], place.position[2]);
+            item.transform.localRotation = toFront * new Quaternion(place.quaternion[0], place.quaternion[1], place.quaternion[2], place.quaternion[3]) * item.transform.localRotation;
+            foreach (var renderer in item.GetComponentsInChildren<Renderer>(true))
+            {
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(_ => material).ToArray();
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        var points = root.GetComponentsInChildren<MeshFilter>(true).SelectMany(f => f.sharedMesh.vertices.Select(f.transform.TransformPoint)).ToArray();
+        Vector3 low = points.Aggregate(Vector3.Min), high = points.Aggregate(Vector3.Max);
+        var foot = new Vector3((low.x + high.x) / 2f, low.y, (low.z + high.z) / 2f);
+        foreach (Transform item in root.transform)
+            item.localPosition -= foot;
+        var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+        Object.DestroyImmediate(root);
+        Note($"Prefab {Path.GetFileNameWithoutExtension(prefabPath)}", "set", string.Join(", ", models));
+        return prefab;
+    }
+
     /// <summary>The ingredient on a coaster can be picked up and floats back to it. Safe to run again: then only its boxes are fitted.</summary>
     static void MakeTableIngredient(GameObject model, IngredientDisplay display)
     {
@@ -172,7 +211,7 @@ public static partial class PerfumeSetup
     public static void FitItemBoxes()
     {
         var registry = LoadRegistry();
-        foreach (var path in registry.worlds.Select(w => w.scenePath).Append(TemplateWorldPath).Distinct().Where(System.IO.File.Exists))
+        foreach (var path in registry.worlds.Select(w => w.scenePath).Append(TemplateWorldPath).Distinct().Where(File.Exists))
         {
             var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
             var changed = All<WorldRig>().SelectMany(rig => Enumerable.Range(0, 3).Select(rig.SpawnGroup)).SelectMany(FitGroupBoxes).ToList();

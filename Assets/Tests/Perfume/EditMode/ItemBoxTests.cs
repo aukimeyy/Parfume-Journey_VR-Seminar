@@ -72,7 +72,7 @@ namespace Perfume.Tests
         }
 
         // They lie a few millimetres apart, so a box or two end up to 8 mm short of the item, next to the neighbour.
-        static readonly string[] s_NearlyTouching = { "Vetiver", "Cedar", "Musk" };
+        static readonly string[] s_NearlyTouching = { "Vetiver", "Cedar", "Musk", "Naseberry A", "Naseberry B" };
 
         /// <summary>The boxes together reach exactly as far as the item, and every corner of the item lies in one of them.</summary>
         static void Hugs(BaseIngredient item, MeshFilter[] meshes, string what)

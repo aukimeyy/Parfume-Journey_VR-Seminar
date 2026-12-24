@@ -251,7 +251,8 @@ public static partial class PerfumeSetup
                 model.transform.SetParent(coaster.transform, false);
                 model.transform.localPosition = new Vector3(0f, 0.012f, 0f);
                 model.transform.localRotation = Quaternion.Euler(0f, 180f + Mathf.Rad2Deg * a * 0.5f, 0f);
-                model.transform.localScale = Vector3.one * FitScale(model, 0.085f);
+                // Two coasters are 12 cm apart: a branch may reach past its own, but not into its neighbour.
+                model.transform.localScale = Vector3.one * FitScale(model, 0.115f);
                 MakeTableIngredient(model, item);
             }
 

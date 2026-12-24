@@ -36,9 +36,15 @@ public static partial class PerfumeSetup
         s_SlotMaterials.Clear();
         profile.bottlePrefab = BuildBottle(MojaveBottlePrefab, empty: false);
         BuildBottle(EmptyBottlePrefab, empty: true);
-        var files = new[] { "Ingredient_Nesberry", "Ingredient_Violet", "Ingredient_Magnolia", "Ingredient_Cedar" };
-        for (var i = 0; i < profile.ingredients.Length && i < files.Length; i++)
-            profile.ingredients[i].prefab = BuildModelPrefab($"{k_ModelIngredients}/{files[i]}.fbx", $"{k_Prefabs}/{files[i]}.prefab", GroupEntrance);
+        // The table shows the same models as the desert's tray (2026-12-24): the older ones looked like other things. The
+        // naseberry is turned on its coaster until its halves lie side by side for the visitor.
+        var items = new[]
+        {
+            ("Ingredient_Nesberry", 57f, new[] { k_NaseberryModelA, k_NaseberryModelB }), ("Ingredient_Violet", 0f, new[] { k_VioletsModel }),
+            ("Ingredient_Magnolia", 0f, new[] { k_MagnoliaModel }), ("Ingredient_Cedar", 0f, new[] { k_CedarModel }),
+        };
+        for (var i = 0; i < profile.ingredients.Length && i < items.Length; i++)
+            profile.ingredients[i].prefab = BuildTablePrefab($"{k_Prefabs}/{items[i].Item1}.prefab", items[i].Item2, items[i].Item3);
         EditorUtility.SetDirty(profile);
         AssetDatabase.SaveAssets();
         Summary("Prefabs");
@@ -129,15 +135,6 @@ public static partial class PerfumeSetup
         go.name = model.name;
         ApplySlotMaterials(go, group);
         return go;
-    }
-
-    static GameObject BuildModelPrefab(string fbxPath, string prefabPath, int group)
-    {
-        var go = ModelInstance(fbxPath, group);
-        var prefab = PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
-        Object.DestroyImmediate(go);
-        Note($"Prefab {System.IO.Path.GetFileNameWithoutExtension(prefabPath)}", "set", prefabPath);
-        return prefab;
     }
 
     // ------------------------------------------------------------------ Mojave Ghost bottle (and its empty twin)
