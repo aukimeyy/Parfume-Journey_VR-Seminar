@@ -19,6 +19,20 @@ public static partial class PerfumeSetup
     public const string RegistryPath = Root + "/WorldRegistry.asset";
     const string k_ShadersPath = Root + "/Shaders/WorldShaders.shadervariants";
 
+    /// <summary>Phase 6.7: the headset is asked for its higher sustained speed (a rebuilt Core has the part already).</summary>
+    [MenuItem(k_Menu + "6l Ask for the Headset's Higher Speed (Core, OpenXR)", priority = 59)]
+    public static void AskForHeadsetSpeed()
+    {
+        ConfigureOpenXR();
+        var scene = OpenScene(SessionManager.ScenePath);
+        var systems = Object.FindFirstObjectByType<QuestFoveation>(FindObjectsInactive.Include).gameObject;
+        if (!systems.TryGetComponent<QuestPerformance>(out _))
+            systems.AddComponent<QuestPerformance>();
+        SaveScene(scene);
+        Note("Headset speed", "set", "SustainedHigh for CPU and GPU, asked for when the headset runs");
+        Summary("Headset speed");
+    }
+
     [MenuItem(k_Menu + "6a Build Core (rig, panels, session)", priority = 58)]
     public static void BuildCore()
     {
@@ -31,6 +45,7 @@ public static partial class PerfumeSetup
 
         var systems = new GameObject(k_SystemsRoot);
         systems.AddComponent<QuestFoveation>();
+        systems.AddComponent<QuestPerformance>();
         var loader = systems.AddComponent<WorldLoader>();
         var worlds = systems.AddComponent<PerfumeWorldManager>();
         // The transition glow (Phase 4): a warm white, the same as the camera's background, so even the first fade-in

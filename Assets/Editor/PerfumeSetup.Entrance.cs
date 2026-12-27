@@ -436,7 +436,7 @@ public static partial class PerfumeSetup
         promptTitle.enableAutoSizing = true;
         promptTitle.fontSizeMin = 12f;
         promptTitle.fontSizeMax = 20f;
-        Text(prompt, "Question", "Step into its world?", 10f, FontStyles.Normal, new Vector2(0.06f, 0.45f), new Vector2(0.94f, 0.62f), soft, TextAlignmentOptions.Center);
+        Text(prompt, "Question", k_PromptText, 10f, FontStyles.Normal, new Vector2(0.06f, 0.45f), new Vector2(0.94f, 0.62f), soft, TextAlignmentOptions.Center);
         var (enter, _, enterLabel) = UIButton(prompt, "Enter Button", "ENTER", new Vector2(0.22f, 0.1f), new Vector2(0.78f, 0.4f), sand, ink, 13f);
         enterLabel.characterSpacing = 12f;
         // The perfume card once more, 20 x 15 cm beside the prompt: the bottle in the hand hides the one on the table.
@@ -507,13 +507,20 @@ public static partial class PerfumeSetup
     public static void PlaceEnterPrompt()
     {
         var scene = OpenScene(SessionManager.ScenePath);
-        Set(Object.FindFirstObjectByType<PerfumeMenu>(FindObjectsInactive.Include), "m_PromptDrop", k_PromptDrop);
+        var menu = Object.FindFirstObjectByType<PerfumeMenu>(FindObjectsInactive.Include);
+        Set(menu, "m_PromptDrop", k_PromptDrop);
+        var text = menu.EnterButton.transform.parent.Find("Question").GetComponent<TMP_Text>();
+        text.text = k_PromptText;
+        EditorUtility.SetDirty(text);
         SaveScene(scene);
         Note("Enter prompt", "set", $"{k_PromptDrop * 100f:0} cm below eye height");
         Summary("Enter prompt");
     }
 
     const float k_PromptDrop = 0.03f;
+
+    // The hand that holds the bottle presses no button.
+    const string k_PromptText = "Touch ENTER with your other hand";
 
     static void Panel(Transform canvas, Color color)
     {

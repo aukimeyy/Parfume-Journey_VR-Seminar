@@ -174,9 +174,9 @@ MonoBehaviour:
       height: {x: 5, y: 12}
     - clips:
       - {fileID: 8300000, guid: 6719288374ca94294bf806396fe028f7, type: 3}
-      volume: 0.12
+      volume: 0.08
       gap: {x: 18, y: 40}
-      distance: {x: 2, y: 3.5}
+      distance: {x: 7, y: 12}
       height: {x: 0.4, y: 1}
     spawnGroup: Heart
   - label: Base

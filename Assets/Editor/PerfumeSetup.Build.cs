@@ -18,6 +18,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 using UnityEngine.XR.OpenXR;
+using UnityEngine.XR.OpenXR.Features.Extensions.PerformanceSettings;
 
 /// <summary>Phase 6: device build, silent-bug scan and the performance budget estimate.</summary>
 public static partial class PerfumeSetup
@@ -349,6 +350,7 @@ public static partial class PerfumeSetup
         Report(xr != null && xr.InitManagerOnStart, "Initialize XR on Startup is on");
         var openxr = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
         Report(openxr != null && openxr.renderMode == OpenXRSettings.RenderMode.SinglePassInstanced, "Render Mode is Multi-view");
+        Report(openxr != null && openxr.GetFeature<XrPerformanceSettingsFeature>() is { enabled: true }, "OpenXR may ask for the headset's higher speed (menu 6l)");
 
         var profileScenes = profileScenesList();
         Report(profileScenes.SequenceEqual(BuildScenes()), $"the build has Core first, then the showroom, then the registry's worlds ticked 'In Build' ({string.Join(", ", profileScenes)}); if not, run '6c Update Build Scene List'");

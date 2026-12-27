@@ -311,7 +311,7 @@ public static partial class PerfumeSetup
             calls = new[]
             {
                 new DistantCalls { clips = Clips("Mojave_Raven", 3), volume = 0.4f, gap = new Vector2(20f, 40f), distance = new Vector2(16f, 30f), height = new Vector2(5f, 12f) },
-                new DistantCalls { clips = Clips("Mojave_Bee", 1), volume = 0.12f, gap = new Vector2(18f, 40f), distance = new Vector2(2f, 3.5f), height = new Vector2(0.4f, 1f) },
+                new DistantCalls { clips = Clips("Mojave_Bee", 1), volume = 0.08f, gap = new Vector2(18f, 40f), distance = new Vector2(7f, 12f), height = new Vector2(0.4f, 1f) },
             },
         },
         new WorldLayer

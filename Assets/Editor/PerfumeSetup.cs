@@ -13,6 +13,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.XR.OpenXR;
 using UnityEngine.XR.OpenXR.Features;
+using UnityEngine.XR.OpenXR.Features.Extensions.PerformanceSettings;
 using UnityEngine.XR.OpenXR.Features.Interactions;
 using UnityEngine.XR.OpenXR.Features.MetaQuestSupport;
 using Object = UnityEngine.Object;
@@ -278,7 +279,7 @@ public static partial class PerfumeSetup
         foreach (var type in new[]
                  {
                      typeof(OculusTouchControllerProfile), typeof(MetaQuestTouchPlusControllerProfile), typeof(HandInteractionProfile),
-                     typeof(MetaQuestFeature), typeof(FoveatedRenderingFeature),
+                     typeof(MetaQuestFeature), typeof(FoveatedRenderingFeature), typeof(XrPerformanceSettingsFeature),
                  })
         {
             var feature = settings.GetFeature(type);
