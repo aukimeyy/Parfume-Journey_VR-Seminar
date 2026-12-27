@@ -63,6 +63,10 @@ namespace Perfume
             Mathf.Abs(tip.x) <= settings.boxWidth * 0.5f && Mathf.Abs(tip.z) <= settings.boxWidth * 0.5f &&
             tip.y >= settings.boxBottom && tip.y <= settings.boxTop;
 
+        /// <summary>High enough to lie on the nozzle: at its top, or a little lower but over it. A finger bent round the glass is neither.</summary>
+        public static bool OnTop(Vector3 tip, HandSettings settings) => tip.y >= settings.restBottom ||
+            tip.y >= settings.restBottomNear && tip.x * tip.x + tip.z * tip.z <= settings.nearNozzle * settings.nearNozzle;
+
         /// <summary>The index tip and palm in the world and the index curl, all really tracked. Joint data calls it; tests too.</summary>
         public void SetFinger(Vector3 tip, Pose palm, float curl)
         {
@@ -152,7 +156,11 @@ namespace Perfume
             // In the bottle's space, in metres (the bottle may be scaled).
             TipInBottle = Vector3.Scale(bottle.transform.InverseTransformPoint(m_Tip), bottle.transform.lossyScale);
             var capOff = bottle.Cap == null || !bottle.Cap.IsOn;
-            var inBox = tracked && InBox(TipInBottle, settings);
+            // A finger that is ready may leave the box at the bottom: it goes down to press.
+            var checkedAt = TipInBottle;
+            if (m_Press.IsReady && checkedAt.y >= settings.boxBottom - settings.pressTravel)
+                checkedAt.y = Mathf.Max(checkedAt.y, settings.boxBottom);
+            var inBox = tracked && InBox(checkedAt, settings);
 
             // The bottle trails a quick hand a little; its axis as the palm sees it is kept from the moment the finger rests,
             // so tilting or shaking the hand does not look like a finger that moves.
@@ -160,7 +168,7 @@ namespace Perfume
                 m_Axis = Quaternion.Inverse(m_Palm.rotation) * bottle.transform.up;
             var height = Vector3.Dot(m_Palm.rotation * m_Axis, m_Tip - m_Palm.position);
 
-            var onTop = m_Press.IsReady || TipInBottle.y >= settings.restBottom;
+            var onTop = m_Press.IsReady || OnTop(TipInBottle, settings);
             var pressed = m_Press.Update(Time.time, capOff && inBox && onTop, height, m_Curl, TipInBottle.y <= settings.pressTop);
             WaitsFor = !capOff ? Wait.CapOff : !tracked ? Wait.TrackedIndex : !inBox ? Wait.IndexInBox
                 : !onTop ? Wait.IndexOnTop : !m_Press.IsReady ? Wait.IndexAtRest : m_Press.IsDown ? Wait.FingerBack : Wait.Press;

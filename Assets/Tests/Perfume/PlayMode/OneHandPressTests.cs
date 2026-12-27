@@ -218,6 +218,21 @@ namespace Perfume.Tests
             Assert.AreEqual(0, m_Press.Presses);
         }
 
+        /// <summary>
+        /// Quest test of 26 Dec: many visitors' fingers lay a little lower than the nozzle's top, but over it. A finger there
+        /// can only lie on it, so it sprays, and it may go on down below the box while it presses.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LowFinger_CloseToTheNozzle_Sprays([Values] HandSide side, [Values(0.061f, 0.065f)] float height)
+        {
+            yield return HoldWithAFinger(side);
+            m_Finger = m_Palm.InverseTransformPoint(m_Bottle.transform.position + new Vector3(0f, height, -0.015f));
+            yield return Rest(0.3f);
+            Assert.AreEqual(OneHandPress.Wait.Press, m_Press.WaitsFor);
+            yield return Go(0.012f, 0f, 0.2f);
+            Assert.AreEqual(1, m_Sprays);
+        }
+
         /// <summary>A finger that waits in the air sprays when it reaches the nozzle, not on the way.</summary>
         [UnityTest]
         public IEnumerator FingerAboveTheNozzle_SpraysOnlyWhenItArrives()

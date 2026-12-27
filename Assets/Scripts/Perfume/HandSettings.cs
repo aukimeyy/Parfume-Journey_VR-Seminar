@@ -14,9 +14,13 @@ namespace Perfume
         [Range(0f, 1f), Tooltip("Middle, ring and little finger: bent enough to pick up.")] public float closeCurl = 0.6f;
         [Range(0f, 1f), Tooltip("Middle, ring and little finger: straight enough to let go.")] public float openCurl = 0.4f;
         [Range(0f, 1f), Tooltip("The index must be bent too to pick up, so a poke (index straight) is no fist.")] public float indexCloseCurl = 0.5f;
-        [Range(0f, 1f), Tooltip("Ingredients only: the index straighter than this lets go. While a bottle is held the index is free.")] public float indexOpenCurl = 0.3f;
+        [Range(0f, 1f), Tooltip("The cap in a closed hand only: the index straighter than this lets go. While a bottle or an ingredient is held the index is free.")] public float indexOpenCurl = 0.3f;
         [Range(1, 3), Tooltip("How many of the middle, ring and little fingers must be bent.")] public int fingersNeeded = 2;
-        [Range(0f, 1f), Tooltip("Middle, ring and little finger while a bottle is held: straighter than this lets it go.")] public float bottleOpenCurl = 0.4f;
+        [Range(0f, 1f), Tooltip("Middle, ring and little finger while a bottle or an ingredient is held: straighter than this lets it go.")] public float bottleOpenCurl = 0.4f;
+
+        [Header("Pinch (0 open, 1 closed; the cap, the strip). Run menu 6d after a change")]
+        [Range(0f, 1f), Tooltip("Thumb and index this close take something. The sample asked for a perfect 1.")] public float pinchPress = 0.85f;
+        [Range(0f, 1f), Tooltip("Thumb and index farther apart than this let it go.")] public float pinchRelease = 0.7f;
 
         [Header("The bottle settles in the hand")]
         [Tooltip("Metres from the index knuckle out along the palm normal to the top of the nozzle.")] public float nozzleOut = 0.045f;
@@ -29,6 +33,8 @@ namespace Perfume
         [Tooltip("Height (m) above the base where it begins: the shoulder of the glass, so fingers round the glass stay below.")] public float boxBottom = 0.056f;
         [Tooltip("Height (m) above the base where it ends.")] public float boxTop = 0.136f;
         [Tooltip("Height (m) above the base the index tip must rest at or above to get ready (the nozzle's top is at 0.0757): an index that stays bent round the bottle lies lower, so squeezing the bottle is no press.")] public float restBottom = 0.07f;
+        [Tooltip("...or here, if it is close to the nozzle: over the nozzle a finger can only lie on it (Quest test, 26 Dec).")] public float restBottomNear = 0.06f;
+        [Tooltip("So near (m) to the bottle's axis is close to the nozzle. An index bent round the bottle is about 0.03 away.")] public float nearNozzle = 0.025f;
         [Tooltip("Height (m) above the base the tip must have come down to for a press to count, so nothing sprays while the finger is still in the air.")] public float pressTop = 0.1f;
 
         [Header("One-hand press: the movement")]
