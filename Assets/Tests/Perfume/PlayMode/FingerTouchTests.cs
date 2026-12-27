@@ -145,6 +145,57 @@ namespace Perfume.Tests
             Assert.AreEqual(2, clicks, "a new touch counts");
         }
 
+        /// <summary>
+        /// Quest test of 26 Dec: tapping every half second, the finger comes back only 8 mm, and no tap after the first
+        /// counted. The way out and in takes 0.2 s here, the finger waits 0.2 s outside.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator QuickTaps_ThatComeBackOnlyALittle_AllCount([Values] HandSide side, [Values(0.007f, 0.012f)] float back)
+        {
+            UseFinger(side);
+            var button = Named("Row 1 Option 3");
+            var clicks = 0;
+            button.onClick.AddListener(() => clicks++);
+            yield return StartBefore(button);
+            for (var tap = 1; tap <= 4; tap++)
+            {
+                yield return MoveTo(button, -0.004f);
+                Assert.AreEqual(tap, clicks, $"tap {tap}");
+                yield return Wait(0.05f);
+                yield return MoveTo(button, back);
+                yield return Wait(0.2f);
+            }
+        }
+
+        /// <summary>Tapping bends the index, and with the other fingers bent that looks like a closed hand: it must take nothing near it.</summary>
+        [UnityTest]
+        public IEnumerator AHandThatBendsWhileItPresses_TakesNothing([Values] HandSide side)
+        {
+            UseFinger(side);
+            var (hand, thing) = SomethingInReach();
+            thing.gameObject.AddComponent<ClosedHandGrip>();
+            var grip = hand.GetComponent<HandGripInput>();
+            var button = Named("Row 1 Option 3");
+            grip.SetCurl(0.2f, 0.9f, 0.9f, 0.9f);
+            yield return StartBefore(button);
+            yield return MoveTo(button, -0.002f);
+            thing.transform.position = hand.transform.position;
+            grip.SetCurl(0.6f, 0.9f, 0.9f, 0.9f);
+            yield return Wait(0.2f);
+            Assert.IsFalse(thing.isSelected, "at the button");
+            yield return MoveTo(button, 0.4f);
+            thing.transform.position = hand.transform.position;
+            yield return Wait(0.2f);
+            Assert.IsFalse(thing.isSelected, "nor when the finger draws back, still bent");
+            grip.SetCurl(0f, 0f, 0f, 0f);
+            yield return Wait(0.1f);
+            grip.SetCurl(1f, 1f, 1f, 1f);
+            yield return Wait(0.2f);
+            var taken = thing.isSelected;
+            Object.Destroy(thing.gameObject);
+            Assert.IsTrue(taken, "opened and closed again, the hand takes it");
+        }
+
         /// <summary>The fingertip at these distances (mm) in front of the button, one a frame; how often it was pressed.</summary>
         IEnumerator Frames(Button button, int presses, string why, params float[] millimetres)
         {

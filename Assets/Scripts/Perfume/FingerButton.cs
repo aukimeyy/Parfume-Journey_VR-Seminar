@@ -11,7 +11,8 @@ namespace Perfume
     /// <summary>
     /// A button for the tip of an index finger (Phase 6.3), the same on every panel: a touch counts when the tip arrives,
     /// and for 0.25 s after it no button counts another one (a bounce, or the next page appearing under it). The same button
-    /// counts the same finger again only once it was 12 mm away, so a resting finger that trembles presses once. The press stays visible for a moment, because a touch is over in one frame. <see cref="ButtonClick"/> makes its sound.
+    /// counts the same finger again once it was 12 mm away, or 5 mm for a tenth of a second (people who tap quickly come back
+    /// only a little), so a resting finger that trembles presses once. The press stays visible for a moment, because a touch is over in one frame. <see cref="ButtonClick"/> makes its sound.
     /// </summary>
     public class FingerButton : Button
     {
@@ -20,6 +21,10 @@ namespace Perfume
 
         /// <summary>So far (m) the fingertip must have gone from a button before it can press it again.</summary>
         public const float LeaveDistance = 0.012f;
+
+        /// <summary>...or so far, if it stays there for <see cref="OutSeconds"/>: a quick tap, not a tremble.</summary>
+        public const float OutDistance = 0.005f;
+        public const float OutSeconds = 0.1f;
 
         const float k_ShowSeconds = 0.18f;
         static float s_LastPress = float.NegativeInfinity;
@@ -62,8 +67,15 @@ namespace Perfume
 
         IEnumerator UntilTheFingerLeaves()
         {
-            while (m_Finger != null && m_Finger.isActiveAndEnabled && Away(m_Finger.GetAttachTransform(null).position) < LeaveDistance)
+            for (var outside = 0f; m_Finger != null && m_Finger.isActiveAndEnabled && outside < OutSeconds;)
+            {
+                var away = Away(m_Finger.GetAttachTransform(null).position);
+                if (away >= LeaveDistance)
+                    break;
+                outside = away >= OutDistance ? outside + Time.unscaledDeltaTime : 0f;
                 yield return null;
+            }
+
             m_Finger = null;
             m_Leave = null;
         }
