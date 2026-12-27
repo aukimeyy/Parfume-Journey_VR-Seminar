@@ -12,11 +12,11 @@ namespace Perfume
     /// <summary>
     /// The select input of one tracked hand's interactor. Pointed at an object that needs a closed hand
     /// (<see cref="ClosedHandGrip"/>: the bottle, the base-note ingredients), the hand "presses" when it closes
-    /// into a fist and lets go when it opens. Pointed at anything else (the cap, the test paper, the menu), it passes
-    /// on the pinch input it was built with, unchanged. While the hand points at a closed-hand object a pinch does
+    /// into a fist and lets go when it opens. Pointed at anything else (the test paper), it passes on the pinch input it was
+    /// built with. The cap takes either (Phase 6.7): a pinch, or a hand that closes round it. While the hand points at a closed-hand object a pinch does
     /// nothing, so a pinch never uses up the press that the fist needs (XRI starts a grab only on the frame the input
-    /// goes down). Around a bottle only the middle, ring and little fingers keep hold (Phase 6.1), so the index can press
-    /// the nozzle. Controllers and sockets don't have one.
+    /// goes down). Around a bottle or an ingredient only the middle, ring and little fingers keep hold (Phase 6.1, 6.7), so the
+    /// index can press the nozzle, or point without dropping the thing. Controllers and sockets don't have one.
     /// </summary>
     [DefaultExecutionOrder(XRInteractionUpdateOrder.k_InteractionManager - 10)]
     public class HandGripInput : MonoBehaviour, IXRInputButtonReader
@@ -34,6 +34,7 @@ namespace Perfume
         readonly FistDetector m_Fist = new FistDetector();
         readonly List<IXRInteractable> m_Targets = new List<IXRInteractable>();
         bool m_IsPerformed, m_WasPerformedThisFrame, m_WasCompletedThisFrame;
+        bool m_CapInFist;
 
         /// <summary>The hand is closed (a fist or a firm grab).</summary>
         public bool IsClosed => m_Fist.IsClosed;
@@ -98,8 +99,8 @@ namespace Perfume
         void OnJointsUpdated(XRHandJointsUpdatedEventArgs args)
         {
             var hasIndex = Curl(args.hand, XRHandFingerID.Index, out var index);
-            // Round a bottle the index does not count, so the other three let go even while it cannot be read.
-            if ((hasIndex || HoldsBottle()) &&
+            // Round a held thing the index does not count, so the other three let go even while it cannot be read.
+            if ((hasIndex || HoldsInClosedHand()) &&
                 Curl(args.hand, XRHandFingerID.Middle, out var middle) &&
                 Curl(args.hand, XRHandFingerID.Ring, out var ring) &&
                 Curl(args.hand, XRHandFingerID.Little, out var little))
@@ -118,35 +119,48 @@ namespace Perfume
         /// <summary>New curl (0 straight – 1 bent) of the index, middle, ring and little fingers. Joint data calls it; tests too.</summary>
         public void SetCurl(float index, float middle, float ring, float little)
         {
-            m_Fist.IndexFree = HoldsBottle();
+            m_Fist.IndexFree = HoldsInClosedHand();
             m_Fist.Update(index, middle, ring, little);
         }
 
-        /// <summary>A bottle is held by the other fingers; the index is free to lie on the nozzle and press.</summary>
-        bool HoldsBottle() => m_Interactor != null && m_Interactor.hasSelection &&
-            m_Interactor.interactablesSelected[0] is Component held && held.TryGetComponent<PerfumeBottle>(out _);
+        /// <summary>A bottle or an ingredient is held by the other fingers; the index is free to press the nozzle or to point.</summary>
+        bool HoldsInClosedHand() => m_Interactor != null && m_Interactor.hasSelection && ClosedHandGrip.IsOn(m_Interactor.interactablesSelected[0]);
 
         void Update()
         {
-            WantsClosedHand = PointsAtClosedHandObject();
+            var target = Target();
+            WantsClosedHand = ClosedHandGrip.IsOn(target);
             var performed = WantsClosedHand ? m_Fist.IsClosed : m_Pinch.ReadIsPerformed();
+            if (target is Component thing && thing != null && thing.TryGetComponent<PerfumeCap>(out _))
+                performed = HoldsCap(performed);
             m_WasPerformedThisFrame = performed && !m_IsPerformed;
             m_WasCompletedThisFrame = !performed && m_IsPerformed;
             m_IsPerformed = performed;
         }
 
         /// <summary>
+        /// The cap by a pinch or by a closed hand. Taken by a closed hand it stays until that opens; taken by a pinch until the
+        /// pinch opens, unless the whole hand has closed round it: other fingers that are just bent must not keep it.
+        /// </summary>
+        bool HoldsCap(bool pinched)
+        {
+            if (!m_Interactor.hasSelection)
+                m_CapInFist = !pinched && m_Fist.IsClosed;
+            return pinched || (m_CapInFist ? m_Fist.IsClosed : m_Fist.IsTight);
+        }
+
+        /// <summary>
         /// What the hand holds decides while it holds something; otherwise its first valid target (the one a press
         /// would pick up), from the interactor's last update.
         /// </summary>
-        bool PointsAtClosedHandObject()
+        IXRInteractable Target()
         {
             if (m_Interactor == null)
-                return false;
+                return null;
             if (m_Interactor.hasSelection)
-                return ClosedHandGrip.IsOn(m_Interactor.interactablesSelected[0]);
+                return m_Interactor.interactablesSelected[0];
             m_Interactor.GetValidTargets(m_Targets);
-            return m_Targets.Count > 0 && ClosedHandGrip.IsOn(m_Targets[0]);
+            return m_Targets.Count > 0 ? m_Targets[0] : null;
         }
 
         public bool ReadIsPerformed() => m_IsPerformed;

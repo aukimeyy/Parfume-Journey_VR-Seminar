@@ -383,6 +383,9 @@ public static partial class PerfumeSetup
         // Among several things within reach the one whose surface is nearest, not the one whose middle is (Phase 6.2).
         interactor.nearCasterSortingStrategy = NearFarInteractor.NearCasterSortingStrategy.ClosestPointOnCollider;
         UseHandReach(interactor);
+        // Quest test of 26 Dec: things flew to the hand from afar. Everything is within an arm's reach, so hands need no ray.
+        interactor.enableFarCasting = false;
+        SetPinchLimits(pinch as Component, EnsureHandSettings());
 
         foreach (var changed in new Object[] { interactor, input, tracking })
         {
@@ -391,6 +394,15 @@ public static partial class PerfumeSetup
         }
 
         Note($"Closed-hand grab '{side}'", "set", $"'{interactor.name}' selects through HandGripInput (fist on ClosedHandGrip objects, else pinch from '{(pinch as Component)?.name}')");
+    }
+
+    /// <summary>How close thumb and index must come for a pinch, and how far apart they let go (the sample's reader, not our code).</summary>
+    static void SetPinchLimits(Object pinch, HandSettings settings)
+    {
+        var reader = new SerializedObject(pinch);
+        reader.FindProperty("m_PressThreshold").floatValue = settings.pinchPress;
+        reader.FindProperty("m_ReleaseThreshold").floatValue = settings.pinchRelease;
+        reader.ApplyModifiedProperties();
     }
 
     /// <summary>

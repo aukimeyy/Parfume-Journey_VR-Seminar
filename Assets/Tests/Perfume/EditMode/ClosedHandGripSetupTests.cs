@@ -141,10 +141,15 @@ namespace Perfume.Tests
                     Assert.AreEqual(XRInputButtonReader.InputSourceMode.ObjectReference, interactor.selectInput.inputSourceMode);
                     Assert.AreSame(input, interactor.selectInput.GetObjectReference() as HandGripInput, $"{side} hand: select does not read the HandGripInput");
 
+                    Assert.IsFalse(interactor.enableFarCasting, $"{side} hand: takes only what it reaches, nothing by a ray from afar");
                     var pinch = input.Pinch.GetObjectReference();
                     Assert.IsNotNull(pinch, $"{side} hand: HandGripInput wraps no pinch");
                     Assert.IsNotInstanceOf<HandGripInput>(pinch, $"{side} hand: HandGripInput wraps itself");
                     Assert.AreEqual("ReleaseThresholdButtonReader", pinch.GetType().Name, $"{side} hand: not the sample's pinch reader");
+
+                    var limits = new SerializedObject((Object)pinch);
+                    Assert.AreEqual(0.85f, limits.FindProperty("m_PressThreshold").floatValue, 1e-4f, $"{side} hand: no perfect pinch is asked for");
+                    Assert.AreEqual(0.7f, limits.FindProperty("m_ReleaseThreshold").floatValue, 1e-4f, $"{side} hand: a pinch that wavers keeps hold");
 
                     var tracking = interactor.GetComponent<XRHandTrackingEvents>();
                     Assert.IsNotNull(tracking, $"{side} hand: no joint data for the fist");
@@ -157,6 +162,7 @@ namespace Perfume.Tests
             {
                 if (interactor.transform.IsChildOf(modality.leftHand.transform) || interactor.transform.IsChildOf(modality.rightHand.transform))
                     continue;
+                Assert.IsTrue(interactor.enableFarCasting, "the team's controllers keep their ray");
                 Assert.IsNull(interactor.GetComponent<HandGripInput>(), $"controller interactor '{interactor.transform.parent.name}' got a HandGripInput");
             }
         }

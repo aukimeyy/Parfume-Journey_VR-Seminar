@@ -8722,6 +8722,7 @@ GameObject:
   - component: {fileID: 466042042}
   - component: {fileID: 466042041}
   - component: {fileID: 466042040}
+  - component: {fileID: 466042048}
   m_Layer: 0
   m_Name: Perfume Systems
   m_TagString: Untagged
@@ -8862,6 +8863,18 @@ Transform:
   - {fileID: 800718385}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &466042048
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466042039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53026139b67564a969201f4536dc3e28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Perfume.Runtime::Perfume.QuestPerformance
 --- !u!1 &508603870
 GameObject:
   m_ObjectHideFlags: 0
@@ -19534,7 +19547,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Step into its world?
+  m_text: Touch ENTER with your other hand
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d956afd26cff747f7914514774ae504e, type: 2}
   m_sharedMaterial: {fileID: -7195814630212653483, guid: d956afd26cff747f7914514774ae504e, type: 2}
@@ -33794,6 +33807,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 46544d9383e90493486921fda77ff033, type: 2}
     - target: {fileID: 2942156198692655549, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
+      propertyPath: m_EnableFarCasting
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2942156198692655549, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
       propertyPath: m_EnableUIInteraction
       value: 0
       objectReference: {fileID: 0}
@@ -33837,6 +33854,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 46544d9383e90493486921fda77ff033, type: 2}
+    - target: {fileID: 4234401886418808293, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
+      propertyPath: m_PressThreshold
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 4234401886418808293, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
+      propertyPath: m_ReleaseThreshold
+      value: 0.7
+      objectReference: {fileID: 0}
     - target: {fileID: 4474634296417459963, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -33869,6 +33894,10 @@ PrefabInstance:
       propertyPath: m_InteractorSource
       value: 
       objectReference: {fileID: 1443977311}
+    - target: {fileID: 5359434741994886739, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
+      propertyPath: m_EnableFarCasting
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5359434741994886739, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
       propertyPath: m_EnableUIInteraction
       value: 0
@@ -33917,6 +33946,14 @@ PrefabInstance:
       propertyPath: m_PokeInteractorObject
       value: 
       objectReference: {fileID: 1443977310}
+    - target: {fileID: 6730044672306722172, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
+      propertyPath: m_PressThreshold
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 6730044672306722172, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
+      propertyPath: m_ReleaseThreshold
+      value: 0.7
+      objectReference: {fileID: 0}
     - target: {fileID: 7349081926953207095, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
       propertyPath: m_PokeInteractorObject
       value: 

@@ -117,6 +117,23 @@ namespace Perfume.Tests
             Assert.AreEqual(2, CedarGrabLines(), "the session file has a grab,Cedar line for each pick-up");
         }
 
+        /// <summary>Quest test of 26 Dec: pointing at a button while holding an item dropped it, and the free finger pressed.</summary>
+        [UnityTest]
+        public IEnumerator PointingWithTheIndex_KeepsTheCedar_OpeningTheOtherFingersDropsIt()
+        {
+            yield return HandAtTheCedar();
+            m_Input.SetCurl(0.05f, 1f, 1f, 1f);
+            yield return Wait(0.2f);
+            Assert.IsFalse(m_Cedar.IsHeld, "a pointing hand takes nothing");
+            Fist();
+            yield return WaitFor(() => m_Cedar.IsHeld, 1f, "a fist picks up the cedar");
+            m_Input.SetCurl(0.05f, 0.9f, 0.9f, 0.9f);
+            yield return Wait(0.3f);
+            Assert.IsTrue(m_Cedar.IsHeld, "a straight index dropped the cedar");
+            m_Input.SetCurl(0.05f, 0.3f, 0.3f, 0.3f);
+            yield return WaitFor(() => !m_Cedar.IsHeld, 1f, "the other fingers open and it is let go");
+        }
+
         [UnityTest]
         public IEnumerator OutsideTheBaseTone_ItCannotBeTaken_AndAToneChangeWhileHeldSendsItHome()
         {

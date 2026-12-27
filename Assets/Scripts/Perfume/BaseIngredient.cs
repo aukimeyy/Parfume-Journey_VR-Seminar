@@ -161,6 +161,7 @@ namespace Perfume
         {
             m_Grab = GetComponent<XRGrabInteractable>();
             m_Bloom = GetComponent<IngredientBloom>();
+            gameObject.AddComponent<StaysOnTop>();
             m_Renderer = m_GlowRenderer != null ? m_GlowRenderer : GetComponent<Renderer>();
             // Its own copy of its material, made once, so nothing else that shares it ever glows.
             if (!m_InBoutique && m_Renderer != null && m_Renderer.sharedMaterial != null)

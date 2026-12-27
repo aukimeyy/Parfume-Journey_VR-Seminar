@@ -99,6 +99,23 @@ namespace Perfume.Tests
             Assert.Less(Vector3.Distance(landed, m_Cap.transform.position), 0.005f, "it stays where it landed");
         }
 
+        /// <summary>Quest test of 26 Dec: a held cap went into the table with the hand, and was hard to put down on it.</summary>
+        [UnityTest]
+        public IEnumerator HeldCap_StaysOnTopOfTheTable_AndLiesThereWhenLetGo()
+        {
+            var spot = FreeSpotOnTheTable(m_HandA.transform.position);
+            yield return CapOffTo(spot);
+            m_HandB.transform.position = new Vector3(spot.x, TableHeight() - 0.04f, spot.z);
+            yield return Wait(0.4f);
+            var box = m_Cap.GetComponent<Collider>();
+            Assert.IsTrue(m_HandB.IsSelecting(m_CapGrab), "still held");
+            Assert.AreEqual(TableHeight(), box.bounds.min.y, 0.004f, "on the table top, though the hand is below it");
+            yield return Let(m_HandB, m_CapGrab);
+            yield return Wait(0.6f);
+            Assert.AreEqual(TableHeight(), box.bounds.min.y, 0.004f, "it stays there");
+            Assert.Less(Vector2.Distance(new Vector2(spot.x, spot.z), new Vector2(m_Cap.transform.position.x, m_Cap.transform.position.z)), 0.03f, "where it was put down");
+        }
+
         [UnityTest]
         public IEnumerator FromTheTable_APinchPicksItUpAgain_WithoutHoldingTheBottle_AndLetsGoAgain()
         {

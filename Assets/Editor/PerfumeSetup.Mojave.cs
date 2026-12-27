@@ -199,8 +199,8 @@ public static partial class PerfumeSetup
 
     /// <summary>
     /// The stone slab around the glowing rock, 2.5 cm lower, so the bottle's spot stays as it is. It stands broad on the
-    /// ground, and its sides are broken into beds and blocks (Phase 5.2; ledges at the ends and behind, Phase 6.5). Only to look at: it has no collider, because a
-    /// solid slab knocks the held bottle over while the visitor sprays the strip.
+    /// ground, and its sides are broken into beds and blocks (Phase 5.2; ledges at the ends and behind, Phase 6.5). Only to look at: a
+    /// solid slab knocks the held bottle over while the visitor sprays the strip. <see cref="AddStoneSolid"/> makes it solid for the rest.
     /// </summary>
     static Mesh SlabMesh()
     {
@@ -552,6 +552,61 @@ public static partial class PerfumeSetup
         return SaveAsset(m, $"{k_Materials}/M_Sky_Mojave_Photo.mat");
     }
 
+    /// <summary>Phase 6.7: makes the slab and the tray of a built Mojave world solid for the cap and for held things.</summary>
+    [MenuItem(k_Menu + "5g Solid Stone for Cap and Items (Mojave Ghost)", priority = 58)]
+    public static void MakeStoneSolid()
+    {
+        var scene = OpenScene(MojaveWorldPath);
+        AddStoneSolid(Object.FindFirstObjectByType<WorldRig>().transform.Find("Landscape"));
+        SaveScene(scene);
+        Summary("Solid stone");
+    }
+
+    /// <summary>
+    /// The shape of the slab and the tray that the cap lands on and held things stay on top of (<see cref="StaysOnTop"/>).
+    /// It pushes nothing else, least of all the held bottle, and gaze does not see it. Safe to run again.
+    /// </summary>
+    static void AddStoneSolid(Transform props)
+    {
+        const string name = "Stone Solid";
+        if (props.Find(name) is Transform old)
+            Object.DestroyImmediate(old.gameObject);
+        var solid = new GameObject(name) { layer = StaysOnTop.SolidLayer };
+        solid.transform.SetParent(props, false);
+
+        const int around = 48;
+        var points = new List<Vector3>();
+        var tris = new List<int>();
+        for (var i = 0; i < around; i++)
+        {
+            var at = SlabEdge(2f * Mathf.PI * i / around, 0.97f, 0.935f);
+            points.Add(new Vector3(at.x, 0.935f, at.y));
+            points.Add(new Vector3(at.x, 0.4f, at.y));
+            int a = i * 2, b = (i + 1) % around * 2;
+            tris.AddRange(new[] { a, b, a + 1, b, b + 1, a + 1 });
+            if (i > 1)
+                tris.AddRange(new[] { 0, a, a - 2, 1, a - 1, a + 1 });
+        }
+
+        var mesh = new Mesh { name = "Mojave_Slab_Solid" };
+        mesh.SetVertices(points);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateBounds();
+        var slab = solid.AddComponent<MeshCollider>();
+        slab.convex = true;
+        slab.sharedMesh = SaveMesh(mesh);
+
+        var layout = JsonUtility.FromJson<StillLifeLayout>(File.ReadAllText($"{k_StillLife}/stilllife_layout.json"));
+        var place = new Vector3(layout.tray.position[0], layout.tray.position[1], layout.tray.position[2]);
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_StillLife}/{layout.tray.model}").GetComponentInChildren<MeshRenderer>(true).bounds;
+        var tray = solid.AddComponent<BoxCollider>();
+        tray.center = place + model.center;
+        tray.size = model.size;
+        foreach (var part in new Collider[] { slab, tray })
+            part.excludeLayers = ~0;
+        Note("Solid stone", "set", $"slab top 0.935 m, tray {tray.size.x * 100f:0} x {tray.size.z * 100f:0} cm, top {tray.bounds.max.y:0.000} m; only the cap and held things meet it");
+    }
+
     static void PopulateMojave(WorldRig rig, Transform[] groups)
     {
         var root = rig.transform;
@@ -670,6 +725,7 @@ public static partial class PerfumeSetup
         foreach (var (name, mesh) in graniteMeshes)
             Part(name, props, SaveMesh(mesh), graniteMaterial, Vector3.zero, isStatic: false);
         Part("Slab", props, SaveMesh(slabMesh), slabMaterial, Vector3.zero, isStatic: false);
+        AddStoneSolid(props);
         // The stone photo is laid on by world position, 1.3 m a tile: sharp at 35 cm, no stretched sides and no seam.
         slabMaterial.SetFloat("_WorldTile", 1.3f);
         slabMaterial.SetFloat("_BumpScale", 0.7f);

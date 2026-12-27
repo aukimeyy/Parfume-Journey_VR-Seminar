@@ -6,7 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 namespace Perfume
 {
     /// <summary>
-    /// The magnetic cap: while the bottle is held, the other hand can pinch it off (it lifts straight
+    /// The magnetic cap: while the bottle is held, the other hand can take it off, with a pinch or by closing round it (it lifts straight
     /// off, no thread). Let go within 2 cm of its seat and upright (within 25 degrees) it snaps back on. Let go otherwise at
     /// the nozzle or just above the bottle, it slides off beside it (the two never collide). Let go anywhere else, it becomes a
     /// normal physical object where the hand left it: it falls onto the table, rock or ground and stays there,
@@ -60,6 +60,10 @@ namespace Perfume
             m_Grab = GetComponent<XRGrabInteractable>();
             m_Body = GetComponent<Rigidbody>();
             m_Box = GetComponent<Collider>();
+            // The world's stone pushes nothing (it would knock the held bottle), except the cap, which must land on it.
+            m_Box.includeLayers = 1 << StaysOnTop.SolidLayer;
+            m_Box.layerOverridePriority = 1;
+            gameObject.AddComponent<StaysOnTop>();
             IgnoreBottleColliders();
         }
 

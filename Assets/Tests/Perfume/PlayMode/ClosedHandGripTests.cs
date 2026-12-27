@@ -19,6 +19,9 @@ namespace Perfume.Tests
     {
         XRDirectInteractor m_Hand;
         HandGripInput m_Input;
+        NearFarInteractor m_CapHand;
+
+        XRGrabInteractable CapGrab => m_Bottle.Cap.GetComponent<XRGrabInteractable>();
 
         static readonly WaitForSeconds s_Settle = new WaitForSeconds(0.2f);
 
@@ -196,6 +199,68 @@ namespace Perfume.Tests
             {
                 Object.Destroy(thing);
             }
+        }
+
+        /// <summary>The rig's own right hand (with its own reach) at the cap of a bottle that the other hand holds.</summary>
+        IEnumerator HandAtTheCap()
+        {
+            yield return Hold();
+            yield return WaitFor(() => CapGrab.enabled, 1f, "the cap can be taken while the bottle is held");
+            // XRI eases the bottle into the hand in 0.15 s, and the cap with it.
+            yield return Wait(0.3f);
+            m_CapHand = OnRigHand(HandSide.Right, m_HandB).GetComponentInChildren<NearFarInteractor>(true);
+            m_Input = m_CapHand.GetComponent<HandGripInput>();
+            m_Input.Pinch.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
+            Open();
+            var fingers = new GameObject("Fingers").transform;
+            fingers.SetParent(m_CapHand.transform, false);
+            fingers.position = CapGrab.colliders[0].bounds.center + Vector3.up * 0.02f;
+            m_CapHand.nearInteractionCaster.castOrigin = fingers;
+            for (var i = 0; i < 4; i++)
+                yield return null;
+        }
+
+        bool HoldsCap => m_CapHand.IsSelecting((IXRSelectInteractable)CapGrab);
+
+        /// <summary>Quest test of 26 Dec: a pinch alone was too exact for the cap; closing the hand takes it too.</summary>
+        [UnityTest]
+        public IEnumerator Fist_TakesTheCap_AndOpeningTheHandLetsItGo()
+        {
+            yield return HandAtTheCap();
+            Fist();
+            yield return WaitFor(() => HoldsCap, 1f, "a closed hand takes the cap");
+            m_Input.SetCurl(0.4f, 0.5f, 0.5f, 0.5f);
+            yield return s_Settle;
+            Assert.IsTrue(HoldsCap, "a slightly looser hand dropped the cap");
+            Open();
+            yield return WaitFor(() => !HoldsCap, 1f, "an open hand lets go");
+        }
+
+        /// <summary>Many people pinch with the other fingers bent. Opening thumb and index must be enough to let go.</summary>
+        [UnityTest]
+        public IEnumerator CapTakenByAPinch_LetsGoWithThePinch_ThoughTheOtherFingersStayBent()
+        {
+            yield return HandAtTheCap();
+            m_Input.SetCurl(0.45f, 0.8f, 0.8f, 0.8f);
+            Pinch(true);
+            yield return WaitFor(() => HoldsCap, 1f, "a pinch takes the cap");
+            Pinch(false);
+            yield return WaitFor(() => !HoldsCap, 1f, "the pinch opens and the cap is let go");
+            yield return s_Settle;
+            Assert.IsFalse(HoldsCap, "and it does not stick to the hand");
+        }
+
+        /// <summary>The whole hand closes round the cap: the pinch comes first and may waver, the cap stays.</summary>
+        [UnityTest]
+        public IEnumerator CapInAClosedHand_StaysThough_ThePinchWavers()
+        {
+            yield return HandAtTheCap();
+            Pinch(true);
+            yield return WaitFor(() => HoldsCap, 1f, "a pinch takes the cap");
+            Fist();
+            Pinch(false);
+            yield return s_Settle;
+            Assert.IsTrue(HoldsCap);
         }
 
         [UnityTest]
