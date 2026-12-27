@@ -10,6 +10,25 @@ Legend: **PASS (auto)** = automated test or check passed in the Editor. **PASS (
 "Grab" in the PlayMode tests means a select through the scene's `XR Interaction Manager` with an XRI interactor,
 which raises the same events as a controller grab. It does not exercise controller input, ray aiming or physics feel.
 
+## After the Quest test, 2026-12-27 (branch `ughurlu/dry-run-fixes`)
+
+Editor only. **PASS (auto):** EditMode 307 of 307; PlayMode 344 passed, 0 failed, 22 skipped on purpose; scan: all checks passed. `Measure_World`: at most 37 draw calls and
+390,255 triangles per eye. Film and pictures: `Docs/review/2026-12-27/after_the_quest_test/`. Results of the Quest test itself: `Docs/review/2026-12-26/quest_test/RESULTS.md`.
+
+| Found on the Quest | What was wrong | Checked by (each seen failing first, unless noted) |
+|---|---|---|
+| Spray failed in the first posture | The finger had to lie 70 mm up; many lay a little lower over the nozzle. Now 60 mm is enough within 25 mm of the nozzle's axis | `LowFinger_CloseToTheNozzle_Sprays`; squeezing and 10 pick-ups still never spray |
+| The second quick tap was lost | A tap that comes back less than 12 mm was still the same touch: 0 of 6 later taps counted at 8 mm | `QuickTaps_ThatComeBackOnlyALittle_AllCount` |
+| Things flew to the hand | Far ray on | `Core_HandsSelectThroughHandGripInput_…`, `Everything_IsWithinAnArmsReach` |
+| An item dropped when pointing | It needed a bent index | `PointingWithTheIndex_KeepsTheCedar_…` |
+| The cap hardly came with a pinch | The glass was as near and wants a closed hand, so the pinch did nothing | `CapTakenByAPinch_…`, `Fist_TakesTheCap_…`, `CapInAClosedHand_…` |
+| Cap and items went into the stone | Outside the bottle's rock the desert's stone had no collider at all; a held thing went through the table too | `Cap_LandsOnTheStone_…`, `HeldCap_StaysOnTopOfTheTable_…`, `HeldIngredient_StaysOnTop…` |
+| The insect too close | The bee flew 2 to 3.5 m away | `SingleCalls_ComeFromAFewMetresAway` |
+| ENTER did not react to the holding hand | On purpose; the panel now says so | `EnterPrompt_SaysWhichHand` |
+| Frames lost, headset at a low speed | It was never asked for more | `Core_AsksForTheHeadsetsHigherSpeed` (whether the headset agrees: only on a Quest) |
+
+**DEVICE:** `Docs/QuestChecklist.md`, second round.
+
 ## Items as in real life, 2026-12-24 (branch `ughurlu/dry-run-fixes`)
 
 Editor only. **PASS (auto):** EditMode 304 of 304; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan: all checks passed. `Measure_World`: at most 37 draw calls and

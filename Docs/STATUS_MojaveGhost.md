@@ -4,7 +4,7 @@ Read this first in a new session. It holds the current state, what is open, the 
 a step are in `Docs/TestingChecklist.md` (checks and results), `Docs/AI_Usage_Log.md` (what was done) and git. The long version
 of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGhost.md`.
 
-## Where it stands (2026-12-24)
+## Where it stands (2026-12-27)
 
 - **Code version:** `ughurlu/mojave-steps` holds the dry-run version of 21 Dec ("dry run version on 1221", from the team's branch
   `mojave-Interactions`, pulled on 22 Dec). Nothing is pushed without Ughurlu's OK.
@@ -43,13 +43,17 @@ of this file, with every handoff in full: `git show 4aee04e:Docs/STATUS_MojaveGh
   "Buttons", "Cards" and "Start room" below, pictures in `Docs/review/2026-12-24/before_the_quest_test/`. 6.7 waits for the Quest results.
   **Items as in real life (24 Dec), done:** same models on the table and in the desert, one cut naseberry, real violets, the cap card only in the last tone:
   `Docs/review/2026-12-24/real_items/`. Not seen on a Quest.
-- **Tests:** EditMode 304 of 304; PlayMode 323 passed, 0 failed, 22 skipped on purpose; scan: all checks passed
-  (24 Dec, batch mode in the Editor, not on a Quest).
-- **APK for the Quest test:** `Builds/PerfumeTryout.apk`, built 24 Dec from `01bcf5a`, 138 MB, 0 errors, with everything up to here and the **readout on, so not for
-  participants**; not started on a Quest yet. Checklist for the friend: `Docs/QuestChecklist.md`. Older ones: `Builds/PerfumeTryout_2026-12-24_before_real_items.apk`, `Builds/PerfumeTryout_2026-12-23_APK1.apk` (6.0 to 6.3).
-- **Test film:** `Docs/review/2026-12-24/real_items/film/interactions.mp4` (not in git; 2:10, with sound), a whole visit in the Editor from the start panel to the
+  **Quest test of 24 to 26 Dec** (one person, mostly the right hand): `Docs/review/2026-12-26/quest_test/RESULTS.md`. Spraying with the holding hand
+  works on a Quest with both hands (35 sprays from 35 recognised presses in one recording) once the finger lies right; the first posture failed.
+  **6.7, first half, is done (27 Dec):** the faults of that test are fixed, see "Grip", "Spray", "Buttons", "Solid stone", "Headset speed" and "Cap" below. **Still to do in 6.7:** repeat the
+  spray test with 3 people (`Docs/QuestChecklist.md`), then build APK 2 for participants, without the readout. No plants were cut.
+- **Tests:** EditMode 307 of 307; PlayMode 344 passed, 0 failed, 22 skipped on purpose; scan: all checks passed
+  (27 Dec, batch mode in the Editor, not on a Quest).
+- **APK for the Quest test:** `Builds/PerfumeTryout.apk`, built 27 Dec, with everything up to here and the **readout on, so not for
+  participants**; not started on a Quest yet. Checklist for the friend: `Docs/QuestChecklist.md`. Older ones: `Builds/PerfumeTryout_2026-12-24_quest_tested.apk` (the one tested on 24 to 26 Dec), `Builds/PerfumeTryout_2026-12-24_before_real_items.apk`, `Builds/PerfumeTryout_2026-12-23_APK1.apk` (6.0 to 6.3).
+- **Test film:** `Docs/review/2026-12-27/after_the_quest_test/film/interactions.mp4` (not in git; 2:10, with sound), a whole visit in the Editor from the start panel to the
   survey, with the spray in the last tone. Hands are invisible in it, and the finger is a plain stand-in.
-- **Frame cost** in the Editor, one eye: at most 37 draw calls and 390,255 triangles in the Mojave (24 Dec); every scene, before 6.5: `Docs/perf/frame_cost_2026-12-23.md`.
+- **Frame cost** in the Editor, one eye: at most 37 draw calls and 390,255 triangles in the Mojave (27 Dec); every scene, before 6.5: `Docs/perf/frame_cost_2026-12-23.md`.
 - **Clean-up on 22 Dec:** the unused Phase 2 desert code and its generated files are deleted; the world is unchanged.
 
 Byredo Mojave Ghost is reproduced as an academic study stimulus only. **Tools > Perfume Tryout > Build All (3-6)** rebuilds
@@ -60,14 +64,13 @@ everything, including shared files; teammates use **6 Build Entrance** instead (
 All cues, cards and rules below are shared code; only texts, colours and values are Mojave's (`MojaveResponses()` and
 `MojaveTones()` in `PerfumeSetup.Profiles.cs`, menus 3e and 3c).
 
-- **Grip:** a closed hand (fist) takes the bottle and the ingredients, a pinch does not. Cap, paper strip and everything else take a
-  pinch. Held things follow the palm (`GripAnchor`), so thumb and fingers do not move them. If the holding hand loses tracking, the
+- **Grip:** a closed hand (fist) takes the bottle and the ingredients, a pinch does not. The strip takes a pinch, the cap either (6.7). Hands have no far ray (6.7): they take only what is within 10 cm of the fingers. A pinch closes at 0.85 and opens at 0.7 (`HandSettings`, menu 6d). Held things follow the palm (`GripAnchor`), so thumb and fingers do not move them. If the holding hand loses tracking, the
   bottle, the strip and the ingredients hang still for 2 s, then float to their place (one rule, `TrackedHand.WaitAfter`).
-- **Holding the bottle:** picked up with a fist as before; then only middle, ring and little finger count, so the index is free. The
+- **Holding the bottle or an ingredient:** picked up with a fist as before; then only middle, ring and little finger count, so the index is free (ingredients since 6.7). The
   bottle moves up to 40 mm within 0.12 s, so that the nozzle lies under the index finger, and keeps its rotation.
 - **Spray:** only with the cap off; a press on the cap does nothing. The index finger of the **holding** hand rests above the nozzle for
   0.15 s, then presses: 10 mm down or 0.12 more bend, within 0.08 to 0.5 s, both measured against the palm. A fingertip the headset only
-  guesses never sprays, nor does one that jumps. To get ready the tip must lie at least 70 mm above the base (an index bent round the bottle lies
+  guesses never sprays, nor does one that jumps. To get ready the tip must lie at least 70 mm above the base, or 60 mm if it is within 25 mm of the nozzle's axis (6.7, from the Quest recordings) (an index bent round the bottle lies
   lower, so squeezing does nothing), and a press counts only once the tip is down to 100 mm; the brief had only the box. The free hand's index still works. All values: `Assets/Perfume/HandSettings.asset` (menu 6h). The thumb press is
   off; its code and menus 6e/6f stay.
 - **Mist:** a fine stream for 0.25 s, a soft cloud that slows down and fades, a few droplets (menu 4d). Away from the visitor, 10° up.
@@ -83,7 +86,7 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   comes back when that item is let go. A card finds a free place beside or above the strip, the bottle, the tone panel and every held item
   (`CardClearance`); in the pictures only the strip's card still touched the box round the tray (2.3 degrees) or the bottle (1.1), and a card a sliver of the held cedar (0.2). Hint text 10 mm, ingredient text 9 mm, board 88 % opaque.
 - **Buttons** (6.3, `FingerButton`): only an index fingertip presses, once per touch, with a hover and a pressed look and a click; no button
-  takes a second press for 0.25 s. A hand's pinch and far ray do nothing on buttons (controllers, development only, keep their ray). Survey answers are 14 mm apart, rows at least 12 mm.
+  takes a second press for 0.25 s. The same finger counts again once it was 12 mm away, or 5 mm for 0.1 s (6.7: quick taps that came back only 8 mm were lost). A hand's pinch and far ray do nothing on buttons (controllers, development only, keep their ray). Survey answers are 14 mm apart, rows at least 12 mm.
   The start, ENTER and survey panels stand 50 cm from the eyes; the tone panel stays where it was. ENTER sits 3 cm below eye height, above the
   perfume card (6.6; menu 6k). During the survey the card's stand, the empty label plates and the riser are hidden.
   A copy of the perfume card stands beside ENTER, on the side of the free hand, because the bottle in the hand hides the one on the table.
@@ -92,7 +95,9 @@ All cues, cards and rules below are shared code; only texts, colours and values 
   A hand that holds something presses nothing, also not when it lets go.
 - **Start room** (`StartRoom`): a plain floor and wall around the start panel, gone before the boutique shows.
 - **Tray shadow** (6.3, `TrayShade`): each ingredient's baked shadow leaves the tray as the item is lifted and comes back with it.
-- **Cap:** physical once taken off; snaps on only within 2 cm and 25° of upright. Let go otherwise within 5 cm of the nozzle, or up to
+- **Solid stone** (6.7, `StaysOnTop`, menu 5g): a held cap or ingredient never sinks into the table, the stone or the tray, and a cap let go lands on them. Before, the desert's stone was only a picture outside the bottle's rock. It never pushes the held bottle, which still goes through it.
+- **Headset speed** (6.7, `QuestPerformance`, menu 6l): asks for SustainedHigh on CPU and GPU.
+- **Cap:** physical once taken off; with the other hand's fingers within 15 mm of it, the hand takes the cap and not the glass (6.7); snaps on only within 2 cm and 25° of upright. Let go otherwise within 5 cm of the nozzle, or up to
   15 cm above the bottle, it slides off to the side in 0.25 s and falls there. It waits where it lies, however far the bottle goes;
   only a cap that fell (0.4 m below its surface) floats back, after 1.5 s. If its hand loses tracking it hangs still for 2 s, then falls. It never goes
   through the glass, also when it falls from high up or the bottle moves or turns under it. It counts as the bottle for gaze only while it is on.
@@ -135,6 +140,10 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The real lab bottle has not been measured; the model's size comes from a photo.
 
 **Known, not fixed**
+- **Frame rate on the Quest (26 Dec):** 72 fps most of the time, but 21 of 200 seconds below 72 and 13 below 70, lowest 59; the headset ran mostly at CPU level 2 and often at GPU level 2.
+  The app now asks for more (`QuestPerformance`). If tones still drop below 72 after that: cut far shrubs first, then grass, then stones; never the ghost flowers.
+- Everything lies 0.6 to 1.1 m from the start spot and hands have no far ray any more, so the visitor has to step up to the table and the stone (checklist 2f).
+- In the first Quest posture the left index lay behind and left of the nozzle, at the glass's edge. The lower limit does not help there; only laying the finger on top does.
 - Up to 389k triangles per eye with the bottle in hand (456k in one view from the edge of the floor), over the team's 150k warning (Phase 5 allows 500k).
 - The ghost flower's leaves are shorter and broader than in the photos; single grass tufts have too wide blades, seen when crouching.
 - The showroom light is simple. The round-2 art fixes of Phase 4 had no third review.
@@ -147,7 +156,7 @@ after the visit, and its answers go into the one file of the visit. Kripa's newe
 - The file has no row for taking the headset off, and nothing warns when an ID was used before (the second file gets `_2`). Both would change the data; the team decides.
 - An APK built over an older one can carry empty space (212 MB instead of 139 MB on 23 Dec); it works the same. For a clean file, move
   `Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/intermediates/incremental/packageDebug` away first. The step from 95 to 139 MB in Phase 5 was real content.
-- Nobody has listened to the sounds. The list to do it with: `Docs/review/2026-12-23/sound_preview/SOUND_LIST.md`.
+- On the Quest only the bee was reported as unpleasant (now 7 to 12 m away and quieter). Nobody has listened to all sounds one by one. The list to do it with: `Docs/review/2026-12-23/sound_preview/SOUND_LIST.md`.
 - The builder keeps the closed magnolia bud's boxes apart from its neighbours; for the open flower only a test checks it.
 - Not referenced by any scene, left in place: `Assets/Perfume/Models/World/*.fbx` with their material slots in
   `PerfumeSetup.Bottle.cs`, and the shaders

@@ -96,6 +96,11 @@ Don't edit Mojave Ghost's files, the template world (`PerfumeWorld_Template.unit
   Responses** in your profile (the card's texts; the rest may stay empty), and give the object exactly that name. Something in two
   halves is called `Name A` and `Name B`. Then open your world scene and run **Tools > Perfume Tryout > 5f Make Ingredients Movable**. They then
   behave like Mojave's: a closed hand takes them, a card shows, they float back. Leave a few millimetres between neighbours.
+- **Within reach:** hands take only what they can reach (since 27 Dec 2026, no far ray). Keep everything the visitor picks up within
+  about 1.1 m of the start spot and 0.9 to 1.1 m high. The PlayMode test `Everything_IsWithinAnArmsReach` shows how the Mojave is checked.
+- **A solid table:** held items and the cap stay on top of anything that has a collider and no Rigidbody. If your table or tray has none,
+  the cap falls through it. A solid table can knock the held bottle about, so do it as the Mojave does: an empty object with a simple collider in the table's shape,
+  layer **Ignore Raycast**, and in the collider's **Layer Overrides** set **Exclude Layers** to **Everything**. Only the cap and held things then meet it.
 - **A tray under them:** name the tray's object `Still Life`, so a card keeps clear of it. If you bake the ingredients' shadows into the
   tray, they stay behind when an ingredient is lifted. In the Mojave a script (`TrayShade`) takes them along, but only the Mojave's own
   builder sets it up; in your world leave the ingredients out of the tray's bake.

@@ -85,11 +85,11 @@ In the headset open **Library**, switch the filter to **Unknown Sources**, and s
 
 | What | Controller | Hands |
 |---|---|---|
-| Pick up a bottle | Grip | Pinch or make a fist |
+| Pick up a bottle or an ingredient | Grip | Reach for it and close your hand around it |
 | Press ENTER, a tone or Back | Point with the other hand, trigger | Touch it with your index finger |
 | Spray | Trigger while holding | Cap off, then press the nozzle with the index finger of the holding hand (or of the other hand) |
-| Take the cap off | Grip with your other hand | Pinch with your other hand |
-| Move and turn | Thumbstick: teleport, 45° turn | Point and pinch to teleport |
+| Take the cap off | Grip with your other hand | Pinch it, or close your other hand around it |
+| Move and turn | Thumbstick: teleport, 45° turn | Walk and turn yourself; nothing can be reached from afar |
 
 Inside a world, the panel on your left has TOP, HEART and BASE. For Mojave Ghost they are dawn, midday and sunset.
 If you put the bottle down or let it go, it rests on the rock in front of you (after 1 second it floats there) and you

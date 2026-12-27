@@ -436,6 +436,21 @@ on a Quest.
 
 Changed by hand (Ughurlu): ____
 
+### Session 61 (2026-12-27): the Quest results, step 6.7, first half
+
+Request by Ughurlu: the friend's Quest results (24 to 26 Dec), then "Go with the full plan". Nothing pushed.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Read all result files and compared them with the code; saved them in `Docs/review/2026-12-26/quest_test/` (only the code T01 in them) | Own scripts over the 11 press recordings, the session files and the frame-rate file | Only one person tested; the rule asks for three |
+| Spray: a finger 60 mm up counts if it is over the nozzle | Test seen failing first. By the recordings this would have accepted about 45 to 60 % of the refused moments of two sessions of 26 Dec, but almost none of two others, where the finger lay beside the nozzle | Repeat with 3 people |
+| Double tap, far ray, pointing with an item, cap by pinch or closed hand, solid table and stone | Tests seen failing first | Friend: checklist, part 2 |
+| ENTER text, bee farther and quieter, higher headset speed | Tests seen failing first | Listen; frame rate again |
+| Decision by the AI: hands have no far ray at all, so also no teleporting by hand | `Everything_IsWithinAnArmsReach` counts on a visitor who steps up to the stone and leans 15 cm | Ughurlu: is that fine in the lab room? |
+| Everything together | EditMode 307 of 307; PlayMode 344 passed, 0 failed, 22 skipped on purpose; scan passed; at most 37 draw calls and 390,255 triangles per eye. **The fixes were not checked on a Quest** | - |
+
+Changed by hand (Ughurlu): ____
+
 ### Session 60 (2026-12-24): items as in real life, cap card in the last tone
 
 Request by Ughurlu: "Is items at entry showromm pickable ? And also i think some of them wrong. Fix it if im right. And also i want the remove cap on last tone not first tone.
