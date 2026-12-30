@@ -9,21 +9,21 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace Perfume.Tests
 {
     /// <summary>
-    /// The group baseline: one long table with Mojave Ghost and three empty Mojave-shaped bottles, each
-    /// with its own starter world that the Enter button and the tone buttons already drive when a visit is
+    /// The group baseline: one long table with Mojave Ghost, two empty slots and Blanche (still in the empty Mojave-shaped
+    /// bottle), each with its own starter world that the Enter button and the tone buttons already drive when a visit is
     /// started with its code.
     /// </summary>
     public class BaselineTableTests : PerfumeRoomFixture
     {
-        static readonly string[] s_EmptySlots = { "Perfume 2", "Perfume 3", "Perfume 4" };
+        static readonly string[] s_OtherSlots = { "Perfume 2", "Perfume 3", "Blanche" };
 
         [UnityTest]
-        public IEnumerator Table_HoldsFourBottles_ThreeEmpty()
+        public IEnumerator Table_HoldsFourBottles_ThreeInTheEmptyShape()
         {
             var bottles = Bottles();
             Assert.AreEqual(4, bottles.Length, "four bottles on the table");
             Assert.AreEqual("Mojave Ghost", bottles[0].Profile.displayName, "Mojave Ghost is first, on the left");
-            CollectionAssert.AreEqual(s_EmptySlots, bottles.Skip(1).Select(b => b.Profile.displayName).ToArray());
+            CollectionAssert.AreEqual(s_OtherSlots, bottles.Skip(1).Select(b => b.Profile.displayName).ToArray());
             Assert.IsTrue(bottles.All(b => b.IsHome && b.IsShown), "every bottle starts on its riser");
             Assert.GreaterOrEqual(TableTop().bounds.size.x, 3.4f, "the table is long enough for four slots");
             for (var i = 1; i < bottles.Length; i++)
@@ -36,7 +36,7 @@ namespace Perfume.Tests
                 CollectionAssert.DoesNotContain(parts, "Label", $"{empty.Profile.displayName}: no label");
                 CollectionAssert.Contains(parts, "GlassBody", $"{empty.Profile.displayName}: the Mojave glass shape");
                 Assert.IsTrue(empty.Profile.HasWorld, $"{empty.Profile.displayName} has a starter world");
-                Assert.AreEqual(0, empty.Profile.ingredients.Length, "no ingredients yet");
+                Assert.AreEqual(0, empty.Profile.ingredients.Length, "no ingredients on the table yet");
             }
 
             var worlds = bottles.Select(b => b.Profile.worldScenePath).ToArray();
@@ -83,7 +83,7 @@ namespace Perfume.Tests
         public IEnumerator Prompt_NamesTheHeldPerfume()
         {
             yield return LoadCore();
-            yield return StartVisit(3);
+            yield return StartVisit(4);
             yield return Hold();
             yield return WaitFor(() => m_Menu.PromptShown, 1f, "prompt");
             var text = string.Join("\n", m_Menu.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text));
