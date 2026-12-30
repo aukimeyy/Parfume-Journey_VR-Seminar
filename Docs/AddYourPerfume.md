@@ -10,8 +10,8 @@ This project is the group's shared starting point. The boutique table holds four
 Each empty bottle already has its own world with three tones (top, heart, base), and the buttons for those tones
 already work. Your job is to fill your slot.
 
-**Note on the tests:** the PlayMode test `BaselineTableTests` checks that slots 2–4 are still empty: named
-`Perfume 2/3/4`, with no liquid, no label and no ingredients. It fails as soon as you rename your perfume (Step 1) or
+**Note on the tests:** the PlayMode test `BaselineTableTests` checks that slots 2 and 3 are still empty (slot 4 is Blanche, its
+bottle not yet made): named `Perfume 2/3`, with no liquid, no label and no ingredients. It fails as soon as you rename your perfume (Step 1) or
 add your own bottle or ingredients (Step 3). That is expected. In your pull request, update the test for your slot
 so it checks your perfume instead of an empty slot.
 
@@ -131,8 +131,8 @@ Name, notes, card text and world changes don't need this step.
 |---|---|---|
 | 1 | Alto Astral | `Perfume2_World` |
 | 2 | Mojave Ghost | `MojaveGhost_World` |
-| 3 | Blanche | `Perfume3_World` |
-| 4 | Rose of No Man's Land | `Perfume4_World` |
+| 3 | Blanche | `Perfume4_World` |
+| 4 | Rose of No Man's Land | `Perfume3_World` |
 
 1. Tick **In Build** on your entry and untick the others. The ID panel doesn't ask for a world, so a build holds exactly one; with
    two ticked, the start panel says "More than one world is ready" and doesn't start.

@@ -17,6 +17,7 @@ Quest 3 with `adb`. It cannot see or feel the app in the headset.
 | 2026-11-23 to 2026-12-10 | Claude Opus 5.5 | 30 up to 2026-12-07, plus the 2026-12-08 clean-up and the 2026-12-10 audit |
 | 2026-12-17 | Claude Opus 5.5 | Local branch `ughurlu/mojave-steps`, not pushed |
 | 2026-12-22 | Claude Opus 5.6 | Session 33, local branch `ughurlu/mojave-steps`, not pushed |
+| 2026-12-30 | Claude Opus 5.6 | Session 62, Blanche, branch `isilay_blanche` |
 
 ## Sessions
 
@@ -435,6 +436,21 @@ the unused `Models/World/*.fbx`, three rock models and two shaders (listed under
 on a Quest.
 
 Changed by hand (Ughurlu): ____
+
+### Session 62 (2026-12-30): the Blanche world
+
+Request by Isilay: a very realistic world for Blanche from the brief (white linen in the wind, white flowers, pale wood), made with
+Blender, in slot Perfume 4. The five Poly Haven downloads and the plan were approved first. Committed and pushed to `isilay_blanche` on Isilay's request; no APK built.
+
+| What the AI produced | How the AI checked it | Team review |
+|---|---|---|
+| Linen, flowers, deck, table and ingredients in Blender, light baked per part (`Tools/Blender/Blanche/`) | Looked at the pictures; two faults seen and fixed (black leaves, invisible ground) | Isilay: does it feel real enough? |
+| Shader with wind and baked light, scene builder "5h Build Blanche World", three tones, ingredient cards and responses | 18 stills in play mode (`Docs/review/blanche/unity/`), project scan | Isilay: texts on the cards, colours |
+| Sounds: wind beds, steps, sheet flaps (synthesised) | Loudness measured only. **Nobody has listened to them** | Isilay: listen |
+| Registry: Blanche is slot Perfume 4, Rose of No Man's Land slot Perfume 3; the study codes 3 and 4 are unchanged | Edit-mode test | **Kripa, Ya-chun: is that fine?** |
+| Everything together | EditMode 314 of 314; PlayMode 328 passed, 16 failed, 23 skipped on purpose (none of the 16 comes from Blanche, see STATUS_Blanche.md); scan passed; at most 37 draw calls and 112,383 triangles per eye. **Not checked on a Quest** | - |
+
+Changed by hand (Isilay): ____
 
 ### Session 61 (2026-12-27): the Quest results, step 6.7, first half
 
