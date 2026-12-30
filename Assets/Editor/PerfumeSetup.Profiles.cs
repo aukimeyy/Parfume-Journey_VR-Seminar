@@ -107,9 +107,11 @@ public static partial class PerfumeSetup
     }
 
     /// <summary>Long beds stay compressed in memory; short sounds are ready to play at once.</summary>
-    static void ImportMojaveSounds()
+    static void ImportMojaveSounds() => ImportWorldSounds("Mojave");
+
+    static void ImportWorldSounds(string folder)
     {
-        foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { $"{k_Audio}/Mojave" }))
+        foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { $"{k_Audio}/{folder}" }))
         {
             var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
             var bed = importer.assetPath.Contains("_Bed_");

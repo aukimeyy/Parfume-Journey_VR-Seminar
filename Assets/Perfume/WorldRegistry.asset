@@ -23,9 +23,9 @@ MonoBehaviour:
     inBuild: 1
   - code: 3
     fragranceName: Blanche
-    scenePath: Assets/Scenes/Worlds/Perfume3_World.unity
+    scenePath: Assets/Scenes/Worlds/Perfume4_World.unity
     inBuild: 0
   - code: 4
     fragranceName: Rose of No Man's Land
-    scenePath: Assets/Scenes/Worlds/Perfume4_World.unity
+    scenePath: Assets/Scenes/Worlds/Perfume3_World.unity
     inBuild: 0

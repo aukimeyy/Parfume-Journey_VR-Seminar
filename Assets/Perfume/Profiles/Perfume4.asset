@@ -12,11 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd858e7127103428c88cfe19c657e662, type: 3}
   m_Name: Perfume4
   m_EditorClassIdentifier: Perfume.Runtime::Perfume.PerfumeProfile
-  displayName: Perfume 4
-  tagline: 
-  topNotes: []
-  heartNotes: []
-  baseNotes: []
+  displayName: Blanche
+  tagline: A clean white linen world
+  topNotes:
+  - Aldehyde
+  - Rose Centifolia
+  heartNotes:
+  - Peony
+  - Violet
+  baseNotes:
+  - Musks
+  - Sandalwood
   top:
     label: Neutral
     primaryColor: {r: 0.9137255, g: 0.89411765, b: 0.8627451, a: 1}
@@ -98,107 +104,413 @@ MonoBehaviour:
   worldScenePath: Assets/Scenes/Worlds/Perfume4_World.unity
   worldLayers:
   - label: Top
-    skyTop: {r: 0.8627451, g: 0.9098039, b: 0.9490196, a: 1}
-    skyHorizon: {r: 0.95686275, g: 0.93333334, b: 0.9019608, a: 1}
-    skyGround: {r: 0.8509804, g: 0.8039216, b: 0.73333335, a: 1}
+    skyTop: {r: 0.56078434, g: 0.7058824, b: 0.85490197, a: 1}
+    skyHorizon: {r: 0.8627451, g: 0.9019608, b: 0.93333334, a: 1}
+    skyGround: {r: 0.6156863, g: 0.65882355, b: 0.54901963, a: 1}
     stars: 0
-    sunColor: {r: 1, g: 0.9, b: 0.78, a: 1}
-    sunIntensity: 0.85
-    sunPitch: 15
-    sunYaw: 40
-    ambientColor: {r: 0.66, g: 0.68, b: 0.72, a: 1}
-    fogColor: {r: 0.92, g: 0.9, b: 0.88, a: 1}
+    sunColor: {r: 1, g: 0.95, b: 0.87, a: 1}
+    sunIntensity: 1.45
+    sunPitch: 41.8
+    sunYaw: -38
+    ambientColor: {r: 0.66, g: 0.74, b: 0.86, a: 1}
+    fogColor: {r: 0.827451, g: 0.87058824, b: 0.9019608, a: 1}
     fogStart: 25
-    fogEnd: 200
+    fogEnd: 420
     particles:
       shape: 0
-      color: {r: 1, g: 1, b: 1, a: 1}
-      speed: 0.2
-      size: 0.02
+      color: {r: 1, g: 1, b: 1, a: 0.35}
+      speed: 0.05
+      size: 0.03
       rate: 0
-      lifetime: 6
-      direction: {x: 0, y: 1, z: 0}
-      spread: 0.05
-      emitHeight: 1.4
+      lifetime: 12
+      direction: {x: 0.4, y: 0.6, z: -0.3}
+      spread: 0.04
+      emitHeight: 0.6
       spin: 0
-    ambientClip: {fileID: 0}
+    ambientClip: {fileID: 8300000, guid: 8f06fd6b08696d44fa505cdff339d916, type: 3}
     ambientVolume: 0.4
     sparkleClip: {fileID: 0}
     sparkleVolume: 0.2
+    calls:
+    - clips:
+      - {fileID: 8300000, guid: 009eff5c9ad23be4ab518d57851d79b9, type: 3}
+      - {fileID: 8300000, guid: 4b2dd754d7abb7c4484b179c3cd08f10, type: 3}
+      - {fileID: 8300000, guid: 11caf51e2d5f19c4585e63ae067c5768, type: 3}
+      - {fileID: 8300000, guid: 0995089a5df35e54f96dab254764268e, type: 3}
+      - {fileID: 8300000, guid: 679dcfbc78e363e4dacf842c8cec6374, type: 3}
+      volume: 0.3
+      gap: {x: 9, y: 21.6}
+      distance: {x: 2.5, y: 4.5}
+      height: {x: 1, y: 1.6}
     spawnGroup: Top
   - label: Heart
-    skyTop: {r: 0.7254902, g: 0.827451, b: 0.9254902, a: 1}
-    skyHorizon: {r: 0.93333334, g: 0.9411765, b: 0.9411765, a: 1}
-    skyGround: {r: 0.84705883, g: 0.8, b: 0.7137255, a: 1}
+    skyTop: {r: 0.49803922, g: 0.6666667, b: 0.85882354, a: 1}
+    skyHorizon: {r: 0.8666667, g: 0.9019608, b: 0.9254902, a: 1}
+    skyGround: {r: 0.6156863, g: 0.65882355, b: 0.54901963, a: 1}
     stars: 0
-    sunColor: {r: 1, g: 0.97, b: 0.9, a: 1}
-    sunIntensity: 1
-    sunPitch: 55
-    sunYaw: 10
-    ambientColor: {r: 0.72, g: 0.74, b: 0.78, a: 1}
-    fogColor: {r: 0.88, g: 0.9, b: 0.93, a: 1}
-    fogStart: 35
-    fogEnd: 230
+    sunColor: {r: 1, g: 0.97, b: 0.91, a: 1}
+    sunIntensity: 1.75
+    sunPitch: 41.8
+    sunYaw: -38
+    ambientColor: {r: 0.7, g: 0.75, b: 0.82, a: 1}
+    fogColor: {r: 0.8235294, g: 0.87058824, b: 0.9019608, a: 1}
+    fogStart: 60
+    fogEnd: 900
     particles:
       shape: 0
-      color: {r: 1, g: 1, b: 1, a: 1}
-      speed: 0.2
-      size: 0.02
+      color: {r: 1, g: 0.93, b: 0.94, a: 0.35}
+      speed: 0.05
+      size: 0.03
       rate: 0
-      lifetime: 6
-      direction: {x: 0, y: 1, z: 0}
-      spread: 0.05
-      emitHeight: 1.4
+      lifetime: 12
+      direction: {x: 0.4, y: 0.6, z: -0.3}
+      spread: 0.04
+      emitHeight: 0.6
       spin: 0
-    ambientClip: {fileID: 0}
+    ambientClip: {fileID: 8300000, guid: 6f4813370a15c4247837e8df4f519a75, type: 3}
     ambientVolume: 0.4
     sparkleClip: {fileID: 0}
     sparkleVolume: 0.2
+    calls:
+    - clips:
+      - {fileID: 8300000, guid: 009eff5c9ad23be4ab518d57851d79b9, type: 3}
+      - {fileID: 8300000, guid: 4b2dd754d7abb7c4484b179c3cd08f10, type: 3}
+      - {fileID: 8300000, guid: 11caf51e2d5f19c4585e63ae067c5768, type: 3}
+      - {fileID: 8300000, guid: 0995089a5df35e54f96dab254764268e, type: 3}
+      - {fileID: 8300000, guid: 679dcfbc78e363e4dacf842c8cec6374, type: 3}
+      volume: 0.3
+      gap: {x: 7, y: 16.800001}
+      distance: {x: 2.5, y: 4.5}
+      height: {x: 1, y: 1.6}
     spawnGroup: Heart
   - label: Base
-    skyTop: {r: 0.43137255, g: 0.3529412, b: 0.49411765, a: 1}
-    skyHorizon: {r: 0.9098039, g: 0.65882355, b: 0.4392157, a: 1}
-    skyGround: {r: 0.3529412, g: 0.27450982, b: 0.2509804, a: 1}
-    stars: 0.6
-    sunColor: {r: 1, g: 0.6, b: 0.3, a: 1}
-    sunIntensity: 0.7
-    sunPitch: 6
-    sunYaw: -50
-    ambientColor: {r: 0.46, g: 0.4, b: 0.46, a: 1}
-    fogColor: {r: 0.76, g: 0.56, b: 0.46, a: 1}
-    fogStart: 15
-    fogEnd: 160
+    skyTop: {r: 0.6627451, g: 0.69803923, b: 0.7529412, a: 1}
+    skyHorizon: {r: 0.9411765, g: 0.8745098, b: 0.7764706, a: 1}
+    skyGround: {r: 0.64705884, g: 0.6039216, b: 0.4862745, a: 1}
+    stars: 0
+    sunColor: {r: 1, g: 0.87, b: 0.69, a: 1}
+    sunIntensity: 1.75
+    sunPitch: 41.8
+    sunYaw: -38
+    ambientColor: {r: 0.84, g: 0.79, b: 0.74, a: 1}
+    fogColor: {r: 0.91764706, g: 0.85882354, b: 0.76862746, a: 1}
+    fogStart: 20
+    fogEnd: 380
     particles:
       shape: 0
-      color: {r: 1, g: 1, b: 1, a: 1}
-      speed: 0.2
-      size: 0.02
+      color: {r: 1, g: 0.92, b: 0.78, a: 0.35}
+      speed: 0.05
+      size: 0.03
       rate: 0
-      lifetime: 6
-      direction: {x: 0, y: 1, z: 0}
-      spread: 0.05
-      emitHeight: 1.4
+      lifetime: 12
+      direction: {x: 0.4, y: 0.6, z: -0.3}
+      spread: 0.04
+      emitHeight: 0.6
       spin: 0
-    ambientClip: {fileID: 0}
+    ambientClip: {fileID: 8300000, guid: feb4f9a9787aec647846b761fac34868, type: 3}
     ambientVolume: 0.4
     sparkleClip: {fileID: 0}
     sparkleVolume: 0.2
+    calls:
+    - clips:
+      - {fileID: 8300000, guid: 009eff5c9ad23be4ab518d57851d79b9, type: 3}
+      - {fileID: 8300000, guid: 4b2dd754d7abb7c4484b179c3cd08f10, type: 3}
+      - {fileID: 8300000, guid: 11caf51e2d5f19c4585e63ae067c5768, type: 3}
+      - {fileID: 8300000, guid: 0995089a5df35e54f96dab254764268e, type: 3}
+      - {fileID: 8300000, guid: 679dcfbc78e363e4dacf842c8cec6374, type: 3}
+      volume: 0.3
+      gap: {x: 12, y: 28.800001}
+      distance: {x: 2.5, y: 4.5}
+      height: {x: 1, y: 1.6}
     spawnGroup: Base
+  stepSurfaces:
+  - name: Deck
+    clips:
+    - {fileID: 8300000, guid: 2115000d934c5a24e96f8979ddb5d48f, type: 3}
+    - {fileID: 8300000, guid: 036f177b4c458fc4c8d6c9d33b6b1754, type: 3}
+    - {fileID: 8300000, guid: 3e67ee9f70770754c853dca29d039c5a, type: 3}
+    - {fileID: 8300000, guid: 16fcd73166ae07f4ea37dc3776255e1d, type: 3}
+    - {fileID: 8300000, guid: 29d10f5477961754997b0e49eba78ff1, type: 3}
+    - {fileID: 8300000, guid: 8202aa2dff4b97d46bb150efcbe44fe8, type: 3}
+    - {fileID: 8300000, guid: a528759bd62ea9a44bb2e77c1f6f806a, type: 3}
+    - {fileID: 8300000, guid: 0b87cd61e091d2d43a694f86f8f5f62d, type: 3}
+    - {fileID: 8300000, guid: 57b9a1549315e2f428b548943f964a15, type: 3}
+    - {fileID: 8300000, guid: 0ca947fbd39823f4dacd7c53f00ba94d, type: 3}
+    volume: 0.35
+  - name: Meadow
+    clips:
+    - {fileID: 8300000, guid: 62d033cc4b1e1bd40baf992943a6fa74, type: 3}
+    - {fileID: 8300000, guid: e40b0dbb3f6a4d745b0e7e0b7c9e854a, type: 3}
+    - {fileID: 8300000, guid: 9660af49142ee604384b4c14224dd1ca, type: 3}
+    - {fileID: 8300000, guid: 3978a85a9c1d0a54a86c0781a0bdfc8e, type: 3}
+    - {fileID: 8300000, guid: 117a6b18561c03548a8e499661a5ce58, type: 3}
+    - {fileID: 8300000, guid: 1e6d9fcfa5964af43a1e30a3ee2fba92, type: 3}
+    - {fileID: 8300000, guid: 0665b473bc8c35b4d82c5a2a5b5a2ade, type: 3}
+    - {fileID: 8300000, guid: 251f92fa5beebda4ca5b8ba42cebd62c, type: 3}
+    volume: 0.35
   bottlePrefab: {fileID: 4875097749658977517, guid: 279974801489642109e933841e0a536c, type: 3}
   ingredients: []
   specCard:
-    brand: YOUR NAME
-    name: PERFUME 4
-    subtitle: "Empty slot \xB7 add your perfume here"
+    brand: BYREDO
+    name: BLANCHE
+    subtitle: Eau de Parfum
     rows:
-    - label: Fragrance family
-      value: "\u2013"
+    - label: Inspiration
+      value: Clean white linen in the sun
     - label: Top notes
-      value: "\u2013"
+      value: Aldehyde, Rose Centifolia
     - label: Heart notes
-      value: "\u2013"
+      value: Peony, Violet
     - label: Base notes
-      value: "\u2013"
+      value: Musks, Sandalwood
     ingredients: 
     footer: Pick up the bottle and press Enter to step into its world.
+  ingredientResponses:
+  - name: Aldehyde
+    sunTint: {r: 0.98, g: 1, b: 1.05, a: 1}
+    sunIntensity: 1.08
+    ambientTint: {r: 0.99, g: 1.01, b: 1.06, a: 1}
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    fogTint: {r: 1, g: 1, b: 1, a: 1}
+    fogDistance: 1.25
+    blendSeconds: 2
+    onlyInLayer: 0
+    fadeOutSeconds: 1
+    reviveRadius: 0
+    reviveTint: {r: 1, g: 1, b: 1, a: 1}
+    reviveAmount: 0
+    reviveSaturation: 1
+    particles:
+      shape: 0
+      color: {r: 1, g: 1, b: 1, a: 0.5}
+      speed: 0.05
+      size: 0.014
+      rate: 4
+      lifetime: 6
+      direction: {x: 0.2, y: 1, z: -0.1}
+      spread: 0.03
+      emitHeight: 0.1
+      spin: 0
+    sound: {fileID: 8300000, guid: e475484890238f84f828701435d706ba, type: 3}
+    soundVolume: 0.4
+    loopSound: {fileID: 0}
+    loopVolume: 0.12
+    endsWhenToneLeft: 0
+    cardTitle: ALDEHYDE
+    cardSubtitle: "Top Note \xB7 Sparkling"
+    cardBody: Aldehyde opens Blanche with a crisp, soapy sparkle, like the first
+      breath of freshly washed linen.
+    followUpBody: 
+    followUpDelay: 2.5
+    followUpSeconds: 7
+    followUpLatest: 10
+    glowColor: {r: 0.14, g: 0.15, b: 0.17, a: 1}
+    glowPeriod: 2
+    haloColor: {r: 0, g: 0, b: 0, a: 1}
+  - name: Rose Centifolia
+    sunTint: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    ambientTint: {r: 1, g: 1, b: 1, a: 1}
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    fogTint: {r: 1, g: 1, b: 1, a: 1}
+    fogDistance: 1
+    blendSeconds: 2
+    onlyInLayer: -1
+    fadeOutSeconds: 1
+    reviveRadius: 0
+    reviveTint: {r: 1, g: 1, b: 1, a: 1}
+    reviveAmount: 0
+    reviveSaturation: 1
+    particles:
+      shape: 0
+      color: {r: 1, g: 1, b: 1, a: 1}
+      speed: 0.2
+      size: 0.02
+      rate: 0
+      lifetime: 6
+      direction: {x: 0, y: 1, z: 0}
+      spread: 0.05
+      emitHeight: 1.4
+      spin: 0
+    sound: {fileID: 0}
+    soundVolume: 0.35
+    loopSound: {fileID: 0}
+    loopVolume: 0.12
+    endsWhenToneLeft: 0
+    cardTitle: ROSE CENTIFOLIA
+    cardSubtitle: "Top Note \xB7 Floral"
+    cardBody: Rose Centifolia gives Blanche a soft, dewy rose, fresh and light rather
+      than sweet.
+    followUpBody: 
+    followUpDelay: 2.5
+    followUpSeconds: 7
+    followUpLatest: 10
+    glowColor: {r: 0.17, g: 0.1, b: 0.11, a: 1}
+    glowPeriod: 2
+    haloColor: {r: 0, g: 0, b: 0, a: 1}
+  - name: Peony
+    sunTint: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    ambientTint: {r: 1, g: 1, b: 1, a: 1}
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    fogTint: {r: 1, g: 1, b: 1, a: 1}
+    fogDistance: 1
+    blendSeconds: 2
+    onlyInLayer: -1
+    fadeOutSeconds: 1
+    reviveRadius: 0
+    reviveTint: {r: 1, g: 1, b: 1, a: 1}
+    reviveAmount: 0
+    reviveSaturation: 1
+    particles:
+      shape: 0
+      color: {r: 1, g: 1, b: 1, a: 1}
+      speed: 0.2
+      size: 0.02
+      rate: 0
+      lifetime: 6
+      direction: {x: 0, y: 1, z: 0}
+      spread: 0.05
+      emitHeight: 1.4
+      spin: 0
+    sound: {fileID: 0}
+    soundVolume: 0.35
+    loopSound: {fileID: 0}
+    loopVolume: 0.12
+    endsWhenToneLeft: 0
+    cardTitle: PEONY
+    cardSubtitle: "Heart Note \xB7 Floral"
+    cardBody: Peony fills the heart of Blanche with an airy, tender bloom that keeps
+      the fragrance bright.
+    followUpBody: 
+    followUpDelay: 2.5
+    followUpSeconds: 7
+    followUpLatest: 10
+    glowColor: {r: 0.17, g: 0.12, b: 0.12, a: 1}
+    glowPeriod: 2
+    haloColor: {r: 0, g: 0, b: 0, a: 1}
+  - name: Violet
+    sunTint: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    ambientTint: {r: 1, g: 1, b: 1, a: 1}
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    fogTint: {r: 1, g: 1, b: 1, a: 1}
+    fogDistance: 1
+    blendSeconds: 2
+    onlyInLayer: -1
+    fadeOutSeconds: 1
+    reviveRadius: 0
+    reviveTint: {r: 1, g: 1, b: 1, a: 1}
+    reviveAmount: 0
+    reviveSaturation: 1
+    particles:
+      shape: 0
+      color: {r: 1, g: 1, b: 1, a: 1}
+      speed: 0.2
+      size: 0.02
+      rate: 0
+      lifetime: 6
+      direction: {x: 0, y: 1, z: 0}
+      spread: 0.05
+      emitHeight: 1.4
+      spin: 0
+    sound: {fileID: 0}
+    soundVolume: 0.35
+    loopSound: {fileID: 0}
+    loopVolume: 0.12
+    endsWhenToneLeft: 0
+    cardTitle: VIOLET
+    cardSubtitle: "Heart Note \xB7 Floral"
+    cardBody: Violet lends Blanche a quiet, powdery softness, like clean cloth against
+      the skin.
+    followUpBody: 
+    followUpDelay: 2.5
+    followUpSeconds: 7
+    followUpLatest: 10
+    glowColor: {r: 0.12, g: 0.08, b: 0.17, a: 1}
+    glowPeriod: 2
+    haloColor: {r: 0, g: 0, b: 0, a: 1}
+  - name: Musk
+    sunTint: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    ambientTint: {r: 1, g: 1, b: 1, a: 1}
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    fogTint: {r: 1, g: 1, b: 1, a: 1}
+    fogDistance: 1
+    blendSeconds: 2
+    onlyInLayer: -1
+    fadeOutSeconds: 1
+    reviveRadius: 0
+    reviveTint: {r: 1, g: 1, b: 1, a: 1}
+    reviveAmount: 0
+    reviveSaturation: 1
+    particles:
+      shape: 0
+      color: {r: 1, g: 1, b: 1, a: 1}
+      speed: 0.2
+      size: 0.02
+      rate: 0
+      lifetime: 6
+      direction: {x: 0, y: 1, z: 0}
+      spread: 0.05
+      emitHeight: 1.4
+      spin: 0
+    sound: {fileID: 0}
+    soundVolume: 0.35
+    loopSound: {fileID: 0}
+    loopVolume: 0.12
+    endsWhenToneLeft: 0
+    cardTitle: MUSK
+    cardSubtitle: "Base Note \xB7 Musky"
+    cardBody: Musks leave a clean, skin-like warmth, the feeling of sun-dried linen
+      that lingers.
+    followUpBody: 
+    followUpDelay: 2.5
+    followUpSeconds: 7
+    followUpLatest: 10
+    glowColor: {r: 0.16, g: 0.15, b: 0.13, a: 1}
+    glowPeriod: 2
+    haloColor: {r: 0, g: 0, b: 0, a: 1}
+  - name: Sandalwood
+    sunTint: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    ambientTint: {r: 1, g: 1, b: 1, a: 1}
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    fogTint: {r: 1, g: 1, b: 1, a: 1}
+    fogDistance: 1
+    blendSeconds: 2
+    onlyInLayer: -1
+    fadeOutSeconds: 1
+    reviveRadius: 0
+    reviveTint: {r: 1, g: 1, b: 1, a: 1}
+    reviveAmount: 0
+    reviveSaturation: 1
+    particles:
+      shape: 0
+      color: {r: 1, g: 1, b: 1, a: 1}
+      speed: 0.2
+      size: 0.02
+      rate: 0
+      lifetime: 6
+      direction: {x: 0, y: 1, z: 0}
+      spread: 0.05
+      emitHeight: 1.4
+      spin: 0
+    sound: {fileID: 0}
+    soundVolume: 0.35
+    loopSound: {fileID: 0}
+    loopVolume: 0.12
+    endsWhenToneLeft: 0
+    cardTitle: SANDALWOOD
+    cardSubtitle: "Base Note \xB7 Woody"
+    cardBody: Sandalwood gives Blanche a smooth, pale woodiness that carries its
+      clean freshness into the evening.
+    followUpBody: 
+    followUpDelay: 2.5
+    followUpSeconds: 7
+    followUpLatest: 10
+    glowColor: {r: 0.18, g: 0.13, b: 0.07, a: 1}
+    glowPeriod: 2
+    haloColor: {r: 0, g: 0, b: 0, a: 1}
   showBox: 0
+  capHintText: Remove the cap.

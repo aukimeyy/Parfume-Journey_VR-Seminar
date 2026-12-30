@@ -99,8 +99,8 @@ public static partial class PerfumeSetup
         {
             new WorldEntry { code = 1, fragranceName = "Alto Astral", scenePath = $"{WorldsFolder}/Perfume2_World.unity" },
             new WorldEntry { code = 2, fragranceName = "Mojave Ghost", scenePath = MojaveWorldPath, inBuild = true },
-            new WorldEntry { code = 3, fragranceName = "Blanche", scenePath = $"{WorldsFolder}/Perfume3_World.unity" },
-            new WorldEntry { code = 4, fragranceName = "Rose of No Man's Land", scenePath = $"{WorldsFolder}/Perfume4_World.unity" },
+            new WorldEntry { code = 3, fragranceName = "Blanche", scenePath = $"{WorldsFolder}/Perfume4_World.unity" },
+            new WorldEntry { code = 4, fragranceName = "Rose of No Man's Land", scenePath = $"{WorldsFolder}/Perfume3_World.unity" },
         };
         AssetDatabase.CreateAsset(registry, RegistryPath);
         Note("World registry", "set", RegistryPath);
